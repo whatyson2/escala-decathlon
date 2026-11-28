@@ -223,7 +223,7 @@
                 <i class="fa-solid fa-lock"></i>
             </div>
             <h3 id="loginPromptTitle" class="font-bold text-slate-900 text-base">Área de Publicação Restrita</h3>
-            <p id="loginPromptText" class="text-xs text-slate-600 mt-1 max-w-md mx-auto">Para publicar ou excluir avisos, entre com sua conta autorizada (<strong>Gerente</strong>, <strong>Pleno</strong>, <strong>Sênior</strong> ou <strong>Sabrinna</strong>).</p>
+            <p id="loginPromptText" class="text-xs text-slate-600 mt-1 max-w-md mx-auto">Para publicar ou excluir avisos, entre com sua conta autorizada.</p>
             <button id="loginPromptBtn" onclick="openAuthModal()" class="mt-4 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-md transition">
                 Fazer Login para Publicar
             </button>
@@ -1207,7 +1207,7 @@
                     promptIcon.innerHTML = '<i class="fa-solid fa-user-lock"></i>';
                 }
                 if (promptTitle) promptTitle.textContent = `Logado como ${shortName}`;
-                if (promptText) promptText.innerHTML = 'Sua conta está conectada, mas <strong>não possui permissão</strong> para publicar ou excluir avisos (somente Gerente, Pleno, Sênior ou Sabrinna).';
+                if (promptText) promptText.innerHTML = 'Sua conta está conectada, mas <strong>não possui permissão</strong> para publicar ou excluir avisos.';
                 if (promptBtn) {
                     promptBtn.className = 'mt-4 px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold shadow-md transition';
                     promptBtn.textContent = 'Sair da Conta';
@@ -1218,7 +1218,7 @@
                     promptIcon.innerHTML = '<i class="fa-solid fa-lock"></i>';
                 }
                 if (promptTitle) promptTitle.textContent = 'Área de Publicação Restrita';
-                if (promptText) promptText.innerHTML = 'Para publicar ou excluir avisos, entre com sua conta autorizada (<strong>Gerente</strong>, <strong>Pleno</strong>, <strong>Sênior</strong> ou <strong>Sabrinna</strong>).';
+                if (promptText) promptText.innerHTML = 'Para publicar ou excluir avisos, entre com sua conta autorizada.';
                 if (promptBtn) {
                     promptBtn.className = 'mt-4 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-md transition';
                     promptBtn.textContent = 'Fazer Login para Publicar';
