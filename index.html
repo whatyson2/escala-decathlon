@@ -110,6 +110,9 @@
 
     <!-- Seção de Avisos Integrada -->
     <div id="viewAvisos" class="hidden space-y-6">
+        <!-- Destaque da Cor da Camisa de Hoje -->
+        <div id="todayShirtBanner" class="hidden"></div>
+
         <section id="publishSection" class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-7 transition-all hover:shadow-md hidden">
             <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-3">
@@ -155,8 +158,47 @@
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                         <i class="fa-regular fa-message text-blue-600 mr-1"></i> Mensagem / Comunicado
                     </label>
-                    <textarea id="noticeMessage" rows="3" required placeholder="Digite o aviso detalhado para a equipe..."
+                    <textarea id="noticeMessage" rows="3" placeholder="Digite o aviso detalhado para a equipe (opcional se informar apenas a cor da camisa)..."
                               class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-600 text-sm bg-slate-50/50 font-medium resize-none transition"></textarea>
+                </div>
+
+                <!-- Seletor da Cor da Camisa do Dia -->
+                <div class="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                            <i class="fa-solid fa-shirt text-blue-600 mr-1"></i> Cor da Camisa do Dia (Opcional)
+                        </label>
+                        <button type="button" id="btnClearShirtColor" onclick="clearNoticeShirtColor()" class="hidden text-[11px] font-bold text-rose-600 hover:underline">
+                            Limpar cor
+                        </button>
+                    </div>
+
+                    <div class="flex items-center flex-wrap gap-2">
+                        <button type="button" onclick="selectNoticeShirtColor('#2563eb', 'Azul')" class="w-8 h-8 rounded-xl border-2 border-blue-900/20 bg-[#2563eb] shadow-2xs hover:scale-105 transition" title="Azul"></button>
+                        <button type="button" onclick="selectNoticeShirtColor('#111827', 'Preta')" class="w-8 h-8 rounded-xl border-2 border-slate-700 bg-[#111827] shadow-2xs hover:scale-105 transition" title="Preta"></button>
+                        <button type="button" onclick="selectNoticeShirtColor('#ffffff', 'Branca')" class="w-8 h-8 rounded-xl border-2 border-slate-300 bg-white shadow-2xs hover:scale-105 transition" title="Branca"></button>
+                        <button type="button" onclick="selectNoticeShirtColor('#dc2626', 'Vermelha')" class="w-8 h-8 rounded-xl border-2 border-red-900/20 bg-[#dc2626] shadow-2xs hover:scale-105 transition" title="Vermelha"></button>
+                        <button type="button" onclick="selectNoticeShirtColor('#16a34a', 'Verde')" class="w-8 h-8 rounded-xl border-2 border-green-900/20 bg-[#16a34a] shadow-2xs hover:scale-105 transition" title="Verde"></button>
+                        <button type="button" onclick="selectNoticeShirtColor('#facc15', 'Amarela')" class="w-8 h-8 rounded-xl border-2 border-yellow-600/30 bg-[#facc15] shadow-2xs hover:scale-105 transition" title="Amarela"></button>
+                        <button type="button" onclick="selectNoticeShirtColor('#ea580c', 'Laranja')" class="w-8 h-8 rounded-xl border-2 border-orange-900/20 bg-[#ea580c] shadow-2xs hover:scale-105 transition" title="Laranja"></button>
+                        <button type="button" onclick="selectNoticeShirtColor('#db2777', 'Rosa')" class="w-8 h-8 rounded-xl border-2 border-pink-900/20 bg-[#db2777] shadow-2xs hover:scale-105 transition" title="Rosa"></button>
+                        <button type="button" onclick="selectNoticeShirtColor('#7c3aed', 'Roxa')" class="w-8 h-8 rounded-xl border-2 border-purple-900/20 bg-[#7c3aed] shadow-2xs hover:scale-105 transition" title="Roxa"></button>
+                        <button type="button" onclick="selectNoticeShirtColor('#64748b', 'Cinza')" class="w-8 h-8 rounded-xl border-2 border-slate-600/30 bg-[#64748b] shadow-2xs hover:scale-105 transition" title="Cinza"></button>
+                        <label class="w-8 h-8 rounded-xl border-2 border-slate-200 bg-white flex items-center justify-center cursor-pointer hover:border-blue-400 transition overflow-hidden" title="Cor personalizada">
+                            <input type="color" id="noticeShirtColorPicker" value="#2563eb" oninput="selectNoticeShirtColor(this.value, '')" class="w-10 h-10 border-0 p-0 cursor-pointer bg-transparent">
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+                        <input type="text" id="noticeShirtColorName" oninput="updateNoticeShirtPreview()" placeholder="Nome da cor (ex: Azul, Preta...)"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-600 text-xs bg-white font-medium transition">
+                        <div id="noticeShirtPreview" class="hidden px-3 py-2 rounded-xl border border-slate-200 bg-white flex items-center gap-2.5 text-xs font-bold text-slate-700">
+                            <span id="noticeShirtPreviewSwatch" class="w-6 h-6 rounded-lg border border-black/15 flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-shirt text-[11px]"></i>
+                            </span>
+                            <span id="noticeShirtPreviewText" class="truncate">-</span>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="mediaInputContainer">
@@ -177,12 +219,12 @@
         </section>
 
         <div id="loginPromptCard" class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-3xl border border-blue-100 p-6 text-center shadow-xs">
-            <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center mx-auto text-xl shadow-md mb-3">
+            <div id="loginPromptIcon" class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center mx-auto text-xl shadow-md mb-3">
                 <i class="fa-solid fa-lock"></i>
             </div>
-            <h3 class="font-bold text-slate-900 text-base">Área de Publicação Restrita</h3>
-            <p class="text-xs text-slate-600 mt-1 max-w-md mx-auto">Para publicar ou excluir avisos, entre com sua conta autorizada (<strong>Gerente</strong>, <strong>Pleno</strong>, <strong>Sênior</strong> ou <strong>Sabrinna</strong>).</p>
-            <button onclick="openAuthModal()" class="mt-4 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-md transition">
+            <h3 id="loginPromptTitle" class="font-bold text-slate-900 text-base">Área de Publicação Restrita</h3>
+            <p id="loginPromptText" class="text-xs text-slate-600 mt-1 max-w-md mx-auto">Para publicar ou excluir avisos, entre com sua conta autorizada (<strong>Gerente</strong>, <strong>Pleno</strong>, <strong>Sênior</strong> ou <strong>Sabrinna</strong>).</p>
+            <button id="loginPromptBtn" onclick="openAuthModal()" class="mt-4 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-md transition">
                 Fazer Login para Publicar
             </button>
         </div>
@@ -442,6 +484,15 @@
       </div>
 
       <div class="p-5 max-h-[65vh] overflow-y-auto flex flex-col gap-3">
+        <div id="avisoModalShirtWrapper" class="hidden p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-3">
+          <div id="avisoModalShirtSwatch" class="w-9 h-9 rounded-xl border border-black/15 flex items-center justify-center flex-shrink-0 shadow-2xs">
+            <i class="fa-solid fa-shirt text-sm"></i>
+          </div>
+          <div class="min-w-0">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Cor da Camisa do Dia</span>
+            <span id="avisoModalShirtName" class="text-sm font-extrabold text-slate-900 truncate block">-</span>
+          </div>
+        </div>
         <div id="avisoModalImageWrapper" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-50 max-h-72 flex justify-center shadow-inner">
           <img id="avisoModalImage" src="" alt="Imagem do Aviso" class="object-contain max-h-72 rounded-xl">
         </div>
@@ -747,7 +798,7 @@
                   </div>
               </div>
               <p id="loginErrorMsg" class="text-xs text-rose-500 font-bold hidden flex items-center gap-1.5">
-                  <i class="fa-solid fa-circle-exclamation"></i> Usuário incorreto, senha inválida ou sem permissão para publicar avisos.
+                  <i class="fa-solid fa-circle-exclamation"></i> Usuário ou senha incorretos.
               </p>
               <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold rounded-2xl text-sm transition shadow-md shadow-blue-500/20">
                   Entrar no Sistema
@@ -1011,7 +1062,7 @@
     };
 
     window.openAuthModal = function() {
-        if (window.currentAdminUser) {
+        if (window.currentAdminUser || window.loggedInProfileName) {
             showModal("Encerrar Sessão", "Deseja sair da sua conta?", false, () => {
                 window.currentAdminUser = null;
                 window.isSuperAdmin = false;
@@ -1049,7 +1100,8 @@
 
         try {
             const collabsSnap = await getDocs(collection(db, "colaboradores"));
-            let foundAdminName = null;
+            let foundUserName = null;
+            let foundHasPermission = false;
             let foundSuperAdmin = false;
             let foundDocId = null;
             let foundDocData = null;
@@ -1071,24 +1123,30 @@
 
                 const dbPass = (data.password !== undefined ? data.password : data.senha) || '';
                 const candidateName = data.nomeCompleto || data.name || data.username || usernameInput;
-                const hasNoticePermission = window.canUserPostNotices(data, candidateName);
 
                 const loginMatches = possibleLogins.includes(usernameInput);
 
-                if (loginMatches && String(dbPass).trim() === passwordInput && hasNoticePermission) {
-                    foundAdminName = candidateName;
+                if (loginMatches && String(dbPass).trim() === passwordInput) {
+                    foundUserName = candidateName;
+                    foundHasPermission = window.canUserPostNotices(data, candidateName);
                     foundSuperAdmin = data.superadmin === true || data.superAdmin === true;
                     foundDocId = docSnap.id;
                     foundDocData = data;
                 }
             });
 
-            if (foundAdminName) {
-                window.currentAdminUser = foundAdminName;
-                window.isSuperAdmin = foundSuperAdmin;
-                window.loggedInProfileName = foundAdminName;
+            if (foundUserName) {
+                window.loggedInProfileName = foundUserName;
+                if (foundHasPermission) {
+                    window.currentAdminUser = foundUserName;
+                    window.isSuperAdmin = foundSuperAdmin;
+                } else {
+                    window.currentAdminUser = null;
+                    window.isSuperAdmin = false;
+                }
+
                 const matchedCollab = (window.collaborators || []).find(c =>
-                    c.name.toLowerCase().includes(foundAdminName.split(' ')[0].toLowerCase())
+                    c.name.toLowerCase().includes(foundUserName.split(' ')[0].toLowerCase())
                 );
                 if (matchedCollab && window.verifiedProfileCollabIds) {
                     window.verifiedProfileCollabIds.add(matchedCollab.id);
@@ -1105,10 +1163,14 @@
                     window.updateLoggedUserHeaderBadge();
                 }
                 
-                const nameParts = window.currentAdminUser.trim().split(/\s+/);
+                const nameParts = foundUserName.trim().split(/\s+/);
                 const shortName = nameParts.slice(0, 2).join(' ');
 
-                showModal("Bem-vindo", `Logado com sucesso como: ${shortName}!`);
+                if (foundHasPermission) {
+                    showModal("Bem-vindo", `Logado com sucesso como: ${shortName}!`);
+                } else {
+                    showModal("Sem Permissão para Publicar", `Você entrou como ${shortName}, mas sua conta não tem permissão para publicar ou excluir avisos.`, true);
+                }
             } else {
                 errorMsg.classList.remove('hidden');
             }
@@ -1122,6 +1184,10 @@
         const publishSec = document.getElementById('publishSection');
         const loginPrompt = document.getElementById('loginPromptCard');
         const activeAuthorName = document.getElementById('activeAuthorName');
+        const promptIcon = document.getElementById('loginPromptIcon');
+        const promptTitle = document.getElementById('loginPromptTitle');
+        const promptText = document.getElementById('loginPromptText');
+        const promptBtn = document.getElementById('loginPromptBtn');
 
         if (window.currentAdminUser) {
             if (publishSec) publishSec.classList.remove('hidden');
@@ -1133,6 +1199,31 @@
         } else {
             if (publishSec) publishSec.classList.add('hidden');
             if (loginPrompt) loginPrompt.classList.remove('hidden');
+
+            if (window.loggedInProfileName) {
+                const shortName = window.getLoggedInUserName();
+                if (promptIcon) {
+                    promptIcon.className = 'w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center mx-auto text-xl shadow-md mb-3';
+                    promptIcon.innerHTML = '<i class="fa-solid fa-user-lock"></i>';
+                }
+                if (promptTitle) promptTitle.textContent = `Logado como ${shortName}`;
+                if (promptText) promptText.innerHTML = 'Sua conta está conectada, mas <strong>não possui permissão</strong> para publicar ou excluir avisos (somente Gerente, Pleno, Sênior ou Sabrinna).';
+                if (promptBtn) {
+                    promptBtn.className = 'mt-4 px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold shadow-md transition';
+                    promptBtn.textContent = 'Sair da Conta';
+                }
+            } else {
+                if (promptIcon) {
+                    promptIcon.className = 'w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center mx-auto text-xl shadow-md mb-3';
+                    promptIcon.innerHTML = '<i class="fa-solid fa-lock"></i>';
+                }
+                if (promptTitle) promptTitle.textContent = 'Área de Publicação Restrita';
+                if (promptText) promptText.innerHTML = 'Para publicar ou excluir avisos, entre com sua conta autorizada (<strong>Gerente</strong>, <strong>Pleno</strong>, <strong>Sênior</strong> ou <strong>Sabrinna</strong>).';
+                if (promptBtn) {
+                    promptBtn.className = 'mt-4 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-md transition';
+                    promptBtn.textContent = 'Fazer Login para Publicar';
+                }
+            }
         }
         if (typeof window.renderNoticesList === 'function') window.renderNoticesList();
         if (typeof window.updateHeaderSubtitle === 'function') window.updateHeaderSubtitle();
@@ -1725,6 +1816,56 @@
         }
     };
 
+    // Estado da Cor da Camisa no formulário de Avisos
+    let selectedNoticeShirtColor = '';
+
+    window.selectNoticeShirtColor = function(hex, label) {
+        selectedNoticeShirtColor = hex || '';
+        const nameInput = document.getElementById('noticeShirtColorName');
+        const picker = document.getElementById('noticeShirtColorPicker');
+        if (label && nameInput) {
+            nameInput.value = label;
+        } else if (nameInput && !nameInput.value.trim() && hex) {
+            nameInput.value = 'Personalizada';
+        }
+        if (picker && /^#[0-9a-fA-F]{6}$/.test(hex)) {
+            picker.value = hex;
+        }
+        window.updateNoticeShirtPreview();
+    };
+
+    window.clearNoticeShirtColor = function() {
+        selectedNoticeShirtColor = '';
+        const nameInput = document.getElementById('noticeShirtColorName');
+        if (nameInput) nameInput.value = '';
+        window.updateNoticeShirtPreview();
+    };
+
+    window.updateNoticeShirtPreview = function() {
+        const preview = document.getElementById('noticeShirtPreview');
+        const swatch = document.getElementById('noticeShirtPreviewSwatch');
+        const text = document.getElementById('noticeShirtPreviewText');
+        const clearBtn = document.getElementById('btnClearShirtColor');
+        const nameInput = document.getElementById('noticeShirtColorName');
+        const label = nameInput ? nameInput.value.trim() : '';
+
+        if (!selectedNoticeShirtColor && !label) {
+            if (preview) preview.classList.add('hidden');
+            if (clearBtn) clearBtn.classList.add('hidden');
+            return;
+        }
+
+        const color = selectedNoticeShirtColor || '#2563eb';
+        const isDark = isDarkHexColor(color);
+        if (swatch) {
+            swatch.style.backgroundColor = color;
+            swatch.style.color = isDark ? '#ffffff' : '#0f172a';
+        }
+        if (text) text.textContent = `Camisa: ${label || color}`;
+        if (preview) preview.classList.remove('hidden');
+        if (clearBtn) clearBtn.classList.remove('hidden');
+    };
+
     window.submitNotice = async function(e) {
         e.preventDefault();
         if (!window.currentAdminUser) {
@@ -1733,8 +1874,16 @@
         }
 
         const date = document.getElementById('noticeDate').value;
-        const message = document.getElementById('noticeMessage').value;
+        const message = document.getElementById('noticeMessage').value.trim();
         const mediaType = document.getElementById('mediaType').value;
+        const shirtNameInput = document.getElementById('noticeShirtColorName');
+        const shirtColorName = shirtNameInput ? shirtNameInput.value.trim() : '';
+        const shirtColor = selectedNoticeShirtColor || (shirtColorName ? '#2563eb' : '');
+
+        if (!message && !shirtColor) {
+            showModal("Campos Obrigatórios", "Informe uma mensagem ou selecione a cor da camisa do dia.", true);
+            return;
+        }
         
         let mediaUrl = '';
 
@@ -1797,12 +1946,15 @@
                 date: date,
                 message: message,
                 mediaUrl: mediaUrl,
+                shirtColor: shirtColor,
+                shirtColorName: shirtColorName || (shirtColor ? 'Cor definida' : ''),
                 author: window.currentAdminUser,
                 likes: [],
                 createdAt: new Date().toISOString()
             });
 
             document.getElementById('noticeForm').reset();
+            window.clearNoticeShirtColor();
             window.toggleMediaType();
             initTodayDate();
             showModal("Sucesso", "Aviso publicado com sucesso no banco de dados!");
@@ -1865,10 +2017,54 @@
         window.renderNoticesList();
     };
 
+    window.renderTodayShirtBanner = function() {
+        const banner = document.getElementById('todayShirtBanner');
+        if (!banner) return;
+
+        const today = new Date();
+        const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        const notices = window.latestNoticesList || [];
+        const todayShirtNotice = notices.find(n => n.date === todayStr && n.shirtColor);
+
+        if (!todayShirtNotice) {
+            banner.classList.add('hidden');
+            banner.innerHTML = '';
+            return;
+        }
+
+        const color = todayShirtNotice.shirtColor;
+        const colorName = todayShirtNotice.shirtColorName || 'Cor definida';
+        const isDark = isDarkHexColor(color);
+        const iconColor = isDark ? '#ffffff' : '#0f172a';
+        const formattedDate = todayStr.split('-').reverse().join('/');
+
+        banner.innerHTML = `
+            <div class="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-5 shadow-sm flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div style="background-color: ${color}; color: ${iconColor};" class="w-12 h-12 rounded-2xl border border-black/15 flex items-center justify-center shadow-sm flex-shrink-0 text-xl">
+                        <i class="fa-solid fa-shirt"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-blue-600">
+                            <i class="fa-solid fa-sparkles"></i> Camisa de Hoje • ${formattedDate}
+                        </span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight truncate">${colorName}</h3>
+                    </div>
+                </div>
+                <span style="background-color: ${color}; color: ${iconColor};" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold border border-black/15 shadow-2xs flex-shrink-0">
+                    ${colorName}
+                </span>
+            </div>
+        `;
+        banner.classList.remove('hidden');
+    };
+
     window.renderNoticesList = function() {
         const container = document.getElementById('noticesContainer');
         const badge = document.getElementById('noticeCountBadge');
         if (!container || !badge) return;
+
+        window.renderTodayShirtBanner();
 
         const notices = window.latestNoticesList || [];
         const loggedName = window.getLoggedInUserName();
@@ -1930,6 +2126,25 @@
                 </div>
             ` : '';
 
+            let shirtHtml = '';
+            if (item.shirtColor) {
+                const sColor = item.shirtColor;
+                const sName = item.shirtColorName || 'Cor definida';
+                const sDark = isDarkHexColor(sColor);
+                const sIconColor = sDark ? '#ffffff' : '#0f172a';
+                shirtHtml = `
+                    <div class="p-3 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex items-center gap-3">
+                        <div style="background-color: ${sColor}; color: ${sIconColor};" class="w-10 h-10 rounded-xl border border-black/15 flex items-center justify-center flex-shrink-0 shadow-2xs text-base">
+                            <i class="fa-solid fa-shirt"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Cor da Camisa do Dia</span>
+                            <span class="text-sm font-extrabold text-slate-900 truncate block">${sName}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
             return `
                 <div id="notice-card-${item.id}" class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-3.5 relative group hover:shadow-md transition">
                     <div class="flex items-center justify-between">
@@ -1944,7 +2159,9 @@
                         ${deleteBtnHtml}
                     </div>
 
-                    <p class="text-slate-700 text-sm sm:text-base whitespace-pre-line leading-relaxed font-medium">${item.message}</p>
+                    ${shirtHtml}
+
+                    ${item.message ? `<p class="text-slate-700 text-sm sm:text-base whitespace-pre-line leading-relaxed font-medium">${item.message}</p>` : ''}
 
                     ${mediaHtml}
 
@@ -2000,6 +2217,8 @@
                                     id: itemData.id,
                                     text: itemData.message || '',
                                     image: itemData.mediaUrl || '',
+                                    shirtColor: itemData.shirtColor || '',
+                                    shirtColorName: itemData.shirtColorName || '',
                                     author: itemData.author || 'Administrador',
                                     date: itemData.date,
                                     likes: Array.isArray(itemData.likes) ? itemData.likes : []
@@ -3548,15 +3767,38 @@
           ? 'bg-gradient-to-r from-blue-50/90 via-white to-white rounded-2xl border-2 border-blue-500 ring-4 ring-blue-500/15 shadow-md p-3.5 transition-all'
           : `bg-white rounded-xl border border-slate-200/80 p-3 transition-all ${isPast ? 'opacity-85' : ''}`;
 
+        const shirtAviso = avisosArray ? avisosArray.find(a => a.shirtColor) : null;
+        let shirtBadgeHtml = '';
+        if (shirtAviso) {
+          const sColor = shirtAviso.shirtColor;
+          const sName = shirtAviso.shirtColorName || 'Camisa';
+          let sDark = false;
+          if (/^#[0-9a-fA-F]{6}$/.test(sColor)) {
+            const r = parseInt(sColor.substring(1, 3), 16);
+            const g = parseInt(sColor.substring(3, 5), 16);
+            const b = parseInt(sColor.substring(5, 7), 16);
+            sDark = ((0.299 * r + 0.587 * g + 0.114 * b) / 255) < 0.5;
+          }
+          shirtBadgeHtml = `
+            <button onclick="showAvisoModal('${currentMonth}', ${day})" title="Cor da camisa do dia: ${sName}" class="h-8 px-2.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5 text-[11px] font-bold text-slate-700 transition shrink-0">
+              <span style="background-color: ${sColor}; color: ${sDark ? '#ffffff' : '#0f172a'};" class="w-5 h-5 rounded-full border border-black/15 flex items-center justify-center text-[9px] flex-shrink-0">
+                <i class="fa-solid fa-shirt"></i>
+              </span>
+              <span class="hidden sm:inline max-w-[90px] truncate">${sName}</span>
+            </button>
+          `;
+        }
+
         return `
           <div class="${cardClasses}">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
                 <div class="w-11 h-11 rounded-xl ${isToday ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/30' : 'bg-slate-100 text-slate-700'} flex flex-col items-center justify-center font-bold leading-none shadow-2xs">
                   <span class="text-sm font-extrabold">${day}</span>
                   <span class="text-[9px] uppercase tracking-wider opacity-80 mt-0.5">${WEEKDAYS_SHORT[dayOfWeekIndex]}</span>
                 </div>
                 ${isToday ? '<span class="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-xs">Hoje</span>' : ''}
+                ${shirtBadgeHtml}
                 ${avisosArray && avisosArray.length > 0 ? `
                   <button onclick="showAvisoModal('${currentMonth}', ${day})" class="h-8 px-2.5 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 flex items-center gap-1.5 animate-bounce shadow-sm transition-colors border border-blue-200 shrink-0 font-bold text-xs" title="Ver Avisos (${avisosArray.length})">
                     <i class="fa-solid fa-bullhorn text-xs"></i>
@@ -3717,7 +3959,32 @@
         btnNext.classList.add('hidden');
       }
 
-      document.getElementById('avisoModalContent').textContent = aviso.text || '';
+      const contentEl = document.getElementById('avisoModalContent');
+      contentEl.textContent = aviso.text || '';
+      contentEl.classList.toggle('hidden', !aviso.text);
+
+      const shirtWrapper = document.getElementById('avisoModalShirtWrapper');
+      const shirtSwatch = document.getElementById('avisoModalShirtSwatch');
+      const shirtNameEl = document.getElementById('avisoModalShirtName');
+      if (shirtWrapper) {
+        if (aviso.shirtColor) {
+          let sDark = false;
+          if (/^#[0-9a-fA-F]{6}$/.test(aviso.shirtColor)) {
+            const r = parseInt(aviso.shirtColor.substring(1, 3), 16);
+            const g = parseInt(aviso.shirtColor.substring(3, 5), 16);
+            const b = parseInt(aviso.shirtColor.substring(5, 7), 16);
+            sDark = ((0.299 * r + 0.587 * g + 0.114 * b) / 255) < 0.5;
+          }
+          if (shirtSwatch) {
+            shirtSwatch.style.backgroundColor = aviso.shirtColor;
+            shirtSwatch.style.color = sDark ? '#ffffff' : '#0f172a';
+          }
+          if (shirtNameEl) shirtNameEl.textContent = aviso.shirtColorName || 'Cor definida';
+          shirtWrapper.classList.remove('hidden');
+        } else {
+          shirtWrapper.classList.add('hidden');
+        }
+      }
       
       const imgWrapper = document.getElementById('avisoModalImageWrapper');
       const imgEl = document.getElementById('avisoModalImage');
@@ -3864,6 +4131,8 @@
           if (adminUser) {
             const shortAdmin = adminUser.trim().split(/\s+/).slice(0, 2).join(' ');
             subtitleText.textContent = `Publicação liberada: ${shortAdmin}`;
+          } else if (window.loggedInProfileName) {
+            subtitleText.textContent = 'Logado (sem permissão de publicar)';
           } else {
             subtitleText.textContent = 'Modo Visitante';
           }
