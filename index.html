@@ -932,6 +932,9 @@
                 const active = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
                 if (active) window.applyCollabProfileAppearance(active);
             }
+            if (!window.currentCollaboratorId && typeof window.renderCustomizedProfilesBlock === 'function') {
+                window.renderCustomizedProfilesBlock();
+            }
         } catch (e) {
             console.error("Erro ao carregar colaboradores do Firestore:", e);
         }
@@ -3172,6 +3175,117 @@
       window.renderSilviaTurnAlertCard();
     };
 
+    // Renderiza a lista de perfis que personalizaram foto e/ou cor de fundo (somente na tela inicial sem nome selecionado)
+    window.renderCustomizedProfilesBlock = function() {
+      const container = document.getElementById('customizedProfilesContainer');
+      if (!container) return;
+
+      if (window.currentCollaboratorId || isMaintenanceMode) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const dbCollabs = window.cachedColaboradores || [];
+      const customizedList = [];
+
+      collaborators.forEach(collab => {
+        const firstName = stripAccents((collab.name || '').split(' ')[0]).toLowerCase();
+        const mat = String(collab.matricula || '').trim().toLowerCase();
+        const cid = String(collab.id || '').trim().toLowerCase();
+
+        const found = dbCollabs.find(d => {
+          const possibleMatches = [
+            d.matricula,
+            d.mat,
+            d.id,
+            d.username,
+            d.usuario,
+            d.user,
+            d.nomeCompleto ? stripAccents(d.nomeCompleto.split(' ')[0]) : '',
+            d.name ? stripAccents(d.name.split(' ')[0]) : ''
+          ].filter(Boolean).map(v => String(v).trim().toLowerCase());
+
+          return (mat && mat !== '-' && possibleMatches.includes(mat)) ||
+                 (cid && possibleMatches.includes(cid)) ||
+                 (firstName && possibleMatches.includes(firstName));
+        });
+
+        if (!found) return;
+
+        const foto = (found.fotoPerfil || '').trim();
+        const cor = (found.corPerfil || '').trim();
+        const hasCustomPhoto = foto !== '';
+        const hasCustomColor = cor !== '' && cor.toLowerCase() !== '#ffffff';
+
+        if (hasCustomPhoto || hasCustomColor) {
+          customizedList.push({
+            collab,
+            foto,
+            cor: hasCustomColor ? cor : '#ffffff',
+            hasCustomColor
+          });
+        }
+      });
+
+      if (customizedList.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const cardsHtml = customizedList.map(item => {
+        let isDark = false;
+        if (item.hasCustomColor && /^#[0-9a-fA-F]{6}$/.test(item.cor)) {
+          const r = parseInt(item.cor.substring(1, 3), 16);
+          const g = parseInt(item.cor.substring(3, 5), 16);
+          const b = parseInt(item.cor.substring(5, 7), 16);
+          isDark = ((0.299 * r + 0.587 * g + 0.114 * b) / 255) < 0.5;
+        }
+
+        const avatarHtml = item.foto
+          ? `<img src="${item.foto}" alt="${item.collab.name}" class="w-full h-full object-cover rounded-xl">`
+          : `<span>${item.collab.name.charAt(0)}</span>`;
+
+        const nameClass = isDark ? 'text-white' : 'text-slate-900';
+        const sectorClass = isDark
+          ? 'bg-white/20 text-white border border-white/20'
+          : 'bg-blue-50 text-blue-700 border border-blue-100';
+        const borderClass = item.hasCustomColor ? 'border-black/10' : 'border-slate-200/80';
+
+        return `
+          <button type="button" onclick="selectCollaborator('${item.collab.id}')"
+                  style="background-color: ${item.cor};"
+                  class="w-full text-left rounded-2xl border ${borderClass} p-3 flex items-center gap-3 shadow-2xs hover:scale-[1.01] active:scale-[0.99] transition cursor-pointer">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-base flex items-center justify-center overflow-hidden shadow-sm flex-shrink-0">
+              ${avatarHtml}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs sm:text-sm font-bold leading-tight truncate ${nameClass}">${item.collab.name}</p>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-semibold truncate max-w-full ${sectorClass}">
+                ${item.collab.sector}
+              </span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="mt-4 bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm animate-fade-in">
+          <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🎨</span>
+              <h3 class="text-sm font-bold text-slate-800">Perfis Personalizados</h3>
+            </div>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">
+              ${customizedList.length} ${customizedList.length === 1 ? 'perfil' : 'perfis'}
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    };
+
     function displayScheduleFor(id) {
       const profileCard = document.getElementById('userProfileCard');
       const monthSelectorContainer = document.getElementById('monthSelectorContainer');
@@ -3317,7 +3431,9 @@
             <p class="text-xs text-slate-500 mt-1">Selecione seu nome na lista acima para visualizar sua escala individual.</p>
           </div>
           ${summaryHtml}
+          <div id="customizedProfilesContainer"></div>
         `;
+        window.renderCustomizedProfilesBlock();
         return;
       }
 
