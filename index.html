@@ -263,33 +263,50 @@
       </div>
     </div>
 
-    <!-- Perfil do Colaborador Selecionado com Engrenagem Condicional -->
-    <div id="userProfileCard" class="hidden relative bg-white rounded-3xl shadow-md border border-slate-200/80 p-4 sm:p-5 transition-all overflow-hidden">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex items-start sm:items-center space-x-3.5 sm:space-x-4 min-w-0 pr-22 lg:pr-0">
-          <div id="userAvatar" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-2xl flex items-center justify-center shadow-lg shadow-blue-500/25 ring-2 ring-white/80 flex-shrink-0">
-            -
-          </div>
-          <div class="min-w-0 flex-1 space-y-1.5">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 id="userName" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight truncate">Carregando...</h2>
-              <span id="userMatricula" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100/90 text-slate-600 border border-slate-200/70 whitespace-nowrap">Mat: -</span>
+    <!-- Perfil do Colaborador Selecionado -->
+    <div id="userProfileCard" class="hidden bg-white rounded-3xl shadow-md border border-slate-200/80 p-4 sm:p-5 transition-all">
+      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+        <!-- Coluna da Identidade do Colaborador -->
+        <div class="min-w-0 flex-1 space-y-2.5">
+          <!-- Topo: Foto + Nome e Matrícula abaixo do nome + Botões Mobile -->
+          <div class="flex items-center justify-between gap-2.5 sm:gap-3.5">
+            <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
+              <div id="userAvatar" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-xl sm:text-2xl flex items-center justify-center shadow-lg shadow-blue-500/25 ring-2 ring-white/80 flex-shrink-0">
+                -
+              </div>
+              <div class="min-w-0 flex-1">
+                <h2 id="userName" class="text-sm sm:text-lg font-extrabold text-slate-900 leading-tight break-words">Carregando...</h2>
+                <div class="mt-1">
+                  <span id="userMatricula" class="inline-block text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100/90 text-slate-600 border border-slate-200/70 whitespace-nowrap">Mat: -</span>
+                </div>
+              </div>
             </div>
 
-            <!-- Esporte(s) Paixão em destaque antes da Seção -->
-            <div id="userPassionSportRow" class="hidden flex flex-wrap items-center gap-1.5">
-              <span id="userPassionSportBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/90 px-2.5 py-1 rounded-xl shadow-2xs max-w-full">
+            <!-- Botões de Ação (Fluxo Normal - Mobile e Tablet) -->
+            <div class="flex lg:hidden items-center gap-1.5 flex-shrink-0">
+              <button id="btnCollabLoginMobile" onclick="handleProfileLoginButtonClick()" title="Fazer login neste perfil" class="hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition flex items-center justify-center active:scale-95 border border-blue-200/80 shadow-2xs">
+                <i id="iconCollabLoginMobile" class="fa-solid fa-right-to-bracket text-sm sm:text-base"></i>
+              </button>
+              <button id="btnCollabSettingsMobile" onclick="openProfileSettingsModal()" title="Configurações do perfil" class="hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-600 text-slate-500 transition flex items-center justify-center active:scale-95 border border-slate-200/80 shadow-2xs">
+                <i class="fa-solid fa-gear text-base sm:text-lg"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Abaixo da Foto: Seção, Cargo, Esporte(s) Paixão e Aniversário -->
+          <div class="space-y-1.5">
+            <div id="userRole" class="text-xs font-medium text-slate-500 flex flex-wrap items-center gap-1.5">
+              <span id="userSectorText" class="inline-flex items-center gap-1.5 font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-xl max-w-full shadow-2xs">-</span>
+              <span id="userCargoText" class="hidden inline-flex items-center gap-1 font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-1 rounded-xl max-w-full shadow-2xs"></span>
+            </div>
+
+            <div id="userDetailsRow" class="hidden flex flex-wrap items-center gap-1.5">
+              <span id="userPassionSportBadge" class="hidden inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/90 px-2.5 py-1 rounded-xl shadow-2xs max-w-full">
                 <i id="userPassionSportIcon" class="fa-solid fa-heart text-[11px] text-emerald-600 flex-shrink-0"></i>
                 <span class="text-[10px] uppercase tracking-wider opacity-75 flex-shrink-0">Paixão:</span>
-                <span id="userPassionSportText" class="truncate">-</span>
+                <span id="userPassionSportText" class="break-words">-</span>
               </span>
-            </div>
-
-            <!-- Seção, Cargo e Aniversário -->
-            <div id="userRole" class="text-xs font-medium text-slate-500 flex flex-wrap items-center gap-1.5">
-              <span id="userSectorText" class="inline-flex items-center gap-1.5 font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-xl truncate max-w-[220px] sm:max-w-none shadow-2xs">-</span>
-              <span id="userCargoText" class="hidden inline-flex items-center gap-1 font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-1 rounded-xl truncate max-w-[240px] sm:max-w-none shadow-2xs"></span>
-              <span id="userBirthdayBadge" class="hidden inline-flex items-center gap-1.5 font-semibold text-slate-700 bg-slate-100/90 border border-slate-200/80 px-2.5 py-1 rounded-xl whitespace-nowrap shadow-2xs">
+              <span id="userBirthdayBadge" class="hidden inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 bg-slate-100/90 border border-slate-200/80 px-2.5 py-1 rounded-xl whitespace-nowrap shadow-2xs">
                 <i id="userBirthdayIcon" class="fa-solid fa-cake-candles text-[11px] text-blue-600"></i>
                 <span id="userBirthdayText">-</span>
               </span>
@@ -297,60 +314,63 @@
           </div>
         </div>
 
-        <!-- Estatísticas do Mês -->
-        <div class="grid grid-cols-2 xs:grid-cols-3 sm:flex sm:flex-wrap lg:flex-nowrap items-stretch justify-between gap-1.5 sm:gap-2 bg-slate-50/90 border border-slate-200/80 rounded-2xl p-2 text-xs w-full lg:w-auto shadow-inner">
-          <div class="flex-1 min-w-[70px] bg-white rounded-xl py-1.5 px-2.5 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
-            <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Trabalho</span>
-            <span id="statWorkDays" class="text-sm sm:text-base font-extrabold text-blue-700 leading-tight mt-0.5">0</span>
-          </div>
-          <div class="flex-1 min-w-[70px] bg-white rounded-xl py-1.5 px-2.5 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
-            <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Folgas</span>
-            <span id="statOffDays" class="text-sm sm:text-base font-extrabold text-emerald-600 leading-tight mt-0.5">0</span>
-          </div>
-          <div id="statVacBox" class="flex-1 min-w-[70px] bg-white rounded-xl py-1.5 px-2.5 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
-            <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Férias</span>
-            <span id="statVacDays" class="text-sm sm:text-base font-extrabold text-teal-600 leading-tight mt-0.5">0</span>
-          </div>
-          <div class="flex-1 min-w-[70px] bg-white rounded-xl py-1.5 px-2.5 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
-            <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Aberturas</span>
-            <span id="statOpen" class="text-sm sm:text-base font-extrabold text-amber-600 leading-tight mt-0.5">0</span>
+        <!-- Estatísticas do Mês + Botões Desktop -->
+        <div class="flex items-start gap-2 w-full lg:w-auto">
+          <div class="grid grid-cols-3 sm:grid-cols-4 md:flex md:flex-wrap lg:flex-nowrap items-stretch justify-between gap-1.5 sm:gap-2 bg-slate-50/90 border border-slate-200/80 rounded-2xl p-2 text-xs flex-1 lg:flex-initial shadow-inner">
+            <div class="min-w-[64px] bg-white rounded-xl py-1.5 px-2 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
+              <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Trabalho</span>
+              <span id="statWorkDays" class="text-sm sm:text-base font-extrabold text-blue-700 leading-tight mt-0.5">0</span>
+            </div>
+            <div class="min-w-[64px] bg-white rounded-xl py-1.5 px-2 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
+              <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Folgas</span>
+              <span id="statOffDays" class="text-sm sm:text-base font-extrabold text-emerald-600 leading-tight mt-0.5">0</span>
+            </div>
+            <div id="statVacBox" class="min-w-[64px] bg-white rounded-xl py-1.5 px-2 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
+              <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Férias</span>
+              <span id="statVacDays" class="text-sm sm:text-base font-extrabold text-teal-600 leading-tight mt-0.5">0</span>
+            </div>
+            <div class="min-w-[64px] bg-white rounded-xl py-1.5 px-2 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
+              <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Aberturas</span>
+              <span id="statOpen" class="text-sm sm:text-base font-extrabold text-amber-600 leading-tight mt-0.5">0</span>
+            </div>
+
+            <div id="statIntBox" class="hidden min-w-[64px] bg-white rounded-xl py-1.5 px-2 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
+              <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Intermed.</span>
+              <span id="statInt" class="text-sm sm:text-base font-extrabold text-purple-600 leading-tight mt-0.5">0</span>
+            </div>
+
+            <div class="min-w-[64px] bg-white rounded-xl py-1.5 px-2 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
+              <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Fecham.</span>
+              <span id="statClose" class="text-sm sm:text-base font-extrabold text-sky-600 leading-tight mt-0.5">0</span>
+            </div>
+            <div id="statPABox" class="min-w-[64px] bg-white rounded-xl py-1.5 px-2 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
+              <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Perma Ab.</span>
+              <span id="statPA" class="text-sm sm:text-base font-extrabold text-orange-600 leading-tight mt-0.5">0</span>
+            </div>
+            <div id="statPFBox" class="min-w-[64px] bg-white rounded-xl py-1.5 px-2 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
+              <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Perma Fech.</span>
+              <span id="statPF" class="text-sm sm:text-base font-extrabold text-indigo-600 leading-tight mt-0.5">0</span>
+            </div>
+            <div id="statVGBox" class="hidden min-w-[64px] bg-white rounded-xl py-1.5 px-2 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
+              <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">VG / Livre</span>
+              <span id="statVG" class="text-sm sm:text-base font-extrabold text-cyan-600 leading-tight mt-0.5">0</span>
+            </div>
           </div>
 
-          <div id="statIntBox" class="hidden flex-1 min-w-[70px] bg-white rounded-xl py-1.5 px-2.5 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
-            <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Intermed.</span>
-            <span id="statInt" class="text-sm sm:text-base font-extrabold text-purple-600 leading-tight mt-0.5">0</span>
+          <!-- Botões de Ação (Fluxo Normal - Desktop) -->
+          <div class="hidden lg:flex items-center gap-1.5 flex-shrink-0">
+            <button id="btnCollabLogin" onclick="handleProfileLoginButtonClick()" title="Fazer login neste perfil" class="hidden w-10 h-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition flex items-center justify-center active:scale-95 border border-blue-200/80 shadow-2xs">
+              <i id="iconCollabLogin" class="fa-solid fa-right-to-bracket text-base"></i>
+            </button>
+            <button id="btnCollabSettings" onclick="openProfileSettingsModal()" title="Configurações do perfil" class="hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-600 text-slate-500 transition flex items-center justify-center active:scale-95 border border-slate-200/80 shadow-2xs">
+              <i class="fa-solid fa-gear text-lg"></i>
+            </button>
           </div>
-
-          <div class="flex-1 min-w-[70px] bg-white rounded-xl py-1.5 px-2.5 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
-            <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Fecham.</span>
-            <span id="statClose" class="text-sm sm:text-base font-extrabold text-sky-600 leading-tight mt-0.5">0</span>
-          </div>
-          <div id="statPABox" class="flex-1 min-w-[70px] bg-white rounded-xl py-1.5 px-2.5 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
-            <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Perma Ab.</span>
-            <span id="statPA" class="text-sm sm:text-base font-extrabold text-orange-600 leading-tight mt-0.5">0</span>
-          </div>
-          <div id="statPFBox" class="flex-1 min-w-[70px] bg-white rounded-xl py-1.5 px-2.5 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
-            <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Perma Fech.</span>
-            <span id="statPF" class="text-sm sm:text-base font-extrabold text-indigo-600 leading-tight mt-0.5">0</span>
-          </div>
-          <div id="statVGBox" class="hidden flex-1 min-w-[70px] bg-white rounded-xl py-1.5 px-2.5 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
-            <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">VG / Livre</span>
-            <span id="statVG" class="text-sm sm:text-base font-extrabold text-cyan-600 leading-tight mt-0.5">0</span>
-          </div>
-        </div>
-
-        <div class="absolute top-3.5 right-3.5 lg:static lg:self-start flex items-center gap-1.5 flex-shrink-0">
-          <button id="btnCollabLogin" onclick="handleProfileLoginButtonClick()" title="Fazer login neste perfil" class="hidden w-10 h-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition flex items-center justify-center active:scale-95 border border-blue-200/80 shadow-2xs">
-            <i id="iconCollabLogin" class="fa-solid fa-right-to-bracket text-base"></i>
-          </button>
-          <button id="btnCollabSettings" onclick="openProfileSettingsModal()" title="Configurações do perfil" class="hidden w-10 h-10 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-600 text-slate-500 transition flex items-center justify-center active:scale-95 border border-slate-200/80 shadow-2xs">
-            <i class="fa-solid fa-gear text-lg"></i>
-          </button>
         </div>
       </div>
 
       <!-- Seletor Lista / Mês dentro do bloco do colaborador -->
-      <div id="userProfileFooterBar" class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
+      <div id="userProfileFooterBar" class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2 flex-wrap">
         <span id="userVisualLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Visualização</span>
         <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs">
           <button id="btnViewList" onclick="switchView('list')" class="px-3.5 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs">
@@ -412,6 +432,56 @@
       </div>
       <div id="silviaTurnAlertBody" class="hidden mt-3 pt-2.5 border-t border-amber-200/60">
         <div id="silviaTurnAlertList" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- Bloco Exclusivo (Whatyson & Silvia Nascimento após verificação): Folgas no Mesmo Dia -->
+    <div id="sharedDayOffCard" class="hidden bg-gradient-to-br from-emerald-50 via-white to-teal-50 rounded-2xl shadow-sm border border-emerald-200/80 p-4 transition-all">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 shadow-2xs border border-emerald-200/70">
+            <i class="fa-solid fa-couch text-sm"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-slate-900 leading-tight">Whatyson & Silvia • Folgas Juntos</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Dias em que Whatyson e Silvia estão de folga (FG ou FF) no mesmo dia</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <span id="sharedDayOffBadge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-200 whitespace-nowrap">0 dias</span>
+          <button type="button" onclick="toggleExclusiveCard('sharedDayOff')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 text-[11px] font-bold border border-emerald-200/80 transition flex items-center gap-1 active:scale-95" title="Ocultar ou mostrar bloco">
+            <span id="labelToggleSharedDayOff">Mostrar</span>
+            <i id="iconToggleSharedDayOff" class="fa-solid fa-chevron-down text-[10px]"></i>
+          </button>
+        </div>
+      </div>
+      <div id="sharedDayOffBody" class="hidden mt-3 pt-2.5 border-t border-emerald-200/60">
+        <div id="sharedDayOffList" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- Bloco Exclusivo (Whatyson, Silvia & Sabrinna após verificação): Folgas os 3 no Mesmo Dia -->
+    <div id="tripleDayOffCard" class="hidden bg-gradient-to-br from-purple-50 via-white to-indigo-50 rounded-2xl shadow-sm border border-purple-200/80 p-4 transition-all">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center flex-shrink-0 shadow-2xs border border-purple-200/70">
+            <i class="fa-solid fa-users text-sm"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-slate-900 leading-tight">Whatyson, Silvia & Sabrinna • Folgas Juntos</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Dias em que os três estão de folga (FG ou FF) no mesmo dia</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <span id="tripleDayOffBadge" class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-bold border border-purple-200 whitespace-nowrap">0 dias</span>
+          <button type="button" onclick="toggleExclusiveCard('tripleDayOff')" class="px-2.5 py-1 rounded-xl bg-white hover:bg-purple-50 text-slate-600 hover:text-purple-700 text-[11px] font-bold border border-purple-200/80 transition flex items-center gap-1 active:scale-95" title="Ocultar ou mostrar bloco">
+            <span id="labelToggleTripleDayOff">Mostrar</span>
+            <i id="iconToggleTripleDayOff" class="fa-solid fa-chevron-down text-[10px]"></i>
+          </button>
+        </div>
+      </div>
+      <div id="tripleDayOffBody" class="hidden mt-3 pt-2.5 border-t border-purple-200/60">
+        <div id="tripleDayOffList" class="space-y-2"></div>
       </div>
     </div>
 
@@ -609,36 +679,96 @@
 
         <!-- Aba 1: Foto, Cor, Seção, Esportes Paixão e Data de Aniversário -->
         <div id="settingsTabAppearance" class="space-y-4">
-          <!-- Pré-visualização ao vivo -->
-          <div id="settingsPreviewCard" class="rounded-2xl border border-slate-200/80 p-3.5 flex items-center gap-3 transition-colors">
-            <div id="settingsPreviewAvatar" class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-xl flex items-center justify-center overflow-hidden shadow-sm flex-shrink-0">
-              -
+          <!-- Pré-visualização ao vivo idêntica ao cartão de perfil com balões -->
+          <div id="settingsPreviewCard" class="rounded-3xl border border-slate-200/80 p-4 shadow-sm space-y-2.5 transition-colors bg-white">
+            <!-- Topo: Foto + Nome e Matrícula abaixo do nome -->
+            <div class="flex items-center gap-3">
+              <div id="settingsPreviewAvatar" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-xl flex items-center justify-center overflow-hidden shadow-md ring-2 ring-white/80 flex-shrink-0">
+                -
+              </div>
+              <div class="min-w-0 flex-1">
+                <p id="settingsPreviewName" class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight break-words">-</p>
+                <div class="mt-1">
+                  <span id="settingsPreviewMatricula" class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100/90 text-slate-600 border border-slate-200/70 whitespace-nowrap">Mat: -</span>
+                </div>
+              </div>
             </div>
-            <div class="min-w-0 flex-1">
-              <p id="settingsPreviewName" class="text-sm font-bold text-slate-900 truncate">-</p>
-              <div id="settingsPreviewPassionRow" class="hidden flex flex-wrap items-center gap-1.5 mt-1">
-                <span id="settingsPreviewPassionItem1" class="text-[11px] font-semibold text-emerald-700 inline-flex items-center gap-1 truncate">
-                  <i id="settingsPreviewPassionIcon" class="fa-solid fa-heart text-[10px] text-emerald-600"></i>
-                  <span id="settingsPreviewPassionText">-</span>
+
+            <!-- Abaixo da Foto: Balões de Seção, Cargo, Esporte(s) Paixão e Aniversário -->
+            <div class="space-y-1.5">
+              <div class="text-xs font-medium flex flex-wrap items-center gap-1.5">
+                <span id="settingsPreviewSectorBadge" class="inline-flex items-center gap-1.5 font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-xl max-w-full shadow-2xs">
+                  <i id="settingsPreviewSectorIcon" class="fa-solid fa-layer-group text-[11px] flex-shrink-0"></i>
+                  <span id="settingsPreviewSectorText" class="break-words">-</span>
+                </span>
+                <span id="settingsPreviewCargoBadge" class="hidden inline-flex items-center gap-1.5 font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-1 rounded-xl max-w-full shadow-2xs">
+                  <i class="fa-solid fa-id-badge text-[10px] flex-shrink-0"></i>
+                  <span id="settingsPreviewCargoText" class="break-words">-</span>
                 </span>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                <span id="settingsPreviewSectorBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-100">
-                  <i id="settingsPreviewSectorIcon" class="fa-solid fa-layer-group text-[10px]"></i>
-                  <span id="settingsPreviewSectorText">-</span>
+
+              <div id="settingsPreviewDetailsRow" class="hidden flex flex-wrap items-center gap-1.5">
+                <span id="settingsPreviewPassionBadge" class="hidden inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/90 px-2.5 py-1 rounded-xl shadow-2xs max-w-full">
+                  <i id="settingsPreviewPassionIcon" class="fa-solid fa-heart text-[11px] text-emerald-600 flex-shrink-0"></i>
+                  <span class="text-[10px] uppercase tracking-wider opacity-75 flex-shrink-0">Paixão:</span>
+                  <span id="settingsPreviewPassionText" class="break-words">-</span>
+                </span>
+                <span id="settingsPreviewBirthdayBadge" class="hidden inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 bg-slate-100/90 border border-slate-200/80 px-2.5 py-1 rounded-xl whitespace-nowrap shadow-2xs">
+                  <i id="settingsPreviewBirthdayIcon" class="fa-solid fa-cake-candles text-[11px] text-blue-600"></i>
+                  <span id="settingsPreviewBirthdayText">-</span>
                 </span>
               </div>
-              <p id="settingsPreviewBirthdayRow" class="hidden text-[11px] font-semibold text-slate-600 mt-1 flex items-center gap-1 truncate">
-                <i id="settingsPreviewBirthdayIcon" class="fa-solid fa-cake-candles text-[10px] text-blue-600"></i>
-                <span id="settingsPreviewBirthdayText">-</span>
-              </p>
             </div>
           </div>
 
-          <!-- Seção / Setor -->
+          <!-- Foto do Perfil -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <i class="fa-regular fa-image text-blue-600 mr-1"></i> Foto do Perfil
+            </label>
+            <div class="flex items-center gap-2">
+              <label for="settingsPhotoInput" class="flex-1 cursor-pointer px-4 py-2.5 rounded-2xl border border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 text-blue-700 text-xs font-bold text-center transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-camera"></i>
+                <span>Escolher Foto</span>
+              </label>
+              <input type="file" id="settingsPhotoInput" accept="image/*" onchange="handleProfilePhotoSelect(event)" class="hidden">
+              <button type="button" id="btnRemoveProfilePhoto" onclick="removeProfilePhoto()" class="hidden px-3.5 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200 transition" title="Remover foto">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Cor de Fundo do Perfil -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                <i class="fa-solid fa-palette text-blue-600 mr-1"></i> Cor de Fundo do Perfil
+              </label>
+              <button type="button" onclick="selectProfileBgColor('#ffffff')" class="text-[11px] font-semibold text-blue-600 hover:underline">
+                Restaurar padrão
+              </button>
+            </div>
+
+            <div class="flex items-center flex-wrap gap-2">
+              <button type="button" onclick="selectProfileBgColor('#ffffff')" class="w-8 h-8 rounded-xl border-2 border-slate-300 bg-white shadow-2xs hover:scale-105 transition" title="Branco (Padrão)"></button>
+              <button type="button" onclick="selectProfileBgColor('#000000')" class="w-8 h-8 rounded-xl border-2 border-slate-700 bg-black shadow-2xs hover:scale-105 transition" title="Preto"></button>
+              <button type="button" onclick="selectProfileBgColor('#dc2626')" class="w-8 h-8 rounded-xl border-2 border-red-800/30 bg-[#dc2626] shadow-2xs hover:scale-105 transition" title="Vermelho"></button>
+              <button type="button" onclick="selectProfileBgColor('#7c3aed')" class="w-8 h-8 rounded-xl border-2 border-purple-900/30 bg-[#7c3aed] shadow-2xs hover:scale-105 transition" title="Roxo"></button>
+              <button type="button" onclick="selectProfileBgColor('#16a34a')" class="w-8 h-8 rounded-xl border-2 border-green-900/30 bg-[#16a34a] shadow-2xs hover:scale-105 transition" title="Verde"></button>
+              <button type="button" onclick="selectProfileBgColor('#2563eb')" class="w-8 h-8 rounded-xl border-2 border-blue-900/30 bg-[#2563eb] shadow-2xs hover:scale-105 transition" title="Azul"></button>
+              <button type="button" onclick="selectProfileBgColor('#ea580c')" class="w-8 h-8 rounded-xl border-2 border-orange-900/30 bg-[#ea580c] shadow-2xs hover:scale-105 transition" title="Laranja"></button>
+              <button type="button" onclick="selectProfileBgColor('#facc15')" class="w-8 h-8 rounded-xl border-2 border-yellow-600/30 bg-[#facc15] shadow-2xs hover:scale-105 transition" title="Amarelo"></button>
+              <button type="button" onclick="selectProfileBgColor('#db2777')" class="w-8 h-8 rounded-xl border-2 border-pink-900/30 bg-[#db2777] shadow-2xs hover:scale-105 transition" title="Rosa"></button>
+              <label class="w-8 h-8 rounded-xl border-2 border-slate-200 bg-slate-50 flex items-center justify-center cursor-pointer hover:border-blue-400 transition overflow-hidden" title="Cor personalizada">
+                <input type="color" id="settingsBgColorPicker" value="#ffffff" oninput="selectProfileBgColor(this.value)" class="w-10 h-10 border-0 p-0 cursor-pointer bg-transparent">
+              </label>
+            </div>
+          </div>
+
+          <!-- Seção Individual -->
           <div class="space-y-1.5">
             <label for="settingsSectorSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
-              <i class="fa-solid fa-layer-group text-blue-600 mr-1"></i> Seção / Setor
+              <i class="fa-solid fa-layer-group text-blue-600 mr-1"></i> Seção
             </label>
             <select id="settingsSectorSelect" onchange="handleSettingsSectorChange(this.value)"
                     class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-600 text-xs sm:text-sm bg-slate-50/60 font-semibold text-slate-800 transition">
@@ -656,7 +786,7 @@
 
           <!-- Esportes Paixão (até 2 esportes) -->
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <label for="settingsPassionSportInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
                 <i class="fa-solid fa-heart text-rose-500 mr-1"></i> Esportes Paixão (até 2)
               </label>
@@ -680,7 +810,7 @@
 
           <!-- Data de Aniversário -->
           <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <label for="settingsBirthdayInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
                 <i class="fa-solid fa-cake-candles text-blue-600 mr-1"></i> Data de Aniversário
               </label>
@@ -693,47 +823,50 @@
                    class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-600 text-xs sm:text-sm bg-slate-50/60 font-medium text-slate-800 transition">
           </div>
 
-          <!-- Seção: Foto do Perfil -->
-          <div class="space-y-2 pt-1">
+          <!-- Cards Especiais da Escala (Exclusivo Whatyson, Sabrinna e Silvia) -->
+          <div id="settingsExclusiveCardsSection" class="hidden space-y-2 pt-1">
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
-              <i class="fa-regular fa-image text-blue-600 mr-1"></i> Foto do Perfil
+              <i class="fa-solid fa-layer-group text-indigo-600 mr-1"></i> Cards Especiais na Escala
             </label>
-            <div class="flex items-center gap-2">
-              <label for="settingsPhotoInput" class="flex-1 cursor-pointer px-4 py-2.5 rounded-2xl border border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 text-blue-700 text-xs font-bold text-center transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-camera"></i>
-                <span>Escolher Foto</span>
+            <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 space-y-2.5">
+              <!-- Toggle Card Fechamentos Juntos (Whatyson e Sabrinna) -->
+              <label id="toggleRowSharedClosing" class="hidden flex items-center justify-between gap-3 cursor-pointer select-none">
+                <div class="min-w-0">
+                  <span class="block text-xs font-bold text-slate-800">Fechamentos Juntos (Whatyson & Sabrinna)</span>
+                  <span class="block text-[10px] text-slate-500">Exibir card de dias em que fecham juntos</span>
+                </div>
+                <input type="checkbox" id="chkShowSharedClosingCard" onchange="handleExclusiveCardPrefChange()" class="sr-only peer">
+                <div class="relative w-11 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 flex-shrink-0"></div>
               </label>
-              <input type="file" id="settingsPhotoInput" accept="image/*" onchange="handleProfilePhotoSelect(event)" class="hidden">
-              <button type="button" id="btnRemoveProfilePhoto" onclick="removeProfilePhoto()" class="hidden px-3.5 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200 transition" title="Remover foto">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            </div>
-            <p class="text-[11px] text-slate-400">A imagem é recortada e comprimida automaticamente antes de salvar.</p>
-          </div>
 
-          <!-- Seção: Cor de Fundo do Perfil -->
-          <div class="space-y-2 pt-1">
-            <div class="flex items-center justify-between">
-              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                <i class="fa-solid fa-palette text-blue-600 mr-1"></i> Cor de Fundo do Perfil
+              <!-- Toggle Card Fechamento/Intermediário -> Abertura (Whatyson e Silvia) -->
+              <label id="toggleRowSilviaTurn" class="hidden flex items-center justify-between gap-3 cursor-pointer select-none">
+                <div class="min-w-0">
+                  <span class="block text-xs font-bold text-slate-800">Silvia • Fech./Interm. → Abertura</span>
+                  <span class="block text-[10px] text-slate-500">Exibir alerta quando Silvia fecha/interm. e abre no dia seguinte</span>
+                </div>
+                <input type="checkbox" id="chkShowSilviaTurnCard" onchange="handleExclusiveCardPrefChange()" class="sr-only peer">
+                <div class="relative w-11 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 flex-shrink-0"></div>
               </label>
-              <button type="button" onclick="selectProfileBgColor('#ffffff')" class="text-[11px] font-semibold text-blue-600 hover:underline">
-                Restaurar padrão
-              </button>
-            </div>
 
-            <div class="flex items-center flex-wrap gap-2">
-              <button type="button" onclick="selectProfileBgColor('#ffffff')" class="w-8 h-8 rounded-xl border-2 border-slate-300 bg-white shadow-2xs hover:scale-105 transition" title="Branco (Padrão)"></button>
-              <button type="button" onclick="selectProfileBgColor('#000000')" class="w-8 h-8 rounded-xl border-2 border-slate-700 bg-black shadow-2xs hover:scale-105 transition" title="Preto"></button>
-              <button type="button" onclick="selectProfileBgColor('#dc2626')" class="w-8 h-8 rounded-xl border-2 border-red-800/30 bg-[#dc2626] shadow-2xs hover:scale-105 transition" title="Vermelho"></button>
-              <button type="button" onclick="selectProfileBgColor('#7c3aed')" class="w-8 h-8 rounded-xl border-2 border-purple-900/30 bg-[#7c3aed] shadow-2xs hover:scale-105 transition" title="Roxo"></button>
-              <button type="button" onclick="selectProfileBgColor('#16a34a')" class="w-8 h-8 rounded-xl border-2 border-green-900/30 bg-[#16a34a] shadow-2xs hover:scale-105 transition" title="Verde"></button>
-              <button type="button" onclick="selectProfileBgColor('#2563eb')" class="w-8 h-8 rounded-xl border-2 border-blue-900/30 bg-[#2563eb] shadow-2xs hover:scale-105 transition" title="Azul"></button>
-              <button type="button" onclick="selectProfileBgColor('#ea580c')" class="w-8 h-8 rounded-xl border-2 border-orange-900/30 bg-[#ea580c] shadow-2xs hover:scale-105 transition" title="Laranja"></button>
-              <button type="button" onclick="selectProfileBgColor('#facc15')" class="w-8 h-8 rounded-xl border-2 border-yellow-600/30 bg-[#facc15] shadow-2xs hover:scale-105 transition" title="Amarelo"></button>
-              <button type="button" onclick="selectProfileBgColor('#db2777')" class="w-8 h-8 rounded-xl border-2 border-pink-900/30 bg-[#db2777] shadow-2xs hover:scale-105 transition" title="Rosa"></button>
-              <label class="w-8 h-8 rounded-xl border-2 border-slate-200 bg-slate-50 flex items-center justify-center cursor-pointer hover:border-blue-400 transition overflow-hidden" title="Cor personalizada">
-                <input type="color" id="settingsBgColorPicker" value="#ffffff" oninput="selectProfileBgColor(this.value)" class="w-10 h-10 border-0 p-0 cursor-pointer bg-transparent">
+              <!-- Toggle Card Folgas Juntos (Whatyson & Silvia) -->
+              <label id="toggleRowSharedDayOff" class="hidden flex items-center justify-between gap-3 cursor-pointer select-none">
+                <div class="min-w-0">
+                  <span class="block text-xs font-bold text-slate-800">Folgas Juntos (Whatyson & Silvia)</span>
+                  <span class="block text-[10px] text-slate-500">Exibir card de dias em que folgam juntos</span>
+                </div>
+                <input type="checkbox" id="chkShowSharedDayOffCard" onchange="handleExclusiveCardPrefChange()" class="sr-only peer">
+                <div class="relative w-11 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 flex-shrink-0"></div>
+              </label>
+
+              <!-- Toggle Card Folgas Juntos (Whatyson, Silvia & Sabrinna) -->
+              <label id="toggleRowTripleDayOff" class="hidden flex items-center justify-between gap-3 cursor-pointer select-none">
+                <div class="min-w-0">
+                  <span class="block text-xs font-bold text-slate-800">Folgas Juntos (Whatyson, Silvia & Sabrinna)</span>
+                  <span class="block text-[10px] text-slate-500">Exibir card de dias em que os três folgam juntos</span>
+                </div>
+                <input type="checkbox" id="chkShowTripleDayOffCard" onchange="handleExclusiveCardPrefChange()" class="sr-only peer">
+                <div class="relative w-11 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 flex-shrink-0"></div>
               </label>
             </div>
           </div>
@@ -949,36 +1082,90 @@
             .toLowerCase();
     }
 
-    // Mapeamento de setores por colaborador
-    function resolveSectorByName(fullName) {
+    // Mapeamento da SEÇÃO INDIVIDUAL de cada colaborador
+    function resolveIndividualSectionByName(fullName) {
         const norm = normalizeText(fullName);
         const firstName = norm.split(/\s+/)[0] || '';
 
         if (['vitoria', 'higor'].includes(firstName)) return 'Gerente';
         if (['sabrinna', 'sabrina', 'cassio', 'leticia'].includes(firstName)) return 'Atendimento';
         if (['flavio', 'silvia', 'gabriel'].includes(firstName)) return 'Fitness';
-        if (['viviane'].includes(firstName)) return 'Corrida';
-        if (['jivanildo'].includes(firstName)) return 'Rodas';
-        if (['joao'].includes(firstName)) return 'Raquetes';
+        if (firstName === 'viviane') return 'Corrida';
+        if (firstName === 'jivanildo') return 'Rodas';
+        if (firstName === 'joao') return 'Raquetes';
         if (['felipe', 'sarah', 'elizangela'].includes(firstName)) return 'Água';
         if (['marcos', 'whatyson', 'ester'].includes(firstName)) return 'Montanha';
-        if (['eduardo'].includes(firstName)) return 'Coletivos';
+        if (firstName === 'eduardo') return 'Coletivos';
         return '';
     }
-    window.resolveSectorByName = resolveSectorByName;
+    window.resolveIndividualSectionByName = resolveIndividualSectionByName;
 
-    // Ícone FontAwesome correspondente a cada seção
-    window.getSectorIconClass = function(sectorName) {
-        const norm = normalizeText(sectorName);
+    // Normaliza uma seção individual (evitando que strings consolidadas apareçam no perfil)
+    function normalizeIndividualSection(rawSection, fallbackName = '') {
+        const raw = String(rawSection || '').trim();
+        const norm = normalizeText(raw);
+
+        if (!raw || raw.includes('/')) {
+            return resolveIndividualSectionByName(fallbackName) || 'Geral';
+        }
+
+        if (norm.includes('gerent') || norm.includes('gerenc')) return 'Gerente';
+        if (norm.includes('atend') || norm.includes('caixa')) return 'Atendimento';
+        if (norm.includes('fitness')) return 'Fitness';
+        if (norm.includes('corrida')) return 'Corrida';
+        if (norm.includes('rodas')) return 'Rodas';
+        if (norm.includes('raquetes')) return 'Raquetes';
+        if (norm.includes('agua')) return 'Água';
+        if (norm.includes('montanha')) return 'Montanha';
+        if (norm.includes('coletivos')) return 'Coletivos';
+
+        return raw;
+    }
+    window.normalizeIndividualSection = normalizeIndividualSection;
+
+    // Converte qualquer seção individual ou nome para o SETOR CONSOLIDADO (usado nos filtros da tela principal)
+    function resolveConsolidatedSector(rawValue, fallbackName = '') {
+        const norm = normalizeText(rawValue);
+        const byName = resolveIndividualSectionByName(fallbackName);
+        const effectiveNorm = norm || normalizeText(byName);
+
+        if (effectiveNorm.includes('gerent') || effectiveNorm.includes('gerenc')) {
+            return 'Gerente';
+        }
+        if (effectiveNorm.includes('atend') || effectiveNorm.includes('caixa')) {
+            return 'Atendimento';
+        }
+        if (
+            effectiveNorm.includes('fitness') ||
+            effectiveNorm.includes('corrida') ||
+            effectiveNorm.includes('rodas') ||
+            effectiveNorm.includes('raquetes')
+        ) {
+            return 'Fitness/Corrida/Rodas/Raquetes';
+        }
+        if (
+            effectiveNorm.includes('montanha') ||
+            effectiveNorm.includes('agua') ||
+            effectiveNorm.includes('coletivos')
+        ) {
+            return 'Montanha/Água/Coletivos';
+        }
+        return rawValue ? String(rawValue).trim() : 'Outros';
+    }
+    window.resolveConsolidatedSector = resolveConsolidatedSector;
+
+    // Ícone FontAwesome correspondente a cada seção ou setor consolidado
+    window.getSectorIconClass = function(sectionOrSectorName) {
+        const norm = normalizeText(sectionOrSectorName);
         if (norm.includes('gerent')) return 'fa-solid fa-user-tie';
         if (norm.includes('atend') || norm.includes('caixa')) return 'fa-solid fa-headset';
-        if (norm.includes('fit')) return 'fa-solid fa-dumbbell';
-        if (norm.includes('corrid')) return 'fa-solid fa-person-running';
-        if (norm.includes('rod')) return 'fa-solid fa-bicycle';
-        if (norm.includes('raquet')) return 'fa-solid fa-table-tennis-paddle-ball';
-        if (norm.includes('agu') || norm.includes('natac')) return 'fa-solid fa-person-swimming';
-        if (norm.includes('montanh') || norm.includes('trilh')) return 'fa-solid fa-mountain-sun';
-        if (norm.includes('coletiv')) return 'fa-solid fa-futbol';
+        if (norm.includes('corrida')) return 'fa-solid fa-person-running';
+        if (norm.includes('rodas')) return 'fa-solid fa-bicycle';
+        if (norm.includes('raquetes')) return 'fa-solid fa-table-tennis-paddle-ball';
+        if (norm.includes('fitness')) return 'fa-solid fa-dumbbell';
+        if (norm.includes('agua')) return 'fa-solid fa-person-swimming';
+        if (norm.includes('montanha')) return 'fa-solid fa-mountain-sun';
+        if (norm.includes('coletivos')) return 'fa-solid fa-futbol';
         return 'fa-solid fa-layer-group';
     };
 
@@ -1136,8 +1323,9 @@
                 const data = docSnap.data();
                 const displayName = data.nomeCompleto || data.name || data.username || data.usuario || docSnap.id;
                 const expectedCargo = resolveCargoByName(displayName);
-                const mappedSector = resolveSectorByName(displayName);
-                const currentSector = (data.setor || data.secao || '').trim();
+                const rawCurrentSection = (data.secao || data.setor || '').trim();
+                const individualSection = normalizeIndividualSection(rawCurrentSection, displayName);
+                const consolidatedSector = resolveConsolidatedSector(individualSection, displayName);
                 const fieldsToUpdate = {};
 
                 if (data.cargo !== expectedCargo) {
@@ -1145,16 +1333,13 @@
                     fieldsToUpdate.cargo = expectedCargo;
                 }
 
-                if (!currentSector && mappedSector) {
-                    data.setor = mappedSector;
-                    data.secao = mappedSector;
-                    fieldsToUpdate.setor = mappedSector;
-                    fieldsToUpdate.secao = mappedSector;
-                } else if (currentSector && (!data.setor || !data.secao)) {
-                    data.setor = currentSector;
-                    data.secao = currentSector;
-                    fieldsToUpdate.setor = currentSector;
-                    fieldsToUpdate.secao = currentSector;
+                if (individualSection && individualSection !== 'Geral' && data.secao !== individualSection) {
+                    data.secao = individualSection;
+                    fieldsToUpdate.secao = individualSection;
+                }
+                if (consolidatedSector && consolidatedSector !== 'Outros' && data.setor !== consolidatedSector) {
+                    data.setor = consolidatedSector;
+                    fieldsToUpdate.setor = consolidatedSector;
                 }
 
                 if (Object.keys(fieldsToUpdate).length > 0) {
@@ -1181,6 +1366,9 @@
             if (typeof window.applyCollabProfileAppearance === 'function' && window.currentCollaboratorId) {
                 const active = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
                 if (active) window.applyCollabProfileAppearance(active);
+            }
+            if (typeof window.renderExclusiveProfileBlocks === 'function') {
+                window.renderExclusiveProfileBlocks();
             }
             if (!window.currentCollaboratorId) {
                 if (typeof window.renderCustomizedProfilesBlock === 'function') {
@@ -1441,10 +1629,14 @@
     let activeSettingsDocId = null;
     let draftProfilePhoto = '';
     let draftProfileBgColor = '#ffffff';
-    let draftProfileSector = '';
+    let draftProfileSection = '';
     let draftProfilePassionSport = '';
     let draftProfilePassionSport2 = '';
     let draftProfileBirthday = '';
+    let draftShowSharedClosingCard = true;
+    let draftShowSilviaTurnCard = true;
+    let draftShowSharedDayOffCard = true;
+    let draftShowTripleDayOffCard = true;
 
     function isDarkHexColor(hex) {
         if (!hex || typeof hex !== 'string') return false;
@@ -1462,22 +1654,26 @@
         const previewCard = document.getElementById('settingsPreviewCard');
         const previewAvatar = document.getElementById('settingsPreviewAvatar');
         const previewName = document.getElementById('settingsPreviewName');
+        const previewMatricula = document.getElementById('settingsPreviewMatricula');
         const previewSectorBadge = document.getElementById('settingsPreviewSectorBadge');
         const previewSectorIcon = document.getElementById('settingsPreviewSectorIcon');
         const previewSectorText = document.getElementById('settingsPreviewSectorText');
-        const previewPassionRow = document.getElementById('settingsPreviewPassionRow');
-        const previewPassionItem1 = document.getElementById('settingsPreviewPassionItem1');
+        const previewCargoBadge = document.getElementById('settingsPreviewCargoBadge');
+        const previewCargoText = document.getElementById('settingsPreviewCargoText');
+        const previewDetailsRow = document.getElementById('settingsPreviewDetailsRow');
+        const previewPassionBadge = document.getElementById('settingsPreviewPassionBadge');
         const previewPassionIcon = document.getElementById('settingsPreviewPassionIcon');
         const previewPassionText = document.getElementById('settingsPreviewPassionText');
-        const previewBirthdayRow = document.getElementById('settingsPreviewBirthdayRow');
+        const previewBirthdayBadge = document.getElementById('settingsPreviewBirthdayBadge');
         const previewBirthdayIcon = document.getElementById('settingsPreviewBirthdayIcon');
         const previewBirthdayText = document.getElementById('settingsPreviewBirthdayText');
         const btnRemove = document.getElementById('btnRemoveProfilePhoto');
         const picker = document.getElementById('settingsBgColorPicker');
 
+        const found = collab ? findDbRecordForCollab(collab) : null;
         const bgColor = draftProfileBgColor || '#ffffff';
         const isDark = isDarkHexColor(bgColor);
-        const displaySector = draftProfileSector || (collab ? collab.sector : '') || 'Geral';
+        const displaySection = draftProfileSection || (collab ? collab.section : '') || 'Geral';
         const passion1 = (draftProfilePassionSport || '').trim();
         const passion2 = (draftProfilePassionSport2 || '').trim();
         const combinedPassionText = window.formatPassionSportsText(passion1, passion2);
@@ -1488,55 +1684,83 @@
             previewCard.style.backgroundColor = bgColor;
         }
         if (previewName) {
-            previewName.textContent = collab ? collab.name : '-';
+            previewName.textContent = collab ? window.formatFirstTwoNames(collab.name) : '-';
             previewName.classList.toggle('text-white', isDark);
             previewName.classList.toggle('text-slate-900', !isDark);
         }
+        if (previewMatricula) {
+            const effectiveMat = collab && typeof window.resolveEffectiveMatricula === 'function'
+                ? window.resolveEffectiveMatricula(collab, found)
+                : (collab ? collab.matricula : '-');
+            previewMatricula.textContent = `Mat: ${effectiveMat}`;
+            previewMatricula.className = isDark
+                ? 'inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/15 text-slate-200 border border-white/20 whitespace-nowrap'
+                : 'inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100/90 text-slate-600 border border-slate-200/70 whitespace-nowrap';
+        }
         if (previewSectorBadge) {
             previewSectorBadge.className = isDark
-                ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/20 text-white border border-white/20'
-                : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-100';
+                ? 'inline-flex items-center gap-1.5 font-bold text-white bg-white/20 border border-white/25 px-2.5 py-1 rounded-xl max-w-full shadow-2xs'
+                : 'inline-flex items-center gap-1.5 font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-xl max-w-full shadow-2xs';
         }
         if (previewSectorIcon) {
-            previewSectorIcon.className = `${window.getSectorIconClass(displaySector)} text-[10px]`;
+            previewSectorIcon.className = `${window.getSectorIconClass(displaySection)} text-[11px] flex-shrink-0`;
         }
         if (previewSectorText) {
-            previewSectorText.textContent = displaySector;
+            previewSectorText.textContent = displaySection;
         }
-        if (previewPassionRow) {
-            if (combinedPassionText) {
-                previewPassionRow.classList.remove('hidden');
-                if (previewPassionItem1) {
-                    previewPassionItem1.className = isDark
-                        ? 'text-[11px] font-semibold text-emerald-300 inline-flex items-center gap-1 truncate'
-                        : 'text-[11px] font-semibold text-emerald-700 inline-flex items-center gap-1 truncate';
-                }
-                if (previewPassionIcon) {
-                    previewPassionIcon.className = `${window.getPassionSportIconClass(primaryPassion)} text-[10px] ${isDark ? 'text-emerald-300' : 'text-emerald-600'}`;
-                }
-                if (previewPassionText) {
-                    previewPassionText.textContent = `Paixão: ${combinedPassionText}`;
-                }
+
+        // Balão do Cargo na Prévia (oculto se for gerente)
+        if (previewCargoBadge) {
+            const cargoText = (found && found.cargo) ? String(found.cargo).trim() : (collab ? resolveCargoByName(collab.name) : '');
+            const isGerente = normalizeText(cargoText).includes('gerente') || normalizeText(displaySection).includes('gerenc');
+            if (cargoText && !isGerente) {
+                previewCargoBadge.className = isDark
+                    ? 'inline-flex items-center gap-1.5 font-semibold text-indigo-100 bg-indigo-500/35 border border-indigo-300/30 px-2.5 py-1 rounded-xl max-w-full shadow-2xs'
+                    : 'inline-flex items-center gap-1.5 font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-1 rounded-xl max-w-full shadow-2xs';
+                if (previewCargoText) previewCargoText.textContent = cargoText;
             } else {
-                previewPassionRow.classList.add('hidden');
+                previewCargoBadge.classList.add('hidden');
             }
         }
-        if (previewBirthdayRow) {
+
+        // Balão de Esporte(s) Paixão na Prévia
+        if (previewPassionBadge) {
+            if (combinedPassionText) {
+                previewPassionBadge.className = isDark
+                    ? 'inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-100 bg-emerald-500/25 border border-emerald-300/35 px-2.5 py-1 rounded-xl shadow-2xs max-w-full'
+                    : 'inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/90 px-2.5 py-1 rounded-xl shadow-2xs max-w-full';
+                if (previewPassionIcon) {
+                    previewPassionIcon.className = `${window.getPassionSportIconClass(primaryPassion)} text-[11px] flex-shrink-0 ${isDark ? 'text-emerald-300' : 'text-emerald-600'}`;
+                }
+                if (previewPassionText) {
+                    previewPassionText.textContent = combinedPassionText;
+                }
+            } else {
+                previewPassionBadge.classList.add('hidden');
+            }
+        }
+
+        // Balão da Data de Aniversário na Prévia
+        if (previewBirthdayBadge) {
             if (birthdayFormatted) {
-                previewBirthdayRow.classList.remove('hidden');
-                previewBirthdayRow.className = isDark
-                    ? 'text-[11px] font-semibold text-slate-200 mt-1 flex items-center gap-1 truncate'
-                    : 'text-[11px] font-semibold text-slate-600 mt-1 flex items-center gap-1 truncate';
+                previewBirthdayBadge.className = isDark
+                    ? 'inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-100 bg-white/15 border border-white/25 px-2.5 py-1 rounded-xl whitespace-nowrap shadow-2xs'
+                    : 'inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 bg-slate-100/90 border border-slate-200/80 px-2.5 py-1 rounded-xl whitespace-nowrap shadow-2xs';
                 if (previewBirthdayIcon) {
-                    previewBirthdayIcon.className = `fa-solid fa-cake-candles text-[10px] ${isDark ? 'text-blue-300' : 'text-blue-600'}`;
+                    previewBirthdayIcon.className = `fa-solid fa-cake-candles text-[11px] ${isDark ? 'text-blue-300' : 'text-blue-600'}`;
                 }
                 if (previewBirthdayText) {
                     previewBirthdayText.textContent = `Aniversário: ${birthdayFormatted}`;
                 }
             } else {
-                previewBirthdayRow.classList.add('hidden');
+                previewBirthdayBadge.classList.add('hidden');
             }
         }
+
+        if (previewDetailsRow) {
+            previewDetailsRow.classList.toggle('hidden', !combinedPassionText && !birthdayFormatted);
+        }
+
         if (previewAvatar) {
             if (draftProfilePhoto) {
                 previewAvatar.innerHTML = `<img src="${draftProfilePhoto}" alt="Foto de perfil" class="w-full h-full object-cover rounded-2xl">`;
@@ -1555,7 +1779,7 @@
     }
 
     window.handleSettingsSectorChange = function(val) {
-        draftProfileSector = val || '';
+        draftProfileSection = val || '';
         updateSettingsPreview();
     };
 
@@ -1592,6 +1816,17 @@
     window.handleSettingsBirthdayChange = function(val) {
         draftProfileBirthday = val || '';
         updateSettingsPreview();
+    };
+
+    window.handleExclusiveCardPrefChange = function() {
+        const chkShared = document.getElementById('chkShowSharedClosingCard');
+        const chkSilvia = document.getElementById('chkShowSilviaTurnCard');
+        const chkDayOff = document.getElementById('chkShowSharedDayOffCard');
+        const chkTriple = document.getElementById('chkShowTripleDayOffCard');
+        if (chkShared) draftShowSharedClosingCard = chkShared.checked;
+        if (chkSilvia) draftShowSilviaTurnCard = chkSilvia.checked;
+        if (chkDayOff) draftShowSharedDayOffCard = chkDayOff.checked;
+        if (chkTriple) draftShowTripleDayOffCard = chkTriple.checked;
     };
 
     window.focusBirthdayInput = function() {
@@ -1669,18 +1904,22 @@
         activeSettingsDocId = null;
         draftProfilePhoto = '';
         draftProfileBgColor = '#ffffff';
-        draftProfileSector = '';
+        draftProfileSection = '';
         draftProfilePassionSport = '';
         draftProfilePassionSport2 = '';
         draftProfileBirthday = '';
 
         const titleEl = document.getElementById('settingsModalTitle');
         if (titleEl) titleEl.textContent = 'Login do Perfil';
-        document.getElementById('settingsCollabName').textContent = collab.name;
+        document.getElementById('settingsCollabName').textContent = window.formatFirstTwoNames(collab.name);
 
-        const hasValidMatricula = collab.matricula && String(collab.matricula).trim() !== '' && String(collab.matricula).trim() !== '-';
+        const found = findDbRecordForCollab(collab);
+        const effectiveMat = typeof window.resolveEffectiveMatricula === 'function'
+            ? window.resolveEffectiveMatricula(collab, found)
+            : String(collab.matricula || '').trim();
+        const hasValidMatricula = effectiveMat && effectiveMat !== '-';
         document.getElementById('settingsLoginUser').value = hasValidMatricula
-            ? String(collab.matricula).trim()
+            ? effectiveMat
             : collab.name.split(' ')[0];
 
         const passInput = document.getElementById('settingsLoginPass');
@@ -1729,21 +1968,60 @@
         activeSettingsDocId = targetDocId;
         draftProfilePhoto = targetData.fotoPerfil || '';
         draftProfileBgColor = targetData.corPerfil || '#ffffff';
-        draftProfileSector = (targetData.setor || targetData.secao || resolveSectorByName(collab.name) || collab.sector || 'Atendimento').trim();
+        const rawSec = (targetData.secao || targetData.setor || collab.section || '').trim();
+        draftProfileSection = normalizeIndividualSection(rawSec, collab.name) || 'Atendimento';
         draftProfilePassionSport = (targetData.esportePaixao || '').trim();
         draftProfilePassionSport2 = (targetData.esportePaixao2 || '').trim();
         draftProfileBirthday = (targetData.dataAniversario || '').trim();
 
+        draftShowSharedClosingCard = targetData.showSharedClosingCard !== false;
+        draftShowSilviaTurnCard = targetData.showSilviaTurnCard !== false;
+        draftShowSharedDayOffCard = targetData.showSharedDayOffCard !== false;
+        draftShowTripleDayOffCard = targetData.showTripleDayOffCard !== false;
+
+        const normCollabName = normalizeText(collab.name);
+        const isWhatyson = normCollabName.includes('whatyson');
+        const isSabrinna = normCollabName.includes('sabrinna') || normCollabName.includes('sabrina');
+        const isSilvia = (normCollabName.includes('silvia') && normCollabName.includes('nascimento')) || normCollabName.startsWith('silvia ');
+
+        const exclusiveSection = document.getElementById('settingsExclusiveCardsSection');
+        const rowSharedClosing = document.getElementById('toggleRowSharedClosing');
+        const rowSilviaTurn = document.getElementById('toggleRowSilviaTurn');
+        const rowSharedDayOff = document.getElementById('toggleRowSharedDayOff');
+        const rowTripleDayOff = document.getElementById('toggleRowTripleDayOff');
+        const chkShared = document.getElementById('chkShowSharedClosingCard');
+        const chkSilvia = document.getElementById('chkShowSilviaTurnCard');
+        const chkDayOff = document.getElementById('chkShowSharedDayOffCard');
+        const chkTriple = document.getElementById('chkShowTripleDayOffCard');
+
+        if (exclusiveSection && rowSharedClosing && rowSilviaTurn && rowSharedDayOff && rowTripleDayOff) {
+            const canToggleSharedClosing = isWhatyson || isSabrinna;
+            const canToggleSilviaTurn = isWhatyson || isSilvia;
+            const canToggleSharedDayOff = isWhatyson || isSilvia;
+            const canToggleTripleDayOff = isWhatyson || isSilvia || isSabrinna;
+
+            if (chkShared) chkShared.checked = draftShowSharedClosingCard;
+            if (chkSilvia) chkSilvia.checked = draftShowSilviaTurnCard;
+            if (chkDayOff) chkDayOff.checked = draftShowSharedDayOffCard;
+            if (chkTriple) chkTriple.checked = draftShowTripleDayOffCard;
+
+            rowSharedClosing.classList.toggle('hidden', !canToggleSharedClosing);
+            rowSilviaTurn.classList.toggle('hidden', !canToggleSilviaTurn);
+            rowSharedDayOff.classList.toggle('hidden', !canToggleSharedDayOff);
+            rowTripleDayOff.classList.toggle('hidden', !canToggleTripleDayOff);
+            exclusiveSection.classList.toggle('hidden', !canToggleSharedClosing && !canToggleSilviaTurn && !canToggleSharedDayOff && !canToggleTripleDayOff);
+        }
+
         const sectorSelect = document.getElementById('settingsSectorSelect');
         if (sectorSelect) {
-            const hasOpt = Array.from(sectorSelect.options).some(o => o.value === draftProfileSector);
-            if (!hasOpt && draftProfileSector) {
+            const hasOpt = Array.from(sectorSelect.options).some(o => o.value === draftProfileSection);
+            if (!hasOpt && draftProfileSection) {
                 const opt = document.createElement('option');
-                opt.value = draftProfileSector;
-                opt.textContent = draftProfileSector;
+                opt.value = draftProfileSection;
+                opt.textContent = draftProfileSection;
                 sectorSelect.appendChild(opt);
             }
-            sectorSelect.value = draftProfileSector;
+            sectorSelect.value = draftProfileSection;
         }
 
         const passionInput = document.getElementById('settingsPassionSportInput');
@@ -1772,7 +2050,7 @@
 
         const titleEl = document.getElementById('settingsModalTitle');
         if (titleEl) titleEl.textContent = 'Configurações do Perfil';
-        document.getElementById('settingsCollabName').textContent = collab.name;
+        document.getElementById('settingsCollabName').textContent = window.formatFirstTwoNames(collab.name);
         document.getElementById('settingsPassError').classList.add('hidden');
         document.getElementById('settingsNewPass').value = '';
         document.getElementById('settingsConfirmPass').value = '';
@@ -2063,7 +2341,8 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
 
             const colorToSave = (draftProfileBgColor && draftProfileBgColor.toLowerCase() !== '#ffffff') ? draftProfileBgColor : '';
-            const sectorToSave = (draftProfileSector || '').trim();
+            const sectionToSave = (draftProfileSection || '').trim();
+            const consolidatedSectorToSave = resolveConsolidatedSector(sectionToSave);
             const passionToSave = (draftProfilePassionSport || '').trim();
             const passion2ToSave = (draftProfilePassionSport2 || '').trim();
             const birthdayToSave = (draftProfileBirthday || '').trim();
@@ -2071,11 +2350,15 @@
             await updateDoc(doc(db, "colaboradores", activeSettingsDocId), {
                 fotoPerfil: draftProfilePhoto || '',
                 corPerfil: colorToSave,
-                setor: sectorToSave,
-                secao: sectorToSave,
+                secao: sectionToSave,
+                setor: consolidatedSectorToSave,
                 esportePaixao: passionToSave,
                 esportePaixao2: passion2ToSave,
                 dataAniversario: birthdayToSave,
+                showSharedClosingCard: draftShowSharedClosingCard,
+                showSilviaTurnCard: draftShowSilviaTurnCard,
+                showSharedDayOffCard: draftShowSharedDayOffCard,
+                showTripleDayOffCard: draftShowTripleDayOffCard,
                 updatedAt: new Date().toISOString()
             });
 
@@ -2083,11 +2366,23 @@
             if (cachedIdx !== -1) {
                 window.cachedColaboradores[cachedIdx].fotoPerfil = draftProfilePhoto || '';
                 window.cachedColaboradores[cachedIdx].corPerfil = colorToSave;
-                window.cachedColaboradores[cachedIdx].setor = sectorToSave;
-                window.cachedColaboradores[cachedIdx].secao = sectorToSave;
+                window.cachedColaboradores[cachedIdx].secao = sectionToSave;
+                window.cachedColaboradores[cachedIdx].setor = consolidatedSectorToSave;
                 window.cachedColaboradores[cachedIdx].esportePaixao = passionToSave;
                 window.cachedColaboradores[cachedIdx].esportePaixao2 = passion2ToSave;
                 window.cachedColaboradores[cachedIdx].dataAniversario = birthdayToSave;
+                window.cachedColaboradores[cachedIdx].showSharedClosingCard = draftShowSharedClosingCard;
+                window.cachedColaboradores[cachedIdx].showSilviaTurnCard = draftShowSilviaTurnCard;
+                window.cachedColaboradores[cachedIdx].showSharedDayOffCard = draftShowSharedDayOffCard;
+                window.cachedColaboradores[cachedIdx].showTripleDayOffCard = draftShowTripleDayOffCard;
+            }
+
+            if (window.currentCollaboratorId && window.verifiedProfileDocs && window.verifiedProfileDocs[window.currentCollaboratorId]) {
+                const vData = window.verifiedProfileDocs[window.currentCollaboratorId].data || {};
+                vData.showSharedClosingCard = draftShowSharedClosingCard;
+                vData.showSilviaTurnCard = draftShowSilviaTurnCard;
+                vData.showSharedDayOffCard = draftShowSharedDayOffCard;
+                vData.showTripleDayOffCard = draftShowTripleDayOffCard;
             }
 
             if (typeof window.syncCollaboratorsSectorsFromDb === 'function') {
@@ -2097,6 +2392,9 @@
             const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
             if (collab && typeof window.applyCollabProfileAppearance === 'function') {
                 window.applyCollabProfileAppearance(collab);
+            }
+            if (typeof window.renderExclusiveProfileBlocks === 'function') {
+                window.renderExclusiveProfileBlocks();
             }
 
             closeProfileSettingsModal();
@@ -2866,6 +3164,8 @@
         'userProfileCard',
         'sharedClosingCard',
         'silviaTurnAlertCard',
+        'sharedDayOffCard',
+        'tripleDayOffCard',
         'shiftLegend',
         'viewList',
         'viewCalendar',
@@ -2937,6 +3237,12 @@
 
     function normName(s) { return (s || '').replace(/\s+/g, ' ').trim(); }
     function stripAccents(s) { return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+
+    // Formata o nome exibido para conter apenas o primeiro e segundo nome
+    window.formatFirstTwoNames = function(fullName) {
+      const parts = normName(fullName).split(' ').filter(Boolean);
+      return parts.slice(0, 2).join(' ');
+    };
 
     function extractMonthName(cellValue) {
       const raw = (cellValue || '').replace(/\s+/g, ' ').trim();
@@ -3140,19 +3446,34 @@
           }
         }
 
+        const shortDisplayName = window.formatFirstTwoNames(name);
         const id = matricula !== '-' ? matricula : 'n-' + name;
         const secUpper = stripAccents((sectorRole || '').toUpperCase());
-        let sector = 'Outros';
-        if (secUpper.includes('MONTANHA')) sector = 'Montanha';
-        else if (secUpper.includes('ATENDIMENTO') || secUpper.includes('CAIXA')) sector = 'Atendimento';
-        else if (secUpper.includes('FITNESS')) sector = 'Fitness';
-        else if (secUpper.includes('GERENTE') || secUpper.includes('GERENCIA')) sector = 'Gerente';
-        else if (sectorRole && sectorRole !== 'Geral') sector = sectorRole;
+        let fallbackSec = 'Geral';
+        if (secUpper.includes('GERENTE') || secUpper.includes('GERENCIA')) fallbackSec = 'Gerente';
+        else if (secUpper.includes('ATENDIMENTO') || secUpper.includes('CAIXA')) fallbackSec = 'Atendimento';
+        else if (secUpper.includes('FITNESS')) fallbackSec = 'Fitness';
+        else if (secUpper.includes('CORRIDA')) fallbackSec = 'Corrida';
+        else if (secUpper.includes('RODAS')) fallbackSec = 'Rodas';
+        else if (secUpper.includes('RAQUETES')) fallbackSec = 'Raquetes';
+        else if (secUpper.includes('AGUA')) fallbackSec = 'Água';
+        else if (secUpper.includes('MONTANHA')) fallbackSec = 'Montanha';
+        else if (secUpper.includes('COLETIVOS')) fallbackSec = 'Coletivos';
+        else if (sectorRole && sectorRole !== 'Geral') fallbackSec = sectorRole;
 
-        const mappedByName = typeof window.resolveSectorByName === 'function' ? window.resolveSectorByName(name) : '';
-        if (mappedByName) sector = mappedByName;
+        const individualSection = (typeof window.resolveIndividualSectionByName === 'function' && window.resolveIndividualSectionByName(shortDisplayName)) || fallbackSec;
+        const consolidatedSector = typeof window.resolveConsolidatedSector === 'function'
+          ? window.resolveConsolidatedSector(individualSection, shortDisplayName)
+          : individualSection;
 
-        collabs.push({ id, name, matricula, sector, role: sector || sectorRole || 'Colaborador' });
+        collabs.push({
+          id,
+          name: shortDisplayName,
+          matricula,
+          section: individualSection,
+          sector: consolidatedSector,
+          role: individualSection
+        });
         months.forEach(m => {
           const arr = [];
           for (let d = 1; d <= days[m]; d++) arr.push((shiftsByMonth[m] && shiftsByMonth[m][d]) || '-');
@@ -3187,19 +3508,55 @@
       }) || null;
     }
 
+    // Resolve a matrícula efetiva: usa a da planilha ou, se ausente ("-"), busca no Firebase
+    window.resolveEffectiveMatricula = function(collab, dbRecord = null) {
+      if (!collab) return '-';
+      const sheetMat = String(collab.matricula || '').trim();
+      if (sheetMat && sheetMat !== '-') return sheetMat;
+
+      const found = dbRecord || findDbRecordForCollab(collab);
+      if (found) {
+        const candidates = [found.matricula, found.mat, found.username, found.usuario, found.user, found.id];
+        for (const cand of candidates) {
+          const val = String(cand || '').trim();
+          if (val && val !== '-' && /^\d+$/.test(val)) {
+            return val;
+          }
+        }
+        const rawFbMat = String(found.matricula || found.mat || '').trim();
+        if (rawFbMat && rawFbMat !== '-') return rawFbMat;
+      }
+      return '-';
+    };
+
     window.syncCollaboratorsSectorsFromDb = function() {
       if (!Array.isArray(collaborators) || collaborators.length === 0) return;
       let changed = false;
 
       collaborators.forEach(collab => {
         const found = findDbRecordForCollab(collab);
-        const dbSector = found ? (found.setor || found.secao || '').trim() : '';
-        const fallbackSector = typeof window.resolveSectorByName === 'function' ? window.resolveSectorByName(collab.name) : '';
-        const resolved = dbSector || fallbackSector;
+        const dbSection = found ? (found.secao || '').trim() : '';
+        const resolvedSection = typeof window.normalizeIndividualSection === 'function'
+          ? window.normalizeIndividualSection(dbSection || collab.section, collab.name)
+          : (dbSection || collab.section);
+        const resolvedSector = typeof window.resolveConsolidatedSector === 'function'
+          ? window.resolveConsolidatedSector(resolvedSection, collab.name)
+          : resolvedSection;
 
-        if (resolved && collab.sector !== resolved) {
-          collab.sector = resolved;
-          collab.role = resolved;
+        if ((!collab.matricula || String(collab.matricula).trim() === '-') && found) {
+          const fbMat = window.resolveEffectiveMatricula(collab, found);
+          if (fbMat && fbMat !== '-') {
+            collab.matricula = fbMat;
+          }
+        }
+
+        if (resolvedSection && collab.section !== resolvedSection) {
+          collab.section = resolvedSection;
+          collab.role = resolvedSection;
+          changed = true;
+        }
+        if (resolvedSector && collab.sector !== resolvedSector) {
+          collab.sector = resolvedSector;
           changed = true;
         }
       });
@@ -3207,12 +3564,25 @@
       if (allData && Array.isArray(allData.collabs)) {
         allData.collabs.forEach(c => {
           const found = findDbRecordForCollab(c);
-          const dbSector = found ? (found.setor || found.secao || '').trim() : '';
-          const fallbackSector = typeof window.resolveSectorByName === 'function' ? window.resolveSectorByName(c.name) : '';
-          const resolved = dbSector || fallbackSector;
-          if (resolved) {
-            c.sector = resolved;
-            c.role = resolved;
+          const dbSection = found ? (found.secao || '').trim() : '';
+          const resolvedSection = typeof window.normalizeIndividualSection === 'function'
+            ? window.normalizeIndividualSection(dbSection || c.section, c.name)
+            : (dbSection || c.section);
+          const resolvedSector = typeof window.resolveConsolidatedSector === 'function'
+            ? window.resolveConsolidatedSector(resolvedSection, c.name)
+            : resolvedSection;
+          if ((!c.matricula || String(c.matricula).trim() === '-') && found) {
+            const fbMat = window.resolveEffectiveMatricula(c, found);
+            if (fbMat && fbMat !== '-') {
+              c.matricula = fbMat;
+            }
+          }
+          if (resolvedSection) {
+            c.section = resolvedSection;
+            c.role = resolvedSection;
+          }
+          if (resolvedSector) {
+            c.sector = resolvedSector;
           }
         });
       }
@@ -3377,18 +3747,27 @@
     }
 
     function renderSectors() {
-      const uniqueSectors = ['Todos', ...new Set(collaborators.map(c => c.sector))];
+      const preferredOrder = [
+        'Gerente',
+        'Atendimento',
+        'Fitness/Corrida/Rodas/Raquetes',
+        'Montanha/Água/Coletivos'
+      ];
+      const existingSet = new Set(collaborators.map(c => c.sector));
+      const orderedSectors = preferredOrder.filter(s => existingSet.has(s));
+      existingSet.forEach(s => {
+        if (!orderedSectors.includes(s)) orderedSectors.push(s);
+      });
+
+      const uniqueSectors = ['Todos', ...orderedSectors];
       const container = document.getElementById('sectorFilterContainer');
       if (!container) return;
       container.innerHTML = uniqueSectors.map(sec => {
         const active = sec === activeSector;
-        const iconHtml = sec !== 'Todos' && typeof window.getSectorIconClass === 'function'
-          ? `<i class="${window.getSectorIconClass(sec)} text-[10px]"></i>`
-          : '';
         return `
-          <button onclick="filterSector('${sec}')" class="px-3 py-1.5 rounded-xl transition whitespace-nowrap inline-flex items-center gap-1.5 ${
+          <button onclick="filterSector('${sec}')" class="px-3 py-1.5 rounded-xl transition whitespace-nowrap ${
             active ? 'bg-blue-600 text-white shadow-sm font-semibold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-          }">${iconHtml}<span>${sec}</span></button>
+          }">${sec}</button>
         `;
       }).join('');
     }
@@ -3437,15 +3816,21 @@
     }
 
     window.updateCollabSettingsGear = function() {
-        const gearBtn = document.getElementById('btnCollabSettings');
-        const loginBtn = document.getElementById('btnCollabLogin');
-        const loginIcon = document.getElementById('iconCollabLogin');
-        if (!gearBtn || !loginBtn) return;
+        const gearBtns = [
+            document.getElementById('btnCollabSettings'),
+            document.getElementById('btnCollabSettingsMobile')
+        ].filter(Boolean);
+        const loginPairs = [
+            { btn: document.getElementById('btnCollabLogin'), icon: document.getElementById('iconCollabLogin'), sizeClass: 'w-10 h-10', iconSize: 'text-base' },
+            { btn: document.getElementById('btnCollabLoginMobile'), icon: document.getElementById('iconCollabLoginMobile'), sizeClass: 'w-9 h-9 sm:w-10 sm:h-10', iconSize: 'text-sm sm:text-base' }
+        ].filter(p => p.btn);
+
+        if (gearBtns.length === 0 && loginPairs.length === 0) return;
 
         const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
         if (!collab) {
-            gearBtn.classList.add('hidden');
-            loginBtn.classList.add('hidden');
+            gearBtns.forEach(b => b.classList.add('hidden'));
+            loginPairs.forEach(p => p.btn.classList.add('hidden'));
             return;
         }
 
@@ -3473,30 +3858,38 @@
         const canManageAsWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
 
         if (!hasCredentials && !(canManageAsWhatyson && found)) {
-            gearBtn.classList.add('hidden');
-            loginBtn.classList.add('hidden');
+            gearBtns.forEach(b => b.classList.add('hidden'));
+            loginPairs.forEach(p => p.btn.classList.add('hidden'));
             return;
         }
 
         const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(collab.id);
 
-        if (hasCredentials) {
-            loginBtn.classList.remove('hidden');
-        } else {
-            loginBtn.classList.add('hidden');
-        }
+        loginPairs.forEach(p => {
+            if (hasCredentials) {
+                p.btn.classList.remove('hidden');
+            } else {
+                p.btn.classList.add('hidden');
+            }
 
-        if (isVerified) {
-            gearBtn.classList.remove('hidden');
-            loginBtn.title = 'Sair deste perfil';
-            loginBtn.className = 'w-10 h-10 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition flex items-center justify-center active:scale-95 border border-rose-200/80 shadow-2xs';
-            if (loginIcon) loginIcon.className = 'fa-solid fa-right-from-bracket text-base';
-        } else {
-            gearBtn.classList.toggle('hidden', !canManageAsWhatyson);
-            loginBtn.title = 'Fazer login neste perfil';
-            loginBtn.className = 'w-10 h-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition flex items-center justify-center active:scale-95 border border-blue-200/80 shadow-2xs';
-            if (loginIcon) loginIcon.className = 'fa-solid fa-right-to-bracket text-base';
-        }
+            if (isVerified) {
+                p.btn.title = 'Sair deste perfil';
+                p.btn.className = `${p.sizeClass} rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition flex items-center justify-center active:scale-95 border border-rose-200/80 shadow-2xs`;
+                if (p.icon) p.icon.className = `fa-solid fa-right-from-bracket ${p.iconSize}`;
+            } else {
+                p.btn.title = 'Fazer login neste perfil';
+                p.btn.className = `${p.sizeClass} rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition flex items-center justify-center active:scale-95 border border-blue-200/80 shadow-2xs`;
+                if (p.icon) p.icon.className = `fa-solid fa-right-to-bracket ${p.iconSize}`;
+            }
+        });
+
+        gearBtns.forEach(b => {
+            if (isVerified) {
+                b.classList.remove('hidden');
+            } else {
+                b.classList.toggle('hidden', !canManageAsWhatyson);
+            }
+        });
     };
 
     window.applyCollabProfileAppearance = function(collab) {
@@ -3507,10 +3900,10 @@
         const userMatEl = document.getElementById('userMatricula');
         const userSectorEl = document.getElementById('userSectorText');
         const userCargoEl = document.getElementById('userCargoText');
+        const detailsRow = document.getElementById('userDetailsRow');
         const userBirthdayBadge = document.getElementById('userBirthdayBadge');
         const userBirthdayIcon = document.getElementById('userBirthdayIcon');
         const userBirthdayText = document.getElementById('userBirthdayText');
-        const passionRow = document.getElementById('userPassionSportRow');
         const passionBadge = document.getElementById('userPassionSportBadge');
         const passionIcon = document.getElementById('userPassionSportIcon');
         const passionText = document.getElementById('userPassionSportText');
@@ -3532,41 +3925,68 @@
             isDark = ((0.299 * r + 0.587 * g + 0.114 * b) / 255) < 0.5;
         }
 
-        // Atualiza o setor/seção com ícone
-        const resolvedSector = ((found && (found.setor || found.secao)) || collab.sector || collab.role || '').trim().replace(/\bGerentes\b/gi, 'Gerente');
+        // Exibe SOMENTE a seção individual (sem consolidação)
+        const rawSection = ((found && found.secao) || collab.section || '').trim();
+        const resolvedSection = typeof window.normalizeIndividualSection === 'function'
+            ? window.normalizeIndividualSection(rawSection, collab.name)
+            : rawSection;
         if (userSectorEl) {
-            const secIcon = typeof window.getSectorIconClass === 'function' ? window.getSectorIconClass(resolvedSector) : 'fa-solid fa-layer-group';
-            userSectorEl.innerHTML = `<i class="${secIcon} text-[11px]"></i><span>${resolvedSector}</span>`;
+            const secIcon = typeof window.getSectorIconClass === 'function' ? window.getSectorIconClass(resolvedSection) : 'fa-solid fa-layer-group';
+            userSectorEl.innerHTML = `<i class="${secIcon} text-[11px] flex-shrink-0"></i><span class="break-words">${resolvedSection}</span>`;
             userSectorEl.className = isDark
-                ? 'inline-flex items-center gap-1.5 font-bold text-white bg-white/20 border border-white/25 px-2.5 py-1 rounded-xl truncate max-w-[220px] sm:max-w-none shadow-2xs'
-                : 'inline-flex items-center gap-1.5 font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-xl truncate max-w-[220px] sm:max-w-none shadow-2xs';
+                ? 'inline-flex items-center gap-1.5 font-bold text-white bg-white/20 border border-white/25 px-2.5 py-1 rounded-xl max-w-full shadow-2xs'
+                : 'inline-flex items-center gap-1.5 font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-xl max-w-full shadow-2xs';
         }
 
         // Exibe o cargo salvo (ocultando para gerentes para evitar redundância)
         if (userCargoEl) {
             const cargoText = (found && found.cargo) ? String(found.cargo).trim() : '';
             const isGerente = stripAccents(cargoText.toLowerCase()).includes('gerente') ||
-                              stripAccents(resolvedSector.toLowerCase()).includes('gerenc');
+                              stripAccents(resolvedSection.toLowerCase()).includes('gerenc');
             if (cargoText && !isGerente) {
-                userCargoEl.innerHTML = `<i class="fa-solid fa-id-badge text-[10px]"></i><span>${cargoText}</span>`;
+                userCargoEl.innerHTML = `<i class="fa-solid fa-id-badge text-[10px] flex-shrink-0"></i><span class="break-words">${cargoText}</span>`;
                 userCargoEl.className = isDark
-                    ? 'inline-flex items-center gap-1.5 font-semibold text-indigo-100 bg-indigo-500/35 border border-indigo-300/30 px-2.5 py-1 rounded-xl truncate max-w-[240px] sm:max-w-none shadow-2xs'
-                    : 'inline-flex items-center gap-1.5 font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-1 rounded-xl truncate max-w-[240px] sm:max-w-none shadow-2xs';
+                    ? 'inline-flex items-center gap-1.5 font-semibold text-indigo-100 bg-indigo-500/35 border border-indigo-300/30 px-2.5 py-1 rounded-xl max-w-full shadow-2xs'
+                    : 'inline-flex items-center gap-1.5 font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-1 rounded-xl max-w-full shadow-2xs';
             } else {
                 userCargoEl.innerHTML = '';
                 userCargoEl.classList.add('hidden');
             }
         }
 
-        // Exibe a data de aniversário se estiver preenchida
+        // Exibe o(s) esporte(s) paixão na linha de detalhes após Seção/Cargo
+        const passionSport1 = (found && found.esportePaixao) ? String(found.esportePaixao).trim() : '';
+        const passionSport2 = (found && found.esportePaixao2) ? String(found.esportePaixao2).trim() : '';
+        const combinedPassionText = typeof window.formatPassionSportsText === 'function'
+            ? window.formatPassionSportsText(passionSport1, passionSport2)
+            : (passionSport1 || passionSport2);
+        const primaryPassion = passionSport1 || passionSport2;
+
+        if (passionBadge) {
+            if (combinedPassionText) {
+                passionBadge.className = isDark
+                    ? 'inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-100 bg-emerald-500/25 border border-emerald-300/35 px-2.5 py-1 rounded-xl shadow-2xs max-w-full'
+                    : 'inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/90 px-2.5 py-1 rounded-xl shadow-2xs max-w-full';
+                if (passionIcon && typeof window.getPassionSportIconClass === 'function') {
+                    passionIcon.className = `${window.getPassionSportIconClass(primaryPassion)} text-[11px] flex-shrink-0 ${isDark ? 'text-emerald-300' : 'text-emerald-600'}`;
+                }
+                if (passionText) {
+                    passionText.textContent = combinedPassionText;
+                }
+            } else {
+                passionBadge.classList.add('hidden');
+            }
+        }
+
+        // Exibe a data de aniversário ao lado do esporte paixão
         const birthdayFormatted = (found && found.dataAniversario && typeof window.formatBirthdayDisplay === 'function')
             ? window.formatBirthdayDisplay(found.dataAniversario)
             : '';
         if (userBirthdayBadge) {
             if (birthdayFormatted) {
                 userBirthdayBadge.className = isDark
-                    ? 'inline-flex items-center gap-1.5 font-semibold text-slate-100 bg-white/15 border border-white/25 px-2.5 py-1 rounded-xl whitespace-nowrap shadow-2xs'
-                    : 'inline-flex items-center gap-1.5 font-semibold text-slate-700 bg-slate-100/90 border border-slate-200/80 px-2.5 py-1 rounded-xl whitespace-nowrap shadow-2xs';
+                    ? 'inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-100 bg-white/15 border border-white/25 px-2.5 py-1 rounded-xl whitespace-nowrap shadow-2xs'
+                    : 'inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 bg-slate-100/90 border border-slate-200/80 px-2.5 py-1 rounded-xl whitespace-nowrap shadow-2xs';
                 if (userBirthdayIcon) {
                     userBirthdayIcon.className = `fa-solid fa-cake-candles text-[11px] ${isDark ? 'text-blue-300' : 'text-blue-600'}`;
                 }
@@ -3578,37 +3998,14 @@
             }
         }
 
-        // Exibe o(s) esporte(s) paixão antes da seção
-        const passionSport1 = (found && found.esportePaixao) ? String(found.esportePaixao).trim() : '';
-        const passionSport2 = (found && found.esportePaixao2) ? String(found.esportePaixao2).trim() : '';
-        const combinedPassionText = typeof window.formatPassionSportsText === 'function'
-            ? window.formatPassionSportsText(passionSport1, passionSport2)
-            : (passionSport1 || passionSport2);
-        const primaryPassion = passionSport1 || passionSport2;
-
-        if (passionRow) {
-            if (combinedPassionText) {
-                passionRow.classList.remove('hidden');
-                if (passionBadge) {
-                    passionBadge.className = isDark
-                        ? 'inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-100 bg-emerald-500/25 border border-emerald-300/35 px-2.5 py-1 rounded-xl shadow-2xs max-w-full'
-                        : 'inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/90 px-2.5 py-1 rounded-xl shadow-2xs max-w-full';
-                }
-                if (passionIcon && typeof window.getPassionSportIconClass === 'function') {
-                    passionIcon.className = `${window.getPassionSportIconClass(primaryPassion)} text-[11px] flex-shrink-0 ${isDark ? 'text-emerald-300' : 'text-emerald-600'}`;
-                }
-                if (passionText) {
-                    passionText.textContent = combinedPassionText;
-                }
-            } else {
-                passionRow.classList.add('hidden');
-            }
+        if (detailsRow) {
+            detailsRow.classList.toggle('hidden', !combinedPassionText && !birthdayFormatted);
         }
 
         // Aplica foto de perfil salva ou inicial padrão
         if (avatarEl) {
             if (found && found.fotoPerfil) {
-                avatarEl.innerHTML = `<img src="${found.fotoPerfil}" alt="${collab.name}" class="w-full h-full object-cover rounded-2xl">`;
+                avatarEl.innerHTML = `<img src="${found.fotoPerfil}" alt="${window.formatFirstTwoNames(collab.name)}" class="w-full h-full object-cover rounded-2xl">`;
                 avatarEl.classList.add('overflow-hidden');
             } else {
                 avatarEl.textContent = collab.name.charAt(0);
@@ -3621,9 +4018,16 @@
             userNameEl.classList.toggle('text-slate-900', !isDark);
         }
         if (userMatEl) {
+            const effectiveMat = typeof window.resolveEffectiveMatricula === 'function'
+                ? window.resolveEffectiveMatricula(collab, found)
+                : collab.matricula;
+            if (effectiveMat && effectiveMat !== '-') {
+                collab.matricula = effectiveMat;
+            }
+            userMatEl.textContent = `Mat: ${effectiveMat}`;
             userMatEl.className = isDark
-                ? 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-white/15 text-slate-200 border border-white/20 whitespace-nowrap'
-                : 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100/90 text-slate-600 border border-slate-200/70 whitespace-nowrap';
+                ? 'inline-block text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-white/15 text-slate-200 border border-white/20 whitespace-nowrap'
+                : 'inline-block text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100/90 text-slate-600 border border-slate-200/70 whitespace-nowrap';
         }
         if (footerBar) {
             footerBar.classList.toggle('border-white/15', isDark);
@@ -3669,7 +4073,9 @@
 
     const exclusiveCardsCollapsed = {
       sharedClosing: true,
-      silviaTurn: true
+      silviaTurn: true,
+      sharedDayOff: true,
+      tripleDayOff: true
     };
 
     window.toggleExclusiveCard = function(cardKey) {
@@ -3689,6 +4095,16 @@
           body: 'silviaTurnAlertBody',
           label: 'labelToggleSilviaTurn',
           icon: 'iconToggleSilviaTurn'
+        },
+        sharedDayOff: {
+          body: 'sharedDayOffBody',
+          label: 'labelToggleSharedDayOff',
+          icon: 'iconToggleSharedDayOff'
+        },
+        tripleDayOff: {
+          body: 'tripleDayOffBody',
+          label: 'labelToggleTripleDayOff',
+          icon: 'iconToggleTripleDayOff'
         }
       };
       const ids = map[cardKey];
@@ -3720,6 +4136,10 @@
       return norm.includes('whatyson') || (norm.includes('silvia') && norm.includes('nascimento')) || norm.startsWith('silvia ');
     }
 
+    function isWhatysonSilviaOrSabrinnaProfile(collab) {
+      return isWhatysonOrSilviaProfile(collab) || isSabrinnaProfile(collab);
+    }
+
     function findWhatysonCollab() {
       return collaborators.find(c => isWhatysonProfile(c)) || null;
     }
@@ -3737,6 +4157,19 @@
       return collaborators.find(c => stripAccents((c.name || '').toLowerCase()).includes('silvia')) || null;
     }
 
+    function getCollabPreferenceFlag(collab, flagName) {
+      if (!collab) return true;
+      const dbRec = findDbRecordForCollab(collab);
+      if (dbRec && typeof dbRec[flagName] === 'boolean') {
+        return dbRec[flagName];
+      }
+      const verifiedInfo = window.verifiedProfileDocs ? window.verifiedProfileDocs[collab.id] : null;
+      if (verifiedInfo && verifiedInfo.data && typeof verifiedInfo.data[flagName] === 'boolean') {
+        return verifiedInfo.data[flagName];
+      }
+      return true;
+    }
+
     window.renderSharedClosingCard = function() {
       const card = document.getElementById('sharedClosingCard');
       const listEl = document.getElementById('sharedClosingList');
@@ -3752,6 +4185,11 @@
       const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(currentCollaboratorId);
 
       if (!activeCollab || (!isWhatysonProfile(activeCollab) && !isSabrinnaProfile(activeCollab)) || !isVerified) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      if (!getCollabPreferenceFlag(activeCollab, 'showSharedClosingCard')) {
         card.classList.add('hidden');
         return;
       }
@@ -3839,6 +4277,11 @@
       const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(currentCollaboratorId);
 
       if (!activeCollab || !isWhatysonOrSilviaProfile(activeCollab) || !isVerified) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      if (!getCollabPreferenceFlag(activeCollab, 'showSilviaTurnCard')) {
         card.classList.add('hidden');
         return;
       }
@@ -3945,9 +4388,202 @@
       card.classList.remove('hidden');
     };
 
+    window.renderSharedDayOffCard = function() {
+      const card = document.getElementById('sharedDayOffCard');
+      const listEl = document.getElementById('sharedDayOffList');
+      const badgeEl = document.getElementById('sharedDayOffBadge');
+      if (!card || !listEl || !badgeEl) return;
+
+      if (isMaintenanceMode || currentView === 'avisos' || !currentCollaboratorId) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      const activeCollab = collaborators.find(c => c.id === currentCollaboratorId);
+      const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(currentCollaboratorId);
+
+      if (!activeCollab || !isWhatysonOrSilviaProfile(activeCollab) || !isVerified) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      if (!getCollabPreferenceFlag(activeCollab, 'showSharedDayOffCard')) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      const whatyson = findWhatysonCollab();
+      const silvia = findSilviaNascimentoCollab();
+      if (!whatyson || !silvia) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      const wSched = scheduleData[whatyson.id] || [];
+      const sSched = scheduleData[silvia.id] || [];
+      const monthIndex = MONTH_INDEXES[currentMonth] ?? (new Date().getMonth());
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const isCurrentRealMonth = (now.getMonth() === monthIndex);
+      const currentRealDay = isCurrentRealMonth ? now.getDate() : -1;
+      const monthDisplay = currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase();
+
+      const dayOffShifts = ['FG', 'FF'];
+      const matches = [];
+
+      for (let day = 1; day <= monthDaysCount; day++) {
+        const wShift = wSched[day - 1] || '-';
+        const sShift = sSched[day - 1] || '-';
+        if (dayOffShifts.includes(wShift) && dayOffShifts.includes(sShift)) {
+          matches.push({ day, wShift, sShift });
+        }
+      }
+
+      badgeEl.textContent = `${matches.length} dia${matches.length !== 1 ? 's' : ''}`;
+
+      if (matches.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white/80 rounded-xl border border-slate-200/70 p-3 text-xs text-slate-500 text-center font-medium">
+            Nenhum dia encontrado em <strong>${monthDisplay}</strong> com Whatyson e Silvia de folga juntos.
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = matches.map(m => {
+          const dateObj = new Date(curYear, monthIndex, m.day);
+          const wd = WEEKDAYS_SHORT[dateObj.getDay()];
+          const isToday = (m.day === currentRealDay);
+          const wStyle = SHIFT_STYLES[m.wShift] || SHIFT_STYLES['FG'];
+          const sStyle = SHIFT_STYLES[m.sShift] || SHIFT_STYLES['FG'];
+
+          return `
+            <div class="bg-white rounded-xl border ${isToday ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-emerald-200/70'} px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-lg ${isToday ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-800'} text-xs font-extrabold">
+                  Dia ${String(m.day).padStart(2, '0')} (${wd})
+                </span>
+                ${isToday ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">Hoje</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${wStyle.badge}">
+                  Whatyson (${m.wShift})
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${sStyle.badge}">
+                  Silvia (${m.sShift})
+                </span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      applyExclusiveCardToggleUI('sharedDayOff');
+      card.classList.remove('hidden');
+    };
+
+    window.renderTripleDayOffCard = function() {
+      const card = document.getElementById('tripleDayOffCard');
+      const listEl = document.getElementById('tripleDayOffList');
+      const badgeEl = document.getElementById('tripleDayOffBadge');
+      if (!card || !listEl || !badgeEl) return;
+
+      if (isMaintenanceMode || currentView === 'avisos' || !currentCollaboratorId) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      const activeCollab = collaborators.find(c => c.id === currentCollaboratorId);
+      const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(currentCollaboratorId);
+
+      if (!activeCollab || !isWhatysonSilviaOrSabrinnaProfile(activeCollab) || !isVerified) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      if (!getCollabPreferenceFlag(activeCollab, 'showTripleDayOffCard')) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      const whatyson = findWhatysonCollab();
+      const silvia = findSilviaNascimentoCollab();
+      const sabrinna = findSabrinnaCollab();
+      if (!whatyson || !silvia || !sabrinna) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      const wSched = scheduleData[whatyson.id] || [];
+      const sSched = scheduleData[silvia.id] || [];
+      const sbSched = scheduleData[sabrinna.id] || [];
+      const monthIndex = MONTH_INDEXES[currentMonth] ?? (new Date().getMonth());
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const isCurrentRealMonth = (now.getMonth() === monthIndex);
+      const currentRealDay = isCurrentRealMonth ? now.getDate() : -1;
+      const monthDisplay = currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase();
+
+      const dayOffShifts = ['FG', 'FF'];
+      const matches = [];
+
+      for (let day = 1; day <= monthDaysCount; day++) {
+        const wShift = wSched[day - 1] || '-';
+        const sShift = sSched[day - 1] || '-';
+        const sbShift = sbSched[day - 1] || '-';
+        if (dayOffShifts.includes(wShift) && dayOffShifts.includes(sShift) && dayOffShifts.includes(sbShift)) {
+          matches.push({ day, wShift, sShift, sbShift });
+        }
+      }
+
+      badgeEl.textContent = `${matches.length} dia${matches.length !== 1 ? 's' : ''}`;
+
+      if (matches.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white/80 rounded-xl border border-slate-200/70 p-3 text-xs text-slate-500 text-center font-medium">
+            Nenhum dia encontrado em <strong>${monthDisplay}</strong> com Whatyson, Silvia e Sabrinna de folga juntos.
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = matches.map(m => {
+          const dateObj = new Date(curYear, monthIndex, m.day);
+          const wd = WEEKDAYS_SHORT[dateObj.getDay()];
+          const isToday = (m.day === currentRealDay);
+          const wStyle = SHIFT_STYLES[m.wShift] || SHIFT_STYLES['FG'];
+          const sStyle = SHIFT_STYLES[m.sShift] || SHIFT_STYLES['FG'];
+          const sbStyle = SHIFT_STYLES[m.sbShift] || SHIFT_STYLES['FG'];
+
+          return `
+            <div class="bg-white rounded-xl border ${isToday ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-purple-200/70'} px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-lg ${isToday ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-800'} text-xs font-extrabold">
+                  Dia ${String(m.day).padStart(2, '0')} (${wd})
+                </span>
+                ${isToday ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">Hoje</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${wStyle.badge}">
+                  Whatyson (${m.wShift})
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${sStyle.badge}">
+                  Silvia (${m.sShift})
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${sbStyle.badge}">
+                  Sabrinna (${m.sbShift})
+                </span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      applyExclusiveCardToggleUI('tripleDayOff');
+      card.classList.remove('hidden');
+    };
+
     window.renderExclusiveProfileBlocks = function() {
       window.renderSharedClosingCard();
       window.renderSilviaTurnAlertCard();
+      window.renderSharedDayOffCard();
+      window.renderTripleDayOffCard();
     };
 
     // Renderiza a lista de perfis que personalizaram foto, cor de fundo ou esporte paixão (na tela inicial)
@@ -3970,7 +4606,10 @@
         const cor = (found.corPerfil || '').trim();
         const esportePaixao = (found.esportePaixao || '').trim();
         const esportePaixao2 = (found.esportePaixao2 || '').trim();
-        const setorSalvo = (found.setor || found.secao || collab.sector || '').trim();
+        const rawSecao = (found.secao || collab.section || '').trim();
+        const secaoIndividual = typeof window.normalizeIndividualSection === 'function'
+          ? window.normalizeIndividualSection(rawSecao, collab.name)
+          : rawSecao;
         const hasCustomPhoto = foto !== '';
         const hasCustomColor = cor !== '' && cor.toLowerCase() !== '#ffffff';
         const hasPassionSport = esportePaixao !== '' || esportePaixao2 !== '';
@@ -3983,7 +4622,7 @@
             hasCustomColor,
             esportePaixao,
             esportePaixao2,
-            setor: setorSalvo || collab.sector
+            secao: secaoIndividual || collab.section
           });
         }
       });
@@ -3994,6 +4633,7 @@
       }
 
       const cardsHtml = customizedList.map(item => {
+        const shortName = window.formatFirstTwoNames(item.collab.name);
         let isDark = false;
         if (item.hasCustomColor && /^#[0-9a-fA-F]{6}$/.test(item.cor)) {
           const r = parseInt(item.cor.substring(1, 3), 16);
@@ -4003,8 +4643,8 @@
         }
 
         const avatarHtml = item.foto
-          ? `<img src="${item.foto}" alt="${item.collab.name}" class="w-full h-full object-cover rounded-2xl">`
-          : `<span>${item.collab.name.charAt(0)}</span>`;
+          ? `<img src="${item.foto}" alt="${shortName}" class="w-full h-full object-cover rounded-2xl">`
+          : `<span>${shortName.charAt(0)}</span>`;
 
         const nameClass = isDark ? 'text-white' : 'text-slate-900';
         const sectorClass = isDark
@@ -4012,7 +4652,7 @@
           : 'bg-blue-50 text-blue-700 border border-blue-200/70';
         const borderClass = item.hasCustomColor ? 'border-white/15 shadow-sm' : 'border-slate-200/80 shadow-2xs';
         const sectorIconClass = typeof window.getSectorIconClass === 'function'
-          ? window.getSectorIconClass(item.setor)
+          ? window.getSectorIconClass(item.secao)
           : 'fa-solid fa-layer-group';
 
         const combinedPassion = typeof window.formatPassionSportsText === 'function'
@@ -4044,14 +4684,14 @@
               ${avatarHtml}
             </div>
             <div class="min-w-0 flex-1">
-              <p class="text-xs sm:text-sm font-extrabold leading-tight truncate ${nameClass}">${item.collab.name}</p>
-              ${passionHtml}
+              <p class="text-xs sm:text-sm font-extrabold leading-tight truncate ${nameClass}">${shortName}</p>
               <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold truncate max-w-full ${sectorClass}">
                   <i class="${sectorIconClass} text-[10px] flex-shrink-0"></i>
-                  <span class="truncate">${item.setor}</span>
+                  <span class="truncate">${item.secao}</span>
                 </span>
               </div>
+              ${passionHtml}
             </div>
             <i class="fa-solid fa-chevron-right text-[11px] opacity-40 group-hover:opacity-80 group-hover:translate-x-0.5 transition flex-shrink-0 ${isDark ? 'text-white' : 'text-slate-500'}"></i>
           </button>
@@ -4087,7 +4727,7 @@
       }
 
       const monthIndex = MONTH_INDEXES[currentMonth] ?? (new Date().getMonth());
-      const targetMonthNum = monthIndex + 1; // 1..12
+      const targetMonthNum = monthIndex + 1;
       const today = new Date();
       const isCurrentRealMonth = (today.getMonth() === monthIndex);
       const todayDay = today.getDate();
@@ -4105,14 +4745,17 @@
         if (!parsed || parsed.month !== targetMonthNum) return;
 
         const foto = (found.fotoPerfil || '').trim();
-        const setor = (found.setor || found.secao || collab.sector || 'Geral').trim();
+        const rawSecao = (found.secao || collab.section || 'Geral').trim();
+        const secao = typeof window.normalizeIndividualSection === 'function'
+          ? window.normalizeIndividualSection(rawSecao, collab.name)
+          : rawSecao;
 
         birthdayList.push({
           collab,
           day: parsed.day,
           month: parsed.month,
           foto,
-          setor
+          secao
         });
       });
 
@@ -4121,13 +4764,14 @@
       const cardsHtml = birthdayList.length > 0
         ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             ${birthdayList.map(item => {
+              const shortName = window.formatFirstTwoNames(item.collab.name);
               const isTodayBday = isCurrentRealMonth && item.day === todayDay;
               const dateLabel = `${String(item.day).padStart(2, '0')}/${String(item.month).padStart(2, '0')}`;
               const avatarHtml = item.foto
-                ? `<img src="${item.foto}" alt="${item.collab.name}" class="w-full h-full object-cover rounded-2xl">`
-                : `<span>${item.collab.name.charAt(0)}</span>`;
+                ? `<img src="${item.foto}" alt="${shortName}" class="w-full h-full object-cover rounded-2xl">`
+                : `<span>${shortName.charAt(0)}</span>`;
               const sectorIconClass = typeof window.getSectorIconClass === 'function'
-                ? window.getSectorIconClass(item.setor)
+                ? window.getSectorIconClass(item.secao)
                 : 'fa-solid fa-layer-group';
 
               return `
@@ -4138,7 +4782,7 @@
                   </div>
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                      <p class="text-xs sm:text-sm font-extrabold text-slate-900 leading-tight truncate">${item.collab.name}</p>
+                      <p class="text-xs sm:text-sm font-extrabold text-slate-900 leading-tight truncate">${shortName}</p>
                       ${isTodayBday ? '<span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-extrabold uppercase tracking-wider">Hoje!</span>' : ''}
                     </div>
                     <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
@@ -4148,7 +4792,7 @@
                       </span>
                       <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200/70 truncate max-w-full">
                         <i class="${sectorIconClass} text-[10px] flex-shrink-0"></i>
-                        <span class="truncate">${item.setor}</span>
+                        <span class="truncate">${item.secao}</span>
                       </span>
                     </div>
                   </div>
@@ -4342,10 +4986,18 @@
       }
 
       if (profileCard) profileCard.classList.remove('hidden');
-      document.getElementById('userName').textContent = collab.name;
-      const formattedRole = String(collab.sector || collab.role || '').replace(/\bGerentes\b/gi, 'Gerente');
-      document.getElementById('userSectorText').textContent = formattedRole;
-      document.getElementById('userMatricula').textContent = `Mat: ${collab.matricula}`;
+      document.getElementById('userName').textContent = window.formatFirstTwoNames(collab.name);
+      const individualSec = typeof window.normalizeIndividualSection === 'function'
+        ? window.normalizeIndividualSection(String(collab.section || ''), collab.name)
+        : String(collab.section || '');
+      document.getElementById('userSectorText').textContent = individualSec;
+      const effectiveMat = typeof window.resolveEffectiveMatricula === 'function'
+        ? window.resolveEffectiveMatricula(collab)
+        : collab.matricula;
+      if (effectiveMat && effectiveMat !== '-') {
+        collab.matricula = effectiveMat;
+      }
+      document.getElementById('userMatricula').textContent = `Mat: ${effectiveMat}`;
 
       window.applyCollabProfileAppearance(collab);
       window.updateCollabSettingsGear();
