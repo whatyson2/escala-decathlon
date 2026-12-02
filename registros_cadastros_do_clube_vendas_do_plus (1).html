@@ -251,7 +251,7 @@
                 type="button"
                 id="open-collaborators-btn"
                 class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200/80 px-2 py-0.5 rounded-lg transition cursor-pointer"
-                title="Gerenciar lista de colaboradores"
+                title="Gerenciar lista e métricas de colaboradores"
               >
                 <i data-lucide="user-plus" class="w-3 h-3"></i>
                 <span>Lista</span>
@@ -540,7 +540,7 @@
         <h3 id="delete-modal-title" class="text-lg font-bold text-slate-900">Excluir registro?</h3>
       </div>
       <p class="text-sm text-slate-600 leading-relaxed">
-        Tem certeza de que deseja excluir permanentemente o registro <strong id="delete-target-label" class="text-slate-900"></strong>? Os contadores serão atualizados imediatamente.
+        Tem certeza de que deseja excluir permanentemente o registro <strong id="delete-target-label" class="text-slate-900"></strong>? Os contadores e totais do colaborador serão atualizados imediatamente.
       </p>
       <div class="flex items-center justify-end gap-2.5 pt-2">
         <button type="button" id="cancel-delete-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
@@ -554,10 +554,10 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 4: GERENCIAR LISTA DE COLABORADORES (FIREBASE)                  -->
+  <!-- MODAL 4: GERENCIAR LISTA E MÉTRICAS DE COLABORADORES (FIREBASE)      -->
   <!-- ===================================================================== -->
   <div id="collaborators-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="collaborators-modal-title">
-    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50">
         <div class="flex items-center gap-2.5">
           <div class="bg-blue-100 text-blue-600 p-2 rounded-xl">
@@ -565,7 +565,7 @@
           </div>
           <div>
             <h3 id="collaborators-modal-title" class="font-bold text-slate-900 text-base">Colaboradores</h3>
-            <p class="text-xs text-slate-500">Lista sincronizada em tempo real</p>
+            <p class="text-xs text-slate-500">Contadores de Clube, Plus e soma de valores no Firebase</p>
           </div>
         </div>
         <button type="button" id="close-collaborators-btn" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition cursor-pointer" aria-label="Fechar lista de colaboradores">
@@ -594,8 +594,8 @@
           </button>
         </form>
 
-        <!-- Lista de colaboradores cadastrados -->
-        <div class="max-h-64 overflow-y-auto pr-1 space-y-2" id="collaborators-list-container">
+        <!-- Lista de colaboradores cadastrados com contadores e soma do Plus -->
+        <div class="max-h-72 overflow-y-auto pr-1 space-y-2" id="collaborators-list-container">
           <p class="text-xs text-slate-400 text-center py-6">Carregando colaboradores...</p>
         </div>
       </div>
@@ -633,7 +633,9 @@
       onSnapshot,
       addDoc,
       deleteDoc,
+      setDoc,
       doc,
+      increment,
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
@@ -660,7 +662,8 @@
     // --- Estado Global ---
     let activeTab = "clube"; // 'clube' | 'plus'
     let allRecords = [];
-    let collaboratorsList = []; // [{ id, nome }]
+    // Cada item contém: { id, nome, clubeCount, plusCount, plusTotalValue }
+    let collaboratorsList = [];
     let compressedPhotoDataUrl = "";
     let recordIdToDelete = null;
     let html5QrCodeInstance = null;
@@ -812,11 +815,6 @@
     function getTodayISO() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    }
-
-    function getCurrentMonthISO() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
     }
 
     function getDateKeyFromTimestamp(ts) {
@@ -1005,7 +1003,7 @@
     }
 
     // =========================================================================
-    // FIREBASE: LISTA DE COLABORADORES EM TEMPO REAL
+    // FIREBASE: COLABORADORES, CONTADORES (CLUBE/PLUS) E SOMA DE VALORES PLUS
     // =========================================================================
     function formatCollaboratorName(fullName) {
       const cleaned = String(fullName || "").trim().replace(/\s+/g, " ");
@@ -1062,12 +1060,86 @@
       return filteredResult.join(" ");
     }
 
+    /**
+     * Localiza o ID real do documento do colaborador na coleção "colaboradores"
+     * comparando o nome formatado para manter sincronia entre select e Firestore.
+     */
+    function findCollaboratorDocId(collabName) {
+      const target = formatCollaboratorName(collabName).toLowerCase();
+      if (!target) return null;
+
+      const found = collaboratorsList.find(
+        (c) =>
+          !String(c.id).startsWith("local_") &&
+          !String(c.id).includes("_") &&
+          formatCollaboratorName(c.nome).toLowerCase() === target
+      );
+      return found ? found.id : null;
+    }
+
+    /**
+     * Atualiza atomicamente no documento do colaborador no Firestore:
+     * - clubeCount: quantidade de cadastros do Clube
+     * - plusCount: quantidade de vendas do Plus
+     * - plusTotalValue: soma acumulada de cada valor de Plus (R$)
+     */
+    async function updateCollaboratorMetrics(
+      collabName,
+      { clubeDelta = 0, plusDelta = 0, plusValueDelta = 0 }
+    ) {
+      const target = formatCollaboratorName(collabName).toLowerCase();
+      if (!target) return;
+
+      // Atualiza estado local imediatamente para feedback instantâneo
+      collaboratorsList = collaboratorsList.map((c) => {
+        if (formatCollaboratorName(c.nome).toLowerCase() !== target) return c;
+        return {
+          ...c,
+          clubeCount: Math.max(0, (Number(c.clubeCount) || 0) + clubeDelta),
+          plusCount: Math.max(0, (Number(c.plusCount) || 0) + plusDelta),
+          plusTotalValue: Math.max(
+            0,
+            Number(((Number(c.plusTotalValue) || 0) + (Number(plusValueDelta) || 0)).toFixed(2))
+          ),
+        };
+      });
+      renderCollaboratorsUI();
+
+      if (!db || !isFirebaseReady) return;
+
+      const docId = findCollaboratorDocId(collabName);
+      if (!docId) {
+        console.warn(
+          "Documento do colaborador não encontrado no Firestore para atualizar métricas:",
+          collabName
+        );
+        return;
+      }
+
+      const payload = { updatedAt: Date.now() };
+      if (clubeDelta !== 0) payload.clubeCount = increment(clubeDelta);
+      if (plusDelta !== 0) payload.plusCount = increment(plusDelta);
+      if (plusValueDelta !== 0) {
+        payload.plusTotalValue = increment(Number(plusValueDelta) || 0);
+      }
+
+      try {
+        await setDoc(doc(db, COLLABORATORS_COLLECTION, docId), payload, { merge: true });
+      } catch (err) {
+        console.error("Erro ao atualizar contadores/soma do colaborador no Firebase:", err);
+        showToast("Aviso: não foi possível atualizar os totais do colaborador no Firebase.", "error");
+      }
+    }
+
     function renderCollaboratorsUI() {
       const previousValue = formatCollaboratorName(collaboratorSelect.value);
       const sorted = [...collaboratorsList]
         .map((c) => ({
           ...c,
           displayName: formatCollaboratorName(c.nome),
+          clubeCount: Number(c.clubeCount) || 0,
+          plusCount: Number(c.plusCount) || 0,
+          plusTotalValue: Number(c.plusTotalValue) || 0,
         }))
         .sort((a, b) =>
           a.displayName.localeCompare(b.displayName, "pt-BR", { sensitivity: "base" })
@@ -1109,18 +1181,31 @@
         collaboratorsListContainer.innerHTML = sorted
           .map(
             (c) => `
-            <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 rounded-xl transition">
+            <div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 rounded-xl transition">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0">
+                <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0">
                   ${escapeHTML(c.displayName.charAt(0).toUpperCase())}
                 </div>
-                <span class="text-sm font-medium text-slate-800 truncate">${escapeHTML(c.displayName)}</span>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-slate-800 truncate">${escapeHTML(c.displayName)}</p>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md">
+                      Clube: ${c.clubeCount}
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md">
+                      Plus: ${c.plusCount}
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100/80 border border-emerald-300/70 px-2 py-0.5 rounded-md">
+                      ${formatCurrencyBRL(c.plusTotalValue)}
+                    </span>
+                  </div>
+                </div>
               </div>
               <button
                 type="button"
                 onclick="removeCollaborator('${escapeHTML(c.id)}')"
                 title="Remover colaborador"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer shrink-0"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer shrink-0 self-start"
               >
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
@@ -1162,7 +1247,6 @@
             const list = [];
             snapshot.forEach((docSnap) => {
               const data = docSnap.data() || {};
-              // Suporta múltiplos nomes de campo comuns para o nome do colaborador
               const nome = String(
                 data.nome ||
                   data.name ||
@@ -1172,8 +1256,19 @@
                   ""
               ).trim();
 
+              const clubeCount = Number(data.clubeCount ?? data.clube_count ?? 0) || 0;
+              const plusCount = Number(data.plusCount ?? data.plus_count ?? 0) || 0;
+              const plusTotalValue =
+                Number(data.plusTotalValue ?? data.plus_total_value ?? data.totalPlus ?? 0) || 0;
+
               if (nome) {
-                list.push({ id: docSnap.id, nome });
+                list.push({
+                  id: docSnap.id,
+                  nome,
+                  clubeCount,
+                  plusCount,
+                  plusTotalValue,
+                });
               } else if (Array.isArray(data.nomes) || Array.isArray(data.colaboradores)) {
                 const arr = data.nomes || data.colaboradores;
                 arr.forEach((item, idx) => {
@@ -1182,7 +1277,13 @@
                       ? item.trim()
                       : String(item?.nome || item?.name || "").trim();
                   if (itemNome) {
-                    list.push({ id: `${docSnap.id}_${idx}`, nome: itemNome });
+                    list.push({
+                      id: `${docSnap.id}_${idx}`,
+                      nome: itemNome,
+                      clubeCount: 0,
+                      plusCount: 0,
+                      plusTotalValue: 0,
+                    });
                   }
                 });
               }
@@ -1225,7 +1326,7 @@
     collaboratorSelect.addEventListener("change", hideFormError);
 
     /**
-     * Adiciona um novo colaborador na coleção do Firestore (ou em memória se offline).
+     * Adiciona um novo colaborador na coleção do Firestore (com contadores iniciais zerados).
      */
     addCollaboratorForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1248,10 +1349,19 @@
           const colRef = collection(db, COLLABORATORS_COLLECTION);
           await addDoc(colRef, {
             nome,
+            clubeCount: 0,
+            plusCount: 0,
+            plusTotalValue: 0,
             createdAt: Date.now(),
           });
         } else {
-          collaboratorsList.push({ id: `local_${Date.now()}`, nome });
+          collaboratorsList.push({
+            id: `local_${Date.now()}`,
+            nome,
+            clubeCount: 0,
+            plusCount: 0,
+            plusTotalValue: 0,
+          });
           renderCollaboratorsUI();
         }
         newCollaboratorInput.value = "";
@@ -1837,6 +1947,14 @@
 
       try {
         await syncAddRecord(newRecord);
+
+        // Atualiza contador de Clube ou Plus + soma acumulada de Plus no Firebase
+        await updateCollaboratorMetrics(collaboratorName, {
+          clubeDelta: isPlus ? 0 : 1,
+          plusDelta: isPlus ? 1 : 0,
+          plusValueDelta: isPlus ? saleValue : 0,
+        });
+
         recordForm.reset();
         // Mantém o colaborador selecionado para agilizar múltiplos registros
         collaboratorSelect.value = collaboratorName;
@@ -2182,6 +2300,17 @@
 
       try {
         await syncDeleteRecord(targetId, targetRec ? targetRec.category : activeTab);
+
+        // Reverte contadores e soma acumulada do colaborador no Firebase ao excluir
+        if (targetRec && targetRec.collaboratorName) {
+          const isDeletedPlus = targetRec.category === "plus";
+          await updateCollaboratorMetrics(targetRec.collaboratorName, {
+            clubeDelta: isDeletedPlus ? 0 : -1,
+            plusDelta: isDeletedPlus ? -1 : 0,
+            plusValueDelta: isDeletedPlus ? -(Number(targetRec.saleValue) || 0) : 0,
+          });
+        }
+
         renderDashboard();
         showToast("Registro excluído com sucesso.", "info");
       } catch (err) {
