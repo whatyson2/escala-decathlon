@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registros — Cadastros do Clube &amp; Vendas do Plus</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Biblioteca html5-qrcode para leitura de códigos de barras e QR Code -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <!-- Configuração da fonte padrão Inter no Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Ajustes mínimos para manter o viewport da câmera do html5-qrcode limpo e responsivo */
+    #barcode-reader {
+      border: none !important;
+    }
+    #barcode-reader video {
+      width: 100% !important;
+      border-radius: 0.75rem;
+      object-fit: cover;
+    }
+    #barcode-reader__scan_region {
+      background: transparent !important;
+    }
+    #barcode-reader__dashboard {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- ===================================================================== -->
+  <!-- CABEÇALHO PRINCIPAL FIXO (STICKY) E NAVEGAÇÃO ENTRE ABAS              -->
+  <!-- ===================================================================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Marca e Subtítulo Dinâmico -->
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div id="brand-icon-box" class="bg-blue-600 text-white p-2.5 rounded-xl shadow-sm transition-colors duration-200 shrink-0">
+          <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-none truncate">
+            Registros
+          </h1>
+          <p id="brand-subtitle" class="text-xs text-slate-500 mt-0.5 hidden sm:block truncate">
+            Cadastros do Clube
+          </p>
+        </div>
+      </div>
+
+      <!-- Controles do Cabeçalho: Botão Sincronizar + Seletor Moderno de Dias -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Botão discreto para recarregar/sincronizar dados da planilha -->
+        <button
+          type="button"
+          id="sync-btn"
+          title="Atualizar dados da planilha"
+          aria-label="Atualizar dados da planilha"
+          class="p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-white hover:shadow-xs active:scale-95 transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          <i id="sync-btn-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Botão rápido para voltar ao dia atual (visível apenas quando outro dia está selecionado) -->
+        <button
+          type="button"
+          id="reset-day-btn"
+          title="Voltar para hoje"
+          class="hidden items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/80 hover:bg-blue-100 transition cursor-pointer"
+        >
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Hoje</span>
+        </button>
+
+        <!-- Seletor de Dias em Pílula -->
+        <div
+          id="date-picker-pill"
+          class="bg-slate-50 border border-slate-200 rounded-2xl shadow-xs p-1 flex items-center gap-0.5 sm:gap-1 transition-colors"
+        >
+          <!-- Botão: Voltar 1 dia -->
+          <button
+            type="button"
+            id="prev-day-btn"
+            title="Dia anterior"
+            aria-label="Dia anterior"
+            class="p-1.5 sm:p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-white hover:shadow-xs active:scale-95 transition cursor-pointer"
+          >
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Área central clicável vinculada ao input[type="date"] nativo -->
+          <div
+            id="date-picker-trigger"
+            class="relative flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-xl hover:bg-white hover:shadow-xs transition cursor-pointer select-none focus-within:ring-2 focus-within:ring-blue-500"
+          >
+            <i id="date-picker-icon" data-lucide="calendar" class="w-4 h-4 text-blue-600 shrink-0 transition-colors"></i>
+            <span id="date-display-full" class="hidden sm:inline text-xs sm:text-sm font-bold text-slate-800 whitespace-nowrap">
+              Carregando...
+            </span>
+            <span id="date-display-short" class="sm:hidden text-xs font-bold text-slate-800 whitespace-nowrap">
+              ...
+            </span>
+            <label for="date-filter" class="sr-only">Selecionar Dia</label>
+            <input
+              type="date"
+              id="date-filter"
+              aria-label="Selecionar Dia"
+              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            />
+          </div>
+
+          <!-- Botão: Avançar 1 dia -->
+          <button
+            type="button"
+            id="next-day-btn"
+            title="Próximo dia"
+            aria-label="Próximo dia"
+            class="p-1.5 sm:p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-white hover:shadow-xs active:scale-95 transition cursor-pointer"
+          >
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Navegação entre Abas: Clube (Azul) vs Plus (Verde Esmeralda) -->
+    <div class="bg-slate-50/90 border-t border-slate-200/80 px-4 sm:px-6 lg:px-8 py-2.5">
+      <div class="max-w-7xl mx-auto flex items-center justify-center sm:justify-start">
+        <nav aria-label="Páginas do sistema" class="inline-flex w-full sm:w-auto p-1 bg-slate-200/80 rounded-2xl gap-1">
+          <button
+            type="button"
+            id="tab-clube-btn"
+            data-tab="clube"
+            class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-blue-700 shadow-sm"
+          >
+            <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+            <span>Cadastros do Clube</span>
+          </button>
+          <button
+            type="button"
+            id="tab-plus-btn"
+            data-tab="plus"
+            class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900"
+          >
+            <i data-lucide="badge-dollar-sign" class="w-4 h-4 shrink-0"></i>
+            <span>Vendas do Plus</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTEÚDO PRINCIPAL                                                    -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+    <!-- Painel de Métricas (2 Cards Responsivos) -->
+    <section aria-label="Resumo de Métricas" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+
+      <!-- Card 1: Dia Selecionado / Feitos Hoje (Destaque Principal) -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex items-center justify-between relative overflow-hidden">
+        <div id="metric-day-bar" class="absolute left-0 top-0 bottom-0 w-1.5 bg-blue-600 transition-colors duration-200"></div>
+        <div class="pl-2 min-w-0">
+          <p id="metric-day-title" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Feitos Hoje</p>
+          <p id="selected-day-label" class="inline-flex items-center gap-1.5 text-xs text-blue-700 bg-blue-50 border border-blue-200/70 font-semibold px-2.5 py-0.5 rounded-full mt-1.5 transition-colors">
+            Carregando...
+          </p>
+          <h2 id="metric-day" class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2.5 leading-none">0</h2>
+          <p id="metric-day-revenue" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-lg mt-2.5 inline-block">
+            R$ 0,00
+          </p>
+        </div>
+        <div id="metric-day-icon-box" class="bg-blue-50 text-blue-600 p-3.5 rounded-2xl transition-colors duration-200 shrink-0">
+          <i data-lucide="calendar-check" class="w-7 h-7"></i>
+        </div>
+      </div>
+
+      <!-- Card 2: Mês da Data Selecionada -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex items-center justify-between">
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mês da Data</p>
+          <p id="selected-month-label" class="text-xs text-slate-500 font-semibold mt-1.5">Carregando...</p>
+          <h2 id="metric-month" class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2.5 leading-none">0</h2>
+          <p id="metric-month-revenue" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-lg mt-2.5 inline-block">
+            R$ 0,00
+          </p>
+        </div>
+        <div id="metric-month-icon-box" class="bg-blue-50 text-blue-600 p-3.5 rounded-2xl transition-colors duration-200 shrink-0">
+          <i data-lucide="calendar-range" class="w-7 h-7"></i>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Grid Principal: Formulário à Esquerda (sticky) + Histórico do Dia Selecionado à Direita -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+
+      <!-- ================================================================= -->
+      <!-- COLUNA ESQUERDA: FORMULÁRIO DE REGISTRO                           -->
+      <!-- ================================================================= -->
+      <section class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 lg:sticky lg:top-32">
+        <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+          <div id="form-header-icon-box" class="bg-blue-100 text-blue-700 p-2.5 rounded-xl transition-colors duration-200 shrink-0">
+            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 id="form-title" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Novo Cadastro do Clube</h2>
+            <p id="form-subtitle" class="text-xs text-slate-500 mt-0.5">Escaneie o código, digite ou envie uma foto</p>
+          </div>
+        </div>
+
+        <form id="record-form" class="space-y-4" novalidate>
+          <!-- Aviso sutil exibido quando a data selecionada for diferente de hoje -->
+          <div id="custom-date-notice" class="hidden items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-800 text-xs font-semibold">
+            <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0 text-amber-600"></i>
+            <span id="custom-date-notice-text">Registrando na data: --/--/----</span>
+          </div>
+
+          <!-- Campo: Nome do Colaborador (Lista carregada do Firebase — Clube e Plus) -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="collaborator-select" class="block text-sm font-semibold text-slate-700">
+                Nome do Colaborador <span id="collaborator-required-star" class="text-blue-600">*</span>
+              </label>
+              <button
+                type="button"
+                id="open-collaborators-btn"
+                class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200/80 px-2 py-0.5 rounded-lg transition cursor-pointer"
+                title="Gerenciar lista de colaboradores"
+              >
+                <i data-lucide="user-plus" class="w-3 h-3"></i>
+                <span>Lista</span>
+              </button>
+            </div>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i data-lucide="user" class="w-4 h-4"></i>
+              </div>
+              <select
+                id="collaborator-select"
+                class="w-full pl-10 pr-9 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition appearance-none cursor-pointer"
+              >
+                <option value="">Carregando colaboradores...</option>
+              </select>
+              <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Campo: Número de Identificação + Botão Ler Código -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="identifier-input" class="block text-sm font-semibold text-slate-700">
+                Número de Identificação
+              </label>
+              <span id="scan-badge" class="hidden text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                Lido via câmera
+              </span>
+            </div>
+
+            <div class="flex items-stretch gap-2">
+              <div class="relative flex-1 min-w-0">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <i data-lucide="hash" class="w-4 h-4"></i>
+                </div>
+                <input
+                  type="text"
+                  id="identifier-input"
+                  autocomplete="off"
+                  placeholder="Ex: 7891234567890..."
+                  class="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                />
+              </div>
+
+              <button
+                type="button"
+                id="open-scanner-btn"
+                title="Ler código de barras ou QR Code com a câmera"
+                class="px-3.5 py-2.5 bg-slate-900 hover:bg-blue-600 active:bg-blue-700 text-white rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition shadow-sm shrink-0 cursor-pointer"
+              >
+                <i data-lucide="scan-barcode" class="w-5 h-5"></i>
+                <span>Ler Código</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Campo: Valor da Venda (Exclusivo para Vendas do Plus) -->
+          <div id="sale-value-wrapper" class="hidden">
+            <label for="sale-value-input" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Valor da Venda (R$) <span class="text-emerald-600">*</span>
+            </label>
+            <div class="relative">
+              <input
+                type="text"
+                inputmode="numeric"
+                id="sale-value-input"
+                autocomplete="off"
+                placeholder="R$ 0,00"
+                class="w-full px-3.5 py-2.5 bg-emerald-50/40 border border-emerald-300 rounded-xl text-base font-bold text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+              />
+            </div>
+          </div>
+
+          <!-- Campo: Upload / Captura de Foto com Dropzone e Compressão -->
+          <div>
+            <span id="photo-label-text" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Foto do Cadastro
+            </span>
+
+            <label
+              id="dropzone"
+              for="photo-input"
+              class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-slate-300 rounded-2xl cursor-pointer bg-slate-50 hover:bg-blue-50/50 hover:border-blue-400 transition p-4 text-center"
+            >
+              <div id="dropzone-icon-box" class="bg-white p-2.5 rounded-xl shadow-sm border border-slate-200 text-blue-600 mb-2 transition-colors">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-slate-700">Tirar foto ou selecionar imagem</p>
+              <p class="text-[11px] text-slate-400 mt-1">Comprimida automaticamente para envio rápido</p>
+              <input id="photo-input" type="file" accept="image/*" class="hidden" />
+            </label>
+
+            <!-- Pré-visualização da Imagem Comprimida -->
+            <div id="preview-container" class="hidden relative mt-2 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
+              <img id="photo-preview" src="" alt="Pré-visualização da foto" class="w-full h-48 object-cover" />
+              <button
+                type="button"
+                id="remove-photo-btn"
+                title="Remover foto"
+                class="absolute top-2.5 right-2.5 bg-slate-900/80 hover:bg-red-600 text-white p-2 rounded-xl backdrop-blur-sm transition shadow-sm cursor-pointer"
+              >
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+              <div class="absolute bottom-2.5 left-2.5 bg-slate-900/75 text-white text-[11px] font-medium px-2.5 py-1 rounded-lg backdrop-blur-sm">
+                Foto otimizada pronta
+              </div>
+            </div>
+          </div>
+
+          <!-- Campo: Observação Opcional -->
+          <div>
+            <label for="notes-input" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Observação <span class="text-slate-400 font-normal">(opcional)</span>
+            </label>
+            <input
+              type="text"
+              id="notes-input"
+              maxlength="180"
+              placeholder="Detalhes adicionais, observações..."
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+            />
+          </div>
+
+          <!-- Alerta de Erro de Validação -->
+          <div id="form-error" class="hidden items-center gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span id="form-error-text">Informe um número de identificação ou envie uma foto.</span>
+          </div>
+
+          <!-- Botão de Submissão Dinâmico -->
+          <button
+            type="submit"
+            id="submit-btn"
+            class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-3 px-4 rounded-xl shadow-sm hover:shadow transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <i data-lucide="check" class="w-5 h-5"></i>
+            <span id="submit-btn-text">Registrar Cadastro do Clube</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- COLUNA DIREITA: HISTÓRICO DO DIA SELECIONADO                      -->
+      <!-- ================================================================= -->
+      <section class="lg:col-span-7 xl:col-span-8 space-y-4">
+
+        <!-- Barra de Busca Instantânea -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4">
+          <div class="relative w-full">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </div>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Buscar nos registros do dia por identificação ou observação..."
+              class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+            />
+          </div>
+        </div>
+
+        <!-- Cabeçalho da Lista do Dia com Pílula de Data Estilizada -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 id="records-list-title" class="text-sm sm:text-base font-bold text-slate-800">
+              Registros de Hoje
+            </h3>
+            <span id="list-day-date" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200/80 px-3 py-1 rounded-full transition-colors">
+              <i data-lucide="calendar-days" class="w-3.5 h-3.5 shrink-0"></i>
+              <span id="list-day-date-text">...</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="day-sum-badge" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+              Hoje: R$ 0,00
+            </span>
+            <span id="filtered-count-badge" class="text-xs font-semibold text-slate-600 bg-slate-200/80 px-2.5 py-1 rounded-full">
+              0 registros
+            </span>
+          </div>
+        </div>
+
+        <!-- Estado de Carregamento -->
+        <div id="loading-state" class="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+          <div class="inline-block w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+          <p class="text-sm text-slate-500 font-medium">Carregando registros...</p>
+        </div>
+
+        <!-- Estado Vazio (Personalizado por Aba e Dia) -->
+        <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 sm:p-14 text-center">
+          <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="inbox" class="w-7 h-7"></i>
+          </div>
+          <h4 id="empty-state-title" class="text-base font-bold text-slate-800">Nenhum cadastro do Clube neste dia</h4>
+          <p id="empty-state-desc" class="text-sm text-slate-500 max-w-md mx-auto mt-1">
+            Ainda não há registros realizados na data selecionada para esta aba. Utilize o formulário ao lado para adicionar.
+          </p>
+        </div>
+
+        <!-- Grade de Cards dos Registros do Dia -->
+        <div id="records-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: LEITOR DE CÓDIGO DE BARRAS E QR CODE (CÂMERA TRASEIRA)       -->
+  <!-- ===================================================================== -->
+  <div id="scanner-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="scanner-modal-title">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <div class="bg-blue-100 text-blue-600 p-2 rounded-xl">
+            <i data-lucide="scan-barcode" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="scanner-modal-title" class="font-bold text-slate-900 text-base">Leitor de Código</h3>
+            <p class="text-xs text-slate-500">Aponte a câmera traseira para o código</p>
+          </div>
+        </div>
+        <button type="button" id="close-scanner-btn" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition cursor-pointer" aria-label="Fechar leitor">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 bg-slate-950">
+        <div id="barcode-reader" class="w-full min-h-[260px] rounded-xl overflow-hidden bg-slate-900 flex items-center justify-center"></div>
+
+        <div id="scanner-status" class="mt-3 text-center text-xs text-slate-300 flex items-center justify-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>Posicione o código de barras ou QR Code na área iluminada</span>
+        </div>
+
+        <div id="scanner-error" class="hidden mt-3 p-3 rounded-xl bg-red-950/90 border border-red-700 text-red-200 text-xs text-center"></div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
+        <span class="text-[11px] text-slate-500">EAN-13, EAN-8, Code 128, Code 39, UPC, ITF e QR</span>
+        <button
+          type="button"
+          id="cancel-scanner-btn"
+          class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 transition cursor-pointer shrink-0"
+        >
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: LIGHTBOX PARA AMPLIAÇÃO DE FOTO                              -->
+  <!-- ===================================================================== -->
+  <div id="image-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+        <div class="min-w-0 pr-3">
+          <h3 id="modal-title" class="font-bold text-slate-900 text-base truncate">Detalhes do Registro</h3>
+          <p id="modal-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" id="close-image-modal" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition cursor-pointer shrink-0" aria-label="Fechar visualização">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="bg-slate-950 flex items-center justify-center max-h-[68vh] overflow-hidden">
+        <img id="modal-image" src="" alt="Foto ampliada do registro" class="max-h-[68vh] w-auto object-contain" />
+      </div>
+      <div id="modal-details-footer" class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-700">
+        <span id="modal-notes-text" class="text-xs sm:text-sm text-slate-600"></span>
+        <span id="modal-sale-badge" class="hidden text-xs font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 px-3 py-1 rounded-lg"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CONFIRMAÇÃO DE EXCLUSÃO DE REGISTRO                          -->
+  <!-- ===================================================================== -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3 text-red-600">
+        <div class="bg-red-50 p-2.5 rounded-xl">
+          <i data-lucide="trash-2" class="w-6 h-6"></i>
+        </div>
+        <h3 id="delete-modal-title" class="text-lg font-bold text-slate-900">Excluir registro?</h3>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        Tem certeza de que deseja excluir permanentemente o registro <strong id="delete-target-label" class="text-slate-900"></strong>? Os contadores serão atualizados imediatamente.
+      </p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" id="cancel-delete-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" id="confirm-delete-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition cursor-pointer">
+          Sim, excluir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: GERENCIAR LISTA DE COLABORADORES (FIREBASE)                  -->
+  <!-- ===================================================================== -->
+  <div id="collaborators-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="collaborators-modal-title">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <div class="bg-blue-100 text-blue-600 p-2 rounded-xl">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="collaborators-modal-title" class="font-bold text-slate-900 text-base">Colaboradores</h3>
+            <p class="text-xs text-slate-500">Lista sincronizada em tempo real</p>
+          </div>
+        </div>
+        <button type="button" id="close-collaborators-btn" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition cursor-pointer" aria-label="Fechar lista de colaboradores">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Formulário rápido para adicionar novo colaborador -->
+        <form id="add-collaborator-form" class="flex items-stretch gap-2">
+          <input
+            type="text"
+            id="new-collaborator-input"
+            maxlength="80"
+            autocomplete="off"
+            placeholder="Nome do colaborador..."
+            class="flex-1 min-w-0 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+          />
+          <button
+            type="submit"
+            id="add-collaborator-btn"
+            class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer shrink-0 disabled:opacity-60"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Adicionar</span>
+          </button>
+        </form>
+
+        <!-- Lista de colaboradores cadastrados -->
+        <div class="max-h-64 overflow-y-auto pr-1 space-y-2" id="collaborators-list-container">
+          <p class="text-xs text-slate-400 text-center py-6">Carregando colaboradores...</p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+        <span id="collaborators-count-label" class="text-xs font-medium text-slate-500">0 colaboradores</span>
+        <button
+          type="button"
+          id="done-collaborators-btn"
+          class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 transition cursor-pointer"
+        >
+          Concluir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CONTAINER DE NOTIFICAÇÕES TOAST                                       -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA PRINCIPAL DA APLICAÇÃO                                         -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      onSnapshot,
+      addDoc,
+      deleteDoc,
+      doc,
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // CONFIGURAÇÃO DE INTEGRAÇÃO GOOGLE APPS SCRIPT + FIREBASE COLABORADORES
+    // =========================================================================
+    const DEFAULT_APPS_SCRIPT_URL =
+      "https://script.google.com/macros/s/AKfycbxTk32L9ORcMGTF1r0OmaCQjXqO0HEbTWCZj_RKdja60H2A3D3y7RcDsSOV2-PbHYrN/exec";
+    const STORAGE_KEY = "registrofacil_records_v3";
+
+    // Configuração do projeto Firebase (escala-decathlon)
+    const CUSTOM_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCyMUs5rD_nmf-nPR6hzMg_KcrZKZIU4A0",
+      authDomain: "escala-decathlon.firebaseapp.com",
+      projectId: "escala-decathlon",
+      storageBucket: "escala-decathlon.firebasestorage.app",
+      messagingSenderId: "567267164809",
+      appId: "1:567267164809:web:3ba68c7262509b067cfc58",
+      measurementId: "G-5F2WR15WZ1",
+    };
+
+    // Nome da coleção no Firestore onde estão os colaboradores
+    const COLLABORATORS_COLLECTION = "colaboradores";
+
+    // --- Estado Global ---
+    let activeTab = "clube"; // 'clube' | 'plus'
+    let allRecords = [];
+    let collaboratorsList = []; // [{ id, nome }]
+    let compressedPhotoDataUrl = "";
+    let recordIdToDelete = null;
+    let html5QrCodeInstance = null;
+    let isScannerRunning = false;
+
+    // --- Estado Firebase ---
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isFirebaseReady = false;
+
+    // =========================================================================
+    // REFERÊNCIAS DO DOM
+    // =========================================================================
+    const brandIconBox = document.getElementById("brand-icon-box");
+    const brandSubtitle = document.getElementById("brand-subtitle");
+    const syncBtn = document.getElementById("sync-btn");
+    const syncBtnIcon = document.getElementById("sync-btn-icon");
+
+    const dateFilterInput = document.getElementById("date-filter");
+    const prevDayBtn = document.getElementById("prev-day-btn");
+    const nextDayBtn = document.getElementById("next-day-btn");
+    const resetDayBtn = document.getElementById("reset-day-btn");
+    const datePickerTrigger = document.getElementById("date-picker-trigger");
+    const datePickerIcon = document.getElementById("date-picker-icon");
+    const dateDisplayFull = document.getElementById("date-display-full");
+    const dateDisplayShort = document.getElementById("date-display-short");
+
+    const tabClubeBtn = document.getElementById("tab-clube-btn");
+    const tabPlusBtn = document.getElementById("tab-plus-btn");
+
+    const metricDayBar = document.getElementById("metric-day-bar");
+    const metricDayTitle = document.getElementById("metric-day-title");
+    const selectedDayLabel = document.getElementById("selected-day-label");
+    const metricDay = document.getElementById("metric-day");
+    const metricDayRevenue = document.getElementById("metric-day-revenue");
+    const metricDayIconBox = document.getElementById("metric-day-icon-box");
+
+    const selectedMonthLabel = document.getElementById("selected-month-label");
+    const metricMonth = document.getElementById("metric-month");
+    const metricMonthRevenue = document.getElementById("metric-month-revenue");
+    const metricMonthIconBox = document.getElementById("metric-month-icon-box");
+
+    const formHeaderIconBox = document.getElementById("form-header-icon-box");
+    const formTitle = document.getElementById("form-title");
+    const formSubtitle = document.getElementById("form-subtitle");
+    const recordForm = document.getElementById("record-form");
+    const customDateNotice = document.getElementById("custom-date-notice");
+    const customDateNoticeText = document.getElementById("custom-date-notice-text");
+
+    const collaboratorSelect = document.getElementById("collaborator-select");
+    const collaboratorRequiredStar = document.getElementById("collaborator-required-star");
+    const openCollaboratorsBtn = document.getElementById("open-collaborators-btn");
+
+    const identifierInput = document.getElementById("identifier-input");
+    const scanBadge = document.getElementById("scan-badge");
+    const openScannerBtn = document.getElementById("open-scanner-btn");
+    const saleValueWrapper = document.getElementById("sale-value-wrapper");
+    const saleValueInput = document.getElementById("sale-value-input");
+    const photoLabelText = document.getElementById("photo-label-text");
+    const dropzone = document.getElementById("dropzone");
+    const dropzoneIconBox = document.getElementById("dropzone-icon-box");
+    const photoInput = document.getElementById("photo-input");
+    const previewContainer = document.getElementById("preview-container");
+    const photoPreview = document.getElementById("photo-preview");
+    const removePhotoBtn = document.getElementById("remove-photo-btn");
+    const notesInput = document.getElementById("notes-input");
+    const formError = document.getElementById("form-error");
+    const formErrorText = document.getElementById("form-error-text");
+    const submitBtn = document.getElementById("submit-btn");
+    const submitBtnText = document.getElementById("submit-btn-text");
+
+    const searchInput = document.getElementById("search-input");
+    const recordsListTitle = document.getElementById("records-list-title");
+    const listDayDate = document.getElementById("list-day-date");
+    const listDayDateText = document.getElementById("list-day-date-text");
+    const daySumBadge = document.getElementById("day-sum-badge");
+    const filteredCountBadge = document.getElementById("filtered-count-badge");
+    const loadingState = document.getElementById("loading-state");
+    const emptyState = document.getElementById("empty-state");
+    const emptyStateTitle = document.getElementById("empty-state-title");
+    const emptyStateDesc = document.getElementById("empty-state-desc");
+    const recordsGrid = document.getElementById("records-grid");
+
+    // Modais
+    const scannerModal = document.getElementById("scanner-modal");
+    const closeScannerBtn = document.getElementById("close-scanner-btn");
+    const cancelScannerBtn = document.getElementById("cancel-scanner-btn");
+    const scannerStatus = document.getElementById("scanner-status");
+    const scannerError = document.getElementById("scanner-error");
+
+    const imageModal = document.getElementById("image-modal");
+    const closeImageModalBtn = document.getElementById("close-image-modal");
+    const modalImage = document.getElementById("modal-image");
+    const modalTitle = document.getElementById("modal-title");
+    const modalSubtitle = document.getElementById("modal-subtitle");
+    const modalNotesText = document.getElementById("modal-notes-text");
+    const modalSaleBadge = document.getElementById("modal-sale-badge");
+
+    const deleteModal = document.getElementById("delete-modal");
+    const deleteTargetLabel = document.getElementById("delete-target-label");
+    const cancelDeleteBtn = document.getElementById("cancel-delete-btn");
+    const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
+
+    const collaboratorsModal = document.getElementById("collaborators-modal");
+    const closeCollaboratorsBtn = document.getElementById("close-collaborators-btn");
+    const doneCollaboratorsBtn = document.getElementById("done-collaborators-btn");
+    const addCollaboratorForm = document.getElementById("add-collaborator-form");
+    const newCollaboratorInput = document.getElementById("new-collaborator-input");
+    const addCollaboratorBtn = document.getElementById("add-collaborator-btn");
+    const collaboratorsListContainer = document.getElementById("collaborators-list-container");
+    const collaboratorsCountLabel = document.getElementById("collaborators-count-label");
+
+    // =========================================================================
+    // UTILITÁRIOS DE MOEDA (R$) E DATAS
+    // =========================================================================
+    function formatCurrencyBRL(value) {
+      const num = Number(value) || 0;
+      return num.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+      });
+    }
+
+    function parseCurrencyInput(str) {
+      if (!str) return 0;
+      const digits = String(str).replace(/\D/g, "");
+      if (!digits) return 0;
+      return parseInt(digits, 10) / 100;
+    }
+
+    // Máscara monetária brasileira em tempo real
+    saleValueInput.addEventListener("input", (e) => {
+      const digits = e.target.value.replace(/\D/g, "");
+      if (!digits) {
+        e.target.value = "";
+        return;
+      }
+      const numericVal = parseInt(digits, 10) / 100;
+      e.target.value = formatCurrencyBRL(numericVal);
+      hideFormError();
+    });
+
+    function capitalizeFirst(str) {
+      if (!str) return "";
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function getCurrentMonthISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function getDateKeyFromTimestamp(ts) {
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return getTodayISO();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function parseISODateLocal(dateISO) {
+      const [y, m, d] = (dateISO || getTodayISO()).split("-").map(Number);
+      return new Date(y, (m || 1) - 1, d || 1, 12, 0, 0);
+    }
+
+    function formatMonthName(monthISO) {
+      if (!monthISO || !monthISO.includes("-")) return "";
+      const [year, month] = monthISO.split("-").map(Number);
+      const date = new Date(year, month - 1, 1);
+      return capitalizeFirst(
+        date.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
+      );
+    }
+
+    function formatDayPillLabels(dateISO) {
+      const d = parseISODateLocal(dateISO);
+      const day = String(d.getDate()).padStart(2, "0");
+      const shortMonth = capitalizeFirst(
+        d.toLocaleDateString("pt-BR", { month: "short" }).replace(/\.$/, "")
+      );
+      const weekdayShort = capitalizeFirst(
+        d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(/\.$/, "")
+      );
+      const isToday = dateISO === getTodayISO();
+      return {
+        full: isToday
+          ? `Hoje, ${day} de ${shortMonth}`
+          : `${weekdayShort}, ${day} de ${shortMonth}`,
+        short: isToday ? `Hoje, ${day}/${String(d.getMonth() + 1).padStart(2, "0")}` : `${day} ${shortMonth}`,
+      };
+    }
+
+    function formatDayCardLabel(dateISO) {
+      const d = parseISODateLocal(dateISO);
+      const weekday = capitalizeFirst(
+        d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(/\.$/, "")
+      );
+      const day = d.getDate();
+      const month = d.toLocaleDateString("pt-BR", { month: "short" }).replace(/\.$/, "");
+      return `${weekday}, ${day} de ${month}.`;
+    }
+
+    function formatDayListPillDate(dateISO) {
+      const d = parseISODateLocal(dateISO);
+      const day = d.getDate();
+      const month = capitalizeFirst(
+        d.toLocaleDateString("pt-BR", { month: "short" }).replace(/\.$/, "")
+      );
+      const weekday = capitalizeFirst(d.toLocaleDateString("pt-BR", { weekday: "long" }));
+      return `${day} de ${month} • ${weekday}`;
+    }
+
+    function formatShortDateBR(dateISO) {
+      const d = parseISODateLocal(dateISO);
+      return d.toLocaleDateString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      });
+    }
+
+    function stepSelectedDay(delta) {
+      const current = dateFilterInput.value || getTodayISO();
+      const d = parseISODateLocal(current);
+      d.setDate(d.getDate() + delta);
+      const nextISO = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      dateFilterInput.value = nextISO;
+      renderDashboard();
+    }
+
+    function updateDatePickerUI(selectedDateISO) {
+      const { full, short } = formatDayPillLabels(selectedDateISO);
+      dateDisplayFull.textContent = full;
+      dateDisplayShort.textContent = short;
+
+      const isToday = selectedDateISO === getTodayISO();
+      if (isToday) {
+        resetDayBtn.classList.add("hidden");
+        resetDayBtn.classList.remove("inline-flex");
+        customDateNotice.classList.add("hidden");
+        customDateNotice.classList.remove("flex");
+      } else {
+        resetDayBtn.classList.remove("hidden");
+        resetDayBtn.classList.add("inline-flex");
+        customDateNoticeText.textContent = `Registrando na data: ${formatShortDateBR(selectedDateISO)}`;
+        customDateNotice.classList.remove("hidden");
+        customDateNotice.classList.add("flex");
+      }
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return "--:--";
+      return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return "Data indisponível";
+      return d.toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    function generateId(category) {
+      return `${category}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // =========================================================================
+    // NOTIFICAÇÕES TOAST E BIP SONORO (WEB AUDIO API)
+    // =========================================================================
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const styles = {
+        success: "bg-slate-900 text-white border-slate-700",
+        error: "bg-red-600 text-white border-red-500",
+        info: "bg-blue-600 text-white border-blue-500",
+      };
+
+      const icons = {
+        success: "check-circle-2",
+        error: "alert-triangle",
+        info: "info",
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.success}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || "check-circle-2"}" class="w-4 h-4 shrink-0"></i>
+        <span>${escapeHTML(message)}</span>
+      `;
+
+      container.appendChild(toast);
+      lucide.createIcons({ nodes: [toast] });
+
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("translate-y-2", "opacity-0");
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function playConfirmationBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(1046.5, ctx.currentTime);
+        gain.gain.setValueAtTime(0.16, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+      } catch {
+        // Ignora silenciosamente se o navegador bloquear áudio automático
+      }
+    }
+
+    // =========================================================================
+    // FIREBASE: LISTA DE COLABORADORES EM TEMPO REAL
+    // =========================================================================
+    function formatCollaboratorName(fullName) {
+      const cleaned = String(fullName || "").trim().replace(/\s+/g, " ");
+      if (!cleaned) return "";
+
+      const normalizeText = (str) =>
+        str
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase();
+
+      const parts = cleaned.split(" ");
+      const firstNormalized = normalizeText(parts[0]);
+
+      const isFelipe = firstNormalized === "felipe";
+      const isWhatyson =
+        firstNormalized === "whayson" || firstNormalized === "whatyson";
+
+      const targetCount = isFelipe || isWhatyson ? 3 : 2;
+      const connectors = new Set(["de", "da", "do", "das", "dos", "e"]);
+      const result = [];
+      let nameCount = 0;
+
+      for (const part of parts) {
+        result.push(part);
+        const normalizedPart = normalizeText(part);
+
+        if (!connectors.has(normalizedPart)) {
+          nameCount++;
+        }
+
+        if (nameCount >= targetCount) break;
+      }
+
+      // Remove nomes do meio específicos para Felipe (Araújo) e Whatyson (Matteus)
+      const filteredResult = result.filter((part, idx) => {
+        if (idx === 0) return true;
+        const normalizedPart = normalizeText(part);
+        if (isFelipe && normalizedPart === "araujo") return false;
+        if (isWhatyson && (normalizedPart === "matteus" || normalizedPart === "mateus")) {
+          return false;
+        }
+        return true;
+      });
+
+      // Remove preposição solta caso o nome cadastrado termine nela
+      while (
+        filteredResult.length > 1 &&
+        connectors.has(normalizeText(filteredResult[filteredResult.length - 1]))
+      ) {
+        filteredResult.pop();
+      }
+
+      return filteredResult.join(" ");
+    }
+
+    function renderCollaboratorsUI() {
+      const previousValue = formatCollaboratorName(collaboratorSelect.value);
+      const sorted = [...collaboratorsList]
+        .map((c) => ({
+          ...c,
+          displayName: formatCollaboratorName(c.nome),
+        }))
+        .sort((a, b) =>
+          a.displayName.localeCompare(b.displayName, "pt-BR", { sensitivity: "base" })
+        );
+
+      // Atualiza o <select> do formulário
+      if (sorted.length === 0) {
+        collaboratorSelect.innerHTML =
+          '<option value="">Nenhum colaborador cadastrado (clique em Lista)</option>';
+      } else {
+        collaboratorSelect.innerHTML =
+          '<option value="">Selecione o colaborador...</option>' +
+          sorted
+            .map(
+              (c) =>
+                `<option value="${escapeHTML(c.displayName)}">${escapeHTML(c.displayName)}</option>`
+            )
+            .join("");
+
+        // Mantém a seleção anterior se ainda existir na lista
+        if (previousValue && sorted.some((c) => c.displayName === previousValue)) {
+          collaboratorSelect.value = previousValue;
+        }
+      }
+
+      // Atualiza o contador e a lista dentro do modal de gerenciamento
+      collaboratorsCountLabel.textContent = `${sorted.length} ${
+        sorted.length === 1 ? "colaborador" : "colaboradores"
+      }`;
+
+      if (sorted.length === 0) {
+        collaboratorsListContainer.innerHTML = `
+          <div class="text-center py-6 px-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            <p class="text-xs font-semibold text-slate-600">Nenhum colaborador encontrado</p>
+            <p class="text-[11px] text-slate-400 mt-1">Adicione nomes acima para preencher a lista.</p>
+          </div>
+        `;
+      } else {
+        collaboratorsListContainer.innerHTML = sorted
+          .map(
+            (c) => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 rounded-xl transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0">
+                  ${escapeHTML(c.displayName.charAt(0).toUpperCase())}
+                </div>
+                <span class="text-sm font-medium text-slate-800 truncate">${escapeHTML(c.displayName)}</span>
+              </div>
+              <button
+                type="button"
+                onclick="removeCollaborator('${escapeHTML(c.id)}')"
+                title="Remover colaborador"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer shrink-0"
+              >
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `
+          )
+          .join("");
+        lucide.createIcons({ nodes: [collaboratorsListContainer] });
+      }
+    }
+
+    /**
+     * Inicializa o Firebase (escala-decathlon) e escuta a coleção de colaboradores em tempo real.
+     */
+    async function initFirebaseCollaborators() {
+      try {
+        const app = initializeApp(CUSTOM_FIREBASE_CONFIG);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Tenta autenticação anônima sem bloquear a leitura caso não esteja ativada no console
+        try {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        } catch (authErr) {
+          console.info(
+            "Leitura pública do Firestore (Auth anônimo não ativado):",
+            authErr.code || authErr.message
+          );
+        }
+
+        isFirebaseReady = true;
+
+        const colRef = collection(db, COLLABORATORS_COLLECTION);
+
+        onSnapshot(
+          colRef,
+          (snapshot) => {
+            const list = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data() || {};
+              // Suporta múltiplos nomes de campo comuns para o nome do colaborador
+              const nome = String(
+                data.nome ||
+                  data.name ||
+                  data.colaborador ||
+                  data.nomeCompleto ||
+                  data.displayName ||
+                  ""
+              ).trim();
+
+              if (nome) {
+                list.push({ id: docSnap.id, nome });
+              } else if (Array.isArray(data.nomes) || Array.isArray(data.colaboradores)) {
+                const arr = data.nomes || data.colaboradores;
+                arr.forEach((item, idx) => {
+                  const itemNome =
+                    typeof item === "string"
+                      ? item.trim()
+                      : String(item?.nome || item?.name || "").trim();
+                  if (itemNome) {
+                    list.push({ id: `${docSnap.id}_${idx}`, nome: itemNome });
+                  }
+                });
+              }
+            });
+            collaboratorsList = list;
+            renderCollaboratorsUI();
+          },
+          (error) => {
+            console.error("Erro ao escutar colaboradores no Firebase:", error);
+            showToast(
+              "Erro ao ler colaboradores do Firebase. Verifique a coleção e as regras.",
+              "error"
+            );
+            renderCollaboratorsUI();
+          }
+        );
+      } catch (err) {
+        console.error("Erro ao inicializar Firebase:", err);
+        renderCollaboratorsUI();
+      }
+    }
+
+    // Abrir e fechar modal de colaboradores
+    openCollaboratorsBtn.addEventListener("click", () => {
+      collaboratorsModal.classList.remove("hidden");
+      renderCollaboratorsUI();
+      setTimeout(() => newCollaboratorInput.focus(), 60);
+    });
+
+    function closeCollaboratorsModal() {
+      collaboratorsModal.classList.add("hidden");
+    }
+
+    closeCollaboratorsBtn.addEventListener("click", closeCollaboratorsModal);
+    doneCollaboratorsBtn.addEventListener("click", closeCollaboratorsModal);
+    collaboratorsModal.addEventListener("click", (e) => {
+      if (e.target === collaboratorsModal) closeCollaboratorsModal();
+    });
+
+    collaboratorSelect.addEventListener("change", hideFormError);
+
+    /**
+     * Adiciona um novo colaborador na coleção do Firestore (ou em memória se offline).
+     */
+    addCollaboratorForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nome = newCollaboratorInput.value.trim();
+      if (!nome) return;
+
+      const existing = collaboratorsList.find(
+        (c) => c.nome.toLowerCase() === nome.toLowerCase()
+      );
+      if (existing) {
+        showToast("Este colaborador já está na lista.", "info");
+        collaboratorSelect.value = formatCollaboratorName(existing.nome);
+        newCollaboratorInput.value = "";
+        return;
+      }
+
+      addCollaboratorBtn.disabled = true;
+      try {
+        if (db && isFirebaseReady) {
+          const colRef = collection(db, COLLABORATORS_COLLECTION);
+          await addDoc(colRef, {
+            nome,
+            createdAt: Date.now(),
+          });
+        } else {
+          collaboratorsList.push({ id: `local_${Date.now()}`, nome });
+          renderCollaboratorsUI();
+        }
+        newCollaboratorInput.value = "";
+        collaboratorSelect.value = formatCollaboratorName(nome);
+        hideFormError();
+        showToast(`Colaborador "${formatCollaboratorName(nome)}" adicionado!`, "success");
+      } catch (err) {
+        console.error("Erro ao adicionar colaborador:", err);
+        showToast("Erro ao salvar colaborador no Firebase.", "error");
+      } finally {
+        addCollaboratorBtn.disabled = false;
+      }
+    });
+
+    /**
+     * Remove um colaborador da coleção no Firestore.
+     */
+    window.removeCollaborator = async function (collabId) {
+      if (!collabId) return;
+      try {
+        if (db && isFirebaseReady && !String(collabId).startsWith("local_")) {
+          const docRef = doc(db, COLLABORATORS_COLLECTION, collabId);
+          await deleteDoc(docRef);
+        } else {
+          collaboratorsList = collaboratorsList.filter((c) => c.id !== collabId);
+          renderCollaboratorsUI();
+        }
+        showToast("Colaborador removido da lista.", "info");
+      } catch (err) {
+        console.error("Erro ao remover colaborador:", err);
+        showToast("Erro ao remover colaborador no Firebase.", "error");
+      }
+    };
+
+    // =========================================================================
+    // ALTERNÂNCIA DE ABAS ("Cadastros do Clube" vs "Vendas do Plus")
+    // =========================================================================
+    function switchTab(newTab) {
+      if (newTab !== "clube" && newTab !== "plus") return;
+      activeTab = newTab;
+      hideFormError();
+
+      const isPlus = activeTab === "plus";
+      const resetVisibleClass = resetDayBtn.classList.contains("hidden")
+        ? "hidden"
+        : "inline-flex";
+
+      if (isPlus) {
+        // Tema Verde Esmeralda — Vendas do Plus
+        tabPlusBtn.className =
+          "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-emerald-700 shadow-sm";
+        tabClubeBtn.className =
+          "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900";
+
+        brandIconBox.className =
+          "bg-emerald-600 text-white p-2.5 rounded-xl shadow-sm transition-colors duration-200 shrink-0";
+        brandSubtitle.textContent = "Vendas do Plus";
+
+        datePickerIcon.className = "w-4 h-4 text-emerald-600 shrink-0 transition-colors";
+        datePickerTrigger.className =
+          "relative flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-xl hover:bg-white hover:shadow-xs transition cursor-pointer select-none focus-within:ring-2 focus-within:ring-emerald-500";
+        resetDayBtn.className = `${resetVisibleClass} items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100 transition cursor-pointer`;
+
+        metricDayBar.className =
+          "absolute left-0 top-0 bottom-0 w-1.5 bg-emerald-600 transition-colors duration-200";
+        selectedDayLabel.className =
+          "inline-flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200/70 font-semibold px-2.5 py-0.5 rounded-full mt-1.5 transition-colors";
+        metricDayIconBox.className =
+          "bg-emerald-50 text-emerald-600 p-3.5 rounded-2xl transition-colors duration-200 shrink-0";
+        metricMonthIconBox.className =
+          "bg-emerald-50 text-emerald-600 p-3.5 rounded-2xl transition-colors duration-200 shrink-0";
+
+        metricDayRevenue.classList.remove("hidden");
+        metricMonthRevenue.classList.remove("hidden");
+
+        formHeaderIconBox.className =
+          "bg-emerald-100 text-emerald-700 p-2.5 rounded-xl transition-colors duration-200 shrink-0";
+        formTitle.textContent = "Nova Venda do Plus";
+        formSubtitle.textContent = "Selecione o colaborador, código, valor e foto";
+        collaboratorRequiredStar.className = "text-emerald-600";
+        openCollaboratorsBtn.className =
+          "inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-lg transition cursor-pointer";
+        collaboratorSelect.className =
+          "w-full pl-10 pr-9 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition appearance-none cursor-pointer";
+
+        saleValueWrapper.classList.remove("hidden");
+        photoLabelText.textContent = "Foto / Comprovante da Venda";
+        dropzoneIconBox.className =
+          "bg-white p-2.5 rounded-xl shadow-sm border border-slate-200 text-emerald-600 mb-2 transition-colors";
+        openScannerBtn.className =
+          "px-3.5 py-2.5 bg-slate-900 hover:bg-emerald-600 active:bg-emerald-700 text-white rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition shadow-sm shrink-0 cursor-pointer";
+        submitBtn.className =
+          "w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold py-3 px-4 rounded-xl shadow-sm hover:shadow transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
+        submitBtnText.textContent = "Registrar Venda do Plus";
+
+        searchInput.placeholder =
+          "Buscar nas vendas do dia por colaborador, identificação, observação ou valor...";
+        listDayDate.className =
+          "inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-3 py-1 rounded-full transition-colors";
+        daySumBadge.classList.remove("hidden");
+      } else {
+        // Tema Azul — Cadastros do Clube
+        tabClubeBtn.className =
+          "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-blue-700 shadow-sm";
+        tabPlusBtn.className =
+          "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900";
+
+        brandIconBox.className =
+          "bg-blue-600 text-white p-2.5 rounded-xl shadow-sm transition-colors duration-200 shrink-0";
+        brandSubtitle.textContent = "Cadastros do Clube";
+
+        datePickerIcon.className = "w-4 h-4 text-blue-600 shrink-0 transition-colors";
+        datePickerTrigger.className =
+          "relative flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-xl hover:bg-white hover:shadow-xs transition cursor-pointer select-none focus-within:ring-2 focus-within:ring-blue-500";
+        resetDayBtn.className = `${resetVisibleClass} items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/80 hover:bg-blue-100 transition cursor-pointer`;
+
+        metricDayBar.className =
+          "absolute left-0 top-0 bottom-0 w-1.5 bg-blue-600 transition-colors duration-200";
+        selectedDayLabel.className =
+          "inline-flex items-center gap-1.5 text-xs text-blue-700 bg-blue-50 border border-blue-200/70 font-semibold px-2.5 py-0.5 rounded-full mt-1.5 transition-colors";
+        metricDayIconBox.className =
+          "bg-blue-50 text-blue-600 p-3.5 rounded-2xl transition-colors duration-200 shrink-0";
+        metricMonthIconBox.className =
+          "bg-blue-50 text-blue-600 p-3.5 rounded-2xl transition-colors duration-200 shrink-0";
+
+        metricDayRevenue.classList.add("hidden");
+        metricMonthRevenue.classList.add("hidden");
+
+        formHeaderIconBox.className =
+          "bg-blue-100 text-blue-700 p-2.5 rounded-xl transition-colors duration-200 shrink-0";
+        formTitle.textContent = "Novo Cadastro do Clube";
+        formSubtitle.textContent = "Selecione o colaborador, código ou foto";
+        collaboratorRequiredStar.className = "text-blue-600";
+        openCollaboratorsBtn.className =
+          "inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200/80 px-2 py-0.5 rounded-lg transition cursor-pointer";
+        collaboratorSelect.className =
+          "w-full pl-10 pr-9 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition appearance-none cursor-pointer";
+
+        saleValueWrapper.classList.add("hidden");
+        photoLabelText.textContent = "Foto do Cadastro";
+        dropzoneIconBox.className =
+          "bg-white p-2.5 rounded-xl shadow-sm border border-slate-200 text-blue-600 mb-2 transition-colors";
+        openScannerBtn.className =
+          "px-3.5 py-2.5 bg-slate-900 hover:bg-blue-600 active:bg-blue-700 text-white rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition shadow-sm shrink-0 cursor-pointer";
+        submitBtn.className =
+          "w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-3 px-4 rounded-xl shadow-sm hover:shadow transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
+        submitBtnText.textContent = "Registrar Cadastro do Clube";
+
+        searchInput.placeholder =
+          "Buscar nos registros do dia por colaborador, identificação ou observação...";
+        listDayDate.className =
+          "inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200/80 px-3 py-1 rounded-full transition-colors";
+        daySumBadge.classList.add("hidden");
+      }
+
+      renderDashboard();
+    }
+
+    tabClubeBtn.addEventListener("click", () => switchTab("clube"));
+    tabPlusBtn.addEventListener("click", () => switchTab("plus"));
+
+    // =========================================================================
+    // LEITOR DE CÓDIGO DE BARRAS E QR CODE (html5-qrcode)
+    // =========================================================================
+    async function openBarcodeScanner() {
+      scannerModal.classList.remove("hidden");
+      scannerError.classList.add("hidden");
+      scannerStatus.classList.remove("hidden");
+
+      if (typeof Html5Qrcode === "undefined") {
+        scannerStatus.classList.add("hidden");
+        scannerError.textContent =
+          "Biblioteca do leitor indisponível. Verifique sua conexão com a internet.";
+        scannerError.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        if (!html5QrCodeInstance) {
+          html5QrCodeInstance = new Html5Qrcode("barcode-reader", {
+            formatsToSupport: [
+              Html5QrcodeSupportedFormats.EAN_13,
+              Html5QrcodeSupportedFormats.EAN_8,
+              Html5QrcodeSupportedFormats.CODE_128,
+              Html5QrcodeSupportedFormats.CODE_39,
+              Html5QrcodeSupportedFormats.UPC_A,
+              Html5QrcodeSupportedFormats.UPC_E,
+              Html5QrcodeSupportedFormats.ITF,
+              Html5QrcodeSupportedFormats.QR_CODE,
+            ],
+            verbose: false,
+          });
+        }
+
+        await html5QrCodeInstance.start(
+          { facingMode: "environment" },
+          {
+            fps: 12,
+            qrbox: { width: 250, height: 150 },
+            aspectRatio: 1.333334,
+          },
+          (decodedText) => {
+            if (!decodedText) return;
+            const code = decodedText.trim();
+            playConfirmationBeep();
+            identifierInput.value = code;
+            scanBadge.classList.remove("hidden");
+            hideFormError();
+
+            identifierInput.classList.add(
+              "ring-2",
+              "ring-emerald-500",
+              "border-emerald-500",
+              "bg-emerald-50/40"
+            );
+            setTimeout(() => {
+              identifierInput.classList.remove(
+                "ring-2",
+                "ring-emerald-500",
+                "border-emerald-500",
+                "bg-emerald-50/40"
+              );
+            }, 1800);
+
+            showToast(`Código capturado: ${code}`, "success");
+            closeBarcodeScanner();
+          },
+          () => {
+            // Erros por frame são esperados enquanto o código não é focado
+          }
+        );
+
+        isScannerRunning = true;
+      } catch (err) {
+        console.error("Falha ao iniciar a câmera:", err);
+        scannerStatus.classList.add("hidden");
+        scannerError.textContent =
+          "Não foi possível abrir a câmera. Verifique as permissões do navegador ou digite o código manualmente.";
+        scannerError.classList.remove("hidden");
+      }
+    }
+
+    async function closeBarcodeScanner() {
+      scannerModal.classList.add("hidden");
+      if (html5QrCodeInstance && isScannerRunning) {
+        try {
+          await html5QrCodeInstance.stop();
+          await html5QrCodeInstance.clear();
+        } catch (err) {
+          console.warn("Aviso ao encerrar câmera:", err);
+        } finally {
+          isScannerRunning = false;
+        }
+      }
+    }
+
+    openScannerBtn.addEventListener("click", openBarcodeScanner);
+    closeScannerBtn.addEventListener("click", closeBarcodeScanner);
+    cancelScannerBtn.addEventListener("click", closeBarcodeScanner);
+    scannerModal.addEventListener("click", (e) => {
+      if (e.target === scannerModal) closeBarcodeScanner();
+    });
+
+    identifierInput.addEventListener("input", () => {
+      hideFormError();
+      if (!identifierInput.value.trim()) {
+        scanBadge.classList.add("hidden");
+      }
+    });
+
+    // =========================================================================
+    // COMPRESSÃO DE IMAGEM VIA HTML5 CANVAS (BASE64 JPEG)
+    // =========================================================================
+    function compressImageToJpeg(file, maxWidth = 1000, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let width = img.width;
+            let height = img.height;
+
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = () => reject(new Error("Erro ao carregar imagem."));
+          img.src = event.target.result;
+        };
+        reader.onerror = () => reject(new Error("Erro ao ler arquivo."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    photoInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        showToast("Selecione um arquivo de imagem válido.", "error");
+        photoInput.value = "";
+        return;
+      }
+
+      try {
+        compressedPhotoDataUrl = await compressImageToJpeg(file, 1000, 0.78);
+        photoPreview.src = compressedPhotoDataUrl;
+        dropzone.classList.add("hidden");
+        previewContainer.classList.remove("hidden");
+        hideFormError();
+      } catch (err) {
+        console.error(err);
+        showToast("Não foi possível processar a imagem selecionada.", "error");
+      }
+    });
+
+    removePhotoBtn.addEventListener("click", clearPhotoSelection);
+
+    function clearPhotoSelection() {
+      compressedPhotoDataUrl = "";
+      photoInput.value = "";
+      photoPreview.src = "";
+      previewContainer.classList.add("hidden");
+      dropzone.classList.remove("hidden");
+    }
+
+    function showFormError(msg) {
+      formErrorText.textContent = msg;
+      formError.classList.remove("hidden");
+      formError.classList.add("flex");
+    }
+
+    function hideFormError() {
+      formError.classList.add("hidden");
+      formError.classList.remove("flex");
+    }
+
+    // =========================================================================
+    // PERSISTÊNCIA TRANSPARENTE (GOOGLE APPS SCRIPT + FALLBACK LOCALSTORAGE)
+    // =========================================================================
+    function getLocalRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map((item) => ({
+          ...item,
+          category: item.category === "plus" ? "plus" : "clube",
+          collaboratorName: item.collaboratorName || item.nome || "",
+          saleValue: Number(item.saleValue) || 0,
+        }));
+      } catch {
+        return [];
+      }
+    }
+
+    function setLocalRecords(records) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (err) {
+        console.warn("Espaço de armazenamento local cheio:", err);
+        showToast(
+          "Armazenamento local cheio. Exclua registros antigos para liberar espaço.",
+          "error"
+        );
+      }
+    }
+
+    async function syncFetchRecords() {
+      const remoteUrl = (DEFAULT_APPS_SCRIPT_URL || "").trim();
+      if (!remoteUrl) {
+        return getLocalRecords().sort((a, b) => b.createdAt - a.createdAt);
+      }
+
+      try {
+        const response = await fetch(
+          `${remoteUrl}${remoteUrl.includes("?") ? "&" : "?"}_t=${Date.now()}`,
+          {
+            method: "GET",
+            redirect: "follow",
+          }
+        );
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (data && data.status === "ok" && Array.isArray(data.records)) {
+          const synced = data.records
+            .map((r) => ({
+              id: r.id,
+              category: r.category === "plus" ? "plus" : "clube",
+              collaboratorName: r.collaboratorName || r.nome || "",
+              identifier: r.identifier || "",
+              saleValue: Number(r.saleValue) || 0,
+              notes: r.notes || "",
+              photoUrl: r.photoUrl || "",
+              createdAt: Number(r.createdAt) || Date.now(),
+              monthKey:
+                r.monthKey ||
+                (r.dateKey ? r.dateKey.slice(0, 7) : getCurrentMonthISO()),
+              dateKey: r.dateKey || getDateKeyFromTimestamp(r.createdAt),
+            }))
+            .sort((a, b) => b.createdAt - a.createdAt);
+
+          setLocalRecords(synced);
+          return synced;
+        }
+        throw new Error("Formato de resposta inesperado");
+      } catch (err) {
+        console.warn("Fallback transparente para armazenamento local:", err);
+        return getLocalRecords().sort((a, b) => b.createdAt - a.createdAt);
+      }
+    }
+
+    async function syncAddRecord(record) {
+      const remoteUrl = (DEFAULT_APPS_SCRIPT_URL || "").trim();
+      if (!remoteUrl) {
+        allRecords.unshift(record);
+        setLocalRecords(allRecords);
+        return record;
+      }
+
+      const response = await fetch(remoteUrl, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "create",
+          category: record.category,
+          id: record.id,
+          collaboratorName: record.collaboratorName,
+          nome: record.collaboratorName,
+          identifier: record.identifier,
+          saleValue: record.saleValue,
+          notes: record.notes,
+          photoBase64: record.photoUrl,
+          createdAt: record.createdAt,
+          monthKey: record.monthKey,
+          dateKey: record.dateKey,
+        }),
+      });
+
+      const result = await response.json();
+      if (result.status !== "ok") {
+        throw new Error(result.message || "Falha ao sincronizar novo registro");
+      }
+
+      const saved = {
+        ...record,
+        ...(result.record || {}),
+        category: record.category,
+        collaboratorName: record.collaboratorName,
+        saleValue: Number(record.saleValue) || 0,
+      };
+      if (!saved.photoUrl && record.photoUrl) {
+        saved.photoUrl = record.photoUrl;
+      }
+      allRecords.unshift(saved);
+      setLocalRecords(allRecords);
+      return saved;
+    }
+
+    async function syncDeleteRecord(recordId, category) {
+      const remoteUrl = (DEFAULT_APPS_SCRIPT_URL || "").trim();
+      if (remoteUrl) {
+        const response = await fetch(remoteUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "delete",
+            id: recordId,
+            category: category,
+          }),
+        });
+        const result = await response.json();
+        if (result.status !== "ok") {
+          throw new Error(result.message || "Falha ao remover registro remoto");
+        }
+      }
+
+      allRecords = allRecords.filter((r) => r.id !== recordId);
+      setLocalRecords(allRecords);
+    }
+
+    // Botão manual de sincronização no cabeçalho
+    syncBtn.addEventListener("click", async () => {
+      syncBtn.disabled = true;
+      syncBtnIcon.classList.add("animate-spin");
+      try {
+        allRecords = await syncFetchRecords();
+        renderDashboard();
+        showToast("Dados atualizados da planilha!", "info");
+      } catch (err) {
+        console.error(err);
+        showToast("Não foi possível atualizar agora.", "error");
+      } finally {
+        syncBtn.disabled = false;
+        syncBtnIcon.classList.remove("animate-spin");
+      }
+    });
+
+    // =========================================================================
+    // SUBMISSÃO DO FORMULÁRIO
+    // =========================================================================
+    recordForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideFormError();
+
+      const collaboratorName = collaboratorSelect.value.trim();
+      const identifier = identifierInput.value.trim();
+      const notes = notesInput.value.trim();
+      const hasPhoto = Boolean(compressedPhotoDataUrl);
+      const isPlus = activeTab === "plus";
+      const saleValue = isPlus ? parseCurrencyInput(saleValueInput.value) : 0;
+
+      if (!collaboratorName) {
+        showFormError("Selecione o nome do colaborador.");
+        collaboratorSelect.focus();
+        return;
+      }
+
+      if (!identifier && !hasPhoto) {
+        showFormError("Informe um número de identificação ou envie uma foto.");
+        return;
+      }
+
+      if (isPlus && saleValue <= 0) {
+        showFormError("Informe um valor da venda maior que R$ 0,00.");
+        saleValueInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtnText.textContent = "Salvando...";
+
+      const selectedDateISO = dateFilterInput.value || getTodayISO();
+      const selectedMonthISO = selectedDateISO.slice(0, 7);
+      const now = new Date();
+
+      const newRecord = {
+        id: generateId(activeTab),
+        category: activeTab,
+        collaboratorName,
+        identifier,
+        saleValue,
+        notes,
+        photoUrl: compressedPhotoDataUrl || "",
+        createdAt: now.getTime(),
+        monthKey: selectedMonthISO,
+        dateKey: selectedDateISO,
+      };
+
+      try {
+        await syncAddRecord(newRecord);
+        recordForm.reset();
+        // Mantém o colaborador selecionado para facilitar registros seguidos
+        collaboratorSelect.value = collaboratorName;
+        scanBadge.classList.add("hidden");
+        clearPhotoSelection();
+        renderDashboard();
+        showToast(
+          isPlus
+            ? `Venda Plus (${formatCurrencyBRL(saleValue)}) registrada!`
+            : "Cadastro do Clube registrado!"
+        );
+      } catch (err) {
+        console.error("Erro ao registrar:", err);
+        showToast("Erro ao salvar registro. Tente novamente.", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtnText.textContent = isPlus
+          ? "Registrar Venda do Plus"
+          : "Registrar Cadastro do Clube";
+      }
+    });
+
+    // =========================================================================
+    // RENDERIZAÇÃO DO PAINEL E HISTÓRICO DO DIA SELECIONADO
+    // =========================================================================
+    function renderDashboard() {
+      const selectedDateISO = dateFilterInput.value || getTodayISO();
+      const selectedMonthISO = selectedDateISO.slice(0, 7);
+      const isToday = selectedDateISO === getTodayISO();
+      const searchTerm = searchInput.value.trim().toLowerCase();
+      const isPlus = activeTab === "plus";
+
+      updateDatePickerUI(selectedDateISO);
+
+      metricDayTitle.textContent = isToday ? "Feitos Hoje" : "Dia Selecionado";
+      selectedDayLabel.textContent = formatDayCardLabel(selectedDateISO);
+      selectedMonthLabel.textContent = formatMonthName(selectedMonthISO);
+
+      recordsListTitle.textContent = isToday ? "Registros de Hoje" : "Registros do Dia";
+      listDayDateText.textContent = formatDayListPillDate(selectedDateISO);
+
+      if (isPlus) {
+        emptyStateTitle.textContent = isToday
+          ? "Nenhuma venda do Plus feita hoje"
+          : "Nenhuma venda do Plus neste dia";
+        emptyStateDesc.textContent =
+          "Ainda não há vendas do Plus registradas na data selecionada ou correspondentes à busca. Use o formulário ao lado para adicionar.";
+      } else {
+        emptyStateTitle.textContent = isToday
+          ? "Nenhum cadastro do Clube feito hoje"
+          : "Nenhum cadastro do Clube neste dia";
+        emptyStateDesc.textContent =
+          "Ainda não há cadastros do Clube realizados na data selecionada ou correspondentes à busca. Use o formulário ao lado para adicionar.";
+      }
+
+      // Filtra registros da aba ativa ('clube' ou 'plus')
+      const tabRecords = allRecords.filter(
+        (rec) => (rec.category || "clube") === activeTab
+      );
+
+      const dayRecords = tabRecords.filter((rec) => {
+        const key = rec.dateKey || getDateKeyFromTimestamp(rec.createdAt);
+        return key === selectedDateISO;
+      });
+
+      const monthRecords = tabRecords.filter((rec) => {
+        const mKey =
+          rec.monthKey ||
+          (rec.dateKey ? rec.dateKey.slice(0, 7) : getDateKeyFromTimestamp(rec.createdAt).slice(0, 7));
+        return mKey === selectedMonthISO;
+      });
+
+      // Atualiza contadores dos 3 cards
+      metricDay.textContent = dayRecords.length;
+      metricMonth.textContent = monthRecords.length;
+      // Atualiza contadores dos 2 cards
+      metricDay.textContent = dayRecords.length;
+      metricMonth.textContent = monthRecords.length;
+
+      // Atualiza badges de receita em R$ na aba Plus
+      if (isPlus) {
+        const daySum = dayRecords.reduce((acc, r) => acc + (Number(r.saleValue) || 0), 0);
+        const monthSum = monthRecords.reduce((acc, r) => acc + (Number(r.saleValue) || 0), 0);
+
+        metricDayRevenue.textContent = formatCurrencyBRL(daySum);
+        metricMonthRevenue.textContent = formatCurrencyBRL(monthSum);
+        daySumBadge.textContent = `${isToday ? "Hoje" : "Dia"}: ${formatCurrencyBRL(daySum)}`;
+      }
+
+      // Busca instantânea (colaborador, identificação, observação ou valor)
+      const visibleDayRecords = dayRecords.filter((rec) => {
+        if (!searchTerm) return true;
+        const matchCollab = (rec.collaboratorName || "").toLowerCase().includes(searchTerm);
+        const matchId = (rec.identifier || "").toLowerCase().includes(searchTerm);
+        const matchNotes = (rec.notes || "").toLowerCase().includes(searchTerm);
+        const matchVal =
+          isPlus && formatCurrencyBRL(rec.saleValue).toLowerCase().includes(searchTerm);
+        return matchCollab || matchId || matchNotes || matchVal;
+      });
+
+      filteredCountBadge.textContent = `${visibleDayRecords.length} ${
+        visibleDayRecords.length === 1 ? "registro" : "registros"
+      }`;
+
+      if (visibleDayRecords.length === 0) {
+        recordsGrid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      recordsGrid.innerHTML = visibleDayRecords
+        .map((rec) => buildRecordCardHTML(rec, isToday, selectedDateISO))
+        .join("");
+      lucide.createIcons({ nodes: [recordsGrid] });
+    }
+
+    function buildRecordCardHTML(rec, isToday, selectedDateISO) {
+      const hasPhoto = Boolean(rec.photoUrl);
+      const hasId = Boolean(rec.identifier);
+      const isPlus = rec.category === "plus";
+      const displayTitle = hasId
+        ? `#${escapeHTML(rec.identifier)}`
+        : isPlus
+        ? "Venda com Foto"
+        : "Cadastro com Foto";
+      const safeCollab = escapeHTML(formatCollaboratorName(rec.collaboratorName || ""));
+      const safeNotes = escapeHTML(rec.notes);
+      const formattedTime = formatTime(rec.createdAt);
+      const timeLabel = isToday
+        ? `Hoje às ${formattedTime}`
+        : `${selectedDateISO.split("-").reverse().slice(0, 2).join("/")} às ${formattedTime}`;
+      const formattedSale = isPlus ? formatCurrencyBRL(rec.saleValue) : "";
+
+      return `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between group">
+          <div>
+            ${
+              hasPhoto
+                ? `
+              <div class="relative h-44 bg-slate-100 overflow-hidden cursor-pointer" onclick="openImageModal('${rec.id}')">
+                <img
+                  src="${rec.photoUrl}"
+                  alt="${displayTitle}"
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/600x400/e2e8f0/475569?text=Imagem+Indisponivel';"
+                />
+                ${
+                  isPlus
+                    ? `<span class="absolute top-2.5 left-2.5 bg-emerald-600/95 text-white text-xs font-bold px-3 py-1 rounded-xl shadow-sm backdrop-blur-sm">
+                        ${formattedSale}
+                       </span>`
+                    : ""
+                }
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/55 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-3">
+                  <span class="text-white text-xs font-medium flex items-center gap-1.5">
+                    <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> Ampliar foto
+                  </span>
+                </div>
+              </div>
+              `
+                : `
+              <div class="h-24 bg-gradient-to-r ${
+                isPlus ? "from-emerald-50 to-slate-50" : "from-blue-50 to-slate-50"
+              } border-b border-slate-100 px-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-xl ${
+                    isPlus ? "bg-emerald-100 text-emerald-600" : "bg-blue-100 text-blue-600"
+                  } flex items-center justify-center shrink-0">
+                    <i data-lucide="${isPlus ? "badge-dollar-sign" : "hash"}" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider ${
+                      isPlus ? "text-emerald-600" : "text-blue-600"
+                    }">Identificação</span>
+                    <p class="text-base font-bold text-slate-900 truncate">${escapeHTML(
+                      rec.identifier
+                    )}</p>
+                  </div>
+                </div>
+                ${
+                  isPlus
+                    ? `<span class="shrink-0 bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">
+                        ${formattedSale}
+                       </span>`
+                    : ""
+                }
+              </div>
+              `
+            }
+
+            <div class="p-4 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  ${
+                    hasPhoto
+                      ? `<h4 class="font-bold text-slate-900 text-base truncate">${displayTitle}</h4>`
+                      : `<h4 class="font-semibold text-slate-700 text-sm">${
+                          isPlus ? "Venda sem foto" : "Somente Número"
+                        }</h4>`
+                  }
+                  <p class="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
+                    <i data-lucide="clock" class="w-3 h-3"></i>
+                    ${timeLabel}
+                  </p>
+                </div>
+
+                <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-semibold ${
+                  isPlus
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80"
+                    : hasPhoto && hasId
+                    ? "bg-indigo-50 text-indigo-700"
+                    : hasPhoto
+                    ? "bg-sky-50 text-sky-700"
+                    : "bg-blue-50 text-blue-700"
+                }">
+                  ${
+                    isPlus
+                      ? formattedSale
+                      : hasPhoto && hasId
+                      ? "ID + Foto"
+                      : hasPhoto
+                      ? "Foto"
+                      : "ID"
+                  }
+                </span>
+              </div>
+
+              ${
+                safeCollab
+                  ? `<div class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200/80 px-2.5 py-1 rounded-lg max-w-full">
+                      <i data-lucide="user" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
+                      <span class="truncate">${safeCollab}</span>
+                     </div>`
+                  : ""
+              }
+
+              ${
+                safeNotes
+                  ? `<p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100 line-clamp-2">${safeNotes}</p>`
+                  : ""
+              }
+            </div>
+          </div>
+
+          <div class="px-4 py-2.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between">
+            ${
+              hasPhoto
+                ? `<button type="button" onclick="openImageModal('${rec.id}')" class="text-xs font-semibold ${
+                    isPlus
+                      ? "text-emerald-600 hover:text-emerald-800"
+                      : "text-blue-600 hover:text-blue-800"
+                  } flex items-center gap-1 py-1 cursor-pointer">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver foto
+                   </button>`
+                : `<span class="text-[11px] text-slate-400">Sem foto anexada</span>`
+            }
+
+            <button
+              type="button"
+              onclick="promptDeleteRecord('${rec.id}')"
+              class="text-xs font-semibold text-slate-400 hover:text-red-600 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-red-50 transition cursor-pointer"
+              title="Excluir registro"
+            >
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Excluir</span>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // MODAIS: LIGHTBOX DE FOTO E CONFIRMAÇÃO DE EXCLUSÃO
+    // =========================================================================
+    window.openImageModal = function (id) {
+      const rec = allRecords.find((r) => r.id === id);
+      if (!rec || !rec.photoUrl) return;
+
+      const isPlus = rec.category === "plus";
+      modalImage.src = rec.photoUrl;
+      modalTitle.textContent = rec.identifier
+        ? `${isPlus ? "Venda Plus" : "Cadastro Clube"} — #${rec.identifier}`
+        : isPlus
+        ? "Foto da Venda Plus"
+        : "Foto do Cadastro do Clube";
+      const collabInfo = rec.collaboratorName
+        ? ` • Por ${formatCollaboratorName(rec.collaboratorName)}`
+        : "";
+      modalSubtitle.textContent = `Registrado em ${formatDateTime(rec.createdAt)}${collabInfo}`;
+
+      modalNotesText.textContent = rec.notes
+        ? `Observação: ${rec.notes}`
+        : "Sem observações adicionais.";
+
+      if (isPlus) {
+        modalSaleBadge.textContent = `Valor: ${formatCurrencyBRL(rec.saleValue)}`;
+        modalSaleBadge.classList.remove("hidden");
+      } else {
+        modalSaleBadge.classList.add("hidden");
+      }
+
+      imageModal.classList.remove("hidden");
+    };
+
+    closeImageModalBtn.addEventListener("click", () => imageModal.classList.add("hidden"));
+    imageModal.addEventListener("click", (e) => {
+      if (e.target === imageModal) imageModal.classList.add("hidden");
+    });
+
+    window.promptDeleteRecord = function (id) {
+      const rec = allRecords.find((r) => r.id === id);
+      if (!rec) return;
+      recordIdToDelete = id;
+      deleteTargetLabel.textContent = rec.identifier ? `#${rec.identifier}` : "selecionado";
+      deleteModal.classList.remove("hidden");
+    };
+
+    cancelDeleteBtn.addEventListener("click", () => {
+      recordIdToDelete = null;
+      deleteModal.classList.add("hidden");
+    });
+
+    deleteModal.addEventListener("click", (e) => {
+      if (e.target === deleteModal) {
+        recordIdToDelete = null;
+        deleteModal.classList.add("hidden");
+      }
+    });
+
+    confirmDeleteBtn.addEventListener("click", async () => {
+      if (!recordIdToDelete) return;
+      const targetId = recordIdToDelete;
+      const targetRec = allRecords.find((r) => r.id === targetId);
+      recordIdToDelete = null;
+      deleteModal.classList.add("hidden");
+
+      try {
+        await syncDeleteRecord(targetId, targetRec ? targetRec.category : activeTab);
+        renderDashboard();
+        showToast("Registro excluído com sucesso.", "info");
+      } catch (err) {
+        console.error("Erro ao excluir:", err);
+        showToast("Não foi possível excluir o registro.", "error");
+      }
+    });
+
+    // Fechar modais com tecla Escape
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!scannerModal.classList.contains("hidden")) closeBarcodeScanner();
+        if (!imageModal.classList.contains("hidden")) imageModal.classList.add("hidden");
+        if (!collaboratorsModal.classList.contains("hidden")) closeCollaboratorsModal();
+        if (!deleteModal.classList.contains("hidden")) {
+          recordIdToDelete = null;
+          deleteModal.classList.add("hidden");
+        }
+      }
+    });
+
+    // =========================================================================
+    // EVENTOS DE FILTRO E INICIALIZAÇÃO DA APLICAÇÃO
+    // =========================================================================
+    dateFilterInput.addEventListener("change", renderDashboard);
+    dateFilterInput.addEventListener("click", () => {
+      if (typeof dateFilterInput.showPicker === "function") {
+        try {
+          dateFilterInput.showPicker();
+        } catch {
+          // Navegadores que abrem o seletor nativamente ignoram o erro
+        }
+      }
+    });
+    prevDayBtn.addEventListener("click", () => stepSelectedDay(-1));
+    nextDayBtn.addEventListener("click", () => stepSelectedDay(1));
+    resetDayBtn.addEventListener("click", () => {
+      dateFilterInput.value = getTodayISO();
+      renderDashboard();
+    });
+    searchInput.addEventListener("input", renderDashboard);
+
+    async function initApp() {
+      dateFilterInput.value = getTodayISO();
+      lucide.createIcons();
+      switchTab("clube");
+
+      // Inicia a escuta em tempo real dos colaboradores no Firebase
+      initFirebaseCollaborators();
+
+      // Carrega os registros da planilha Google (ou localStorage)
+      loadingState.classList.remove("hidden");
+      emptyState.classList.add("hidden");
+      allRecords = await syncFetchRecords();
+      loadingState.classList.add("hidden");
+      renderDashboard();
+    }
+
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
