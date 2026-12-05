@@ -549,9 +549,15 @@
 
           <!-- Bloco: Clube e plus -->
           <div id="userCommerceStatsBlock" class="bg-white/95 border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 text-xs w-full shadow-2xs space-y-3">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-star text-amber-400 text-sm flex-shrink-0"></i>
-              <span class="text-xs sm:text-sm font-extrabold text-slate-900">Clube e plus</span>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-star text-amber-400 text-sm flex-shrink-0"></i>
+                <span class="text-xs sm:text-sm font-extrabold text-slate-900">Clube e plus</span>
+              </div>
+              <button type="button" id="btnManageClubePlusFromProfile" onclick="openClubePlusManager()" class="hidden px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-[11px] font-bold transition inline-flex items-center gap-1.5 active:scale-95">
+                <i class="fa-solid fa-user-plus text-[10px]"></i>
+                <span>Gerenciar Lista</span>
+              </button>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 items-stretch gap-2.5 w-full">
@@ -912,7 +918,57 @@
     </div>
   </div>
 
-  <!-- Modal de Configurações do Site (Exclusivo no perfil Whatyson logado: HTML Injetável + Imagem de Fundo do Perfil de Qualquer Colaborador) -->
+  <!-- Modal Exclusivo de Gerenciamento da Lista do Clube e Plus (Somente Whatyson e Sabrinna) -->
+  <div id="clubePlusManagerModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shadow-inner border border-amber-200/70">
+            <i class="fa-solid fa-star text-sm"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base leading-tight">Lista do Clube e Plus</h3>
+            <p class="text-xs text-slate-500">Acesso exclusivo • Whatyson & Sabrinna</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeClubePlusManager()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition active:scale-95">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Adicionar Colaborador à Lista do Clube e Plus -->
+      <div class="space-y-2.5 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/80">
+        <label for="clubePlusCollabSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+          <i class="fa-solid fa-user-plus text-amber-600 mr-1"></i> Adicionar Colaborador na Lista
+        </label>
+        <div class="flex items-center gap-2">
+          <select id="clubePlusCollabSelect"
+                  class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-amber-500/15 focus:border-amber-500 text-xs sm:text-sm bg-white font-semibold text-slate-800 transition">
+          </select>
+          <button type="button" id="btnAddCollabToClubePlus" onclick="addCollaboratorToClubePlusList()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 flex-shrink-0">
+            <i class="fa-solid fa-plus"></i>
+            <span>Adicionar</span>
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          Somente <strong>Whatyson Duarte</strong> e <strong>Sabrinna</strong> podem incluir colaboradores nesta lista.
+        </p>
+      </div>
+
+      <!-- Colaboradores Ativos na Lista do Clube e Plus -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600">
+            <i class="fa-solid fa-list-check text-blue-600 mr-1"></i> Colaboradores na Lista
+          </span>
+          <span id="clubePlusListCountBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200/70">0</span>
+        </div>
+        <div id="clubePlusMembersList" class="space-y-2 max-h-64 overflow-y-auto pr-0.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Configurações do Site (Exclusivo no perfil Whatyson logado: HTML Injetável + Imagem de Fundo do Perfil de Qualquer Colaborador + Lista Clube e Plus) -->
   <div id="siteSettingsModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -931,14 +987,18 @@
       </div>
 
       <!-- Abas das Configurações do Site -->
-      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/80 text-xs font-bold">
-        <button type="button" id="btnSiteTabHtml" onclick="switchSiteSettingsTab('html')" class="py-2.5 px-3 rounded-xl bg-white text-indigo-600 shadow-xs transition flex items-center justify-center gap-1.5">
+      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200/80 text-[11px] sm:text-xs font-bold">
+        <button type="button" id="btnSiteTabHtml" onclick="switchSiteSettingsTab('html')" class="py-2.5 px-2 rounded-xl bg-white text-indigo-600 shadow-xs transition flex items-center justify-center gap-1">
           <i class="fa-solid fa-file-code"></i>
-          <span>HTML Injetável</span>
+          <span>HTML</span>
         </button>
-        <button type="button" id="btnSiteTabCollabBg" onclick="switchSiteSettingsTab('collabBg')" class="py-2.5 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+        <button type="button" id="btnSiteTabCollabBg" onclick="switchSiteSettingsTab('collabBg')" class="py-2.5 px-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1">
           <i class="fa-regular fa-image"></i>
-          <span>Fundo de Perfis</span>
+          <span>Fundos</span>
+        </button>
+        <button type="button" id="btnSiteTabClubePlus" onclick="switchSiteSettingsTab('clubePlus')" class="py-2.5 px-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1">
+          <i class="fa-solid fa-star"></i>
+          <span>Clube/Plus</span>
         </button>
       </div>
 
@@ -1032,6 +1092,33 @@
           <i class="fa-solid fa-floppy-disk"></i>
           <span>Salvar Fundo do Colaborador</span>
         </button>
+      </div>
+
+      <!-- Aba 3: Lista do Clube e Plus (Somente Whatyson e Sabrinna podem adicionar) -->
+      <div id="siteTabClubePlus" class="hidden space-y-3.5">
+        <div class="space-y-2 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/80">
+          <label for="siteClubePlusCollabSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+            <i class="fa-solid fa-user-plus text-indigo-600 mr-1"></i> Adicionar Colaborador na Lista
+          </label>
+          <div class="flex items-center gap-2">
+            <select id="siteClubePlusCollabSelect"
+                    class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-600 text-xs sm:text-sm bg-white font-semibold text-slate-800 transition">
+            </select>
+            <button type="button" id="btnAddSiteClubePlus" onclick="addCollaboratorToClubePlusList('siteClubePlusCollabSelect')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 flex-shrink-0">
+              <i class="fa-solid fa-plus"></i>
+              <span>Adicionar</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500">Apenas <strong>Whatyson Duarte</strong> e <strong>Sabrinna</strong> têm permissão para adicionar colaboradores na lista do Clube e Plus.</p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Colaboradores na Lista</span>
+            <span id="siteClubePlusCountBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200/70">0</span>
+          </div>
+          <div id="siteClubePlusMembersList" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1252,16 +1339,43 @@
           <!-- Data de Aniversário -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <label for="settingsBirthdayInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                <i class="fa-solid fa-cake-candles text-blue-600 mr-1"></i> Data de Aniversário
+              <label for="settingsBirthdayDaySelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                <i class="fa-solid fa-cake-candles text-blue-600 mr-1"></i> Data de Aniversário (Dia e Mês)
               </label>
-              <button type="button" onclick="focusBirthdayInput()" class="text-[11px] font-bold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200/80 transition inline-flex items-center gap-1 active:scale-95">
-                <i class="fa-regular fa-calendar-check text-[10px]"></i>
-                <span>Alterar data</span>
+              <button type="button" id="btnClearBirthday" onclick="clearSettingsBirthday()" class="hidden text-[11px] font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg border border-rose-200/80 transition inline-flex items-center gap-1 active:scale-95">
+                <i class="fa-solid fa-xmark text-[10px]"></i>
+                <span>Limpar</span>
               </button>
             </div>
-            <input type="date" id="settingsBirthdayInput" onchange="handleSettingsBirthdayChange(this.value)"
-                   class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-600 text-xs sm:text-sm bg-slate-50/60 font-medium text-slate-800 transition">
+            <div class="grid grid-cols-2 gap-2">
+              <select id="settingsBirthdayDaySelect" onchange="handleSettingsBirthdaySelectChange()" aria-label="Dia do aniversário"
+                      class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-600 text-xs sm:text-sm bg-slate-50/60 font-semibold text-slate-800 transition">
+                <option value="">Dia</option>
+                <option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option>
+                <option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option>
+                <option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option>
+                <option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option>
+                <option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option>
+                <option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option>
+                <option value="31">31</option>
+              </select>
+              <select id="settingsBirthdayMonthSelect" onchange="handleSettingsBirthdaySelectChange()" aria-label="Mês do aniversário"
+                      class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-600 text-xs sm:text-sm bg-slate-50/60 font-semibold text-slate-800 transition">
+                <option value="">Mês</option>
+                <option value="01">Janeiro</option>
+                <option value="02">Fevereiro</option>
+                <option value="03">Março</option>
+                <option value="04">Abril</option>
+                <option value="05">Maio</option>
+                <option value="06">Junho</option>
+                <option value="07">Julho</option>
+                <option value="08">Agosto</option>
+                <option value="09">Setembro</option>
+                <option value="10">Outubro</option>
+                <option value="11">Novembro</option>
+                <option value="12">Dezembro</option>
+              </select>
+            </div>
           </div>
 
           <!-- Cards Especiais da Escala (Exclusivo Whatyson, Sabrinna, Silvia e Viviane) -->
@@ -1531,9 +1645,121 @@
     window.verifiedProfileCollabIds = new Set();
     window.verifiedProfileDocs = {};
     window.latestNoticesList = [];
+    const AUTH_STORAGE_KEY = 'escala_decathlon_saved_auth_v1';
     const expandedLikesSet = new Set();
     let unsubscribeNotices = null;
+    let unsubscribeColaboradores = null;
     const deletingExpiredNoticeIds = new Set();
+
+    window.saveAuthSession = function() {
+        try {
+            if (!window.loggedInProfileName && !window.currentAdminUser) {
+                localStorage.removeItem(AUTH_STORAGE_KEY);
+                return;
+            }
+            const verifiedDocsPayload = {};
+            if (window.verifiedProfileDocs) {
+                Object.keys(window.verifiedProfileDocs).forEach(cid => {
+                    const entry = window.verifiedProfileDocs[cid];
+                    if (entry && entry.docId) {
+                        const safeData = { ...(entry.data || {}) };
+                        delete safeData.fotoPerfil;
+                        delete safeData.imagemFundoPerfil;
+                        delete safeData.customHtmlCode;
+                        verifiedDocsPayload[cid] = { docId: entry.docId, data: safeData };
+                    }
+                });
+            }
+            const payload = {
+                currentAdminUser: window.currentAdminUser || null,
+                isSuperAdmin: window.isSuperAdmin === true,
+                loggedInProfileName: window.loggedInProfileName || null,
+                verifiedIds: Array.from(window.verifiedProfileCollabIds || []),
+                verifiedDocs: verifiedDocsPayload
+            };
+            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+            console.warn("Não foi possível salvar a sessão localmente:", err);
+        }
+    };
+
+    window.clearSavedAuthSession = function() {
+        try {
+            localStorage.removeItem(AUTH_STORAGE_KEY);
+        } catch (err) {
+            console.warn("Não foi possível limpar a sessão salva:", err);
+        }
+    };
+
+    function restoreSavedAuthSession() {
+        try {
+            const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return;
+
+            window.currentAdminUser = parsed.currentAdminUser || null;
+            window.isSuperAdmin = parsed.isSuperAdmin === true;
+            window.loggedInProfileName = parsed.loggedInProfileName || null;
+
+            if (Array.isArray(parsed.verifiedIds)) {
+                window.verifiedProfileCollabIds = new Set(parsed.verifiedIds);
+            }
+            if (parsed.verifiedDocs && typeof parsed.verifiedDocs === 'object') {
+                window.verifiedProfileDocs = parsed.verifiedDocs;
+            }
+        } catch (err) {
+            console.warn("Não foi possível restaurar a sessão salva:", err);
+        }
+    }
+
+    function reconcileSavedSessionWithDb(dbList) {
+        if (!Array.isArray(dbList) || dbList.length === 0) return;
+        const loggedName = normalizeText(window.loggedInProfileName || window.currentAdminUser || '');
+        if (!loggedName) return;
+
+        const firstName = loggedName.split(/\s+/)[0] || '';
+        const matchedDoc = dbList.find(d => {
+            const candidates = [
+                d.nomeCompleto,
+                d.name,
+                d.username,
+                d.usuario,
+                d.id
+            ].filter(Boolean).map(normalizeText);
+            return candidates.some(c => c === loggedName || (firstName && c.split(/\s+/)[0] === firstName));
+        });
+
+        if (matchedDoc) {
+            const displayName = matchedDoc.nomeCompleto || matchedDoc.name || window.loggedInProfileName || window.currentAdminUser;
+            window.loggedInProfileName = displayName;
+            if (window.canUserPostNotices(matchedDoc, displayName)) {
+                window.currentAdminUser = displayName;
+                window.isSuperAdmin = matchedDoc.superadmin === true || matchedDoc.superAdmin === true;
+            } else {
+                window.currentAdminUser = null;
+                window.isSuperAdmin = false;
+            }
+
+            if (window.verifiedProfileDocs) {
+                Object.keys(window.verifiedProfileDocs).forEach(cid => {
+                    if (window.verifiedProfileDocs[cid] && window.verifiedProfileDocs[cid].docId === matchedDoc.id) {
+                        window.verifiedProfileDocs[cid].data = matchedDoc;
+                    }
+                });
+            }
+
+            const matchedCollab = (window.collaborators || []).find(c => {
+                const cFirst = normalizeText((c.name || '').split(/\s+/)[0]);
+                return firstName && cFirst === firstName;
+            });
+            if (matchedCollab) {
+                window.verifiedProfileCollabIds.add(matchedCollab.id);
+                window.verifiedProfileDocs[matchedCollab.id] = { docId: matchedDoc.id, data: matchedDoc };
+            }
+            window.saveAuthSession();
+        }
+    }
 
     function normalizeText(str) {
         return String(str || '')
@@ -1655,29 +1881,25 @@
         return s1 || s2 || '';
     };
 
-    // Formata data de aniversário (YYYY-MM-DD ou DD/MM) para exibição "DD/MM"
+    // Formata data de aniversário (YYYY-MM-DD, --MM-DD ou DD/MM) para exibição "DD/MM" (anual)
     window.formatBirthdayDisplay = function(rawDate) {
-        const val = String(rawDate || '').trim();
-        if (!val) return '';
-        const isoMatch = val.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        if (isoMatch) {
-            return `${isoMatch[3]}/${isoMatch[2]}`;
+        const parsed = typeof window.parseBirthdayDayMonth === 'function'
+            ? window.parseBirthdayDayMonth(rawDate)
+            : null;
+        if (parsed) {
+            return `${String(parsed.day).padStart(2, '0')}/${String(parsed.month).padStart(2, '0')}`;
         }
-        const brMatch = val.match(/^(\d{2})\/(\d{2})(?:\/\d{2,4})?$/);
-        if (brMatch) {
-            return `${brMatch[1]}/${brMatch[2]}`;
-        }
-        return val;
+        return String(rawDate || '').trim();
     };
 
-    // Extrai dia e mês (1..12) da data de aniversário
+    // Extrai dia e mês (1..12) da data de aniversário (independente do ano, válido todos os anos)
     window.parseBirthdayDayMonth = function(rawDate) {
         const val = String(rawDate || '').trim();
         if (!val) return null;
-        const isoMatch = val.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        const isoMatch = val.match(/^(?:\d{4}|--)-(\d{1,2})-(\d{1,2})$/);
         if (isoMatch) {
-            const month = parseInt(isoMatch[2], 10);
-            const day = parseInt(isoMatch[3], 10);
+            const month = parseInt(isoMatch[1], 10);
+            const day = parseInt(isoMatch[2], 10);
             if (month >= 1 && month <= 12 && day >= 1 && day <= 31) return { day, month };
         }
         const brMatch = val.match(/^(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?$/);
@@ -1750,6 +1972,16 @@
         return loggedName.includes('whatyson');
     };
 
+    window.isSabrinnaLoggedIn = function() {
+        const loggedName = normalizeText(window.loggedInProfileName || window.currentAdminUser || '');
+        return loggedName.includes('sabrinna') || loggedName.includes('sabrina');
+    };
+
+    // Somente Whatyson e Sabrinna podem adicionar/gerenciar colaboradores na lista do Clube e Plus
+    window.canManageClubePlusList = function() {
+        return window.isWhatysonLoggedIn() || window.isSabrinnaLoggedIn();
+    };
+
     function findCachedColaboradorDoc(collab) {
         if (!collab) return null;
         const firstName = normalizeText((collab.name || '').split(' ')[0]);
@@ -1819,8 +2051,12 @@
             }
 
             window.cachedColaboradores = list;
+            reconcileSavedSessionWithDb(list);
             if (typeof window.syncCollaboratorsSectorsFromDb === 'function') {
                 window.syncCollaboratorsSectorsFromDb();
+            }
+            if (typeof window.updateAuthUI === 'function') {
+                window.updateAuthUI();
             }
             if (typeof window.updateCollabSettingsGear === 'function') {
                 window.updateCollabSettingsGear();
@@ -1846,6 +2082,107 @@
         } catch (e) {
             console.error("Erro ao carregar colaboradores do Firestore:", e);
         }
+    }
+
+    window.handleSettingsBirthdaySelectChange = function() {
+        const daySel = document.getElementById('settingsBirthdayDaySelect');
+        const monthSel = document.getElementById('settingsBirthdayMonthSelect');
+        const clearBtn = document.getElementById('btnClearBirthday');
+        const d = daySel ? daySel.value : '';
+        const m = monthSel ? monthSel.value : '';
+
+        if (d && m) {
+            draftProfileBirthday = `${d}/${m}`;
+        } else {
+            draftProfileBirthday = '';
+        }
+
+        if (clearBtn) {
+            clearBtn.classList.toggle('hidden', !d && !m);
+        }
+        updateSettingsPreview();
+    };
+
+    window.clearSettingsBirthday = function() {
+        const daySel = document.getElementById('settingsBirthdayDaySelect');
+        const monthSel = document.getElementById('settingsBirthdayMonthSelect');
+        const clearBtn = document.getElementById('btnClearBirthday');
+        if (daySel) daySel.value = '';
+        if (monthSel) monthSel.value = '';
+        if (clearBtn) clearBtn.classList.add('hidden');
+        draftProfileBirthday = '';
+        updateSettingsPreview();
+    };
+
+    function syncBirthdaySelectorsFromValue(rawBirthday) {
+        const daySel = document.getElementById('settingsBirthdayDaySelect');
+        const monthSel = document.getElementById('settingsBirthdayMonthSelect');
+        const clearBtn = document.getElementById('btnClearBirthday');
+        const parsed = typeof window.parseBirthdayDayMonth === 'function'
+            ? window.parseBirthdayDayMonth(rawBirthday)
+            : null;
+
+        if (parsed) {
+            const dStr = String(parsed.day).padStart(2, '0');
+            const mStr = String(parsed.month).padStart(2, '0');
+            if (daySel) daySel.value = dStr;
+            if (monthSel) monthSel.value = mStr;
+            draftProfileBirthday = `${dStr}/${mStr}`;
+            if (clearBtn) clearBtn.classList.remove('hidden');
+        } else {
+            if (daySel) daySel.value = '';
+            if (monthSel) monthSel.value = '';
+            draftProfileBirthday = '';
+            if (clearBtn) clearBtn.classList.add('hidden');
+        }
+    }
+
+    function initRealtimeColaboradores() {
+        if (unsubscribeColaboradores) return;
+
+        unsubscribeColaboradores = onSnapshot(collection(db, "colaboradores"), (snapshot) => {
+            const list = [];
+            snapshot.forEach(docSnap => {
+                list.push({ id: docSnap.id, ...docSnap.data() });
+            });
+
+            window.cachedColaboradores = list;
+            reconcileSavedSessionWithDb(list);
+
+            if (typeof window.syncCollaboratorsSectorsFromDb === 'function') {
+                window.syncCollaboratorsSectorsFromDb();
+            }
+            if (typeof window.updateCollabSettingsGear === 'function') {
+                window.updateCollabSettingsGear();
+            }
+            if (typeof window.applyCollabProfileAppearance === 'function' && window.currentCollaboratorId) {
+                const active = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+                if (active) window.applyCollabProfileAppearance(active);
+            }
+            if (typeof window.renderExclusiveProfileBlocks === 'function') {
+                window.renderExclusiveProfileBlocks();
+            }
+            if (typeof window.syncCustomHtmlViewerContent === 'function') {
+                window.syncCustomHtmlViewerContent();
+            }
+            if (typeof window.broadcastClubePlusPermissionsToIframe === 'function') {
+                window.broadcastClubePlusPermissionsToIframe();
+            }
+            if (!document.getElementById('clubePlusManagerModal')?.classList.contains('hidden') ||
+                !document.getElementById('siteSettingsModal')?.classList.contains('hidden')) {
+                renderClubePlusManagerLists();
+            }
+            if (!window.currentCollaboratorId) {
+                if (typeof window.renderCustomizedProfilesBlock === 'function') {
+                    window.renderCustomizedProfilesBlock();
+                }
+                if (typeof window.renderMonthlyBirthdaysBlock === 'function') {
+                    window.renderMonthlyBirthdaysBlock();
+                }
+            }
+        }, (error) => {
+            console.error("Erro no listener de colaboradores:", error);
+        });
     }
 
     window.showModal = function(title, message, isError = false, confirmCallback = null, confirmLabel = 'Confirmar', confirmBtnClass = '') {
@@ -1927,6 +2264,7 @@
                 window.loggedInProfileName = null;
                 if (window.verifiedProfileCollabIds) window.verifiedProfileCollabIds.clear();
                 window.verifiedProfileDocs = {};
+                window.clearSavedAuthSession();
                 updateAuthUI();
                 if (typeof window.renderExclusiveProfileBlocks === 'function') window.renderExclusiveProfileBlocks();
                 if (typeof window.updateLoggedUserHeaderBadge === 'function') window.updateLoggedUserHeaderBadge();
@@ -2012,6 +2350,7 @@
                         window.verifiedProfileDocs[matchedCollab.id] = { docId: foundDocId, data: foundDocData };
                     }
                 }
+                window.saveAuthSession();
                 closeAuthModal();
                 updateAuthUI();
                 if (typeof window.renderExclusiveProfileBlocks === 'function') {
@@ -2087,8 +2426,204 @@
         if (typeof renderLinks === 'function') renderLinks();
         if (typeof window.updateCollabSettingsGear === 'function') window.updateCollabSettingsGear();
         if (typeof window.syncCustomHtmlViewerContent === 'function') window.syncCustomHtmlViewerContent();
+        if (typeof window.broadcastClubePlusPermissionsToIframe === 'function') window.broadcastClubePlusPermissionsToIframe();
     }
     window.updateAuthUI = updateAuthUI;
+
+    // Gerenciamento exclusivo da Lista do Clube e Plus (somente Whatyson e Sabrinna)
+    function getClubePlusMembersFromDb() {
+        return (window.cachedColaboradores || [])
+            .filter(d => d.naListaClubePlus === true)
+            .sort((a, b) => {
+                const nameA = window.formatFirstTwoNames(a.nomeCompleto || a.name || a.id);
+                const nameB = window.formatFirstTwoNames(b.nomeCompleto || b.name || b.id);
+                return nameA.localeCompare(nameB, 'pt-BR');
+            });
+    }
+
+    function renderClubePlusManagerLists() {
+        const members = getClubePlusMembersFromDb();
+        const activeDocIds = new Set(members.map(m => m.id));
+
+        const availableCollabs = [...(window.collaborators || [])]
+            .map(c => ({ collab: c, dbRec: findCachedColaboradorDoc(c) }))
+            .filter(item => item.dbRec && !activeDocIds.has(item.dbRec.id))
+            .sort((a, b) => window.formatFirstTwoNames(a.collab.name).localeCompare(window.formatFirstTwoNames(b.collab.name), 'pt-BR'));
+
+        const selectIds = ['clubePlusCollabSelect', 'siteClubePlusCollabSelect'];
+        selectIds.forEach(selId => {
+            const sel = document.getElementById(selId);
+            if (!sel) return;
+            if (availableCollabs.length === 0) {
+                sel.innerHTML = '<option value="">Todos os colaboradores já estão na lista</option>';
+            } else {
+                sel.innerHTML = availableCollabs.map(item => {
+                    const label = window.formatFirstTwoNames(item.collab.name);
+                    return `<option value="${item.dbRec.id}">${label}</option>`;
+                }).join('');
+            }
+        });
+
+        const countBadges = ['clubePlusListCountBadge', 'siteClubePlusCountBadge'];
+        countBadges.forEach(bId => {
+            const b = document.getElementById(bId);
+            if (b) b.textContent = `${members.length} ${members.length === 1 ? 'colaborador' : 'colaboradores'}`;
+        });
+
+        const listHtml = members.length === 0
+            ? `<div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-center text-xs text-slate-500">
+                 Nenhum colaborador adicionado na lista do Clube e Plus ainda.
+               </div>`
+            : members.map(m => {
+                const rawName = m.nomeCompleto || m.name || m.id;
+                const displayName = window.formatFirstTwoNames(rawName);
+                const secao = normalizeIndividualSection(m.secao || m.setor || '', rawName);
+                const secIcon = window.getSectorIconClass(secao);
+                const avatarHtml = m.fotoPerfil
+                    ? `<img src="${m.fotoPerfil}" alt="${displayName}" class="w-full h-full object-cover rounded-xl">`
+                    : `<span>${displayName.charAt(0)}</span>`;
+
+                return `
+                  <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center overflow-hidden flex-shrink-0">
+                        ${avatarHtml}
+                      </div>
+                      <div class="min-w-0">
+                        <p class="text-xs font-extrabold text-slate-900 truncate">${displayName}</p>
+                        <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 truncate">
+                          <i class="${secIcon} text-[9px] text-blue-600"></i> ${secao}
+                        </span>
+                      </div>
+                    </div>
+                    <button type="button" onclick="removeCollaboratorFromClubePlusList('${m.id}')" title="Remover da lista" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 flex items-center justify-center transition active:scale-95 flex-shrink-0">
+                      <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                  </div>
+                `;
+            }).join('');
+
+        ['clubePlusMembersList', 'siteClubePlusMembersList'].forEach(listId => {
+            const el = document.getElementById(listId);
+            if (el) el.innerHTML = listHtml;
+        });
+    }
+
+    window.openClubePlusManager = function() {
+        if (!window.canManageClubePlusList()) {
+            showModal("Acesso Restrito", "Somente Whatyson e Sabrinna podem adicionar colaboradores na lista do Clube e Plus.", true);
+            return;
+        }
+        renderClubePlusManagerLists();
+        const modal = document.getElementById('clubePlusManagerModal');
+        if (modal) modal.classList.remove('hidden');
+    };
+
+    window.closeClubePlusManager = function() {
+        const modal = document.getElementById('clubePlusManagerModal');
+        if (modal) modal.classList.add('hidden');
+    };
+
+    window.addCollaboratorToClubePlusList = async function(selectElementId = 'clubePlusCollabSelect') {
+        if (!window.canManageClubePlusList()) {
+            showModal("Acesso Restrito", "Somente Whatyson e Sabrinna podem adicionar colaboradores na lista do Clube e Plus.", true);
+            return;
+        }
+        const selectEl = document.getElementById(selectElementId);
+        const targetDocId = selectEl ? selectEl.value : '';
+        if (!targetDocId) {
+            showModal("Seleção Necessária", "Selecione um colaborador disponível para adicionar à lista.", true);
+            return;
+        }
+
+        try {
+            await updateDoc(doc(db, "colaboradores", targetDocId), {
+                naListaClubePlus: true,
+                clubePlusAddedBy: window.getLoggedInUserName(),
+                updatedAt: new Date().toISOString()
+            });
+
+            const cachedIdx = (window.cachedColaboradores || []).findIndex(c => c.id === targetDocId);
+            if (cachedIdx !== -1) {
+                window.cachedColaboradores[cachedIdx].naListaClubePlus = true;
+            }
+
+            renderClubePlusManagerLists();
+            window.broadcastClubePlusPermissionsToIframe();
+
+            const targetDoc = (window.cachedColaboradores || []).find(c => c.id === targetDocId);
+            const targetName = targetDoc ? window.formatFirstTwoNames(targetDoc.nomeCompleto || targetDoc.name || targetDoc.id) : 'Colaborador';
+            showModal("Adicionado com Sucesso", `${targetName} foi adicionado(a) à lista do Clube e Plus.`);
+        } catch (err) {
+            console.error("Erro ao adicionar colaborador na lista Clube e Plus:", err);
+            showModal("Erro", "Não foi possível adicionar o colaborador na lista.", true);
+        }
+    };
+
+    window.removeCollaboratorFromClubePlusList = async function(targetDocId) {
+        if (!window.canManageClubePlusList()) {
+            showModal("Acesso Restrito", "Somente Whatyson e Sabrinna podem alterar a lista do Clube e Plus.", true);
+            return;
+        }
+        if (!targetDocId) return;
+
+        try {
+            await updateDoc(doc(db, "colaboradores", targetDocId), {
+                naListaClubePlus: false,
+                updatedAt: new Date().toISOString()
+            });
+
+            const cachedIdx = (window.cachedColaboradores || []).findIndex(c => c.id === targetDocId);
+            if (cachedIdx !== -1) {
+                window.cachedColaboradores[cachedIdx].naListaClubePlus = false;
+            }
+
+            renderClubePlusManagerLists();
+            window.broadcastClubePlusPermissionsToIframe();
+        } catch (err) {
+            console.error("Erro ao remover colaborador da lista Clube e Plus:", err);
+            showModal("Erro", "Não foi possível remover o colaborador da lista.", true);
+        }
+    };
+
+    // Envia estado de permissão (Whatyson / Sabrinna) e lista de membros para o iframe do HTML injetável
+    window.broadcastClubePlusPermissionsToIframe = function() {
+        const iframe = document.getElementById('customHtmlIframe');
+        const canManage = window.canManageClubePlusList();
+        const members = getClubePlusMembersFromDb().map(m => ({
+            id: m.id,
+            name: window.formatFirstTwoNames(m.nomeCompleto || m.name || m.id),
+            matricula: m.matricula || ''
+        }));
+
+        window.clubePlusAuthState = {
+            canManageClubePlus: canManage,
+            loggedUser: window.getLoggedInUserName(),
+            members
+        };
+
+        if (!iframe) return;
+        try {
+            if (iframe.contentWindow) {
+                iframe.contentWindow.postMessage({
+                    type: 'CLUBE_PLUS_PERMISSION_UPDATE',
+                    canManageClubePlus: canManage,
+                    loggedUser: window.getLoggedInUserName(),
+                    members
+                }, '*');
+
+                const docFrame = iframe.contentDocument || iframe.contentWindow.document;
+                if (docFrame && docFrame.body) {
+                    docFrame.body.dataset.canManageClubePlus = canManage ? 'true' : 'false';
+                    if (typeof iframe.contentWindow.__applyClubePlusStrictLock === 'function') {
+                        iframe.contentWindow.__applyClubePlusStrictLock(canManage);
+                    }
+                }
+            }
+        } catch (e) {
+            // Ignora restrições caso o conteúdo mude durante o carregamento
+        }
+    };
 
     // Estado temporário do Modal de Configurações do Perfil
     let activeSettingsDocId = null;
@@ -2112,7 +2647,6 @@
     let siteBgSelectedDocId = '';
     let siteBgSelectedCollabId = '';
     let draftSiteCollabBgImage = '';
-    let activeCropTarget = 'avatar'; // 'avatar' ou 'siteProfileBg'
 
     function isDarkHexColor(hex) {
         if (!hex || typeof hex !== 'string') return false;
@@ -2409,22 +2943,24 @@
     window.switchSiteSettingsTab = function(tab) {
         const htmlTab = document.getElementById('siteTabHtml');
         const collabBgTab = document.getElementById('siteTabCollabBg');
+        const clubePlusTab = document.getElementById('siteTabClubePlus');
         const btnHtml = document.getElementById('btnSiteTabHtml');
         const btnCollabBg = document.getElementById('btnSiteTabCollabBg');
+        const btnClubePlus = document.getElementById('btnSiteTabClubePlus');
 
-        const activeClasses = 'py-2.5 px-3 rounded-xl bg-white text-indigo-600 shadow-xs transition flex items-center justify-center gap-1.5';
-        const inactiveClasses = 'py-2.5 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+        const activeClasses = 'py-2.5 px-2 rounded-xl bg-white text-indigo-600 shadow-xs transition flex items-center justify-center gap-1';
+        const inactiveClasses = 'py-2.5 px-2 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1';
 
-        if (tab === 'collabBg') {
-            if (htmlTab) htmlTab.classList.add('hidden');
-            if (collabBgTab) collabBgTab.classList.remove('hidden');
-            if (btnHtml) btnHtml.className = inactiveClasses;
-            if (btnCollabBg) btnCollabBg.className = activeClasses;
-        } else {
-            if (htmlTab) htmlTab.classList.remove('hidden');
-            if (collabBgTab) collabBgTab.classList.add('hidden');
-            if (btnHtml) btnHtml.className = activeClasses;
-            if (btnCollabBg) btnCollabBg.className = inactiveClasses;
+        if (htmlTab) htmlTab.classList.toggle('hidden', tab !== 'html');
+        if (collabBgTab) collabBgTab.classList.toggle('hidden', tab !== 'collabBg');
+        if (clubePlusTab) clubePlusTab.classList.toggle('hidden', tab !== 'clubePlus');
+
+        if (btnHtml) btnHtml.className = tab === 'html' ? activeClasses : inactiveClasses;
+        if (btnCollabBg) btnCollabBg.className = tab === 'collabBg' ? activeClasses : inactiveClasses;
+        if (btnClubePlus) btnClubePlus.className = tab === 'clubePlus' ? activeClasses : inactiveClasses;
+
+        if (tab === 'clubePlus') {
+            renderClubePlusManagerLists();
         }
     };
 
@@ -2577,6 +3113,7 @@
             window.handleSiteBgCollabChange(initialCollabId);
         }
 
+        renderClubePlusManagerLists();
         window.switchSiteSettingsTab(initialTab);
         document.getElementById('siteSettingsModal').classList.remove('hidden');
     };
@@ -2710,15 +3247,6 @@
         }
     };
 
-    window.focusBirthdayInput = function() {
-        const input = document.getElementById('settingsBirthdayInput');
-        if (!input) return;
-        input.focus();
-        if (typeof input.showPicker === 'function') {
-            try { input.showPicker(); } catch (e) {}
-        }
-    };
-
     window.switchSettingsTab = function(tab) {
         const appearanceTab = document.getElementById('settingsTabAppearance');
         const passwordTab = document.getElementById('settingsPasswordForm');
@@ -2770,6 +3298,7 @@
                     window.isSuperAdmin = false;
                 }
 
+                window.saveAuthSession();
                 updateAuthUI();
                 if (typeof window.renderExclusiveProfileBlocks === 'function') window.renderExclusiveProfileBlocks();
                 if (typeof window.updateLoggedUserHeaderBadge === 'function') window.updateLoggedUserHeaderBadge();
@@ -2944,10 +3473,7 @@
             if (btnAddSecond) btnAddSecond.classList.remove('hidden');
         }
 
-        const birthdayInput = document.getElementById('settingsBirthdayInput');
-        if (birthdayInput) {
-            birthdayInput.value = draftProfileBirthday;
-        }
+        syncBirthdaySelectorsFromValue(draftProfileBirthday);
 
         const titleEl = document.getElementById('settingsModalTitle');
         if (titleEl) titleEl.textContent = 'Configurações do Perfil';
@@ -3033,6 +3559,7 @@
                 window.isSuperAdmin = false;
             }
 
+            window.saveAuthSession();
             updateAuthUI();
             if (typeof window.renderExclusiveProfileBlocks === 'function') {
                 window.renderExclusiveProfileBlocks();
@@ -3972,9 +4499,21 @@
         }
     }
 
+    window.addEventListener('message', (event) => {
+        if (!event || !event.data || typeof event.data !== 'object') return;
+        if (event.data.type === 'REQUEST_CLUBE_PLUS_PERMISSION') {
+            window.broadcastClubePlusPermissionsToIframe();
+        } else if (event.data.type === 'OPEN_CLUBE_PLUS_MANAGER') {
+            window.openClubePlusManager();
+        }
+    });
+
     document.addEventListener('DOMContentLoaded', () => {
+        restoreSavedAuthSession();
         initTodayDate();
-        loadColaboradoresData();
+        loadColaboradoresData().then(() => {
+            initRealtimeColaboradores();
+        });
         initRealtimeNotices();
         updateAuthUI();
     });
@@ -4497,6 +5036,30 @@
       }) || null;
     }
 
+    // Formata os indicadores de Clube, Plus (valor) e Qtd. Plus a partir do registro do Firebase
+    function getCollabCommerceMetrics(dbRecord) {
+      const rawClube = dbRecord ? dbRecord.clubeCount : 0;
+      const rawPlusQty = dbRecord ? dbRecord.plusCount : 0;
+      const rawPlusTotal = dbRecord ? dbRecord.plusTotalValue : 0;
+
+      const clubeNum = Number(String(rawClube ?? 0).replace(',', '.'));
+      const plusQtyNum = Number(String(rawPlusQty ?? 0).replace(',', '.'));
+      const plusTotalNum = Number(
+        String(rawPlusTotal ?? 0)
+          .replace(/[R$\s]/g, '')
+          .replace(/\.(?=\d{3}(?:,|$))/g, '')
+          .replace(',', '.')
+      );
+
+      return {
+        clubeDisplay: Number.isFinite(clubeNum) ? Math.round(clubeNum) : 0,
+        plusQtyDisplay: Number.isFinite(plusQtyNum) ? Math.round(plusQtyNum) : 0,
+        plusTotalDisplay: Number.isFinite(plusTotalNum)
+          ? plusTotalNum.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+          : 'R$ 0,00'
+      };
+    }
+
     // Resolve a matrícula efetiva: usa a da planilha ou, se ausente ("-"), busca no Firebase
     window.resolveEffectiveMatricula = function(collab, dbRecord = null) {
       if (!collab) return '-';
@@ -4614,6 +5177,13 @@
       if (currentCollaboratorId && !collaborators.some(c => c.id === currentCollaboratorId)) {
         currentCollaboratorId = null;
         window.currentCollaboratorId = null;
+      }
+      if (window.loggedInProfileName && Array.isArray(collaborators)) {
+        const loggedFirst = stripAccents(window.loggedInProfileName.split(/\s+/)[0]).toLowerCase();
+        const matchedCollab = collaborators.find(c => stripAccents((c.name || '').split(/\s+/)[0]).toLowerCase() === loggedFirst);
+        if (matchedCollab && window.verifiedProfileCollabIds) {
+          window.verifiedProfileCollabIds.add(matchedCollab.id);
+        }
       }
       window.syncCollaboratorsSectorsFromDb();
       renderApp();
@@ -4821,8 +5391,14 @@
         const siteSettingsBtn = document.getElementById('btnSiteSettings');
         const loginBtn = document.getElementById('btnCollabLogin');
         const loginIcon = document.getElementById('iconCollabLogin');
+        const manageClubePlusBtn = document.getElementById('btnManageClubePlusFromProfile');
 
-        if (!gearBtn && !loginBtn && !siteSettingsBtn) return;
+        if (!gearBtn && !loginBtn && !siteSettingsBtn && !manageClubePlusBtn) return;
+
+        const canManageClubePlus = typeof window.canManageClubePlusList === 'function' && window.canManageClubePlusList();
+        if (manageClubePlusBtn) {
+            manageClubePlusBtn.classList.toggle('hidden', !canManageClubePlus);
+        }
 
         const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
         if (!collab) {
@@ -5854,6 +6430,7 @@
         const hasPassionSport = esportePaixao !== '' || esportePaixao2 !== '';
 
         if (hasCustomPhoto || hasCustomColor || hasCustomBgImage || hasPassionSport) {
+          const commerce = getCollabCommerceMetrics(found);
           customizedList.push({
             collab,
             foto,
@@ -5863,7 +6440,10 @@
             hasCustomBgImage,
             esportePaixao,
             esportePaixao2,
-            secao: secaoIndividual || collab.section
+            secao: secaoIndividual || collab.section,
+            clubeDisplay: commerce.clubeDisplay,
+            plusTotalDisplay: commerce.plusTotalDisplay,
+            plusQtyDisplay: commerce.plusQtyDisplay
           });
         }
       });
@@ -5917,6 +6497,39 @@
              </div>`
           : '';
 
+        const metricsDividerClass = isDark ? 'border-white/20' : 'border-slate-200/70';
+        const metricChipClass = 'bg-white/95 border-slate-200/90 text-slate-800 shadow-2xs';
+        const metricLabelClass = 'text-slate-500';
+        const clubeValClass = 'text-blue-700';
+        const plusValClass = 'text-emerald-700';
+        const plusQtyValClass = 'text-purple-700';
+
+        const commerceMetricsHtml = `
+          <div class="relative z-10 mt-2.5 pt-2.5 border-t ${metricsDividerClass} grid grid-cols-3 gap-1.5 w-full">
+            <div class="rounded-xl border ${metricChipClass} px-2 py-1.5 min-w-0">
+              <span class="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider ${metricLabelClass} truncate">
+                <i class="fa-solid fa-award text-[9px] text-blue-600 flex-shrink-0"></i>
+                <span class="truncate">Clube</span>
+              </span>
+              <span class="block text-xs font-extrabold ${clubeValClass} truncate mt-0.5">${item.clubeDisplay}</span>
+            </div>
+            <div class="rounded-xl border ${metricChipClass} px-2 py-1.5 min-w-0">
+              <span class="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider ${metricLabelClass} truncate">
+                <i class="fa-solid fa-circle-dollar-to-slot text-[9px] text-emerald-600 flex-shrink-0"></i>
+                <span class="truncate">Plus</span>
+              </span>
+              <span class="block text-[11px] font-extrabold ${plusValClass} truncate mt-0.5">${item.plusTotalDisplay}</span>
+            </div>
+            <div class="rounded-xl border ${metricChipClass} px-2 py-1.5 min-w-0">
+              <span class="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider ${metricLabelClass} truncate">
+                <i class="fa-solid fa-hashtag text-[9px] text-purple-600 flex-shrink-0"></i>
+                <span class="truncate">Qtd. plus</span>
+              </span>
+              <span class="block text-xs font-extrabold ${plusQtyValClass} truncate mt-0.5">${item.plusQtyDisplay}</span>
+            </div>
+          </div>
+        `;
+
         const bgImageLayersHtml = item.hasCustomBgImage
           ? `<div style="background-image: url('${item.imagemFundo}');" class="pointer-events-none absolute inset-0 bg-cover bg-center"></div>
              <div class="pointer-events-none absolute inset-0 bg-slate-950/60 backdrop-blur-[1px]"></div>`
@@ -5925,22 +6538,25 @@
         return `
           <button type="button" onclick="selectCollaborator('${item.collab.id}')"
                   style="background-color: ${item.cor};"
-                  class="relative overflow-hidden w-full text-left rounded-2xl border ${borderClass} p-3.5 flex items-center gap-3.5 hover:scale-[1.01] hover:shadow-md active:scale-[0.99] transition cursor-pointer group">
+                  class="relative overflow-hidden w-full text-left rounded-2xl border ${borderClass} p-3.5 flex flex-col justify-between hover:scale-[1.01] hover:shadow-md active:scale-[0.99] transition cursor-pointer group">
             ${bgImageLayersHtml}
-            <div class="relative z-10 w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-base flex items-center justify-center overflow-hidden shadow-md ring-2 ring-white/60 flex-shrink-0">
-              ${avatarHtml}
-            </div>
-            <div class="relative z-10 min-w-0 flex-1">
-              <p class="text-xs sm:text-sm font-extrabold leading-tight truncate ${nameClass}">${shortName}</p>
-              <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold truncate max-w-full ${sectorClass}">
-                  <i class="${sectorIconClass} text-[10px] flex-shrink-0"></i>
-                  <span class="truncate">${item.secao}</span>
-                </span>
+            <div class="relative z-10 flex items-center gap-3.5 w-full min-w-0">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-base flex items-center justify-center overflow-hidden shadow-md ring-2 ring-white/60 flex-shrink-0">
+                ${avatarHtml}
               </div>
-              ${passionHtml}
+              <div class="min-w-0 flex-1">
+                <p class="text-xs sm:text-sm font-extrabold leading-tight truncate ${nameClass}">${shortName}</p>
+                <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold truncate max-w-full ${sectorClass}">
+                    <i class="${sectorIconClass} text-[10px] flex-shrink-0"></i>
+                    <span class="truncate">${item.secao}</span>
+                  </span>
+                </div>
+                ${passionHtml}
+              </div>
+              <i class="fa-solid fa-chevron-right text-[11px] opacity-40 group-hover:opacity-80 group-hover:translate-x-0.5 transition flex-shrink-0 ${isDark ? 'text-white' : 'text-slate-500'}"></i>
             </div>
-            <i class="relative z-10 fa-solid fa-chevron-right text-[11px] opacity-40 group-hover:opacity-80 group-hover:translate-x-0.5 transition flex-shrink-0 ${isDark ? 'text-white' : 'text-slate-500'}"></i>
+            ${commerceMetricsHtml}
           </button>
         `;
       }).join('');
@@ -6298,31 +6914,14 @@
 
       // Atualiza segundo bloco de métricas (Clube, Plus e Qtd. Plus) a partir do Firebase
       const dbRecord = findDbRecordForCollab(collab);
-      const rawClube = dbRecord ? dbRecord.clubeCount : 0;
-      const rawPlusQty = dbRecord ? dbRecord.plusCount : 0;
-      const rawPlusTotal = dbRecord ? dbRecord.plusTotalValue : 0;
-
-      const clubeNum = Number(String(rawClube ?? 0).replace(',', '.'));
-      const plusQtyNum = Number(String(rawPlusQty ?? 0).replace(',', '.'));
-      const plusTotalNum = Number(
-        String(rawPlusTotal ?? 0)
-          .replace(/[R$\s]/g, '')
-          .replace(/\.(?=\d{3}(?:,|$))/g, '')
-          .replace(',', '.')
-      );
-
-      const clubeDisplay = Number.isFinite(clubeNum) ? Math.round(clubeNum) : 0;
-      const plusQtyDisplay = Number.isFinite(plusQtyNum) ? Math.round(plusQtyNum) : 0;
-      const plusTotalDisplay = Number.isFinite(plusTotalNum)
-        ? plusTotalNum.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-        : 'R$ 0,00';
+      const commerce = getCollabCommerceMetrics(dbRecord);
 
       const statClubeEl = document.getElementById('statClubeCount');
       const statPlusTotalEl = document.getElementById('statPlusTotal');
       const statPlusQtyEl = document.getElementById('statPlusQty');
-      if (statClubeEl) statClubeEl.textContent = String(clubeDisplay);
-      if (statPlusTotalEl) statPlusTotalEl.textContent = plusTotalDisplay;
-      if (statPlusQtyEl) statPlusQtyEl.textContent = String(plusQtyDisplay);
+      if (statClubeEl) statClubeEl.textContent = String(commerce.clubeDisplay);
+      if (statPlusTotalEl) statPlusTotalEl.textContent = commerce.plusTotalDisplay;
+      if (statPlusQtyEl) statPlusQtyEl.textContent = String(commerce.plusQtyDisplay);
 
       const turnMonthTag = document.getElementById('profileTurnMonthTag');
       if (turnMonthTag) {
@@ -6771,11 +7370,124 @@
         emptyEl.classList.add('hidden');
         frameWrapper.classList.remove('hidden');
         if (iframe.dataset.lastLoadedCode !== activeCode) {
+          const canManageClubePlus = typeof window.canManageClubePlusList === 'function' && window.canManageClubePlusList();
+          const permissionBridgeScript = `<script>
+            (function() {
+              function normStr(s) {
+                return String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+              }
+
+              function isClubePlusAddElement(el) {
+                if (!el || el.nodeType !== 1) return false;
+                if (el.matches && el.matches('[data-clube-plus-add], .clube-plus-add, #btnAddColaboradorClubePlus, #btnAddCollabClube, #addCollaboratorClubePlus')) {
+                  return true;
+                }
+                var tag = (el.tagName || '').toUpperCase();
+                if (tag === 'BUTTON' || tag === 'INPUT' || (el.getAttribute && el.getAttribute('role') === 'button')) {
+                  var label = normStr((el.textContent || '') + ' ' + (el.value || '') + ' ' + (el.title || '') + ' ' + (el.id || '') + ' ' + (el.className || ''));
+                  var hasAddAction = label.includes('adicionar') || label.includes('incluir') || label.includes('cadastrar') || label.includes('novo colaborador') || label.includes('add');
+                  var mentionsCollab = label.includes('colaborador') || label.includes('membro') || label.includes('participante') || label.includes('vendedor');
+                  if (hasAddAction && mentionsCollab) return true;
+
+                  var container = el.closest ? el.closest('section, div, form, header, main, aside, article') : null;
+                  if (container) {
+                    var ctxText = normStr(container.textContent || '');
+                    var isClubePlusContext = ctxText.includes('clube') && ctxText.includes('plus');
+                    if (isClubePlusContext && (hasAddAction || normStr(el.textContent) === '+')) {
+                      return true;
+                    }
+                  }
+                }
+                return false;
+              }
+
+              function applyClubePlusGate(canManage) {
+                window.__CAN_MANAGE_CLUBE_PLUS__ = !!canManage;
+                if (document.body) {
+                  document.body.dataset.canManageClubePlus = canManage ? 'true' : 'false';
+                }
+                if (!document.body) return;
+
+                var candidates = document.body.querySelectorAll('button, input[type="button"], input[type="submit"], [role="button"], [data-clube-plus-add], .clube-plus-add, #btnAddColaboradorClubePlus, #btnAddCollabClube, #addCollaboratorClubePlus');
+                candidates.forEach(function(el) {
+                  if (isClubePlusAddElement(el)) {
+                    if (!canManage) {
+                      el.dataset.clubePlusLocked = '1';
+                      el.style.setProperty('display', 'none', 'important');
+                      el.disabled = true;
+                    } else if (el.dataset.clubePlusLocked === '1') {
+                      el.style.removeProperty('display');
+                      el.disabled = false;
+                      delete el.dataset.clubePlusLocked;
+                    }
+                  }
+                });
+
+                var inputs = document.body.querySelectorAll('input[type="text"], input[type="search"]');
+                inputs.forEach(function(inp) {
+                  var ph = normStr((inp.placeholder || '') + ' ' + (inp.id || '') + ' ' + (inp.name || ''));
+                  if ((ph.includes('colaborador') || ph.includes('nome')) && (ph.includes('adicionar') || ph.includes('novo') || ph.includes('incluir'))) {
+                    var wrap = inp.closest('form, div') || inp;
+                    if (!canManage) {
+                      wrap.dataset.clubePlusLocked = '1';
+                      wrap.style.setProperty('display', 'none', 'important');
+                    } else if (wrap.dataset.clubePlusLocked === '1') {
+                      wrap.style.removeProperty('display');
+                      delete wrap.dataset.clubePlusLocked;
+                    }
+                  }
+                });
+              }
+
+              window.__applyClubePlusStrictLock = applyClubePlusGate;
+
+              document.addEventListener('click', function(ev) {
+                if (window.__CAN_MANAGE_CLUBE_PLUS__) return;
+                var target = ev.target && ev.target.closest ? ev.target.closest('button, input[type="button"], input[type="submit"], [role="button"], a') : ev.target;
+                if (isClubePlusAddElement(target)) {
+                  ev.preventDefault();
+                  ev.stopPropagation();
+                  ev.stopImmediatePropagation();
+                  try {
+                    if (window.parent && typeof window.parent.showModal === 'function') {
+                      window.parent.showModal('Acesso Restrito', 'Somente Whatyson Duarte e Sabrinna podem adicionar colaboradores na lista do Clube e Plus.', true);
+                    }
+                  } catch (e) {}
+                  return false;
+                }
+              }, true);
+
+              window.addEventListener('message', function(ev) {
+                if (ev && ev.data && ev.data.type === 'CLUBE_PLUS_PERMISSION_UPDATE') {
+                  window.__CLUBE_PLUS_MEMBERS__ = ev.data.members || [];
+                  applyClubePlusGate(ev.data.canManageClubePlus);
+                }
+              });
+
+              document.addEventListener('DOMContentLoaded', function() {
+                applyClubePlusGate(${canManageClubePlus ? 'true' : 'false'});
+                try {
+                  var observer = new MutationObserver(function() {
+                    applyClubePlusGate(window.__CAN_MANAGE_CLUBE_PLUS__);
+                  });
+                  observer.observe(document.body, { childList: true, subtree: true });
+                } catch (e) {}
+                try { window.parent.postMessage({ type: 'REQUEST_CLUBE_PLUS_PERMISSION' }, '*'); } catch (e) {}
+              });
+            })();
+          <\/script>`;
           const scrollableCode = activeCode.includes('</head>')
-            ? activeCode.replace('</head>', '<style>html,body{overflow-y:auto!important;overflow-x:auto!important;height:auto!important;min-height:100%;-webkit-overflow-scrolling:touch;}</style></head>')
-            : `<style>html,body{overflow-y:auto!important;overflow-x:auto!important;height:auto!important;min-height:100%;-webkit-overflow-scrolling:touch;}</style>${activeCode}`;
+            ? activeCode.replace('</head>', `<style>html,body{overflow-y:auto!important;overflow-x:auto!important;height:auto!important;min-height:100%;-webkit-overflow-scrolling:touch;}</style>${permissionBridgeScript}</head>`)
+            : `<style>html,body{overflow-y:auto!important;overflow-x:auto!important;height:auto!important;min-height:100%;-webkit-overflow-scrolling:touch;}</style>${permissionBridgeScript}${activeCode}`;
+          iframe.onload = () => {
+            if (typeof window.broadcastClubePlusPermissionsToIframe === 'function') {
+              window.broadcastClubePlusPermissionsToIframe();
+            }
+          };
           iframe.srcdoc = scrollableCode;
           iframe.dataset.lastLoadedCode = activeCode;
+        } else if (typeof window.broadcastClubePlusPermissionsToIframe === 'function') {
+          window.broadcastClubePlusPermissionsToIframe();
         }
       } else {
         frameWrapper.classList.add('hidden');
