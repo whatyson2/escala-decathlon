@@ -87,13 +87,13 @@
           <span class="sm:hidden">Clube +</span>
         </button>
 
-        <!-- Botão para configurar/verificar conexão com a Planilha Google & Drive -->
+        <!-- Botão exclusivo para Whatyson configurar/verificar conexão com a Planilha Google & Drive -->
         <button
           type="button"
           id="open-sheet-config-btn"
-          title="Conectar / Verificar Planilha Google e Drive"
+          title="Conectar / Verificar Planilha Google e Drive (exclusivo Whatyson)"
           aria-label="Configurar integração com a planilha"
-          class="relative inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-white hover:shadow-xs active:scale-95 transition cursor-pointer shrink-0 text-xs font-semibold"
+          class="hidden relative items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-white hover:shadow-xs active:scale-95 transition cursor-pointer shrink-0 text-xs font-semibold"
         >
           <i data-lucide="sheet" class="w-4 h-4 text-emerald-600 shrink-0"></i>
           <span class="hidden md:inline">Planilha</span>
@@ -1219,8 +1219,37 @@
       return "";
     }
 
+    function isLoggedInWhatyson() {
+      if (!loggedInCollaborator) return false;
+      const normalizedFull = normalizeTextSimple(loggedInCollaborator.nome || loggedInCollaborator.displayName || "");
+      const normalizedUser = normalizeTextSimple(loggedInCollaborator.username || "");
+      const firstWord = normalizedFull.split(" ")[0] || "";
+      return (
+        firstWord === "whatyson" ||
+        firstWord === "whayson" ||
+        normalizedUser === "whatyson" ||
+        normalizedUser === "whayson"
+      );
+    }
+
     function updateSheetConnectionUI() {
+      const canConfigureSheet = isLoggedInWhatyson();
       const activeUrl = getActiveAppsScriptUrl();
+
+      if (!canConfigureSheet) {
+        openSheetConfigBtn.classList.add("hidden");
+        openSheetConfigBtn.classList.remove("inline-flex");
+        sheetUnconfiguredBanner.classList.add("hidden");
+        sheetUnconfiguredBanner.classList.remove("flex");
+        if (!sheetConfigModal.classList.contains("hidden")) {
+          sheetConfigModal.classList.add("hidden");
+        }
+        return;
+      }
+
+      openSheetConfigBtn.classList.remove("hidden");
+      openSheetConfigBtn.classList.add("inline-flex");
+
       if (activeUrl) {
         sheetStatusDot.className = "w-2 h-2 rounded-full bg-emerald-500";
         sheetStatusDot.title = "Planilha e Drive conectados";
@@ -1242,6 +1271,10 @@
     }
 
     function openSheetConfigModal() {
+      if (!isLoggedInWhatyson()) {
+        showToast("Apenas Whatyson pode acessar a configuração da planilha.", "error");
+        return;
+      }
       appsScriptUrlInput.value = getActiveAppsScriptUrl();
       sheetConfigStatusBox.classList.add("hidden");
       sheetConfigStatusBox.classList.remove("flex");
@@ -1299,6 +1332,10 @@
     });
 
     saveSheetConfigBtn.addEventListener("click", async () => {
+      if (!isLoggedInWhatyson()) {
+        showToast("Apenas Whatyson pode alterar o link da planilha.", "error");
+        return;
+      }
       const cleanUrl = appsScriptUrlInput.value.trim();
       if (cleanUrl && !/^https:\/\/script\.google\.com\/macros\/s\//i.test(cleanUrl)) {
         showSheetConfigFeedback("A URL deve começar com https://script.google.com/macros/s/ e terminar em /exec.", false);
@@ -1978,6 +2015,8 @@
         openBatchClubeBtn.classList.add("hidden");
         openBatchClubeBtn.classList.remove("inline-flex");
       }
+
+      updateSheetConnectionUI();
     }
 
     function renderCollaboratorsUI() {
@@ -3685,10 +3724,17 @@
               : `Clube salvo na planilha${driveInfo}${counterInfo}!`,
             "success"
           );
-        } else {
+        } else if (isLoggedInWhatyson()) {
           showToast(
             `Salvo no sistema! Para gravar na planilha/Drive, conecte o Apps Script (${saved.sheetError || "pendente"}).`,
             "info"
+          );
+        } else {
+          showToast(
+            isPlus
+              ? `Venda Plus (${formatCurrencyBRL(saleValue)}) registrada com sucesso!`
+              : `Cadastro do Clube registrado com sucesso!`,
+            "success"
           );
         }
       } catch (err) {
