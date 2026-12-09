@@ -801,14 +801,25 @@
               class="w-28 px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
             />
           </div>
-          <button
-            type="submit"
-            id="add-collaborator-btn"
-            class="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer disabled:opacity-60"
-          >
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Adicionar Colaborador</span>
-          </button>
+          <div class="flex items-center gap-2">
+            <button
+              type="submit"
+              id="add-collaborator-btn"
+              class="flex-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer disabled:opacity-60"
+            >
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Adicionar Colaborador</span>
+            </button>
+            <button
+              type="button"
+              id="sync-matriculas-btn"
+              title="Atualizar todos os colaboradores e matrículas na planilha"
+              class="px-3 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-60 shrink-0"
+            >
+              <i id="sync-matriculas-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Planilha</span>
+            </button>
+          </div>
         </form>
 
         <!-- Aviso de permissão para adicionar/excluir -->
@@ -966,7 +977,7 @@
           </div>
           <div>
             <h3 id="batch-clube-modal-title" class="font-bold text-slate-900 text-base">Lançar Cadastros do Clube</h3>
-            <p class="text-xs text-slate-500">Soma ao dia do colaborador na planilha sem duplicar linhas</p>
+            <p class="text-xs text-slate-500">Soma ao dia do colaborador na planilha sem criar novas linhas de usuário</p>
           </div>
         </div>
         <button type="button" id="close-batch-clube-btn" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition cursor-pointer" aria-label="Fechar lançamento de Clube">
@@ -996,7 +1007,7 @@
 
       <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0">
         <span id="batch-clube-total-label" class="text-xs font-bold text-blue-700 bg-blue-100/80 px-2.5 py-1 rounded-lg">
-          Total no dia: 0 cadastros
+          Total a adicionar: 0 cadastros
         </span>
         <div class="flex items-center gap-2">
           <button
@@ -1179,7 +1190,7 @@
       "https://script.google.com/macros/s/AKfycbyqDQLiQgyUbAJmudRxRWva3PRbNkc-asB4uNtGO8LNy0jYrM8ec9_EsBdyA9ts2FoI5g/exec";
 
     // =========================================================================
-    // UTILITÁRIOS DE NOMES, PERMISSÕES E FORMATAÇÃO
+    // UTILITÁRIOS DE NOMES, MATRÍCULAS, PERMISSÕES E FORMATAÇÃO
     // =========================================================================
     function formatCollaboratorName(name) {
       if (!name) return "";
@@ -1206,6 +1217,18 @@
     function isManagerFirstName(name) {
       const first = getFirstNameNormalized(name);
       return first === "sabrinna" || first === "whatyson";
+    }
+
+    /**
+     * Recupera a matrícula cadastrada do colaborador na lista do Firebase.
+     */
+    function getCollaboratorMatricula(name) {
+      const target = formatCollaboratorName(name).toLowerCase();
+      if (!target) return "";
+      const found = collaboratorsList.find(
+        (c) => formatCollaboratorName(c.name).toLowerCase() === target
+      );
+      return found ? String(found.matricula || "").trim() : "";
     }
 
     function escapeHTML(str) {
@@ -1609,6 +1632,8 @@
     const newCollaboratorInput = document.getElementById("new-collaborator-input");
     const newCollaboratorMatriculaInput = document.getElementById("new-collaborator-matricula-input");
     const addCollaboratorBtn = document.getElementById("add-collaborator-btn");
+    const syncMatriculasBtn = document.getElementById("sync-matriculas-btn");
+    const syncMatriculasIcon = document.getElementById("sync-matriculas-icon");
     const collaboratorsPermissionNotice = document.getElementById("collaborators-permission-notice");
     const collaboratorsListContainer = document.getElementById("collaborators-list-container");
     const collaboratorsCountLabel = document.getElementById("collaborators-count-label");
@@ -1690,7 +1715,7 @@
       setTimeout(() => {
         toast.classList.add("translate-y-2", "opacity-0");
         setTimeout(() => toast.remove(), 300);
-      }, 3200);
+      }, 3500);
     }
 
     // =========================================================================
@@ -1899,6 +1924,11 @@
       closeLoginModal();
       updateAuthUI();
       showToast(`Bem-vindo(a), ${loggedInUser.name}!`, "success");
+
+      // Sincroniza matrículas na planilha em segundo plano se for gerente
+      if (isCurrentUserManager()) {
+        syncCollaboratorsToSheet(false);
+      }
     });
 
     // =========================================================================
@@ -2053,6 +2083,22 @@
       if (e.target === collaboratorsModal) closeCollaboratorsModal();
     });
 
+    // Botão manual para atualizar todos os colaboradores e matrículas na planilha
+    syncMatriculasBtn.addEventListener("click", async () => {
+      if (!isCurrentUserManager()) {
+        showToast("Somente Sabrinna e Whatyson podem atualizar a planilha.", "error");
+        return;
+      }
+      syncMatriculasBtn.disabled = true;
+      syncMatriculasIcon.classList.add("animate-spin");
+      try {
+        await syncCollaboratorsToSheet(true);
+      } finally {
+        syncMatriculasBtn.disabled = false;
+        syncMatriculasIcon.classList.remove("animate-spin");
+      }
+    });
+
     addCollaboratorForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isCurrentUserManager()) {
@@ -2110,7 +2156,8 @@
         newCollaboratorMatriculaInput.value = "";
         renderCollaboratorsDropdown();
         renderCollaboratorsModalList();
-        showToast("Colaborador adicionado com sucesso!", "success");
+        showToast("Colaborador adicionado! Atualizando matrículas na planilha...", "success");
+        await syncCollaboratorsToSheet(true);
       } catch (err) {
         console.error("Erro ao adicionar colaborador:", err);
         showToast("Não foi possível salvar o colaborador.", "error");
@@ -2221,20 +2268,25 @@
       if (rows.length <= 1) return [];
 
       const headers = rows[0].map(normalizeHeaderKey);
-      const findCol = (keywords, fallbackIdx) => {
-        const idx = headers.findIndex((h) => keywords.some((kw) => h.includes(kw)));
+      const findCol = (keywords, fallbackIdx, excludeKw = []) => {
+        const idx = headers.findIndex(
+          (h) =>
+            !excludeKw.some((ex) => h.includes(ex)) &&
+            keywords.some((kw) => h.includes(kw))
+        );
         return idx !== -1 ? idx : fallbackIdx;
       };
 
       const idIdx = findCol(["id"], 0);
-      const dateIdx = findCol(["dia", "data", "date"], 1);
-      const collabIdx = findCol(["colaborador", "nome", "vendedor"], 2);
-      const identIdx = findCol(["identificacao", "codigo", "cpf", "numero"], 3);
+      const dateIdx = findCol(["dia", "data/hora", "data", "date"], 1);
+      const collabIdx = findCol(["colaborador", "nome", "vendedor"], 6, ["contador"]);
+      const matIdx = findCol(["matricula"], -1);
+      const identIdx = findCol(["codigo de identificacao", "identificacao", "codigo", "cpf"], 3);
       const qtyIdx = category === "clube" ? findCol(["qtd", "quantidade"], -1) : -1;
       const valIdx =
-        category === "plus" ? findCol(["valor", "venda", "preco", "total", "r$"], 4) : -1;
-      const photoIdx = findCol(["foto", "imagem", "link", "drive", "url"], category === "plus" ? 5 : 4);
-      const notesIdx = findCol(["obs", "detalhe", "nota"], category === "plus" ? 6 : 5);
+        category === "plus" ? findCol(["valor venda", "valor", "venda", "preco", "r$"], 4) : -1;
+      const photoIdx = findCol(["link da foto", "foto", "imagem", "drive", "url"], category === "plus" ? 6 : 5);
+      const notesIdx = findCol(["observacao", "obs", "detalhe", "nota"], category === "plus" ? 5 : 4);
       const tsIdx = findCol(["timestamp", "hora", "criado"], -1);
 
       const parsed = [];
@@ -2255,6 +2307,7 @@
           continue;
         }
         const collabName = formatCollaboratorName(collabRaw);
+        const matricula = matIdx >= 0 ? String(cols[matIdx] || "").trim() : "";
         const identifier = String(cols[identIdx] || "").trim();
         const photoUrl = photoIdx >= 0 ? String(cols[photoIdx] || "").trim() : "";
         const notes = notesIdx >= 0 ? String(cols[notesIdx] || "").trim() : "";
@@ -2287,6 +2340,7 @@
           dateKey,
           monthKey,
           collaboratorName: collabName || "Não informado",
+          matricula,
           identifier,
           saleValue,
           quantity,
@@ -2308,8 +2362,13 @@
         );
         if (res.ok) {
           const data = await res.json();
-          const list = Array.isArray(data) ? data : Array.isArray(data.records) ? data.records : null;
-          if (list && list.length > 0) {
+          const list = Array.isArray(data)
+            ? data
+            : data && Array.isArray(data.records)
+            ? data.records
+            : null;
+
+          if (list !== null) {
             return list.map((item, idx) => {
               const cat =
                 String(item.category || item.aba || "")
@@ -2331,18 +2390,21 @@
                 dateKey: dKey,
                 monthKey: dKey.slice(0, 7),
                 collaboratorName: formatCollaboratorName(item.collaboratorName || item.colaborador || ""),
+                matricula: String(item.matricula || "").trim(),
                 identifier: String(item.identifier || item.identificacao || "").trim(),
                 saleValue: cat === "plus" ? parseSheetNumber(item.saleValue || item.valor) : 0,
                 quantity: qty,
                 batchItems: parsedItems,
-                photoUrl: String(item.photoUrl || item.foto || "").trim(),
+                photoUrl: String(item.photoUrl || item.driveUrl || item.foto || "").trim(),
                 notes: String(item.notes || item.observacao || "").trim(),
                 createdAt: Number(item.createdAt) || parseISODateLocal(dKey).getTime() + idx,
               };
             });
           }
         }
-      } catch (_) {}
+      } catch (err) {
+        console.warn("Fallback para leitura CSV direta da planilha:", err);
+      }
 
       const [clubeRows, plusRows] = await Promise.all([
         fetchSheetTabDirectCSV("Clube", "clube").catch(() => []),
@@ -2351,50 +2413,117 @@
       return [...clubeRows, ...plusRows];
     }
 
+    /**
+     * Envia registro individual ou em lote no formato plano compatível com o Apps Script v4,
+     * incluindo a matrícula do colaborador e capturando a URL da foto gerada no Google Drive.
+     */
     async function syncAddRecord(record, photoBase64Data) {
       const payload = {
         action: "addRecord",
         spreadsheetId: SPREADSHEET_ID,
-        sheetName: record.category === "plus" ? "Plus" : "Clube",
-        record: {
-          ...record,
-          photoBase64: photoBase64Data || "",
-        },
+        id: record.id,
+        category: record.category,
+        dateKey: record.dateKey,
+        monthKey: record.monthKey,
+        collaboratorName: record.collaboratorName,
+        matricula: record.matricula || getCollaboratorMatricula(record.collaboratorName),
+        identifier: record.identifier || "",
+        saleValue: Number(record.saleValue) || 0,
+        quantity: Number(record.quantity) || 1,
+        isBatch: Boolean(record.isBatch),
+        batchItems: Array.isArray(record.batchItems) ? record.batchItems : [],
+        notes: record.notes || "",
+        photoBase64: photoBase64Data || "",
       };
 
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          const json = await res.json().catch(() => ({}));
-          if (json && json.photoUrl) {
-            record.photoUrl = json.photoUrl;
-          }
-        }
-      } catch (err) {
-        console.warn("Aviso no envio para Apps Script:", err);
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        throw new Error(`Erro HTTP ${res.status} ao comunicar com a planilha.`);
       }
+
+      const json = await res.json().catch(() => null);
+      if (json && json.status === "error") {
+        throw new Error(json.message || "Erro retornado pela planilha.");
+      }
+
+      const returnedPhotoUrl =
+        (json && json.record && (json.record.photoUrl || json.record.driveUrl)) ||
+        (json && (json.photoUrl || json.driveUrl)) ||
+        "";
+
+      if (returnedPhotoUrl) {
+        record.photoUrl = returnedPhotoUrl;
+      }
+
+      return json;
     }
 
+    /**
+     * Exclui o registro na planilha e estorna os contadores / grade diária.
+     */
     async function syncDeleteRecord(record) {
       try {
-        await fetch(APPS_SCRIPT_URL, {
+        const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "deleteRecord",
             spreadsheetId: SPREADSHEET_ID,
-            sheetName: record.category === "plus" ? "Plus" : "Clube",
+            category: record.category,
             id: record.id,
             dateKey: record.dateKey,
             collaboratorName: record.collaboratorName,
           }),
         });
+        const json = await res.json().catch(() => null);
+        if (json && json.status === "error") {
+          throw new Error(json.message || "Erro ao excluir na planilha.");
+        }
       } catch (err) {
         console.warn("Aviso ao excluir registro na planilha:", err);
+      }
+    }
+
+    /**
+     * Sincroniza todos os colaboradores e suas matrículas com as abas da planilha
+     * (Contadores, Clube, Plus e grades diárias) sem criar novas linhas na grade.
+     */
+    async function syncCollaboratorsToSheet(showFeedback = false) {
+      if (!collaboratorsList.length) return;
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "syncCollaborators",
+            spreadsheetId: SPREADSHEET_ID,
+            collaborators: collaboratorsList.map((c) => ({
+              name: c.name,
+              matricula: c.matricula || "",
+            })),
+          }),
+        });
+        const json = await res.json().catch(() => null);
+        if (json && json.status === "error") {
+          throw new Error(json.message || "Erro ao sincronizar matrículas.");
+        }
+        if (showFeedback && json && json.status === "ok") {
+          const info = json.sync || {};
+          showToast(
+            `Matrículas atualizadas na planilha! (${info.updatedMatrixCells || 0} na grade)`,
+            "success"
+          );
+        }
+      } catch (err) {
+        console.warn("Erro ao sincronizar matrículas na planilha:", err);
+        if (showFeedback) {
+          showToast("Não foi possível atualizar as matrículas na planilha.", "error");
+        }
       }
     }
 
@@ -2710,7 +2839,7 @@
     });
 
     // =========================================================================
-    // LANÇAMENTO RÁPIDO EM LOTE DO CLUBE (SOMANDO AO DIA SEM DUPLICAR LINHAS)
+    // LANÇAMENTO RÁPIDO EM LOTE DO CLUBE (SOMANDO AO USUÁRIO SEM DUPLICAR)
     // =========================================================================
     function updateBatchClubeTotal() {
       const inputs = batchClubeListContainer.querySelectorAll("[data-batch-qty-input]");
@@ -2738,7 +2867,10 @@
           .map(
             (c) => `
               <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80">
-                <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHTML(c.name)}</span>
+                <div class="min-w-0">
+                  <span class="block text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHTML(c.name)}</span>
+                  ${c.matricula ? `<span class="block text-[10px] font-medium text-slate-400">Mat. ${escapeHTML(c.matricula)}</span>` : ""}
+                </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
@@ -2823,7 +2955,11 @@
         const qty = Math.max(0, parseInt(inp.value, 10) || 0);
         const name = formatCollaboratorName(inp.getAttribute("data-batch-qty-input"));
         if (qty > 0 && name) {
-          additions.push({ collaboratorName: name, quantity: qty });
+          additions.push({
+            collaboratorName: name,
+            matricula: getCollaboratorMatricula(name),
+            quantity: qty,
+          });
         }
       });
 
@@ -2840,46 +2976,30 @@
       lucide.createIcons({ nodes: [saveBatchClubeBtn] });
 
       try {
-        for (const item of additions) {
-          const existingIdx = allRecords.findIndex(
-            (r) =>
-              r.category === "clube" &&
-              (r.dateKey || getDateKeyFromTimestamp(r.createdAt)) === targetDateISO &&
-              formatCollaboratorName(r.collaboratorName).toLowerCase() ===
-                item.collaboratorName.toLowerCase() &&
-              !r.photoUrl &&
-              !r.identifier
-          );
+        const baseDate = parseISODateLocal(targetDateISO);
+        const now = new Date();
+        baseDate.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
 
-          if (existingIdx !== -1) {
-            const existing = allRecords[existingIdx];
-            const updatedQty = getRecordQuantity(existing) + item.quantity;
-            existing.quantity = updatedQty;
-            existing.notes = `Total consolidado: ${updatedQty} cadastros`;
-            await syncAddRecord(existing, "");
-          } else {
-            const baseDate = parseISODateLocal(targetDateISO);
-            const now = new Date();
-            baseDate.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
+        const totalQty = additions.reduce((sum, item) => sum + item.quantity, 0);
+        const batchRecord = {
+          id: generateId("clube_lote"),
+          category: "clube",
+          isBatch: true,
+          dateKey: targetDateISO,
+          monthKey: targetMonthISO,
+          collaboratorName: "Lançamento em Lote",
+          matricula: "",
+          identifier: "",
+          saleValue: 0,
+          quantity: totalQty,
+          batchItems: additions,
+          photoUrl: "",
+          notes: "Lançamento em lote",
+          createdAt: baseDate.getTime(),
+        };
 
-            const newRec = {
-              id: generateId("clube"),
-              category: "clube",
-              dateKey: targetDateISO,
-              monthKey: targetMonthISO,
-              collaboratorName: item.collaboratorName,
-              identifier: "",
-              saleValue: 0,
-              quantity: item.quantity,
-              batchItems: [],
-              photoUrl: "",
-              notes: `Total consolidado: ${item.quantity} cadastros`,
-              createdAt: baseDate.getTime(),
-            };
-            allRecords.unshift(newRec);
-            await syncAddRecord(newRec, "");
-          }
-        }
+        const resp = await syncAddRecord(batchRecord, "");
+        allRecords = await syncFetchRecords();
 
         saveBatchClubeIcon.classList.remove("animate-spin");
         saveBatchClubeBtn.classList.remove("animate-pulse", "bg-blue-600", "hover:bg-blue-700");
@@ -2892,7 +3012,14 @@
         updateDateHeaderUI();
         renderDashboard();
         renderCollaboratorsModalList();
-        showToast("Lançamento em lote salvo na planilha!", "success");
+
+        const notFound = resp && resp.record && resp.record.notFoundInGrid;
+        if (Array.isArray(notFound) && notFound.length > 0) {
+          const nomes = notFound.map((x) => x.collaboratorName).join(", ");
+          showToast(`Salvo! Atenção: não encontrado na grade diária: ${nomes}`, "info");
+        } else {
+          showToast("Lançamento em lote somado na planilha!", "success");
+        }
 
         setTimeout(() => {
           closeBatchClubeModal();
@@ -2905,7 +3032,7 @@
         }, 650);
       } catch (err) {
         console.error("Erro ao salvar lote:", err);
-        showToast("Erro ao salvar lançamento em lote.", "error");
+        showToast(err.message || "Erro ao salvar lançamento em lote.", "error");
         saveBatchClubeBtn.disabled = false;
         saveBatchClubeBtn.classList.remove("animate-pulse");
         saveBatchClubeIcon.classList.remove("animate-spin");
@@ -3260,6 +3387,7 @@
       formError.classList.remove("flex");
 
       const collaboratorName = formatCollaboratorName(collaboratorSelect.value);
+      const matricula = getCollaboratorMatricula(collaboratorName);
       const identifier = identifierInput.value.trim();
       const notes = notesInput.value.trim();
       const isPlus = activeTab === "plus";
@@ -3300,9 +3428,11 @@
         dateKey: selectedDateISO,
         monthKey: selectedMonthISO,
         collaboratorName,
+        matricula,
         identifier,
         saleValue,
         quantity: 1,
+        isBatch: false,
         batchItems: [],
         photoUrl: selectedPhotoBase64 || "",
         notes,
@@ -3403,7 +3533,7 @@
         submitBtnIcon.setAttribute("data-lucide", "check");
         setActiveTab(activeTab);
         lucide.createIcons({ nodes: [submitBtn] });
-        showToast("Erro ao salvar o registro.", "error");
+        showToast(err.message || "Erro ao salvar o registro.", "error");
       }
     });
 
@@ -3597,10 +3727,16 @@
           const collab = formatCollaboratorName(rec.collaboratorName).toLowerCase();
           const idStr = (rec.identifier || "").toLowerCase();
           const notesStr = (rec.notes || "").toLowerCase();
+          const batchMatch = Array.isArray(rec.batchItems)
+            ? rec.batchItems.some((it) =>
+                formatCollaboratorName(it.collaboratorName).toLowerCase().includes(searchTerm)
+              )
+            : false;
           return (
             collab.includes(searchTerm) ||
             idStr.includes(searchTerm) ||
-            notesStr.includes(searchTerm)
+            notesStr.includes(searchTerm) ||
+            batchMatch
           );
         })
         .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
@@ -3722,10 +3858,10 @@
                         </div>
                         <div class="min-w-0">
                           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                            ${isBatchRec ? "Total Consolidado do Dia" : isPlus ? "Venda Registrada" : "Identificação"}
+                            ${isBatchRec ? "Lançamento em Lote" : isPlus ? "Venda Registrada" : "Identificação"}
                           </p>
                           <p class="text-sm font-bold text-slate-800 truncate">
-                            ${escapeHTML(hasId ? rec.identifier : isPlus ? saleFormatted : "Sem código")}
+                            ${escapeHTML(hasId ? rec.identifier : isPlus ? saleFormatted : isBatchRec ? `${recQty} cadastros` : "Sem código")}
                           </p>
                         </div>
                       </div>`
@@ -3860,6 +3996,9 @@
       }, 150);
 
       await loadFirebaseCollaboratorsOnce();
+      if (isCurrentUserManager()) {
+        syncCollaboratorsToSheet(false);
+      }
       updateInitSport(65);
       allRecords = await syncFetchRecords();
       isSheetDataLoaded = true;
