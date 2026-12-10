@@ -837,7 +837,7 @@
               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 transition cursor-pointer"
             >
               <i id="sync-matriculas-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>Sincronizar Matrículas</span>
+              <span>Atualizar da Planilha</span>
             </button>
             <button
               type="submit"
@@ -1325,13 +1325,12 @@
       getFirestore,
       collection,
       getDocs,
-      addDoc,
-      deleteDoc,
-      doc,
+      query,
+      where,
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
-    // CONFIGURAÇÃO DO FIREBASE (SOMENTE LEITURA ÚNICA PARA LOGIN E LISTA)
+    // CONFIGURAÇÃO DO FIREBASE (USADO EXCLUSIVAMENTE NO LOGIN COM SESSÃO EM LOCALSTORAGE)
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyCyMUs5rD_nmf-nPR6hzMg_KcrZKZIU4A0",
@@ -1385,7 +1384,7 @@
     }
 
     /**
-     * Recupera a matrícula cadastrada do colaborador na lista do Firebase.
+     * Recupera a matrícula cadastrada do colaborador na lista carregada da planilha.
      */
     function getCollaboratorMatricula(name) {
       const target = formatCollaboratorName(name).toLowerCase();
@@ -1625,6 +1624,8 @@
     let isLoginPasswordVisible = false;
 
     const SESSION_STORAGE_KEY = "registrofacil_logged_user";
+    const COLLABORATORS_CACHE_KEY = "registrofacil_sheet_collaborators_v1";
+    const COLLABORATORS_CACHE_TTL_MS = 1000 * 60 * 60 * 6; // 6 horas de cache no localStorage
 
     // Rotação de 8 esportes orientados para avançar da esquerda para a direita
     const SPORT_MODES = [
@@ -2600,16 +2601,36 @@
     }
 
     // =========================================================================
-    // CONTROLE DE AUTENTICAÇÃO E SESSÃO (SABRINNA / WHATYSON / COLABORADORES)
+    // CONTROLE DE AUTENTICAÇÃO VIA FIREBASE E SESSÃO PERSISTENTE (LOCALSTORAGE)
     // =========================================================================
     function isCurrentUserManager() {
       if (!loggedInUser) return false;
-      return isManagerFirstName(loggedInUser.name || loggedInUser.username || "");
+      return Boolean(loggedInUser.isManager) || isManagerFirstName(loggedInUser.name || loggedInUser.username || "");
     }
 
     function isCurrentUserWhatyson() {
       if (!loggedInUser) return false;
       return getFirstNameNormalized(loggedInUser.name || loggedInUser.username || "") === "whatyson";
+    }
+
+    function saveLoggedUserSession(userObj) {
+      if (!userObj) return;
+      const payload = JSON.stringify(userObj);
+      try {
+        localStorage.setItem(SESSION_STORAGE_KEY, payload);
+      } catch (_) {}
+      try {
+        sessionStorage.setItem(SESSION_STORAGE_KEY, payload);
+      } catch (_) {}
+    }
+
+    function clearLoggedUserSession() {
+      try {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (_) {}
+      try {
+        sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (_) {}
     }
 
     function detectSharedLoggedUser() {
@@ -2620,7 +2641,8 @@
             id: u.id || "",
             name: formatCollaboratorName(u.name || u.username),
             username: getFirstNameNormalized(u.username || u.name),
-            isManager: isManagerFirstName(u.name || u.username),
+            matricula: String(u.matricula || "").trim(),
+            isManager: Boolean(u.admin) || Boolean(u.isManager) || isManagerFirstName(u.name || u.username),
           };
         }
       } catch (_) {}
@@ -2634,7 +2656,8 @@
         "user",
       ];
 
-      for (const store of [sessionStorage, localStorage]) {
+      // Prioriza localStorage para manter a sessão persistente sem novas requisições ao Firebase
+      for (const store of [localStorage, sessionStorage]) {
         for (const key of candidateKeys) {
           try {
             const raw = store.getItem(key);
@@ -2644,17 +2667,96 @@
               const fullName = formatCollaboratorName(
                 parsed.name || parsed.nomeCompleto || parsed.nome || parsed.username
               );
-              return {
+              const userSession = {
                 id: parsed.id || "",
                 name: fullName,
                 username: getFirstNameNormalized(parsed.username || fullName),
-                isManager: isManagerFirstName(fullName),
+                matricula: String(parsed.matricula || "").trim(),
+                isManager:
+                  Boolean(parsed.admin) ||
+                  Boolean(parsed.isManager) ||
+                  isManagerFirstName(fullName),
               };
+              // Garante que fique persistido no localStorage na chave oficial
+              try {
+                if (!localStorage.getItem(SESSION_STORAGE_KEY)) {
+                  localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(userSession));
+                }
+              } catch (_) {}
+              return userSession;
             }
           } catch (_) {}
         }
       }
       return null;
+    }
+
+    /**
+     * Autentica o colaborador diretamente no Firebase Firestore com consulta filtrada (query + where),
+     * consumindo o mínimo possível de leituras e apenas no momento em que o usuário envia o formulário de login.
+     */
+    async function authenticateUserWithFirebase(typedUser, typedPass) {
+      let matchedDoc = null;
+
+      // 1ª tentativa: busca exata pelo campo "username" (consome apenas 1 leitura do documento correspondente)
+      try {
+        const q = query(collaboratorsColRef, where("username", "==", typedUser));
+        const qSnap = await getDocs(q);
+        qSnap.forEach((docSnap) => {
+          if (matchedDoc) return;
+          const data = docSnap.data() || {};
+          const rawName = data.nomeCompleto || data.nome || data.name || data.username || "";
+          const cUser = getFirstNameNormalized(data.username || rawName);
+          const cPass = String(data.password || "102030").trim();
+          if (cUser === typedUser && cPass === typedPass) {
+            matchedDoc = { id: docSnap.id, data };
+          }
+        });
+      } catch (err) {
+        console.warn("Aviso na query filtrada de login no Firebase:", err);
+      }
+
+      // 2ª tentativa (fallback caso o documento antigo no Firebase não possua o campo "username" indexado)
+      if (!matchedDoc) {
+        const allSnap = await getDocs(collaboratorsColRef);
+        allSnap.forEach((docSnap) => {
+          if (matchedDoc) return;
+          const data = docSnap.data() || {};
+          const rawName = data.nomeCompleto || data.nome || data.name || data.username || "";
+          const cUser = getFirstNameNormalized(data.username || rawName);
+          const cPass = String(data.password || "102030").trim();
+          if (cUser === typedUser && cPass === typedPass) {
+            matchedDoc = { id: docSnap.id, data };
+          }
+        });
+      }
+
+      if (!matchedDoc) return null;
+
+      const d = matchedDoc.data;
+      const rawName = d.nomeCompleto || d.nome || d.name || d.username || "";
+      const formattedFirebaseName = formatCollaboratorName(rawName);
+      const fbMatricula = String(d.matricula || "").trim();
+
+      // Cruza com a lista da planilha (se já carregada) para usar exatamente o mesmo nome de exibição da planilha
+      const sheetMatch = collaboratorsList.find((c) => {
+        if (fbMatricula && c.matricula && c.matricula.toUpperCase() === fbMatricula.toUpperCase()) {
+          return true;
+        }
+        return getFirstNameNormalized(c.name) === typedUser &&
+          c.name.toLowerCase() === formattedFirebaseName.toLowerCase();
+      }) || collaboratorsList.find((c) => getFirstNameNormalized(c.name) === typedUser);
+
+      const finalName = sheetMatch ? sheetMatch.name : formattedFirebaseName;
+      const finalMatricula = fbMatricula || (sheetMatch ? sheetMatch.matricula : "");
+
+      return {
+        id: matchedDoc.id,
+        name: finalName,
+        username: typedUser,
+        matricula: finalMatricula,
+        isManager: Boolean(d.admin) || isManagerFirstName(finalName),
+      };
     }
 
     function updateAuthUI() {
@@ -2721,12 +2823,28 @@
           id: candidate.id || "",
           name: fullName,
           username: getFirstNameNormalized(candidate.username || fullName),
-          isManager: isManagerFirstName(fullName),
+          matricula: String(candidate.matricula || "").trim(),
+          isManager: Boolean(candidate.admin) || isManagerFirstName(fullName),
         };
-        try {
-          sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(loggedInUser));
-        } catch (_) {}
+        saveLoggedUserSession(loggedInUser);
         updateAuthUI();
+      }
+    });
+
+    // Sincroniza login/logout caso o usuário abra outra aba do navegador
+    window.addEventListener("storage", (event) => {
+      if (event.key === SESSION_STORAGE_KEY) {
+        loggedInUser = detectSharedLoggedUser();
+        updateAuthUI();
+      } else if (event.key === COLLABORATORS_CACHE_KEY && event.newValue) {
+        try {
+          const parsed = JSON.parse(event.newValue);
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+            collaboratorsList = parsed.items;
+            renderCollaboratorsDropdown();
+            renderCollaboratorsModalList();
+          }
+        } catch (_) {}
       }
     });
 
@@ -2757,9 +2875,7 @@
     authHeaderBtn.addEventListener("click", () => {
       if (loggedInUser) {
         loggedInUser = null;
-        try {
-          sessionStorage.removeItem(SESSION_STORAGE_KEY);
-        } catch (_) {}
+        clearLoggedUserSession();
         updateAuthUI();
         showToast("Você saiu da conta.", "info");
       } else {
@@ -2788,71 +2904,231 @@
         return;
       }
 
-      if (collaboratorsList.length === 0) {
-        await loadFirebaseCollaboratorsOnce();
+      const submitLoginBtn = loginForm.querySelector('button[type="submit"]');
+      const originalBtnText = submitLoginBtn ? submitLoginBtn.textContent : "Entrar";
+      if (submitLoginBtn) {
+        submitLoginBtn.disabled = true;
+        submitLoginBtn.textContent = "Verificando...";
       }
-
-      const matched = collaboratorsList.find((c) => {
-        const cUser = getFirstNameNormalized(c.username || c.name);
-        const cPass = String(c.password || "102030").trim();
-        return cUser === typedUser && cPass === typedPass;
-      });
-
-      if (!matched) {
-        loginErrorText.textContent = "Usuário ou senha inválidos.";
-        loginErrorBox.classList.remove("hidden");
-        loginErrorBox.classList.add("flex");
-        return;
-      }
-
-      loggedInUser = {
-        id: matched.id,
-        name: formatCollaboratorName(matched.name),
-        username: getFirstNameNormalized(matched.username || matched.name),
-        isManager: isManagerFirstName(matched.name),
-      };
 
       try {
-        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(loggedInUser));
-      } catch (_) {}
+        const authenticated = await authenticateUserWithFirebase(typedUser, typedPass);
 
-      closeLoginModal();
-      updateAuthUI();
-      showToast(`Bem-vindo(a), ${loggedInUser.name}!`, "success");
+        if (!authenticated) {
+          loginErrorText.textContent = "Usuário ou senha inválidos.";
+          loginErrorBox.classList.remove("hidden");
+          loginErrorBox.classList.add("flex");
+          return;
+        }
 
-      // Sincroniza matrículas na planilha em segundo plano se for gerente
-      if (isCurrentUserManager()) {
-        syncCollaboratorsToSheet(false);
+        loggedInUser = authenticated;
+        saveLoggedUserSession(loggedInUser);
+
+        closeLoginModal();
+        updateAuthUI();
+        showToast(`Bem-vindo(a), ${loggedInUser.name}!`, "success");
+      } catch (err) {
+        console.error("Erro ao autenticar no Firebase:", err);
+        loginErrorText.textContent = "Erro ao conectar ao Firebase. Tente novamente.";
+        loginErrorBox.classList.remove("hidden");
+        loginErrorBox.classList.add("flex");
+      } finally {
+        if (submitLoginBtn) {
+          submitLoginBtn.disabled = false;
+          submitLoginBtn.textContent = originalBtnText;
+        }
       }
     });
 
     // =========================================================================
-    // LEITURA ÚNICA DOS COLABORADORES NO FIREBASE (MÍNIMO CONSUMO)
+    // LISTA DE COLABORADORES VINDA DA PLANILHA GOOGLE SHEETS + CACHE LOCALSTORAGE
     // =========================================================================
-    async function loadFirebaseCollaboratorsOnce() {
+    const IGNORED_COLLAB_LABELS = new Set([
+      "colaborador",
+      "nome",
+      "nome completo",
+      "funcionario",
+      "vendedor",
+      "contratacao",
+      "vaga",
+      "total",
+      "total geral",
+      "resumo",
+      "subtotal",
+      "total clube diario",
+      "total diario",
+      "total clube",
+      "matricula",
+      "mat",
+      "senha",
+    ]);
+
+    function readCollaboratorsCache() {
       try {
-        const snap = await getDocs(collaboratorsColRef);
-        const items = [];
-        snap.forEach((docSnap) => {
-          const data = docSnap.data() || {};
-          const rawName = data.nomeCompleto || data.nome || data.name || data.username || "";
-          const formatted = formatCollaboratorName(rawName);
-          if (!formatted) return;
-          items.push({
-            id: docSnap.id,
-            name: formatted,
-            username: getFirstNameNormalized(data.username || formatted),
-            password: String(data.password || "102030").trim(),
-            matricula: String(data.matricula || "").trim(),
-          });
+        const raw = localStorage.getItem(COLLABORATORS_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.items) || parsed.items.length === 0) return null;
+        const age = Date.now() - (Number(parsed.updatedAt) || 0);
+        return {
+          items: parsed.items,
+          isFresh: age >= 0 && age < COLLABORATORS_CACHE_TTL_MS,
+        };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeCollaboratorsCache(items) {
+      if (!Array.isArray(items) || items.length === 0) return;
+      try {
+        localStorage.setItem(
+          COLLABORATORS_CACHE_KEY,
+          JSON.stringify({
+            updatedAt: Date.now(),
+            items,
+          })
+        );
+      } catch (_) {}
+    }
+
+    function sanitizeSheetCollaborators(rawList) {
+      const seen = new Set();
+      const cleaned = [];
+
+      (rawList || []).forEach((item, index) => {
+        const rawName = String(item.name || item.colaborador || item.nome || "").trim();
+        if (!rawName) return;
+        const norm = normalizeHeaderKey(rawName);
+        if (!norm || IGNORED_COLLAB_LABELS.has(norm) || norm.startsWith("total ")) return;
+
+        const formattedName = formatCollaboratorName(rawName);
+        const matricula = String(item.matricula || "").trim();
+        const dedupeKey = matricula
+          ? `MAT:${matricula.toUpperCase()}`
+          : `NAME:${formattedName.toLowerCase()}`;
+        if (seen.has(dedupeKey)) return;
+        seen.add(dedupeKey);
+
+        cleaned.push({
+          id: String(item.id || `colab_${index + 1}`),
+          name: formattedName,
+          username: getFirstNameNormalized(item.username || formattedName),
+          matricula,
         });
-        items.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-        collaboratorsList = items;
+      });
+
+      cleaned.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+      return cleaned;
+    }
+
+    async function fetchSheetCollaboratorsViaAppsScript() {
+      const url = `${APPS_SCRIPT_URL}?action=getCollaborators&spreadsheetId=${encodeURIComponent(
+        SPREADSHEET_ID
+      )}&sheet=${encodeURIComponent("Colaboradores")}&_ts=${Date.now()}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const list = Array.isArray(data)
+        ? data
+        : data && Array.isArray(data.collaborators)
+        ? data.collaborators
+        : null;
+      if (!list || list.length === 0) return [];
+      return sanitizeSheetCollaborators(list);
+    }
+
+    async function fetchSheetCollaboratorsDirectCSV(sheetName = "Colaboradores") {
+      const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(
+        sheetName
+      )}&_ts=${Date.now()}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      if (!text || text.trim().startsWith("<!DOCTYPE html")) return [];
+
+      const rows = parseCSVRows(text);
+      if (rows.length === 0) return [];
+
+      const headers = rows[0].map(normalizeHeaderKey);
+      let idxNome = headers.findIndex(
+        (h) =>
+          h.includes("colaborador") ||
+          h === "nome" ||
+          h.startsWith("nome ") ||
+          h.includes("funcionario") ||
+          h.includes("vendedor") ||
+          h.includes("pessoa")
+      );
+      let idxMat = headers.findIndex(
+        (h) => h.includes("matricula") || h === "mat" || h.includes("registro")
+      );
+
+      const hasHeader = idxNome !== -1 || idxMat !== -1;
+      if (idxNome === -1) idxNome = 0;
+      if (idxMat === -1 && !hasHeader && rows[0].length >= 2) idxMat = 1;
+
+      const startIdx = hasHeader ? 1 : 0;
+      const rawItems = [];
+
+      for (let i = startIdx; i < rows.length; i++) {
+        const cols = rows[i];
+        if (!cols || !cols.length) continue;
+        const name = String(cols[idxNome] || "").trim();
+        if (!name) continue;
+        const matricula = idxMat >= 0 ? String(cols[idxMat] || "").trim() : "";
+        rawItems.push({
+          id: `colab_${i + 1}`,
+          name,
+          matricula,
+        });
+      }
+
+      return sanitizeSheetCollaborators(rawItems);
+    }
+
+    /**
+     * Carrega a lista de colaboradores da planilha:
+     * - Usa cache do localStorage imediatamente para evitar requisições repetidas.
+     * - Se forceRefresh = true ou se o cache expirou/não existe, busca da planilha
+     *   (via CSV direto da aba "Colaboradores", com fallback para Apps Script e aba "Contadores").
+     */
+    async function loadSheetCollaborators(forceRefresh = false) {
+      const cached = readCollaboratorsCache();
+      if (cached && cached.items.length > 0) {
+        collaboratorsList = cached.items;
         renderCollaboratorsDropdown();
         renderCollaboratorsModalList();
-      } catch (err) {
-        console.error("Erro ao carregar colaboradores do Firebase:", err);
+        if (!forceRefresh && cached.isFresh) {
+          return collaboratorsList;
+        }
       }
+
+      try {
+        // 1ª opção: leitura rápida CSV direta da aba "Colaboradores" da planilha informada
+        let items = await fetchSheetCollaboratorsDirectCSV("Colaboradores").catch(() => []);
+
+        // 2ª opção: rota getCollaborators do Apps Script
+        if (!items || items.length === 0) {
+          items = await fetchSheetCollaboratorsViaAppsScript().catch(() => []);
+        }
+
+        // 3ª opção: fallback para a aba "Contadores" da mesma planilha caso "Colaboradores" ainda não tenha sido gerada
+        if (!items || items.length === 0) {
+          items = await fetchSheetCollaboratorsDirectCSV("Contadores").catch(() => []);
+        }
+
+        if (items && items.length > 0) {
+          collaboratorsList = items;
+          writeCollaboratorsCache(items);
+          renderCollaboratorsDropdown();
+          renderCollaboratorsModalList();
+        }
+      } catch (err) {
+        console.error("Erro ao carregar colaboradores da planilha:", err);
+      }
+
+      return collaboratorsList;
     }
 
     function renderCollaboratorsDropdown() {
@@ -2868,8 +3144,28 @@
 
       if (previousVal && collaboratorsList.some((c) => c.name === previousVal)) {
         collaboratorSelect.value = previousVal;
-      } else if (loggedInUser && collaboratorsList.some((c) => c.name === loggedInUser.name)) {
-        collaboratorSelect.value = loggedInUser.name;
+      } else if (loggedInUser) {
+        const byExactName = collaboratorsList.find(
+          (c) => c.name.toLowerCase() === String(loggedInUser.name || "").toLowerCase()
+        );
+        const byMatricula =
+          !byExactName && loggedInUser.matricula
+            ? collaboratorsList.find(
+                (c) =>
+                  c.matricula &&
+                  c.matricula.toUpperCase() === String(loggedInUser.matricula).toUpperCase()
+              )
+            : null;
+        const byFirstName =
+          !byExactName && !byMatricula
+            ? collaboratorsList.find(
+                (c) => getFirstNameNormalized(c.name) === getFirstNameNormalized(loggedInUser.name)
+              )
+            : null;
+        const matchedCollab = byExactName || byMatricula || byFirstName;
+        if (matchedCollab) {
+          collaboratorSelect.value = matchedCollab.name;
+        }
       }
     }
 
@@ -2914,12 +3210,12 @@
 
       collaboratorsCountLabel.textContent =
         collaboratorsList.length === 1
-          ? "1 colaborador"
-          : `${collaboratorsList.length} colaboradores`;
+          ? "1 colaborador na planilha"
+          : `${collaboratorsList.length} colaboradores na planilha`;
 
       if (collaboratorsList.length === 0) {
         collaboratorsListContainer.innerHTML =
-          '<p class="text-xs text-slate-400 text-center py-6">Nenhum colaborador cadastrado.</p>';
+          '<p class="text-xs text-slate-400 text-center py-6">Nenhum colaborador encontrado na aba "Colaboradores" da planilha.</p>';
         return;
       }
 
@@ -2948,8 +3244,9 @@
                       type="button"
                       data-remove-collab-id="${escapeHTML(c.id)}"
                       data-remove-collab-name="${escapeHTML(c.name)}"
+                      data-remove-collab-matricula="${escapeHTML(c.matricula || "")}"
                       class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer shrink-0"
-                      title="Remover colaborador"
+                      title="Remover colaborador da planilha"
                     >
                       <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>`
@@ -2978,22 +3275,22 @@
       if (e.target === collaboratorsModal) closeCollaboratorsModal();
     });
 
-    // Botão manual para atualizar todos os colaboradores e matrículas na planilha
+    // Botão manual para forçar atualização da lista de colaboradores diretamente da planilha
     syncMatriculasBtn.addEventListener("click", async () => {
-      if (!isCurrentUserManager()) {
-        showToast("Somente Sabrinna e Whatyson podem atualizar a planilha.", "error");
-        return;
-      }
       syncMatriculasBtn.disabled = true;
       syncMatriculasIcon.classList.add("animate-spin");
       try {
-        await syncCollaboratorsToSheet(true);
+        await loadSheetCollaborators(true);
+        showToast("Lista de colaboradores atualizada da planilha!", "success");
+      } catch (_) {
+        showToast("Não foi possível atualizar a lista da planilha.", "error");
       } finally {
         syncMatriculasBtn.disabled = false;
         syncMatriculasIcon.classList.remove("animate-spin");
       }
     });
 
+    // Adiciona colaborador diretamente na aba "Colaboradores" da planilha via Apps Script (action: addCollaborator)
     addCollaboratorForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isCurrentUserManager()) {
@@ -3005,7 +3302,7 @@
       const matricula = String(newCollaboratorMatriculaInput.value || "").trim();
 
       if (!fullName) {
-        showToast("Informe o nome completo do colaborador.", "error");
+        showToast("Informe o nome do colaborador.", "error");
         return;
       }
 
@@ -3024,38 +3321,48 @@
         matricula &&
         collaboratorsList.some((c) => c.matricula && c.matricula.toLowerCase() === matricula.toLowerCase())
       ) {
-        showToast("Esta matrícula já está cadastrada.", "error");
+        showToast("Esta matrícula já está cadastrada na planilha.", "error");
         return;
       }
 
       addCollaboratorBtn.disabled = true;
       try {
-        const docRef = await addDoc(collaboratorsColRef, {
-          nomeCompleto: fullName,
-          username: firstNorm,
-          password: "102030",
-          matricula,
-          admin: isManagerFirstName(fullName),
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "addCollaborator",
+            spreadsheetId: SPREADSHEET_ID,
+            sheet: "Colaboradores",
+            name: fullName,
+            matricula,
+          }),
         });
 
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json().catch(() => null);
+        if (json && json.status === "error") {
+          throw new Error(json.message || "Erro ao adicionar colaborador na planilha.");
+        }
+
+        const created = (json && json.collaborator) || {};
         collaboratorsList.push({
-          id: docRef.id,
-          name: fullName,
+          id: created.id || generateId("colab"),
+          name: formatCollaboratorName(created.name || fullName),
           username: firstNorm,
-          password: "102030",
-          matricula,
+          matricula: String(created.matricula ?? matricula).trim(),
         });
         collaboratorsList.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+        writeCollaboratorsCache(collaboratorsList);
 
         newCollaboratorInput.value = "";
         newCollaboratorMatriculaInput.value = "";
         renderCollaboratorsDropdown();
         renderCollaboratorsModalList();
-        showToast("Colaborador adicionado! Atualizando matrículas na planilha...", "success");
-        await syncCollaboratorsToSheet(true);
+        showToast("Colaborador adicionado na planilha!", "success");
       } catch (err) {
-        console.error("Erro ao adicionar colaborador:", err);
-        showToast("Não foi possível salvar o colaborador.", "error");
+        console.error("Erro ao adicionar colaborador na planilha:", err);
+        showToast(err.message || "Não foi possível salvar o colaborador na planilha.", "error");
       } finally {
         addCollaboratorBtn.disabled = false;
       }
@@ -3068,6 +3375,7 @@
       pendingDeleteCollab = {
         id: btn.getAttribute("data-remove-collab-id"),
         name: btn.getAttribute("data-remove-collab-name"),
+        matricula: btn.getAttribute("data-remove-collab-matricula") || "",
       };
       deleteCollabTargetName.textContent = pendingDeleteCollab.name;
       deleteCollabModal.classList.remove("hidden");
@@ -3083,19 +3391,38 @@
       if (e.target === deleteCollabModal) closeDeleteCollabModal();
     });
 
+    // Remove colaborador diretamente da aba "Colaboradores" da planilha via Apps Script (action: removeCollaborator)
     confirmDeleteCollabBtn.addEventListener("click", async () => {
       if (!pendingDeleteCollab || !isCurrentUserManager()) return;
       confirmDeleteCollabBtn.disabled = true;
       try {
-        await deleteDoc(doc(firestoreDb, "colaboradores", pendingDeleteCollab.id));
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "removeCollaborator",
+            spreadsheetId: SPREADSHEET_ID,
+            sheet: "Colaboradores",
+            name: pendingDeleteCollab.name,
+            matricula: pendingDeleteCollab.matricula || "",
+          }),
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json().catch(() => null);
+        if (json && json.status === "error") {
+          throw new Error(json.message || "Erro ao remover colaborador da planilha.");
+        }
+
         collaboratorsList = collaboratorsList.filter((c) => c.id !== pendingDeleteCollab.id);
+        writeCollaboratorsCache(collaboratorsList);
         renderCollaboratorsDropdown();
         renderCollaboratorsModalList();
-        showToast("Colaborador removido.", "info");
+        showToast("Colaborador removido da planilha.", "info");
         closeDeleteCollabModal();
       } catch (err) {
-        console.error("Erro ao remover colaborador:", err);
-        showToast("Erro ao remover colaborador.", "error");
+        console.error("Erro ao remover colaborador da planilha:", err);
+        showToast("Erro ao remover colaborador da planilha.", "error");
       } finally {
         confirmDeleteCollabBtn.disabled = false;
       }
@@ -3443,7 +3770,11 @@
       }, 130);
 
       try {
-        allRecords = await syncFetchRecords();
+        const [fetchedRecords] = await Promise.all([
+          syncFetchRecords(),
+          loadSheetCollaborators(true),
+        ]);
+        allRecords = fetchedRecords;
         isSheetDataLoaded = true;
         clearInterval(syncTimer);
         updateSearchPct(100);
@@ -4890,9 +5221,16 @@
     async function initApp() {
       dateFilter.value = getTodayISO();
 
+      // Restaura sessão salva no localStorage (zero requisições ao Firebase ao abrir/recarregar)
       const sharedUser = detectSharedLoggedUser();
       if (sharedUser) {
         loggedInUser = sharedUser;
+      }
+
+      // Pré-carrega cache local de colaboradores instantaneamente se existir
+      const cachedCollabs = readCollaboratorsCache();
+      if (cachedCollabs && cachedCollabs.items.length > 0) {
+        collaboratorsList = cachedCollabs.items;
       }
 
       updateAuthUI();
@@ -4908,18 +5246,19 @@
         }
       }, 150);
 
-      await loadFirebaseCollaboratorsOnce();
-      if (isCurrentUserManager()) {
-        syncCollaboratorsToSheet(false);
-      }
-      updateInitSport(65);
-      allRecords = await syncFetchRecords();
+      const [, fetchedRecords] = await Promise.all([
+        loadSheetCollaborators(false),
+        syncFetchRecords(),
+      ]);
+      updateInitSport(85);
+      allRecords = fetchedRecords;
       isSheetDataLoaded = true;
       clearInterval(initTimer);
       updateInitSport(100);
       await new Promise((r) => setTimeout(r, 220));
       loadingState.classList.add("hidden");
       renderDashboard();
+      renderCollaboratorsModalList();
     }
 
     initApp();
