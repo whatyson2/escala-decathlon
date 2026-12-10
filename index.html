@@ -1651,9 +1651,10 @@
     window.verifiedProfileDocs = {};
     window.latestNoticesList = [];
     const expandedLikesSet = new Set();
-    let unsubscribeNotices = null;
-    let unsubscribeColaboradores = null;
     let hasLoadedColaboradoresOnce = false;
+    let lastColaboradoresFetchAt = 0;
+    let lastNoticesFetchAt = 0;
+    const FIRESTORE_CACHE_TTL_MS = 5 * 60 * 1000;
     const deletingExpiredNoticeIds = new Set();
     window.manualMaintenanceMode = false;
 
@@ -2046,10 +2047,16 @@
         }
     }
 
-    function initRealtimeColaboradores() {
-        if (unsubscribeColaboradores) return;
+    async function loadColaboradoresOnce(forceRefresh = false) {
+        const now = Date.now();
+        if (!forceRefresh && hasLoadedColaboradoresOnce && (now - lastColaboradoresFetchAt) < FIRESTORE_CACHE_TTL_MS) {
+            return;
+        }
 
-        unsubscribeColaboradores = onSnapshot(collection(db, "colaboradores"), (snapshot) => {
+        try {
+            const snapshot = await getDocs(collection(db, "colaboradores"));
+            lastColaboradoresFetchAt = Date.now();
+
             const list = [];
             snapshot.forEach(docSnap => {
                 const data = docSnap.data();
@@ -2123,10 +2130,16 @@
                     window.renderMonthlyBirthdaysBlock();
                 }
             }
-        }, (error) => {
-            console.warn("Erro no listener em tempo real de colaboradores:", error);
-        });
+        } catch (error) {
+            console.warn("Erro ao carregar colaboradores do Firestore:", error);
+        }
     }
+    window.refreshFirebaseData = async function(forceRefresh = true) {
+        await Promise.all([
+            loadColaboradoresOnce(forceRefresh),
+            loadNoticesOnce(forceRefresh)
+        ]);
+    };
 
     window.showModal = function(title, message, isError = false, confirmCallback = null, customButtonsHtml = null) {
         document.getElementById('modalTitle').textContent = title;
@@ -4129,6 +4142,7 @@
             window.clearNoticeShirtColor();
             window.toggleMediaType();
             initTodayDate();
+            await loadNoticesOnce(true);
             showModal("Sucesso", "Aviso publicado com sucesso no banco de dados!");
         } catch (err) {
             console.error("Erro ao salvar aviso:", err);
@@ -4151,6 +4165,8 @@
                 if (element) element.remove();
 
                 await deleteDoc(doc(db, "painel_avisos", docId));
+                window.latestNoticesList = (window.latestNoticesList || []).filter(n => n.id !== docId);
+                await loadNoticesOnce(true);
                 showModal("Removido", "O aviso foi excluído do banco de dados com sucesso.");
             } catch (err) {
                 console.error("Erro ao excluir:", err);
@@ -4192,6 +4208,15 @@
             await updateDoc(doc(db, "painel_avisos", docId), {
                 likes: hasLiked ? arrayRemove(loggedName) : arrayUnion(loggedName)
             });
+            if (notice) {
+                notice.likes = hasLiked
+                    ? currentLikes.filter(n => n !== loggedName)
+                    : [...currentLikes, loggedName];
+                window.renderNoticesList();
+                if (typeof window.syncOpenAvisoModalLikes === 'function') {
+                    window.syncOpenAvisoModalLikes();
+                }
+            }
         } catch (err) {
             console.error("Erro ao atualizar curtida:", err);
             showModal("Erro", "Não foi possível registrar sua curtida no momento.", true);
@@ -4421,16 +4446,23 @@
             try {
                 await deleteDoc(doc(db, "painel_avisos", notice.id));
             } catch (err) {
+                console.warn("Não foi possível excluir aviso expirado:", notice.id, err);
+            } finally {
                 deletingExpiredNoticeIds.delete(notice.id);
-                console.warn("Não foi possível excluir aviso expirado na virada do mês:", notice.id, err);
             }
         }
     }
 
-    function initRealtimeNotices() {
-        if (unsubscribeNotices) return;
+    async function loadNoticesOnce(forceRefresh = false) {
+        const now = Date.now();
+        if (!forceRefresh && lastNoticesFetchAt > 0 && (now - lastNoticesFetchAt) < FIRESTORE_CACHE_TTL_MS) {
+            return;
+        }
 
-        unsubscribeNotices = onSnapshot(collection(db, "painel_avisos"), (snapshot) => {
+        try {
+            const snapshot = await getDocs(collection(db, "painel_avisos"));
+            lastNoticesFetchAt = Date.now();
+
             const notices = [];
             const expiredNotices = [];
             const parsedAvisosFirebase = {};
@@ -4498,9 +4530,9 @@
             if (typeof window.syncOpenAvisoModalLikes === 'function') {
                 window.syncOpenAvisoModalLikes();
             }
-        }, (error) => {
-            console.error("Erro no listener de avisos:", error);
-        });
+        } catch (error) {
+            console.error("Erro ao carregar avisos:", error);
+        }
     }
 
     window.openImageViewer = function(url, caption = '') {
@@ -4550,37 +4582,11 @@
         }
     }
 
-    function stopFirestoreListeners() {
-        if (unsubscribeColaboradores) {
-            unsubscribeColaboradores();
-            unsubscribeColaboradores = null;
-        }
-        if (unsubscribeNotices) {
-            unsubscribeNotices();
-            unsubscribeNotices = null;
-        }
-    }
-
-    function startFirestoreListeners() {
-        if (document.hidden) return;
-        initRealtimeColaboradores();
-        initRealtimeNotices();
-    }
-
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-            stopFirestoreListeners();
-        } else {
-            startFirestoreListeners();
-        }
-    });
-
-    window.addEventListener('pagehide', stopFirestoreListeners);
-
     document.addEventListener('DOMContentLoaded', () => {
         window.restoreSavedAuthSession();
         initTodayDate();
-        startFirestoreListeners();
+        loadColaboradoresOnce(false);
+        loadNoticesOnce(false);
         updateAuthUI();
     });
   </script>
@@ -4589,7 +4595,7 @@
   <script>
     const SPREADSHEET_ID = '1iIKhxwRci_G48hLU4idDUJVp7_0ecPD9KjmUe7eqKpw';
     const SHEET_TAB = 'Backup Atualizado';
-    const REFRESH_MS = 60000;
+    const REFRESH_MS = 180000;
 
     window.MONTH_NAMES = [
       'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO',
@@ -5278,7 +5284,10 @@
       lastScheduleView = 'list';
       closeMenu();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      await fetchLiveScheduleData();
+      await Promise.all([
+        fetchLiveScheduleData(),
+        typeof window.refreshFirebaseData === 'function' ? window.refreshFirebaseData(true) : Promise.resolve()
+      ]);
     }
 
     async function fetchLiveScheduleData() {
