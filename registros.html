@@ -285,7 +285,7 @@
       <!-- ================================================================= -->
       <section class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 lg:sticky lg:top-32 relative overflow-hidden">
         <!-- Enfeite temático pendurado no topo direito do card de registro (vazio por padrão) -->
-        <div id="corner-ornament-wrapper" class="hidden w-20 h-20 absolute -top-1 right-2 pointer-events-none select-none opacity-95 flex items-center justify-center">
+        <div id="corner-ornament-wrapper" class="hidden w-20 h-20 absolute -top-1 right-2 pointer-events-none select-none opacity-95 flex items-center justify-center transition-all duration-150">
           <div class="christmas-ornaments-corner w-full h-full"></div>
           <img id="corner-custom-img" src="" alt="Enfeite temático" class="hidden w-full h-full object-contain" />
         </div>
@@ -549,7 +549,7 @@
             </div>
 
             <!-- Pista com a bicicleta padrão ou animação personalizada avançando conforme a porcentagem -->
-            <div class="relative pt-12 pb-1">
+            <div id="submit-runner-stage" class="relative pt-12 pb-1 transition-all duration-150">
               <div
                 id="sport-athlete-marker"
                 style="left: 0%;"
@@ -1207,6 +1207,46 @@
             </label>
           </div>
 
+          <!-- Controle deslizante para aumentar / diminuir a IMG ou JSON da Barra de Envio -->
+          <div class="pt-2 border-t border-slate-100 space-y-1.5">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Barra de Progresso de Envio
+            </span>
+            <div class="flex items-center justify-between gap-2">
+              <label for="submit-runner-size-slider" class="text-xs font-semibold text-slate-600">
+                Tamanho da IMG / JSON no envio
+              </label>
+              <div class="flex items-center gap-1.5">
+                <span
+                  id="submit-runner-size-value"
+                  class="text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md tabular-nums"
+                >100%</span>
+                <button
+                  type="button"
+                  id="reset-submit-runner-size-btn"
+                  title="Restaurar tamanho padrão do envio (100%)"
+                  class="hidden text-[11px] font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-1.5 py-0.5 rounded-md transition cursor-pointer"
+                >
+                  Padrão
+                </button>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="submit-runner-size-slider"
+              min="50"
+              max="300"
+              step="5"
+              value="100"
+              class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+            />
+            <div class="flex items-center justify-between text-[10px] font-medium text-slate-400 select-none">
+              <span>50% (Menor)</span>
+              <span>100%</span>
+              <span>300% (Maior)</span>
+            </div>
+          </div>
+
           <!-- Modo da Barra de Progresso da Busca: Barra de Progresso ou Somente a Animação + Tamanho -->
           <div class="pt-2 border-t border-slate-100 space-y-2.5">
             <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -1306,6 +1346,15 @@
             </button>
           </div>
 
+          <!-- Pré-visualização rápida do Enfeite do Topo -->
+          <div id="anim-modal-corner-preview-box" class="flex items-center justify-center min-h-[4.5rem] py-2 rounded-xl bg-slate-50 border border-dashed border-slate-300 overflow-hidden transition-all duration-150">
+            <img id="anim-modal-corner-gif-preview" src="" alt="Prévia enfeite" class="hidden object-contain transition-all duration-150" />
+            <div id="anim-modal-corner-lottie-preview" class="hidden overflow-hidden transition-all duration-150"></div>
+            <span id="anim-modal-corner-empty-preview" class="text-xs text-slate-500 font-medium">
+              Sem enfeite no topo do card
+            </span>
+          </div>
+
           <input id="custom-corner-file-input" type="file" accept=".json,application/json,image/gif,image/webp,image/png" class="hidden" />
           <button
             type="button"
@@ -1315,6 +1364,43 @@
             <i data-lucide="upload" class="w-4 h-4 shrink-0"></i>
             <span>Enviar outro GIF ou JSON</span>
           </button>
+
+          <!-- Controle deslizante para aumentar / diminuir o Enfeite do Topo do Card -->
+          <div class="pt-2 border-t border-slate-100 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="corner-ornament-size-slider" class="text-xs font-semibold text-slate-600">
+                Tamanho do Enfeite do Topo
+              </label>
+              <div class="flex items-center gap-1.5">
+                <span
+                  id="corner-ornament-size-value"
+                  class="text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md tabular-nums"
+                >100%</span>
+                <button
+                  type="button"
+                  id="reset-corner-ornament-size-btn"
+                  title="Restaurar tamanho padrão do enfeite (100%)"
+                  class="hidden text-[11px] font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-1.5 py-0.5 rounded-md transition cursor-pointer"
+                >
+                  Padrão
+                </button>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="corner-ornament-size-slider"
+              min="50"
+              max="250"
+              step="5"
+              value="100"
+              class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+            />
+            <div class="flex items-center justify-between text-[10px] font-medium text-slate-400 select-none">
+              <span>50% (Menor)</span>
+              <span>100%</span>
+              <span>250% (Maior)</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1708,10 +1794,20 @@
     const animBlendCheckbox = document.getElementById("anim-blend-checkbox");
     const searchModeBarBtn = document.getElementById("search-mode-bar-btn");
     const searchModeAnimOnlyBtn = document.getElementById("search-mode-anim-only-btn");
+    const submitRunnerSizeSlider = document.getElementById("submit-runner-size-slider");
+    const submitRunnerSizeValue = document.getElementById("submit-runner-size-value");
+    const resetSubmitRunnerSizeBtn = document.getElementById("reset-submit-runner-size-btn");
     const searchRunnerSizeSlider = document.getElementById("search-runner-size-slider");
     const searchRunnerSizeValue = document.getElementById("search-runner-size-value");
     const resetSearchRunnerSizeBtn = document.getElementById("reset-search-runner-size-btn");
+    const cornerOrnamentSizeSlider = document.getElementById("corner-ornament-size-slider");
+    const cornerOrnamentSizeValue = document.getElementById("corner-ornament-size-value");
+    const resetCornerOrnamentSizeBtn = document.getElementById("reset-corner-ornament-size-btn");
     const animModalRunnerPreviewBox = document.getElementById("anim-modal-runner-preview-box");
+    const animModalCornerPreviewBox = document.getElementById("anim-modal-corner-preview-box");
+    const animModalCornerGifPreview = document.getElementById("anim-modal-corner-gif-preview");
+    const animModalCornerLottiePreview = document.getElementById("anim-modal-corner-lottie-preview");
+    const animModalCornerEmptyPreview = document.getElementById("anim-modal-corner-empty-preview");
     const animModalRunnerGifPreview = document.getElementById("anim-modal-runner-gif-preview");
     const animModalRunnerLottiePreview = document.getElementById("anim-modal-runner-lottie-preview");
     const animModalRunnerDefaultPreview = document.getElementById("anim-modal-runner-default-preview");
@@ -1726,6 +1822,7 @@
     const cornerOrnamentWrapper = document.getElementById("corner-ornament-wrapper");
     const cornerCustomImg = document.getElementById("corner-custom-img");
     const formHeaderRow = document.getElementById("form-header-row");
+    const submitRunnerStage = document.getElementById("submit-runner-stage");
     const reindeerLottieRunner = document.getElementById("reindeer-lottie-runner");
     const reindeerGifRunner = document.getElementById("reindeer-gif-runner");
     const sportDefaultEmoji = document.getElementById("sport-default-emoji");
@@ -1945,7 +2042,9 @@
       flipRunner: true,
       blendRunner: true,
       searchDisplayMode: "bar", // 'bar' | 'anim_only'
+      submitRunnerScale: 100, // 50 a 300 (%)
       searchRunnerScale: 100, // 50 a 300 (%)
+      cornerOrnamentScale: 100, // 50 a 250 (%)
       runnerName: "",
       runnerType: "", // 'gif' | 'json' | ''
       cornerName: "",
@@ -1957,6 +2056,8 @@
     let initialRunnerLottieInstance = null;
     let cornerLottieInstance = null;
     let modalRunnerLottieInstance = null;
+    let modalCornerLottieInstance = null;
+    let activeRunnerPreviewMode = "search"; // 'submit' | 'search'
     let testSimTimer = null;
     let searchTestTimer = null;
 
@@ -1967,10 +2068,65 @@
       return false;
     }
 
+    function getNormalizedSubmitScale() {
+      const raw = Number(animConfig.submitRunnerScale);
+      if (!Number.isFinite(raw)) return 100;
+      return Math.min(300, Math.max(50, Math.round(raw)));
+    }
+
     function getNormalizedSearchScale() {
       const raw = Number(animConfig.searchRunnerScale);
       if (!Number.isFinite(raw)) return 100;
       return Math.min(300, Math.max(50, Math.round(raw)));
+    }
+
+    function getNormalizedCornerScale() {
+      const raw = Number(animConfig.cornerOrnamentScale);
+      if (!Number.isFinite(raw)) return 100;
+      return Math.min(250, Math.max(50, Math.round(raw)));
+    }
+
+    function updateModalRunnerPreviewSize(scalePct) {
+      const factor = scalePct / 100;
+      const previewH = Math.round(56 * factor);
+      const previewW = Math.round(96 * factor);
+      if (animModalRunnerGifPreview) {
+        animModalRunnerGifPreview.style.maxHeight = `${previewH}px`;
+        animModalRunnerGifPreview.style.height = `${previewH}px`;
+      }
+      if (animModalRunnerLottiePreview) {
+        animModalRunnerLottiePreview.style.width = `${previewW}px`;
+        animModalRunnerLottiePreview.style.height = `${previewH}px`;
+      }
+      if (animModalRunnerPreviewBox) {
+        animModalRunnerPreviewBox.style.minHeight = `${Math.max(64, previewH + 16)}px`;
+      }
+    }
+
+    function applySubmitRunnerSize() {
+      const scalePct = getNormalizedSubmitScale();
+      const factor = scalePct / 100;
+      // Base da barra de envio: largura 80px (w-20) e altura 48px (h-12)
+      const widthPx = Math.round(80 * factor);
+      const heightPx = Math.round(48 * factor);
+
+      if (reindeerGifRunner) {
+        reindeerGifRunner.style.width = `${widthPx}px`;
+        reindeerGifRunner.style.height = `${heightPx}px`;
+      }
+      if (reindeerLottieRunner) {
+        reindeerLottieRunner.style.width = `${widthPx}px`;
+        reindeerLottieRunner.style.height = `${heightPx}px`;
+      }
+      if (sportDefaultEmoji) {
+        sportDefaultEmoji.style.fontSize = `${Math.round(24 * factor)}px`;
+      }
+      if (submitRunnerStage) {
+        submitRunnerStage.style.paddingTop = `${Math.max(32, heightPx + 8)}px`;
+      }
+      if (activeRunnerPreviewMode === "submit") {
+        updateModalRunnerPreviewSize(scalePct);
+      }
     }
 
     function applySearchRunnerSize() {
@@ -1992,23 +2148,48 @@
         initialSportAthlete.style.fontSize = `${Math.round(24 * factor)}px`;
       }
       if (initialRunnerStage) {
-        // Garante espaço vertical suficiente entre a IMG/JSON escalada e a trilha da barra de progresso
         initialRunnerStage.style.paddingTop = `${Math.max(32, heightPx + 8)}px`;
       }
+      if (activeRunnerPreviewMode === "search") {
+        updateModalRunnerPreviewSize(scalePct);
+      }
+    }
 
-      // Atualiza também a pré-visualização dentro do modal de animações em tempo real
-      const previewH = Math.round(56 * factor);
-      const previewW = Math.round(96 * factor);
-      if (animModalRunnerGifPreview) {
-        animModalRunnerGifPreview.style.maxHeight = `${previewH}px`;
-        animModalRunnerGifPreview.style.height = `${previewH}px`;
+    function applyCornerOrnamentSize() {
+      const scalePct = getNormalizedCornerScale();
+      const factor = scalePct / 100;
+      // Base do enfeite do topo: 80x80px (w-20 h-20)
+      const sizePx = Math.round(80 * factor);
+
+      if (cornerOrnamentWrapper) {
+        cornerOrnamentWrapper.style.width = `${sizePx}px`;
+        cornerOrnamentWrapper.style.height = `${sizePx}px`;
       }
-      if (animModalRunnerLottiePreview) {
-        animModalRunnerLottiePreview.style.width = `${previewW}px`;
-        animModalRunnerLottiePreview.style.height = `${previewH}px`;
+
+      const hasCornerContent =
+        animConfig.enabled &&
+        (animConfig.cornerType === "christmas" ||
+          (animConfig.cornerType === "gif" && typeof customCornerPayload === "string") ||
+          (animConfig.cornerType === "json" && Boolean(customCornerPayload)));
+
+      if (formHeaderRow) {
+        formHeaderRow.style.paddingRight = hasCornerContent
+          ? `${Math.min(180, Math.max(56, sizePx + 8))}px`
+          : "";
       }
-      if (animModalRunnerPreviewBox) {
-        animModalRunnerPreviewBox.style.minHeight = `${Math.max(64, previewH + 16)}px`;
+
+      // Atualiza também a pré-visualização do enfeite dentro do modal
+      const previewPx = Math.round(56 * factor);
+      if (animModalCornerGifPreview) {
+        animModalCornerGifPreview.style.width = `${previewPx}px`;
+        animModalCornerGifPreview.style.height = `${previewPx}px`;
+      }
+      if (animModalCornerLottiePreview) {
+        animModalCornerLottiePreview.style.width = `${previewPx}px`;
+        animModalCornerLottiePreview.style.height = `${previewPx}px`;
+      }
+      if (animModalCornerPreviewBox) {
+        animModalCornerPreviewBox.style.minHeight = `${Math.max(72, previewPx + 16)}px`;
       }
     }
 
@@ -2028,6 +2209,7 @@
       lottieEl.innerHTML = "";
       if (initialLottieRunner) initialLottieRunner.innerHTML = "";
 
+      applySubmitRunnerSize();
       applySearchRunnerSize();
 
       // Aplica direção (esquerda -> direita) e mesclagem do fundo branco em ambas as barras
@@ -2208,12 +2390,16 @@
         cornerCustomImg.classList.add("hidden");
         cornerCustomImg.src = "";
         el.innerHTML = "";
-        if (formHeaderRow) formHeaderRow.classList.remove("pr-16");
+        if (formHeaderRow) {
+          formHeaderRow.classList.remove("pr-16");
+          formHeaderRow.style.paddingRight = "";
+        }
+        applyCornerOrnamentSize();
         return;
       }
 
       cornerOrnamentWrapper.classList.remove("hidden");
-      if (formHeaderRow) formHeaderRow.classList.add("pr-16");
+      applyCornerOrnamentSize();
 
       if (animConfig.cornerType === "gif" && typeof customCornerPayload === "string") {
         el.classList.add("hidden");
@@ -2265,13 +2451,30 @@
       searchModeBarBtn.className = !isAnimOnlySearch ? activeSearchModeClass : inactiveSearchModeClass;
       searchModeAnimOnlyBtn.className = isAnimOnlySearch ? activeSearchModeClass : inactiveSearchModeClass;
 
+      const submitScalePct = getNormalizedSubmitScale();
+      if (submitRunnerSizeSlider) submitRunnerSizeSlider.value = String(submitScalePct);
+      if (submitRunnerSizeValue) submitRunnerSizeValue.textContent = `${submitScalePct}%`;
+      if (resetSubmitRunnerSizeBtn) {
+        resetSubmitRunnerSizeBtn.classList.toggle("hidden", submitScalePct === 100);
+      }
+
       const scalePct = getNormalizedSearchScale();
       if (searchRunnerSizeSlider) searchRunnerSizeSlider.value = String(scalePct);
       if (searchRunnerSizeValue) searchRunnerSizeValue.textContent = `${scalePct}%`;
       if (resetSearchRunnerSizeBtn) {
         resetSearchRunnerSizeBtn.classList.toggle("hidden", scalePct === 100);
       }
+
+      const cornerScalePct = getNormalizedCornerScale();
+      if (cornerOrnamentSizeSlider) cornerOrnamentSizeSlider.value = String(cornerScalePct);
+      if (cornerOrnamentSizeValue) cornerOrnamentSizeValue.textContent = `${cornerScalePct}%`;
+      if (resetCornerOrnamentSizeBtn) {
+        resetCornerOrnamentSizeBtn.classList.toggle("hidden", cornerScalePct === 100);
+      }
+
+      applySubmitRunnerSize();
       applySearchRunnerSize();
+      applyCornerOrnamentSize();
 
       // Status e prévia da barra de progresso
       if (modalRunnerLottieInstance) {
@@ -2331,6 +2534,44 @@
         cornerPresetEmptyBtn.className = activePresetClass;
         cornerPresetChristmasBtn.className = inactivePresetClass;
       }
+
+      // Pré-visualização do Enfeite do Topo dentro do modal
+      if (modalCornerLottieInstance) {
+        try { modalCornerLottieInstance.destroy(); } catch (_) {}
+        modalCornerLottieInstance = null;
+      }
+      if (animModalCornerLottiePreview) animModalCornerLottiePreview.innerHTML = "";
+      if (animModalCornerGifPreview) animModalCornerGifPreview.classList.add("hidden");
+      if (animModalCornerLottiePreview) animModalCornerLottiePreview.classList.add("hidden");
+      if (animModalCornerEmptyPreview) animModalCornerEmptyPreview.classList.add("hidden");
+
+      if (animConfig.cornerType === "gif" && typeof customCornerPayload === "string") {
+        if (animModalCornerGifPreview) {
+          animModalCornerGifPreview.src = customCornerPayload;
+          animModalCornerGifPreview.classList.remove("hidden");
+        }
+      } else if (
+        (animConfig.cornerType === "christmas" ||
+          (animConfig.cornerType === "json" && customCornerPayload)) &&
+        window.lottie &&
+        animModalCornerLottiePreview
+      ) {
+        animModalCornerLottiePreview.classList.remove("hidden");
+        const previewData =
+          animConfig.cornerType === "json" && customCornerPayload
+            ? customCornerPayload
+            : CHRISTMAS_ORNAMENTS_DATA;
+        modalCornerLottieInstance = window.lottie.loadAnimation({
+          container: animModalCornerLottiePreview,
+          renderer: "svg",
+          loop: true,
+          autoplay: true,
+          animationData: JSON.parse(JSON.stringify(previewData)),
+        });
+      } else if (animModalCornerEmptyPreview) {
+        animModalCornerEmptyPreview.classList.remove("hidden");
+      }
+      applyCornerOrnamentSize();
     }
 
     async function initCustomAnimations() {
@@ -2498,8 +2739,35 @@
       showToast("Busca configurada para exibir somente a animação.", "info");
     });
 
+    if (submitRunnerSizeSlider) {
+      submitRunnerSizeSlider.addEventListener("input", () => {
+        activeRunnerPreviewMode = "submit";
+        const val = Math.min(300, Math.max(50, parseInt(submitRunnerSizeSlider.value, 10) || 100));
+        animConfig.submitRunnerScale = val;
+        if (submitRunnerSizeValue) submitRunnerSizeValue.textContent = `${val}%`;
+        if (resetSubmitRunnerSizeBtn) {
+          resetSubmitRunnerSizeBtn.classList.toggle("hidden", val === 100);
+        }
+        applySubmitRunnerSize();
+        saveAnimConfigMeta();
+      });
+    }
+
+    if (resetSubmitRunnerSizeBtn) {
+      resetSubmitRunnerSizeBtn.addEventListener("click", () => {
+        activeRunnerPreviewMode = "submit";
+        animConfig.submitRunnerScale = 100;
+        if (submitRunnerSizeSlider) submitRunnerSizeSlider.value = "100";
+        if (submitRunnerSizeValue) submitRunnerSizeValue.textContent = "100%";
+        resetSubmitRunnerSizeBtn.classList.add("hidden");
+        applySubmitRunnerSize();
+        saveAnimConfigMeta();
+      });
+    }
+
     if (searchRunnerSizeSlider) {
       searchRunnerSizeSlider.addEventListener("input", () => {
+        activeRunnerPreviewMode = "search";
         const val = Math.min(300, Math.max(50, parseInt(searchRunnerSizeSlider.value, 10) || 100));
         animConfig.searchRunnerScale = val;
         if (searchRunnerSizeValue) searchRunnerSizeValue.textContent = `${val}%`;
@@ -2513,11 +2781,36 @@
 
     if (resetSearchRunnerSizeBtn) {
       resetSearchRunnerSizeBtn.addEventListener("click", () => {
+        activeRunnerPreviewMode = "search";
         animConfig.searchRunnerScale = 100;
         if (searchRunnerSizeSlider) searchRunnerSizeSlider.value = "100";
         if (searchRunnerSizeValue) searchRunnerSizeValue.textContent = "100%";
         resetSearchRunnerSizeBtn.classList.add("hidden");
         applySearchRunnerSize();
+        saveAnimConfigMeta();
+      });
+    }
+
+    if (cornerOrnamentSizeSlider) {
+      cornerOrnamentSizeSlider.addEventListener("input", () => {
+        const val = Math.min(250, Math.max(50, parseInt(cornerOrnamentSizeSlider.value, 10) || 100));
+        animConfig.cornerOrnamentScale = val;
+        if (cornerOrnamentSizeValue) cornerOrnamentSizeValue.textContent = `${val}%`;
+        if (resetCornerOrnamentSizeBtn) {
+          resetCornerOrnamentSizeBtn.classList.toggle("hidden", val === 100);
+        }
+        applyCornerOrnamentSize();
+        saveAnimConfigMeta();
+      });
+    }
+
+    if (resetCornerOrnamentSizeBtn) {
+      resetCornerOrnamentSizeBtn.addEventListener("click", () => {
+        animConfig.cornerOrnamentScale = 100;
+        if (cornerOrnamentSizeSlider) cornerOrnamentSizeSlider.value = "100";
+        if (cornerOrnamentSizeValue) cornerOrnamentSizeValue.textContent = "100%";
+        resetCornerOrnamentSizeBtn.classList.add("hidden");
+        applyCornerOrnamentSize();
         saveAnimConfigMeta();
       });
     }
@@ -2587,6 +2880,7 @@
         : "h-full bg-gradient-to-r from-blue-500 via-sky-400 to-emerald-400 sport-track-stripes rounded-full transition-all duration-150 ease-out";
 
       let pct = 6;
+      applySubmitRunnerSize();
       sportProgressWrapper.classList.remove("hidden");
       sportProgressStatus.textContent = "Testando animação de envio...";
 
@@ -4988,6 +5282,7 @@
         if (statusText) sportProgressStatus.textContent = statusText;
       };
 
+      applySubmitRunnerSize();
       sportProgressWrapper.classList.remove("hidden");
       setSportProgress(pct, "Enviando para a planilha...");
 
