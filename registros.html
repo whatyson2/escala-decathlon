@@ -1173,6 +1173,74 @@
           </button>
         </div>
 
+        <!-- Sincronização Global do Tema na Planilha (Todos os Colaboradores e Dispositivos) -->
+        <div id="cloud-theme-sync-card" class="p-3.5 rounded-2xl border border-emerald-200/90 bg-gradient-to-br from-emerald-50/70 via-white to-white space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="cloud-theme-status-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                <p class="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                  Tema Global na Planilha
+                </p>
+                <span id="cloud-theme-status-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                  Verificando...
+                </span>
+              </div>
+              <p id="cloud-theme-status-desc" class="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                Sincroniza automaticamente suas animações, ícones e perfis para todos os aparelhos.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              id="push-cloud-theme-now-btn"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs active:scale-95 transition cursor-pointer disabled:opacity-60"
+            >
+              <i id="push-cloud-theme-icon" data-lucide="cloud-upload" class="w-3.5 h-3.5 shrink-0"></i>
+              <span id="push-cloud-theme-label">Publicar na Planilha</span>
+            </button>
+            <button
+              type="button"
+              id="pull-cloud-theme-now-btn"
+              title="Baixar agora o tema salvo na planilha"
+              class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold active:scale-95 transition cursor-pointer"
+            >
+              <i data-lucide="cloud-download" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Baixar</span>
+            </button>
+            <button
+              type="button"
+              id="toggle-apps-script-help-btn"
+              title="Ver ou copiar código do Google Apps Script para a planilha"
+              class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-800 border border-slate-200 hover:border-amber-200 text-xs font-semibold active:scale-95 transition cursor-pointer"
+            >
+              <i data-lucide="code-2" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Apps Script</span>
+            </button>
+          </div>
+
+          <!-- Gaveta expansível com o código do Google Apps Script e botão Copiar -->
+          <div id="apps-script-help-drawer" class="hidden pt-2 border-t border-slate-200/80 space-y-2">
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              <strong>1.</strong> Na planilha, abra <strong>Extensões &gt; Apps Script</strong>.<br />
+              <strong>2.</strong> Na 1ª linha de <code class="px-1 py-0.5 bg-slate-100 rounded text-[10px]">doGet(e)</code> cole a chamada GET, na 1ª linha de <code class="px-1 py-0.5 bg-slate-100 rounded text-[10px]">doPost(e)</code> cole a chamada POST, e cole o restante no fim do arquivo.<br />
+              <strong>3.</strong> Clique em <strong>Implantar &gt; Gerenciar implantações &gt; Editar (lápis) &gt; Nova versão &gt; Implantar</strong>.
+            </p>
+            <div class="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                id="copy-apps-script-code-btn"
+                class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-bold active:scale-95 transition cursor-pointer"
+              >
+                <i data-lucide="copy" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Copiar Código Completo do Apps Script</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <!-- Seção 0: Perfis Completos de Tema (1 Clique para Salvar / Alternar / Exportar) -->
         <div class="p-4 rounded-2xl border border-amber-200/90 bg-gradient-to-br from-amber-50/70 via-white to-white space-y-3">
           <div class="flex items-start justify-between gap-2">
@@ -2330,6 +2398,16 @@
     const importAnimProfileInput = document.getElementById("import-anim-profile-input");
     const importAnimProfileBtn = document.getElementById("import-anim-profile-btn");
     const exportCurrentProfileBtn = document.getElementById("export-current-profile-btn");
+    const cloudThemeStatusDot = document.getElementById("cloud-theme-status-dot");
+    const cloudThemeStatusBadge = document.getElementById("cloud-theme-status-badge");
+    const cloudThemeStatusDesc = document.getElementById("cloud-theme-status-desc");
+    const pushCloudThemeNowBtn = document.getElementById("push-cloud-theme-now-btn");
+    const pushCloudThemeIcon = document.getElementById("push-cloud-theme-icon");
+    const pushCloudThemeLabel = document.getElementById("push-cloud-theme-label");
+    const pullCloudThemeNowBtn = document.getElementById("pull-cloud-theme-now-btn");
+    const toggleAppsScriptHelpBtn = document.getElementById("toggle-apps-script-help-btn");
+    const appsScriptHelpDrawer = document.getElementById("apps-script-help-drawer");
+    const copyAppsScriptCodeBtn = document.getElementById("copy-apps-script-code-btn");
     const customRunnerFileInput = document.getElementById("custom-runner-file-input");
     const uploadRunnerAnimBtn = document.getElementById("upload-runner-anim-btn");
     const resetRunnerAnimBtn = document.getElementById("reset-runner-anim-btn");
@@ -2630,6 +2708,7 @@
 
     let animConfig = {
       activeProfileId: "builtin:padrao",
+      cloudUpdatedAt: 0,
       enabled: true,
       flipRunner: true,
       blendRunner: true,
@@ -3425,10 +3504,19 @@
       } catch (_) {}
     }
 
-    function saveAnimConfigMeta() {
+    let isCloudThemeEndpointReady = null; // null = não verificado | true | false
+    let cloudThemeSyncTimer = null;
+    let isPushingCloudTheme = false;
+    let hasPendingLocalThemeEdits = false;
+    let lastCloudSyncTimeLabel = "";
+
+    function saveAnimConfigMeta(triggerCloud = true) {
       try {
         localStorage.setItem(ANIM_CONFIG_KEY, JSON.stringify(animConfig));
       } catch (_) {}
+      if (triggerCloud && isCurrentUserWhatyson()) {
+        scheduleGlobalThemeCloudSync(900);
+      }
     }
 
     function loadAnimConfigMeta() {
@@ -3444,7 +3532,7 @@
               parsed.cardLoaderDefaultSpinnerMigrated = true;
             }
             animConfig = { ...animConfig, ...parsed };
-            saveAnimConfigMeta();
+            saveAnimConfigMeta(false);
           }
         }
       } catch (_) {}
@@ -3616,7 +3704,7 @@
       }
 
       animConfig = merged;
-      saveAnimConfigMeta();
+      saveAnimConfigMeta(false);
 
       // Sincroniza os slots ativos do IndexedDB para persistir após F5
       const slotPairs = [
@@ -3640,6 +3728,10 @@
       await mountReindeerRunner();
       updateAnimSettingsModalUI();
       showToast(`Perfil "${profileName}" aplicado!`, "success");
+
+      if (isCurrentUserWhatyson()) {
+        scheduleGlobalThemeCloudSync(250);
+      }
     }
 
     async function saveCurrentStateToProfile(existingId = null, customName = "") {
@@ -3661,6 +3753,7 @@
 
       const configCopy = JSON.parse(JSON.stringify(animConfig));
       delete configCopy.activeProfileId;
+      delete configCopy.cloudUpdatedAt;
 
       const mediaBundle = {
         runner:
@@ -3704,7 +3797,7 @@
 
       animConfig.activeProfileId = profileId;
       persistSavedAnimProfilesMeta();
-      saveAnimConfigMeta();
+      saveAnimConfigMeta(false);
       updateAnimSettingsModalUI();
       showToast(
         targetProfile
@@ -3712,6 +3805,12 @@
           : `Perfil "${finalName}" salvo!`,
         "success"
       );
+
+      // Envia também a mídia deste perfil para a planilha para uso em outros dispositivos
+      if (isCurrentUserWhatyson()) {
+        saveCloudProfileMediaToSheet(profileId, mediaBundle);
+        scheduleGlobalThemeCloudSync(300);
+      }
     }
 
     async function activateSavedProfileById(profileId) {
@@ -3727,8 +3826,31 @@
         showToast("Perfil não encontrado.", "error");
         return;
       }
-      const mediaBundle = (await animDBGet(`profile_media_${profileId}`)) || {};
-      await applyFullProfileSnapshot(found.id, found.name, found.config, mediaBundle);
+
+      let mediaBundle = await animDBGet(`profile_media_${profileId}`);
+      const needsMedia =
+        found.config &&
+        (found.config.runnerType === "gif" ||
+          found.config.runnerType === "json" ||
+          found.config.cornerType === "gif" ||
+          found.config.cornerType === "json" ||
+          found.config.dayIconType === "gif" ||
+          found.config.dayIconType === "json" ||
+          found.config.monthIconType === "gif" ||
+          found.config.monthIconType === "json" ||
+          found.config.cardLoaderType === "gif" ||
+          found.config.cardLoaderType === "json");
+
+      // Se o perfil foi criado em outro aparelho, baixa a mídia dele da aba TemaPerfisMedia
+      if (!mediaBundle && needsMedia) {
+        showToast(`Baixando animações do perfil "${found.name}" da planilha...`, "info");
+        mediaBundle = await fetchCloudProfileMediaFromSheet(profileId);
+        if (mediaBundle) {
+          await animDBSet(`profile_media_${profileId}`, mediaBundle);
+        }
+      }
+
+      await applyFullProfileSnapshot(found.id, found.name, found.config, mediaBundle || {});
     }
 
     async function deleteSavedProfileById(profileId) {
@@ -3739,10 +3861,14 @@
       await animDBDelete(`profile_media_${profileId}`);
       if (animConfig.activeProfileId === profileId) {
         animConfig.activeProfileId = "";
-        saveAnimConfigMeta();
+        saveAnimConfigMeta(false);
       }
       updateAnimSettingsModalUI();
       showToast(`Perfil "${found.name}" removido.`, "info");
+
+      if (isCurrentUserWhatyson()) {
+        deleteCloudProfileMediaFromSheet(profileId);
+      }
     }
 
     async function exportProfileAsJsonFile(profileId = null) {
@@ -3844,6 +3970,9 @@
           savedAnimProfiles.unshift(entryMeta);
           persistSavedAnimProfilesMeta();
 
+          if (isCurrentUserWhatyson()) {
+            saveCloudProfileMediaToSheet(profileId, mediaBundle);
+          }
           await applyFullProfileSnapshot(profileId, importedName, parsed.config, mediaBundle);
         } catch (err) {
           showToast(err.message || "Falha ao importar perfil de tema.", "error");
@@ -3947,6 +4076,578 @@
         .join("");
 
       lucide.createIcons({ nodes: [savedAnimProfilesList] });
+    }
+
+    // =========================================================================
+    // SINCRONIZAÇÃO GLOBAL DO TEMA NA PLANILHA GOOGLE SHEETS
+    // =========================================================================
+    const APPS_SCRIPT_THEME_SNIPPET = `// ============================================================================
+// 1) Cole esta linha no topo de function doGet(e):
+// if (e && e.parameter && (e.parameter.action === "getThemeConfig" || e.parameter.action === "getThemeProfileMedia")) return handleThemeGetRequest_(e);
+//
+// 2) Cole esta linha no topo de function doPost(e):
+// if (e && e.postData && e.postData.contents && e.postData.contents.indexOf('"isThemeSyncRequest":true') !== -1) return handleThemePostRequest_(e);
+//
+// 3) Cole todo o bloco abaixo no final do seu Code.gs e publique Nova Versão:
+// ============================================================================
+var THEME_CONFIG_SHEET_NAME_ = "TemaConfig";
+var THEME_PROFILES_MEDIA_SHEET_NAME_ = "TemaPerfisMedia";
+var THEME_CONFIG_HEADERS_ = ["__TEMA_CONFIG_KEY__", "__CHUNK_INDEX__", "__CHUNK_DATA__"];
+var THEME_MEDIA_HEADERS_ = ["__TEMA_PERFIL_ID__", "__CHUNK_INDEX__", "__CHUNK_DATA__"];
+var THEME_CHUNK_SIZE_ = 30000;
+
+function createThemeJsonOutput_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function getOrCreateThemeSheet_(ss, sheetName, headers) {
+  var sheet = ss.getSheetByName(sheetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(sheetName);
+    sheet.getRange(1, 1, 1, 3).setValues([headers]);
+  } else if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, 3).setValues([headers]);
+  }
+  return sheet;
+}
+
+function writeThemeB64Chunks_(sheet, headers, keyName, b64String) {
+  var lastRow = sheet.getLastRow();
+  var values = lastRow > 1 ? sheet.getRange(2, 1, lastRow - 1, 3).getValues() : [];
+  var keptRows = [];
+  for (var i = 0; i < values.length; i++) {
+    var rowKey = String(values[i][0] || "");
+    if (rowKey !== "" && rowKey !== String(keyName)) {
+      keptRows.push([rowKey, Number(values[i][1]) || 0, String(values[i][2] || "")]);
+    }
+  }
+  var newChunks = [];
+  var cleanB64 = String(b64String || "");
+  if (cleanB64.length > 0) {
+    var chunkIdx = 0;
+    for (var pos = 0; pos < cleanB64.length; pos += THEME_CHUNK_SIZE_) {
+      newChunks.push([String(keyName), chunkIdx, "B64:" + cleanB64.substring(pos, pos + THEME_CHUNK_SIZE_)]);
+      chunkIdx++;
+    }
+  }
+  var allRows = [headers].concat(keptRows).concat(newChunks);
+  sheet.clearContents();
+  sheet.getRange(1, 1, allRows.length, 1).setNumberFormat("@");
+  sheet.getRange(1, 3, allRows.length, 1).setNumberFormat("@");
+  sheet.getRange(1, 1, allRows.length, 3).setValues(allRows);
+}
+
+function readThemeB64Chunks_(sheet, keyName) {
+  if (!sheet || sheet.getLastRow() <= 1) return "";
+  var values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues();
+  var parts = [];
+  for (var i = 0; i < values.length; i++) {
+    if (String(values[i][0] || "") === String(keyName)) {
+      var rawChunk = String(values[i][2] || "");
+      parts.push({ idx: Number(values[i][1]) || 0, data: rawChunk.indexOf("B64:") === 0 ? rawChunk.substring(4) : rawChunk });
+    }
+  }
+  if (parts.length === 0) return "";
+  parts.sort(function(a, b) { return a.idx - b.idx; });
+  return parts.map(function(p) { return p.data; }).join("");
+}
+
+function handleThemeGetRequest_(e) {
+  try {
+    var params = (e && e.parameter) || {};
+    var ss = params.spreadsheetId ? SpreadsheetApp.openById(params.spreadsheetId) : SpreadsheetApp.getActiveSpreadsheet();
+    if (params.action === "getThemeProfileMedia") {
+      var profileId = String(params.profileId || "");
+      var mediaSheet = ss.getSheetByName(THEME_PROFILES_MEDIA_SHEET_NAME_);
+      return createThemeJsonOutput_({ status: "ok", themeSyncSupported: true, profileId: profileId, mediaB64: profileId ? readThemeB64Chunks_(mediaSheet, profileId) : "" });
+    }
+    var configSheet = ss.getSheetByName(THEME_CONFIG_SHEET_NAME_);
+    return createThemeJsonOutput_({
+      status: "ok",
+      themeSyncSupported: true,
+      activeBundleB64: readThemeB64Chunks_(configSheet, "active_bundle"),
+      profilesIndexB64: readThemeB64Chunks_(configSheet, "profiles_index")
+    });
+  } catch (err) {
+    return createThemeJsonOutput_({ status: "error", themeSyncSupported: true, message: String(err && err.message ? err.message : err) });
+  }
+}
+
+function handleThemePostRequest_(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var body = JSON.parse(e.postData.contents || "{}");
+    var ss = body.spreadsheetId ? SpreadsheetApp.openById(body.spreadsheetId) : SpreadsheetApp.getActiveSpreadsheet();
+    if (body.action === "saveThemeConfig") {
+      var configSheet = getOrCreateThemeSheet_(ss, THEME_CONFIG_SHEET_NAME_, THEME_CONFIG_HEADERS_);
+      if (typeof body.activeBundleB64 === "string") writeThemeB64Chunks_(configSheet, THEME_CONFIG_HEADERS_, "active_bundle", body.activeBundleB64);
+      if (typeof body.profilesIndexB64 === "string") writeThemeB64Chunks_(configSheet, THEME_CONFIG_HEADERS_, "profiles_index", body.profilesIndexB64);
+      SpreadsheetApp.flush();
+      return createThemeJsonOutput_({ status: "ok", themeSyncSupported: true, updatedAt: body.updatedAt || Date.now() });
+    }
+    if (body.action === "saveThemeProfileMedia") {
+      var mediaSheet = getOrCreateThemeSheet_(ss, THEME_PROFILES_MEDIA_SHEET_NAME_, THEME_MEDIA_HEADERS_);
+      if (body.profileId) writeThemeB64Chunks_(mediaSheet, THEME_MEDIA_HEADERS_, body.profileId, body.mediaB64 || "");
+      if (typeof body.profilesIndexB64 === "string") {
+        var cfgSheet = getOrCreateThemeSheet_(ss, THEME_CONFIG_SHEET_NAME_, THEME_CONFIG_HEADERS_);
+        writeThemeB64Chunks_(cfgSheet, THEME_CONFIG_HEADERS_, "profiles_index", body.profilesIndexB64);
+      }
+      SpreadsheetApp.flush();
+      return createThemeJsonOutput_({ status: "ok", themeSyncSupported: true });
+    }
+    if (body.action === "deleteThemeProfileMedia") {
+      var mSheet = ss.getSheetByName(THEME_PROFILES_MEDIA_SHEET_NAME_);
+      if (mSheet && body.profileId) writeThemeB64Chunks_(mSheet, THEME_MEDIA_HEADERS_, body.profileId, "");
+      if (typeof body.profilesIndexB64 === "string") {
+        var cSheet = getOrCreateThemeSheet_(ss, THEME_CONFIG_SHEET_NAME_, THEME_CONFIG_HEADERS_);
+        writeThemeB64Chunks_(cSheet, THEME_CONFIG_HEADERS_, "profiles_index", body.profilesIndexB64);
+      }
+      SpreadsheetApp.flush();
+      return createThemeJsonOutput_({ status: "ok", themeSyncSupported: true });
+    }
+    return createThemeJsonOutput_({ status: "error", themeSyncSupported: true, message: "Ação de tema inválida." });
+  } catch (err) {
+    return createThemeJsonOutput_({ status: "error", themeSyncSupported: true, message: String(err && err.message ? err.message : err) });
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
+    function encodeObjectToB64(obj) {
+      const jsonStr = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let binary = "";
+      const step = 0x8000;
+      for (let i = 0; i < bytes.length; i += step) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+      }
+      return btoa(binary);
+    }
+
+    function decodeB64ToObject(b64Str) {
+      const clean = String(b64Str || "").replace(/\s+/g, "");
+      if (!clean) return null;
+      const binary = atob(clean);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function updateCloudThemeSyncModalUI() {
+      if (!cloudThemeStatusDot || !cloudThemeStatusBadge || !cloudThemeStatusDesc) return;
+
+      if (isPushingCloudTheme) {
+        cloudThemeStatusDot.className = "w-2 h-2 rounded-full bg-blue-500 animate-ping shrink-0";
+        cloudThemeStatusBadge.className =
+          "text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200";
+        cloudThemeStatusBadge.textContent = "Sincronizando...";
+        cloudThemeStatusDesc.textContent = "Publicando tema e animações na planilha para todos os dispositivos...";
+        if (pushCloudThemeNowBtn) pushCloudThemeNowBtn.disabled = true;
+        if (pushCloudThemeLabel) pushCloudThemeLabel.textContent = "Publicando...";
+        return;
+      }
+
+      if (pushCloudThemeNowBtn) pushCloudThemeNowBtn.disabled = false;
+      if (pushCloudThemeLabel) pushCloudThemeLabel.textContent = "Publicar na Planilha";
+
+      if (isCloudThemeEndpointReady === true) {
+        cloudThemeStatusDot.className = "w-2 h-2 rounded-full bg-emerald-500 shrink-0";
+        cloudThemeStatusBadge.className =
+          "text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200";
+        cloudThemeStatusBadge.textContent = hasPendingLocalThemeEdits ? "Pendente" : "Conectado";
+        const tsText = lastCloudSyncTimeLabel
+          ? `Última sincronização às ${lastCloudSyncTimeLabel}.`
+          : "Qualquer alteração feita aqui aparece para todos os colaboradores.";
+        cloudThemeStatusDesc.textContent = tsText;
+      } else if (isCloudThemeEndpointReady === false) {
+        cloudThemeStatusDot.className = "w-2 h-2 rounded-full bg-amber-500 shrink-0";
+        cloudThemeStatusBadge.className =
+          "text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200";
+        cloudThemeStatusBadge.textContent = "Falta atualizar Script";
+        cloudThemeStatusDesc.textContent =
+          "Clique no botão 'Apps Script' abaixo para copiar as rotas de tema para a planilha.";
+      } else {
+        cloudThemeStatusDot.className = "w-2 h-2 rounded-full bg-slate-400 shrink-0";
+        cloudThemeStatusBadge.className =
+          "text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200";
+        cloudThemeStatusBadge.textContent = "Verificando...";
+        cloudThemeStatusDesc.textContent =
+          "Sincroniza automaticamente suas animações, ícones e perfis para todos os aparelhos.";
+      }
+    }
+
+    async function probeCloudThemeEndpoint(force = false) {
+      if (!force && isCloudThemeEndpointReady !== null) {
+        updateCloudThemeSyncModalUI();
+        return isCloudThemeEndpointReady;
+      }
+      try {
+        const res = await fetch(
+          `${APPS_SCRIPT_URL}?action=getThemeConfig&spreadsheetId=${encodeURIComponent(
+            SPREADSHEET_ID
+          )}&_ts=${Date.now()}`
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        isCloudThemeEndpointReady = Boolean(data && data.themeSyncSupported === true);
+      } catch (_) {
+        isCloudThemeEndpointReady = false;
+      }
+      updateCloudThemeSyncModalUI();
+      return isCloudThemeEndpointReady;
+    }
+
+    async function saveCloudProfileMediaToSheet(profileId, mediaBundle) {
+      try {
+        const supported = await probeCloudThemeEndpoint(false);
+        if (!supported) return;
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            isThemeSyncRequest: true,
+            action: "saveThemeProfileMedia",
+            spreadsheetId: SPREADSHEET_ID,
+            profileId,
+            mediaB64: encodeObjectToB64(mediaBundle || {}),
+            profilesIndexB64: encodeObjectToB64(savedAnimProfiles),
+          }),
+        });
+      } catch (err) {
+        console.warn("Aviso ao salvar mídia do perfil na planilha:", err);
+      }
+    }
+
+    async function deleteCloudProfileMediaFromSheet(profileId) {
+      try {
+        const supported = await probeCloudThemeEndpoint(false);
+        if (!supported) return;
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            isThemeSyncRequest: true,
+            action: "deleteThemeProfileMedia",
+            spreadsheetId: SPREADSHEET_ID,
+            profileId,
+            profilesIndexB64: encodeObjectToB64(savedAnimProfiles),
+          }),
+        });
+      } catch (err) {
+        console.warn("Aviso ao excluir mídia do perfil na planilha:", err);
+      }
+    }
+
+    async function fetchCloudProfileMediaFromSheet(profileId) {
+      // 1ª tentativa via CSV direto da aba TemaPerfisMedia
+      try {
+        const csvUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(
+          "TemaPerfisMedia"
+        )}&_ts=${Date.now()}`;
+        const res = await fetch(csvUrl);
+        if (res.ok) {
+          const text = await res.text();
+          if (text && !text.trim().startsWith("<!DOCTYPE html")) {
+            const rows = parseCSVRows(text);
+            if (rows.length > 1 && String(rows[0][0] || "").trim() === "__TEMA_PERFIL_ID__") {
+              const parts = [];
+              for (let i = 1; i < rows.length; i++) {
+                if (String(rows[i][0] || "").trim() === profileId) {
+                  const rawChunk = String(rows[i][2] || "");
+                  parts.push({
+                    idx: parseInt(rows[i][1], 10) || 0,
+                    data: rawChunk.startsWith("B64:") ? rawChunk.slice(4) : rawChunk,
+                  });
+                }
+              }
+              if (parts.length > 0) {
+                const joined = parts
+                  .sort((a, b) => a.idx - b.idx)
+                  .map((p) => p.data)
+                  .join("");
+                return decodeB64ToObject(joined);
+              }
+            }
+          }
+        }
+      } catch (_) {}
+
+      // 2ª tentativa via Apps Script GET
+      try {
+        const res = await fetch(
+          `${APPS_SCRIPT_URL}?action=getThemeProfileMedia&spreadsheetId=${encodeURIComponent(
+            SPREADSHEET_ID
+          )}&profileId=${encodeURIComponent(profileId)}&_ts=${Date.now()}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.status === "ok" && data.mediaB64) {
+            return decodeB64ToObject(data.mediaB64);
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    async function pushGlobalThemeToSheet(showFeedback = false) {
+      if (!isCurrentUserWhatyson() || isPushingCloudTheme) return;
+      const supported = await probeCloudThemeEndpoint(showFeedback);
+      if (!supported) {
+        if (showFeedback) {
+          if (appsScriptHelpDrawer) appsScriptHelpDrawer.classList.remove("hidden");
+          showToast(
+            "Cole o código do botão 'Apps Script' na planilha para ativar a sincronização global.",
+            "error"
+          );
+        }
+        return;
+      }
+
+      isPushingCloudTheme = true;
+      updateCloudThemeSyncModalUI();
+
+      try {
+        const nowTs = Date.now();
+        animConfig.cloudUpdatedAt = nowTs;
+        localStorage.setItem(ANIM_CONFIG_KEY, JSON.stringify(animConfig));
+
+        const cfgCopy = JSON.parse(JSON.stringify(animConfig));
+        const activeBundle = {
+          version: 1,
+          updatedAt: nowTs,
+          updatedBy: (loggedInUser && loggedInUser.name) || "Whatyson Duarte",
+          config: cfgCopy,
+          media: {
+            runner:
+              animConfig.runnerType === "gif" || animConfig.runnerType === "json"
+                ? customRunnerPayload
+                : null,
+            corner:
+              animConfig.cornerType === "gif" || animConfig.cornerType === "json"
+                ? customCornerPayload
+                : null,
+            day_icon:
+              animConfig.dayIconType === "gif" || animConfig.dayIconType === "json"
+                ? customDayIconPayload
+                : null,
+            month_icon:
+              animConfig.monthIconType === "gif" || animConfig.monthIconType === "json"
+                ? customMonthIconPayload
+                : null,
+            card_loader:
+              animConfig.cardLoaderType === "gif" || animConfig.cardLoaderType === "json"
+                ? customCardLoaderPayload
+                : null,
+          },
+        };
+
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            isThemeSyncRequest: true,
+            action: "saveThemeConfig",
+            spreadsheetId: SPREADSHEET_ID,
+            updatedAt: nowTs,
+            activeBundleB64: encodeObjectToB64(activeBundle),
+            profilesIndexB64: encodeObjectToB64(savedAnimProfiles),
+          }),
+        });
+
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json || json.status !== "ok") {
+          throw new Error((json && json.message) || "Erro ao publicar tema na planilha.");
+        }
+
+        hasPendingLocalThemeEdits = false;
+        lastCloudSyncTimeLabel = formatTime(nowTs);
+        if (showFeedback) {
+          showToast("Tema publicado na planilha para todos os colaboradores!", "success");
+        }
+      } catch (err) {
+        console.warn("Aviso ao publicar tema global:", err);
+        if (showFeedback) {
+          showToast(err.message || "Falha ao sincronizar tema na planilha.", "error");
+        }
+      } finally {
+        isPushingCloudTheme = false;
+        updateCloudThemeSyncModalUI();
+      }
+    }
+
+    function scheduleGlobalThemeCloudSync(delayMs = 900) {
+      if (!isCurrentUserWhatyson()) return;
+      hasPendingLocalThemeEdits = true;
+      updateCloudThemeSyncModalUI();
+      if (cloudThemeSyncTimer) clearTimeout(cloudThemeSyncTimer);
+      cloudThemeSyncTimer = setTimeout(() => {
+        pushGlobalThemeToSheet(false);
+      }, delayMs);
+    }
+
+    async function fetchRemoteThemeBundlesFromSheet() {
+      // 1ª opção rápida: leitura direta CSV da aba TemaConfig (zero cold-start do Apps Script)
+      try {
+        const csvUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(
+          "TemaConfig"
+        )}&_ts=${Date.now()}`;
+        const res = await fetch(csvUrl);
+        if (res.ok) {
+          const text = await res.text();
+          if (text && !text.trim().startsWith("<!DOCTYPE html")) {
+            const rows = parseCSVRows(text);
+            if (rows.length > 1 && String(rows[0][0] || "").trim() === "__TEMA_CONFIG_KEY__") {
+              isCloudThemeEndpointReady = true;
+              const map = { active_bundle: [], profiles_index: [] };
+              for (let i = 1; i < rows.length; i++) {
+                const k = String(rows[i][0] || "").trim();
+                if (map[k]) {
+                  const rawChunk = String(rows[i][2] || "");
+                  map[k].push({
+                    idx: parseInt(rows[i][1], 10) || 0,
+                    data: rawChunk.startsWith("B64:") ? rawChunk.slice(4) : rawChunk,
+                  });
+                }
+              }
+              const joinKey = (arr) =>
+                arr
+                  .sort((a, b) => a.idx - b.idx)
+                  .map((x) => x.data)
+                  .join("");
+              const activeB64 = joinKey(map.active_bundle);
+              const profilesB64 = joinKey(map.profiles_index);
+              if (activeB64 || profilesB64) {
+                return {
+                  activeBundle: activeB64 ? decodeB64ToObject(activeB64) : null,
+                  profilesIndex: profilesB64 ? decodeB64ToObject(profilesB64) : null,
+                };
+              }
+            }
+          }
+        }
+      } catch (_) {}
+
+      // 2ª opção (fallback): rota GET getThemeConfig no Apps Script
+      try {
+        const apiRes = await fetch(
+          `${APPS_SCRIPT_URL}?action=getThemeConfig&spreadsheetId=${encodeURIComponent(
+            SPREADSHEET_ID
+          )}&_ts=${Date.now()}`
+        );
+        if (apiRes.ok) {
+          const data = await apiRes.json();
+          if (data && data.themeSyncSupported === true) {
+            isCloudThemeEndpointReady = true;
+            return {
+              activeBundle: data.activeBundleB64 ? decodeB64ToObject(data.activeBundleB64) : null,
+              profilesIndex: data.profilesIndexB64 ? decodeB64ToObject(data.profilesIndexB64) : null,
+            };
+          } else {
+            isCloudThemeEndpointReady = false;
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    async function pullGlobalThemeFromSheet(forceApply = false, showFeedback = false) {
+      if (!forceApply && (hasPendingLocalThemeEdits || isPushingCloudTheme)) return false;
+
+      const remote = await fetchRemoteThemeBundlesFromSheet();
+      updateCloudThemeSyncModalUI();
+
+      if (!remote) {
+        if (showFeedback) {
+          if (isCloudThemeEndpointReady === false) {
+            if (appsScriptHelpDrawer) appsScriptHelpDrawer.classList.remove("hidden");
+            showToast("Atualize o Apps Script da planilha para sincronizar temas.", "error");
+          } else {
+            showToast("Nenhum tema publicado na planilha ainda.", "info");
+          }
+        }
+        return false;
+      }
+
+      if (Array.isArray(remote.profilesIndex) && remote.profilesIndex.length > 0) {
+        // Mescla perfis remotos com eventuais perfis locais mantendo a versão mais recente
+        const byId = new Map();
+        savedAnimProfiles.forEach((p) => byId.set(p.id, p));
+        remote.profilesIndex.forEach((rp) => {
+          const existing = byId.get(rp.id);
+          if (!existing || (Number(rp.updatedAt) || 0) >= (Number(existing.updatedAt) || 0)) {
+            byId.set(rp.id, rp);
+          }
+        });
+        savedAnimProfiles = Array.from(byId.values()).sort(
+          (a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0)
+        );
+        persistSavedAnimProfilesMeta();
+        renderAnimProfilesUI();
+      }
+
+      const bundle = remote.activeBundle;
+      if (!bundle || !bundle.config) {
+        if (showFeedback) showToast("Nenhum tema ativo salvo na planilha ainda.", "info");
+        return false;
+      }
+
+      const remoteTs = Number(bundle.updatedAt) || 0;
+      const localTs = Number(animConfig.cloudUpdatedAt) || 0;
+
+      if (!forceApply && remoteTs > 0 && remoteTs <= localTs) {
+        lastCloudSyncTimeLabel = formatTime(remoteTs);
+        updateCloudThemeSyncModalUI();
+        if (showFeedback) showToast("Este dispositivo já está com o tema mais recente!", "info");
+        return false;
+      }
+
+      const media = bundle.media || {};
+      customRunnerPayload = media.runner || null;
+      customCornerPayload = media.corner || null;
+      customDayIconPayload = media.day_icon || null;
+      customMonthIconPayload = media.month_icon || null;
+      customCardLoaderPayload = media.card_loader || null;
+
+      animConfig = {
+        ...getDefaultBaseAnimConfig(),
+        ...bundle.config,
+        cloudUpdatedAt: remoteTs || Date.now(),
+        cardLoaderDefaultSpinnerMigrated: true,
+      };
+      saveAnimConfigMeta(false);
+
+      const slotPairs = [
+        ["runner", customRunnerPayload],
+        ["corner", customCornerPayload],
+        ["day_icon", customDayIconPayload],
+        ["month_icon", customMonthIconPayload],
+        ["card_loader", customCardLoaderPayload],
+      ];
+      for (const [slotKey, payloadVal] of slotPairs) {
+        if (payloadVal) {
+          await animDBSet(slotKey, payloadVal);
+        } else {
+          await animDBDelete(slotKey);
+        }
+      }
+
+      hasPendingLocalThemeEdits = false;
+      if (remoteTs) lastCloudSyncTimeLabel = formatTime(remoteTs);
+
+      mountChristmasOrnaments();
+      mountMetricCardIcons();
+      mountTennisBallLoaders(true);
+      await mountReindeerRunner();
+      updateAnimSettingsModalUI();
+      updateCloudThemeSyncModalUI();
+
+      if (showFeedback) {
+        showToast("Tema baixado da planilha e aplicado com sucesso!", "success");
+      }
+      return true;
     }
 
     function mountChristmasOrnaments() {
@@ -4419,6 +5120,9 @@
       mountTennisBallLoaders(true);
       await mountReindeerRunner();
       updateAnimSettingsModalUI();
+
+      // Busca em segundo plano o tema global da planilha para sincronizar todos os colaboradores
+      pullGlobalThemeFromSheet(false, false);
     }
 
     function openAnimSettingsModal() {
@@ -4427,8 +5131,10 @@
         return;
       }
       updateAnimSettingsModalUI();
+      updateCloudThemeSyncModalUI();
       animSettingsModal.classList.remove("hidden");
       lucide.createIcons({ nodes: [animSettingsModal] });
+      probeCloudThemeEndpoint(false);
     }
 
     function closeAnimSettingsModal() {
@@ -4594,6 +5300,42 @@
     if (exportCurrentProfileBtn) {
       exportCurrentProfileBtn.addEventListener("click", async () => {
         await exportProfileAsJsonFile(null);
+      });
+    }
+
+    if (pushCloudThemeNowBtn) {
+      pushCloudThemeNowBtn.addEventListener("click", async () => {
+        if (cloudThemeSyncTimer) clearTimeout(cloudThemeSyncTimer);
+        await pushGlobalThemeToSheet(true);
+      });
+    }
+
+    if (pullCloudThemeNowBtn) {
+      pullCloudThemeNowBtn.addEventListener("click", async () => {
+        await pullGlobalThemeFromSheet(true, true);
+      });
+    }
+
+    if (toggleAppsScriptHelpBtn && appsScriptHelpDrawer) {
+      toggleAppsScriptHelpBtn.addEventListener("click", () => {
+        appsScriptHelpDrawer.classList.toggle("hidden");
+      });
+    }
+
+    if (copyAppsScriptCodeBtn) {
+      copyAppsScriptCodeBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(APPS_SCRIPT_THEME_SNIPPET);
+          showToast("Código do Apps Script copiado! Cole no Code.gs da planilha.", "success");
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = APPS_SCRIPT_THEME_SNIPPET;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast("Código do Apps Script copiado!", "success");
+        }
       });
     }
 
@@ -6453,6 +7195,7 @@
         const [fetchedRecords] = await Promise.all([
           syncFetchRecords(),
           loadSheetCollaborators(true),
+          pullGlobalThemeFromSheet(false, false),
         ]);
         allRecords = fetchedRecords;
         isSheetDataLoaded = true;
