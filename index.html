@@ -2017,7 +2017,6 @@
             const expectedCargo = resolveCargoByName(displayName);
             const rawCurrentSection = (data.secao || data.setor || '').trim();
             const individualSection = normalizeIndividualSection(rawCurrentSection, displayName);
-            const consolidatedSector = resolveConsolidatedSector(individualSection, displayName);
             const fieldsToUpdate = {};
 
             if (data.cargo !== expectedCargo) {
@@ -2027,10 +2026,6 @@
             if (individualSection && individualSection !== 'Geral' && data.secao !== individualSection) {
                 data.secao = individualSection;
                 fieldsToUpdate.secao = individualSection;
-            }
-            if (consolidatedSector && consolidatedSector !== 'Outros' && data.setor !== consolidatedSector) {
-                data.setor = consolidatedSector;
-                fieldsToUpdate.setor = consolidatedSector;
             }
 
             if (Object.keys(fieldsToUpdate).length > 0) {
@@ -2067,13 +2062,12 @@
                 const expectedCargo = resolveCargoByName(displayName);
                 const rawCurrentSection = (data.secao || data.setor || '').trim();
                 const individualSection = normalizeIndividualSection(rawCurrentSection, displayName);
-                const consolidatedSector = resolveConsolidatedSector(individualSection, displayName);
                 list.push({
                     id: docSnap.id,
                     ...data,
                     cargo: data.cargo || expectedCargo,
                     secao: (individualSection && individualSection !== 'Geral') ? individualSection : (data.secao || ''),
-                    setor: (consolidatedSector && consolidatedSector !== 'Outros') ? consolidatedSector : (data.setor || '')
+                    setor: (data.setor || '').trim()
                 });
             });
 
@@ -5028,6 +5022,43 @@
       months.forEach(m => sched[m] = {});
       let sectorRole = 'Geral';
 
+      function isSheetSectorHeader(rawLabel) {
+        const clean = normName(rawLabel);
+        if (!clean || clean.length < 3) return false;
+        const upper = stripAccents(clean.toUpperCase());
+        const ignoredRows = [
+          'MENU', 'MES', 'SEMANA', 'DIA DA SEMANA', 'DATA', 'JORNADA',
+          'PRESENTES NO DIA', 'PERMA DE ABERTURA', 'PERMA DE FECHAMENTO',
+          'TOTAL COLABORADORES', 'NOME', 'COLABORADOR', 'MATRICULA', 'CARGO', 'FUNCAO'
+        ];
+        if (ignoredRows.some(prefix => upper === prefix || upper.startsWith(prefix + ' ') || upper.startsWith(prefix + '/'))) {
+          return false;
+        }
+        if (upper.startsWith('TOTAL')) return false;
+        return (
+          clean.includes('/') ||
+          clean.includes('|') ||
+          /\s+I\s+/.test(clean) ||
+          upper.includes('GERENTE') || upper.includes('GERENCIA') ||
+          upper.includes('ATENDIMENTO') || upper.includes('SAUDE') || upper.includes('OPERACAO') ||
+          upper.includes('FITNESS') || upper.includes('CORRIDA') || upper.includes('RODAS') ||
+          upper.includes('RAQUETES') || upper.includes('ROQUETES') ||
+          upper.includes('MONTANHA') || upper.includes('AGUA') || upper.includes('COLETIVOS') ||
+          upper.includes('CAIXA') || upper.includes('ESPORTE') || upper.includes('LIDER') ||
+          upper.includes('SETOR') || upper.includes('EQUIPE')
+        );
+      }
+
+      function normalizeSheetSectorLabel(rawLabel) {
+        const clean = normName(rawLabel);
+        const upper = stripAccents(clean.toUpperCase());
+        if (upper === 'ROQUETES') return 'RAQUETES';
+        if (upper.includes('ROQUETES')) {
+          return clean.replace(/roquetes/gi, 'RAQUETES');
+        }
+        return clean;
+      }
+
       for (let r = dateRow + 1; r < rows.length; r++) {
         const row = rows[r];
         if (!row || row.length === 0) continue;
@@ -5059,14 +5090,8 @@
         });
 
         if (!hasShift) {
-          if (
-            upper.includes('GERENTE') || upper.includes('GERENCIA') ||
-            upper.includes('ATENDIMENTO') || upper.includes('FITNESS') ||
-            upper.includes('MONTANHA') || upper.includes('CAIXA') ||
-            upper.includes('ESPORTE') || upper.includes('LIDER') ||
-            upper.includes('SETOR') || upper.includes('EQUIPE')
-          ) {
-            sectorRole = name;
+          if (isSheetSectorHeader(name)) {
+            sectorRole = normalizeSheetSectorLabel(name);
           }
           continue;
         }
@@ -5095,23 +5120,26 @@
         else if (secUpper.includes('FITNESS')) fallbackSec = 'Fitness';
         else if (secUpper.includes('CORRIDA')) fallbackSec = 'Corrida';
         else if (secUpper.includes('RODAS')) fallbackSec = 'Rodas';
-        else if (secUpper.includes('RAQUETES')) fallbackSec = 'Raquetes';
+        else if (secUpper.includes('RAQUETES') || secUpper.includes('ROQUETES')) fallbackSec = 'Raquetes';
         else if (secUpper.includes('AGUA')) fallbackSec = 'Água';
         else if (secUpper.includes('MONTANHA')) fallbackSec = 'Montanha';
         else if (secUpper.includes('COLETIVOS')) fallbackSec = 'Coletivos';
         else if (sectorRole && sectorRole !== 'Geral') fallbackSec = sectorRole;
 
         const individualSection = (typeof window.resolveIndividualSectionByName === 'function' && window.resolveIndividualSectionByName(shortDisplayName)) || fallbackSec;
-        const consolidatedSector = typeof window.resolveConsolidatedSector === 'function'
-          ? window.resolveConsolidatedSector(individualSection, shortDisplayName)
-          : individualSection;
+        const sheetSector = (sectorRole && sectorRole !== 'Geral')
+          ? normalizeSheetSectorLabel(sectorRole)
+          : (typeof window.resolveConsolidatedSector === 'function'
+              ? window.resolveConsolidatedSector(individualSection, shortDisplayName)
+              : individualSection);
 
         collabs.push({
           id,
           name: shortDisplayName,
           matricula,
           section: individualSection,
-          sector: consolidatedSector,
+          sector: sheetSector,
+          sheetSector: sheetSector,
           role: individualSection
         });
         months.forEach(m => {
@@ -5179,9 +5207,10 @@
         const resolvedSection = typeof window.normalizeIndividualSection === 'function'
           ? window.normalizeIndividualSection(dbSection || collab.section, collab.name)
           : (dbSection || collab.section);
-        const resolvedSector = typeof window.resolveConsolidatedSector === 'function'
+        const sheetSector = (collab.sheetSector || collab.sector || '').trim();
+        const resolvedSector = sheetSector || (typeof window.resolveConsolidatedSector === 'function'
           ? window.resolveConsolidatedSector(resolvedSection, collab.name)
-          : resolvedSection;
+          : resolvedSection);
 
         if ((!collab.matricula || String(collab.matricula).trim() === '-') && found) {
           const fbMat = window.resolveEffectiveMatricula(collab, found);
@@ -5208,9 +5237,10 @@
           const resolvedSection = typeof window.normalizeIndividualSection === 'function'
             ? window.normalizeIndividualSection(dbSection || c.section, c.name)
             : (dbSection || c.section);
-          const resolvedSector = typeof window.resolveConsolidatedSector === 'function'
+          const sheetSector = (c.sheetSector || c.sector || '').trim();
+          const resolvedSector = sheetSector || (typeof window.resolveConsolidatedSector === 'function'
             ? window.resolveConsolidatedSector(resolvedSection, c.name)
-            : resolvedSection;
+            : resolvedSection);
           if ((!c.matricula || String(c.matricula).trim() === '-') && found) {
             const fbMat = window.resolveEffectiveMatricula(c, found);
             if (fbMat && fbMat !== '-') {
@@ -5318,97 +5348,140 @@
             const text = await response.text();
             const trimmed = (text || '').trim();
             if (!trimmed || trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html')) {
-              lastError = 'Planilha sem permissão pública ou aba inacessível';
+              lastError = 'A planilha retornou uma página HTML em vez de CSV';
               continue;
             }
 
-            const attempt = parseBackupSheet(text);
-            if (attempt && attempt.collabs && attempt.collabs.length > 0 && attempt.months && attempt.months.length > 0) {
-              parsed = attempt;
+            const candidate = parseBackupSheet(text);
+            if (candidate && Array.isArray(candidate.collabs) && candidate.collabs.length > 0) {
+              parsed = candidate;
               break;
-            } else {
-              lastError = 'Nenhum colaborador encontrado na aba Backup Atualizado';
             }
           } catch (innerErr) {
-            lastError = innerErr.message;
+            lastError = innerErr.message || lastError;
           }
         }
 
-        if (!parsed) {
+        if (!parsed || !parsed.collabs || parsed.collabs.length === 0) {
           throw new Error(lastError);
         }
 
         allData = parsed;
-        AVAILABLE_MONTHS = ALLOWED_TWO_MONTHS;
-
-        if (syncPulse) syncPulse.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0';
-        const n = new Date();
-        const hh = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
-        if (syncStatus) {
-          syncStatus.dataset.time = hh;
-        }
-
         isSheetUnavailable = false;
+        const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        if (syncStatus) {
+          syncStatus.dataset.time = nowStr;
+          if (currentView !== 'avisos' && currentView !== 'custom_html') {
+            syncStatus.textContent = 'Atualizado às ' + nowStr;
+          }
+        }
+        if (syncPulse) syncPulse.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0';
         window.applyEffectiveMaintenanceState();
       } catch (err) {
-        console.warn('Ativando modo manutenção:', err.message);
-        allData = null;
-        collaborators = [];
-        window.collaborators = [];
-        scheduleData = {};
-        if (syncStatus) delete syncStatus.dataset.time;
-        isSheetUnavailable = true;
-        window.applyEffectiveMaintenanceState();
+        console.warn('Falha ao sincronizar planilha:', err);
+        if (!allData) {
+          isSheetUnavailable = true;
+          window.applyEffectiveMaintenanceState();
+        } else if (syncPulse) {
+          syncPulse.className = 'inline-block w-2 h-2 rounded-full bg-amber-400 flex-shrink-0';
+        }
       } finally {
         if (refreshIcon) refreshIcon.classList.remove('animate-spin');
-        window.updateHeaderSubtitle();
       }
     }
 
-    function renderApp() {
-      renderMonthButtons();
-      renderSectors();
-      renderCollaboratorChips();
-      displayScheduleFor(currentCollaboratorId);
-    }
-
-    window.refreshCurrentScheduleDisplay = function() {
-        if (isMaintenanceMode) return;
-        if (currentCollaboratorId && scheduleData[currentCollaboratorId]) {
-            renderListView(scheduleData[currentCollaboratorId]);
-            renderCalendarView(scheduleData[currentCollaboratorId]);
-            window.renderExclusiveProfileBlocks();
-        }
-    };
-
     function renderMonthButtons() {
-      const container = document.getElementById('monthButtonList');
-      if (!container) return;
+      const list = document.getElementById('monthButtonList');
+      if (!list) return;
       ALLOWED_TWO_MONTHS = getAllowedMonths();
-      AVAILABLE_MONTHS = ALLOWED_TWO_MONTHS;
-
-      container.innerHTML = ALLOWED_TWO_MONTHS.map(m => {
-        const isSelected = m === currentMonth;
-        const displayName = m.charAt(0) + m.slice(1).toLowerCase();
+      list.innerHTML = ALLOWED_TWO_MONTHS.map(m => {
+        const isActive = m === currentMonth;
+        const label = m.charAt(0) + m.slice(1).toLowerCase();
         return `
-          <button onclick="changeCurrentMonth('${m}')" class="px-4 py-1.5 rounded-lg transition whitespace-nowrap ${
-            isSelected ? 'bg-blue-600 text-white shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-          }">${displayName}</button>
+          <button type="button" onclick="changeCurrentMonth('${m}')" class="px-3.5 py-1.5 rounded-lg transition whitespace-nowrap ${
+            isActive ? 'bg-blue-600 text-white shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
+          }">${label}</button>
         `;
       }).join('');
     }
 
+    function renderApp() {
+      renderSectors();
+      renderCollaboratorChips();
+      displayScheduleFor(currentCollaboratorId);
+      renderLinks();
+    }
+
+    window.refreshCurrentScheduleDisplay = function() {
+      if (!allData || isMaintenanceMode) return;
+      displayScheduleFor(currentCollaboratorId);
+    };
+
+    function getSectorPillClasses(sec, isActive) {
+      const upper = stripAccents((sec || '').toUpperCase());
+
+      if (upper === 'TODOS') {
+        return isActive
+          ? 'bg-blue-600 text-white border border-blue-600 shadow-sm font-bold ring-2 ring-blue-500/25'
+          : 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200/80 font-semibold';
+      }
+      if (upper.includes('GERENTE') || upper.includes('GERENCIA')) {
+        return isActive
+          ? 'bg-[#7cb342] text-white border border-[#689f38] shadow-sm font-bold ring-2 ring-[#93c47d]/50'
+          : 'bg-[#93c47d]/25 text-[#33691e] border border-[#93c47d] hover:bg-[#93c47d]/40 font-semibold';
+      }
+      if (upper.includes('ATENDIMENTO') || upper.includes('SAUDE') || upper.includes('OPERACAO')) {
+        return isActive
+          ? 'bg-[#e600e6] text-white border border-[#c000c0] shadow-sm font-bold ring-2 ring-[#ff00ff]/35'
+          : 'bg-[#ff00ff]/12 text-[#a200a2] border border-[#ff00ff]/55 hover:bg-[#ff00ff]/22 font-semibold';
+      }
+      if (upper.includes('FITNESS')) {
+        return isActive
+          ? 'bg-[#ff9900] text-white border border-[#e68a00] shadow-sm font-bold ring-2 ring-[#ff9900]/40'
+          : 'bg-[#ff9900]/18 text-[#b45309] border border-[#ff9900]/75 hover:bg-[#ff9900]/30 font-semibold';
+      }
+      if (upper.includes('MONTANHA')) {
+        return isActive
+          ? 'bg-[#ffd966] text-slate-900 border border-[#eab308] shadow-sm font-extrabold ring-2 ring-[#ffd966]/60'
+          : 'bg-[#ffd966]/30 text-amber-900 border border-[#f59e0b]/70 hover:bg-[#ffd966]/45 font-semibold';
+      }
+      if (upper.includes('CORRIDA')) {
+        return isActive
+          ? 'bg-[#6aa84f] text-white border border-[#558b2f] shadow-sm font-bold ring-2 ring-[#8fce00]/45'
+          : 'bg-[#8fce00]/22 text-[#3f6212] border border-[#6aa84f]/75 hover:bg-[#8fce00]/35 font-semibold';
+      }
+      if (upper.includes('AGUA')) {
+        return isActive
+          ? 'bg-[#60a5fa] text-white border border-[#3b82f6] shadow-sm font-bold ring-2 ring-[#c9daf8]/80'
+          : 'bg-[#c9daf8]/65 text-sky-900 border border-[#93c5fd] hover:bg-[#c9daf8] font-semibold';
+      }
+      if (upper.includes('RAQUETES') || upper.includes('ROQUETES')) {
+        return isActive
+          ? 'bg-[#8e7cc3] text-white border border-[#7663b0] shadow-sm font-bold ring-2 ring-[#b4a7d6]/60'
+          : 'bg-[#b4a7d6]/30 text-[#4c1d95] border border-[#b4a7d6] hover:bg-[#b4a7d6]/45 font-semibold';
+      }
+      if (upper.includes('COLETIVOS')) {
+        return isActive
+          ? 'bg-[#3c78d8] text-white border border-[#2a5db0] shadow-sm font-bold ring-2 ring-[#6d9eeb]/50'
+          : 'bg-[#6d9eeb]/25 text-blue-900 border border-[#6d9eeb] hover:bg-[#6d9eeb]/40 font-semibold';
+      }
+      if (upper.includes('RODAS')) {
+        return isActive
+          ? 'bg-teal-600 text-white border border-teal-700 shadow-sm font-bold ring-2 ring-teal-500/30'
+          : 'bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 font-semibold';
+      }
+
+      return isActive
+        ? 'bg-blue-600 text-white border border-blue-600 shadow-sm font-bold ring-2 ring-blue-500/25'
+        : 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 font-semibold';
+    }
+
     function renderSectors() {
-      const preferredOrder = [
-        'Gerente',
-        'Atendimento',
-        'Fitness/Corrida/Rodas/Raquetes',
-        'Montanha/Água/Coletivos'
-      ];
-      const existingSet = new Set(collaborators.map(c => c.sector));
-      const orderedSectors = preferredOrder.filter(s => existingSet.has(s));
-      existingSet.forEach(s => {
-        if (!orderedSectors.includes(s)) orderedSectors.push(s);
+      const orderedSectors = [];
+      collaborators.forEach(c => {
+        if (c.sector && !orderedSectors.includes(c.sector)) {
+          orderedSectors.push(c.sector);
+        }
       });
 
       const uniqueSectors = ['Todos', ...orderedSectors];
@@ -5416,10 +5489,10 @@
       if (!container) return;
       container.innerHTML = uniqueSectors.map(sec => {
         const active = sec === activeSector;
+        const safeSec = sec.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const pillClasses = getSectorPillClasses(sec, active);
         return `
-          <button onclick="filterSector('${sec}')" class="px-3 py-1.5 rounded-xl transition whitespace-nowrap ${
-            active ? 'bg-blue-600 text-white shadow-sm font-semibold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-          }">${sec}</button>
+          <button onclick="filterSector('${safeSec}')" class="px-3 py-1.5 rounded-xl transition whitespace-nowrap ${pillClasses}">${sec}</button>
         `;
       }).join('');
     }
@@ -6621,7 +6694,7 @@
         return `
           <button type="button" onclick="selectCollaborator('${item.collab.id}')"
                   style="${cardStyle}"
-                  class="relative overflow-hidden w-full text-left rounded-2xl border ${borderClass} p-3.5 flex flex-col gap-3 hover:scale-[1.01] hover:shadow-md active:scale-[0.99] transition cursor-pointer group">
+                  class="relative overflow-hidden w-full h-full text-left rounded-2xl border ${borderClass} p-3.5 flex flex-col justify-between gap-3 hover:scale-[1.01] hover:shadow-md active:scale-[0.99] transition cursor-pointer group">
             ${bgOverlayHtml}
             <div class="relative z-10 flex items-center gap-3.5 w-full min-w-0">
               <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-base flex items-center justify-center overflow-hidden shadow-md ring-2 ring-white/60 flex-shrink-0">
@@ -6640,26 +6713,26 @@
               <i class="fa-solid fa-chevron-right text-[11px] opacity-40 group-hover:opacity-80 group-hover:translate-x-0.5 transition flex-shrink-0 ${isDark ? 'text-white' : 'text-slate-500'}"></i>
             </div>
 
-            <div class="relative z-10 grid grid-cols-3 gap-1.5 pt-2.5 border-t ${metricsRowClass} w-full">
-              <div class="rounded-xl px-2 py-1.5 ${metricChipClass} hover:bg-blue-100 hover:border-blue-300 min-w-0">
+            <div class="relative z-10 mt-auto grid grid-cols-3 items-stretch gap-1.5 pt-2.5 border-t ${metricsRowClass} w-full">
+              <div class="rounded-xl px-2 py-1.5 flex flex-col justify-between ${metricChipClass} hover:bg-blue-100 hover:border-blue-300 min-w-0">
                 <span class="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider ${metricLabelClass}">
-                  <i class="fa-solid fa-award text-blue-600"></i>
+                  <i class="fa-solid fa-award text-blue-600 flex-shrink-0"></i>
                   <span class="truncate">Clube</span>
                 </span>
                 <span class="block text-xs font-extrabold text-blue-700 leading-tight mt-0.5 truncate">${item.clubeDisplay}</span>
               </div>
 
-              <div class="rounded-xl px-2 py-1.5 ${metricChipClass} hover:bg-emerald-100 hover:border-emerald-300 min-w-0">
+              <div class="rounded-xl px-2 py-1.5 flex flex-col justify-between ${metricChipClass} hover:bg-emerald-100 hover:border-emerald-300 min-w-0">
                 <span class="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider ${metricLabelClass}">
-                  <i class="fa-solid fa-circle-dollar-to-slot text-emerald-600"></i>
+                  <i class="fa-solid fa-circle-dollar-to-slot text-emerald-600 flex-shrink-0"></i>
                   <span class="truncate">Plus</span>
                 </span>
                 <span class="block text-xs font-extrabold text-emerald-700 leading-tight mt-0.5 truncate">${item.plusTotalDisplay}</span>
               </div>
 
-              <div class="rounded-xl px-2 py-1.5 ${metricChipClass} hover:bg-purple-100 hover:border-purple-300 min-w-0">
+              <div class="rounded-xl px-2 py-1.5 flex flex-col justify-between ${metricChipClass} hover:bg-purple-100 hover:border-purple-300 min-w-0">
                 <span class="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider ${metricLabelClass}">
-                  <i class="fa-solid fa-hashtag text-purple-600"></i>
+                  <i class="fa-solid fa-hashtag text-purple-600 flex-shrink-0"></i>
                   <span class="truncate">Qtd. plus</span>
                 </span>
                 <span class="block text-xs font-extrabold text-purple-700 leading-tight mt-0.5 truncate">${item.plusQtyDisplay}</span>
