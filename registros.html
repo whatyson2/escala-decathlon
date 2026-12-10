@@ -900,7 +900,7 @@
           </div>
           <div>
             <h3 id="batch-clube-modal-title" class="font-bold text-slate-900 text-base">Lançamento em Lote — Clube</h3>
-            <p class="text-xs text-slate-500">Adicione quantidades por colaborador e data</p>
+            <p class="text-xs text-slate-500">Veja e ajuste o total do dia de cada colaborador</p>
           </div>
         </div>
         <button type="button" id="close-batch-clube-btn" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition cursor-pointer" aria-label="Fechar lançamento em lote">
@@ -922,7 +922,7 @@
       </div>
 
       <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <span id="batch-clube-total-label" class="text-xs font-extrabold text-slate-700">Total a adicionar: 0 cadastros</span>
+        <span id="batch-clube-total-label" class="text-xs font-extrabold text-slate-700">Total do dia: 0 cadastros</span>
         <div class="flex items-center gap-2">
           <button type="button" id="cancel-batch-clube-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-200 hover:bg-slate-300 transition cursor-pointer">
             Cancelar
@@ -1504,19 +1504,19 @@
         return rec.batchItems.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
       }
       const q = Number(rec.quantity);
-      return Number.isFinite(q) && q > 0 ? Math.floor(q) : 1;
+      return Number.isFinite(q) && q !== 0 ? Math.trunc(q) : 1;
     }
 
     function parseBatchSummaryText(text) {
       const raw = String(text || "").trim();
       if (!raw) return [];
       const items = [];
-      const regex = /([^:•;\n]+?)\s*:\s*\+?(\d+)/g;
+      const regex = /([^:•;\n]+?)\s*:\s*([+-]?\d+)/g;
       let match;
       while ((match = regex.exec(raw)) !== null) {
         const name = formatCollaboratorName(match[1].trim());
         const qty = parseInt(match[2], 10);
-        if (name && qty > 0) {
+        if (name && !isNaN(qty) && qty !== 0) {
           items.push({ collaboratorName: name, quantity: qty });
         }
       }
@@ -3546,10 +3546,10 @@
         let quantity = 1;
         let batchItems = [];
         if (category === "clube") {
-          const parsedQty = qtyIdx >= 0 ? Math.floor(parseSheetNumber(cols[qtyIdx])) : 0;
-          if (parsedQty > 0) quantity = parsedQty;
+          const parsedQty = qtyIdx >= 0 ? Math.trunc(parseSheetNumber(cols[qtyIdx])) : 0;
+          if (parsedQty !== 0) quantity = parsedQty;
           batchItems = parseBatchSummaryText(notes);
-          if (batchItems.length > 0 && parsedQty <= 0) {
+          if (batchItems.length > 0) {
             quantity = batchItems.reduce((acc, it) => acc + (Number(it.quantity) || 0), 0);
           }
         }
@@ -3602,10 +3602,13 @@
               const parsedItems = Array.isArray(item.batchItems)
                 ? item.batchItems
                 : parseBatchSummaryText(item.notes || "");
+              const rawQtyNum = Math.trunc(parseSheetNumber(item.quantity ?? 1));
               const qty =
                 parsedItems.length > 0
                   ? parsedItems.reduce((s, x) => s + (Number(x.quantity) || 0), 0)
-                  : Math.max(1, Math.floor(parseSheetNumber(item.quantity || 1)));
+                  : rawQtyNum !== 0
+                  ? rawQtyNum
+                  : 1;
               return {
                 id: item.id || `${cat}_api_${idx}_${dKey}`,
                 category: cat,
@@ -3651,7 +3654,7 @@
         matricula: record.matricula || getCollaboratorMatricula(record.collaboratorName),
         identifier: record.identifier || "",
         saleValue: Number(record.saleValue) || 0,
-        quantity: Number(record.quantity) || 1,
+        quantity: record.isBatch ? Number(record.quantity) || 0 : Number(record.quantity) || 1,
         isBatch: Boolean(record.isBatch),
         batchItems: Array.isArray(record.batchItems) ? record.batchItems : [],
         notes: record.notes || "",
@@ -4088,16 +4091,188 @@
     });
 
     // =========================================================================
-    // LANÇAMENTO RÁPIDO EM LOTE DO CLUBE (SOMANDO AO USUÁRIO SEM DUPLICAR)
+    // LANÇAMENTO RÁPIDO EM LOTE DO CLUBE (PUXANDO A QUANTIDADE ATUAL DE CADA UM)
     // =========================================================================
+    /**
+     * Calcula quantos cadastros do Clube cada colaborador já possui na data escolhida
+     * e no mês dessa data, considerando lançamentos individuais e em lote.
+     */
+    function getExistingClubeCountsForDate(dateISO) {
+      const dayMap = new Map();
+      const monthMap = new Map();
+      const targetMonth = String(dateISO || getTodayISO()).slice(0, 7);
+
+      allRecords.forEach((rec) => {
+        if (rec.category !== "clube") return;
+        const dKey = rec.dateKey || getDateKeyFromTimestamp(rec.createdAt);
+        const mKey = rec.monthKey || String(dKey).slice(0, 7);
+        if (mKey !== targetMonth) return;
+
+        const isSameDay = dKey === dateISO;
+
+        if (Array.isArray(rec.batchItems) && rec.batchItems.length > 0) {
+          rec.batchItems.forEach((item) => {
+            const normName = formatCollaboratorName(item.collaboratorName).toLowerCase();
+            if (!normName) return;
+            const q = Number(item.quantity) || 0;
+            monthMap.set(normName, (monthMap.get(normName) || 0) + q);
+            if (isSameDay) {
+              dayMap.set(normName, (dayMap.get(normName) || 0) + q);
+            }
+          });
+        } else {
+          const normName = formatCollaboratorName(rec.collaboratorName).toLowerCase();
+          if (!normName || normName === "lancamento em lote" || normName === "lançamento em lote") return;
+          const q = getRecordQuantity(rec);
+          monthMap.set(normName, (monthMap.get(normName) || 0) + q);
+          if (isSameDay) {
+            dayMap.set(normName, (dayMap.get(normName) || 0) + q);
+          }
+        }
+      });
+
+      return { dayMap, monthMap };
+    }
+
+    function updateBatchRowVisual(inp) {
+      const name = inp.getAttribute("data-batch-qty-input");
+      const baseQty = Math.max(0, parseInt(inp.getAttribute("data-base-qty"), 10) || 0);
+      const currentQty = Math.max(0, parseInt(inp.value, 10) || 0);
+      const delta = currentQty - baseQty;
+
+      const rowEl = inp.closest("[data-batch-row]");
+      const deltaBadge = rowEl ? rowEl.querySelector("[data-batch-delta-badge]") : null;
+
+      if (rowEl) {
+        if (delta > 0) {
+          rowEl.className =
+            "flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-blue-50/70 border border-blue-300 transition-colors";
+        } else if (delta < 0) {
+          rowEl.className =
+            "flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-amber-50/70 border border-amber-300 transition-colors";
+        } else if (baseQty > 0) {
+          rowEl.className =
+            "flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white border border-blue-200/80 transition-colors";
+        } else {
+          rowEl.className =
+            "flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 transition-colors";
+        }
+      }
+
+      if (deltaBadge) {
+        if (delta > 0) {
+          deltaBadge.textContent = `+${delta} novo${delta === 1 ? "" : "s"}`;
+          deltaBadge.className =
+            "inline-flex items-center text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-blue-600 text-white";
+        } else if (delta < 0) {
+          deltaBadge.textContent = `${delta} ajuste`;
+          deltaBadge.className =
+            "inline-flex items-center text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-600 text-white";
+        } else {
+          deltaBadge.textContent = "";
+          deltaBadge.className = "hidden";
+        }
+      }
+    }
+
     function updateBatchClubeTotal() {
       const inputs = batchClubeListContainer.querySelectorAll("[data-batch-qty-input]");
-      let total = 0;
+      let totalDay = 0;
+      let netDelta = 0;
+      let changedCollabs = 0;
+
       inputs.forEach((inp) => {
-        total += Math.max(0, parseInt(inp.value, 10) || 0);
+        const baseQty = Math.max(0, parseInt(inp.getAttribute("data-base-qty"), 10) || 0);
+        const currentQty = Math.max(0, parseInt(inp.value, 10) || 0);
+        const delta = currentQty - baseQty;
+        totalDay += currentQty;
+        if (delta !== 0) {
+          netDelta += delta;
+          changedCollabs += 1;
+        }
+        updateBatchRowVisual(inp);
       });
-      batchClubeTotalLabel.textContent =
-        total === 1 ? "Total a adicionar: 1 cadastro" : `Total a adicionar: ${total} cadastros`;
+
+      if (changedCollabs === 0) {
+        batchClubeTotalLabel.textContent =
+          totalDay === 1
+            ? "Total atual no dia: 1 cadastro"
+            : `Total atual no dia: ${totalDay} cadastros`;
+      } else {
+        const signStr = netDelta > 0 ? `+${netDelta}` : `${netDelta}`;
+        batchClubeTotalLabel.textContent = `Novo total do dia: ${totalDay} (${signStr} em ${changedCollabs} ${
+          changedCollabs === 1 ? "colaborador" : "colaboradores"
+        })`;
+      }
+    }
+
+    function renderBatchClubeRowsForDate(targetDateISO) {
+      if (collaboratorsList.length === 0) {
+        batchClubeListContainer.innerHTML =
+          '<p class="text-xs text-slate-400 text-center py-6">Nenhum colaborador disponível.</p>';
+        updateBatchClubeTotal();
+        return;
+      }
+
+      const { dayMap, monthMap } = getExistingClubeCountsForDate(targetDateISO);
+
+      batchClubeListContainer.innerHTML = collaboratorsList
+        .map((c) => {
+          const normKey = formatCollaboratorName(c.name).toLowerCase();
+          const currentDayQty = Math.max(0, dayMap.get(normKey) || 0);
+          const currentMonthQty = Math.max(0, monthMap.get(normKey) || 0);
+
+          return `
+            <div
+              data-batch-row
+              class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 transition-colors"
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHTML(c.name)}</span>
+                  <span data-batch-delta-badge class="hidden"></span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                  ${
+                    c.matricula
+                      ? `<span class="text-[10px] font-medium text-slate-400">Mat. ${escapeHTML(c.matricula)}</span>`
+                      : ""
+                  }
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-700">
+                    Já no dia: ${currentDayQty}
+                  </span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/60">
+                    Mês: ${currentMonthQty}
+                  </span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  data-batch-dec="${escapeHTML(c.name)}"
+                  class="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold flex items-center justify-center active:scale-95 transition cursor-pointer"
+                >-</button>
+                <input
+                  type="number"
+                  min="0"
+                  max="999"
+                  value="${currentDayQty}"
+                  data-base-qty="${currentDayQty}"
+                  data-batch-qty-input="${escapeHTML(c.name)}"
+                  class="w-14 h-8 text-center text-sm font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                />
+                <button
+                  type="button"
+                  data-batch-inc="${escapeHTML(c.name)}"
+                  class="w-8 h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center justify-center active:scale-95 transition cursor-pointer"
+                >+</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      updateBatchClubeTotal();
     }
 
     function openBatchClubeModal() {
@@ -4106,49 +4281,17 @@
         return;
       }
 
-      batchClubeDateInput.value = dateFilter.value || getTodayISO();
-
-      if (collaboratorsList.length === 0) {
-        batchClubeListContainer.innerHTML =
-          '<p class="text-xs text-slate-400 text-center py-6">Nenhum colaborador disponível.</p>';
-      } else {
-        batchClubeListContainer.innerHTML = collaboratorsList
-          .map(
-            (c) => `
-              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div class="min-w-0">
-                  <span class="block text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHTML(c.name)}</span>
-                  ${c.matricula ? `<span class="block text-[10px] font-medium text-slate-400">Mat. ${escapeHTML(c.matricula)}</span>` : ""}
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    data-batch-dec="${escapeHTML(c.name)}"
-                    class="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold flex items-center justify-center active:scale-95 transition cursor-pointer"
-                  >-</button>
-                  <input
-                    type="number"
-                    min="0"
-                    max="999"
-                    value="0"
-                    data-batch-qty-input="${escapeHTML(c.name)}"
-                    class="w-14 h-8 text-center text-sm font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  />
-                  <button
-                    type="button"
-                    data-batch-inc="${escapeHTML(c.name)}"
-                    class="w-8 h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center justify-center active:scale-95 transition cursor-pointer"
-                  >+</button>
-                </div>
-              </div>
-            `
-          )
-          .join("");
-      }
-
-      updateBatchClubeTotal();
+      const targetDate = dateFilter.value || getTodayISO();
+      batchClubeDateInput.value = targetDate;
+      renderBatchClubeRowsForDate(targetDate);
       batchClubeModal.classList.remove("hidden");
     }
+
+    // Ao trocar a data dentro do modal de lote, recarrega automaticamente o que cada um já tem naquele dia
+    batchClubeDateInput.addEventListener("change", () => {
+      const chosenDate = batchClubeDateInput.value || getTodayISO();
+      renderBatchClubeRowsForDate(chosenDate);
+    });
 
     function closeBatchClubeModal() {
       batchClubeModal.classList.add("hidden");
@@ -4199,21 +4342,23 @@
       const targetDateISO = batchClubeDateInput.value || getTodayISO();
       const targetMonthISO = targetDateISO.slice(0, 7);
 
-      const additions = [];
+      const adjustments = [];
       batchClubeListContainer.querySelectorAll("[data-batch-qty-input]").forEach((inp) => {
-        const qty = Math.max(0, parseInt(inp.value, 10) || 0);
+        const baseQty = Math.max(0, parseInt(inp.getAttribute("data-base-qty"), 10) || 0);
+        const newQty = Math.max(0, parseInt(inp.value, 10) || 0);
+        const delta = newQty - baseQty;
         const name = formatCollaboratorName(inp.getAttribute("data-batch-qty-input"));
-        if (qty > 0 && name) {
-          additions.push({
+        if (delta !== 0 && name) {
+          adjustments.push({
             collaboratorName: name,
             matricula: getCollaboratorMatricula(name),
-            quantity: qty,
+            quantity: delta,
           });
         }
       });
 
-      if (additions.length === 0) {
-        showToast("Informe pelo menos 1 cadastro para salvar.", "error");
+      if (adjustments.length === 0) {
+        showToast("Nenhuma quantidade foi alterada em relação ao que já estava lançado.", "info");
         return;
       }
 
@@ -4229,7 +4374,7 @@
         const now = new Date();
         baseDate.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
 
-        const totalQty = additions.reduce((sum, item) => sum + item.quantity, 0);
+        const totalDeltaQty = adjustments.reduce((sum, item) => sum + item.quantity, 0);
         const batchRecord = {
           id: generateId("clube_lote"),
           category: "clube",
@@ -4240,8 +4385,8 @@
           matricula: "",
           identifier: "",
           saleValue: 0,
-          quantity: totalQty,
-          batchItems: additions,
+          quantity: totalDeltaQty,
+          batchItems: adjustments,
           photoUrl: "",
           notes: "Lançamento em lote",
           createdAt: baseDate.getTime(),
@@ -4267,7 +4412,7 @@
           const nomes = notFound.map((x) => x.collaboratorName).join(", ");
           showToast(`Salvo! Atenção: não encontrado na grade diária: ${nomes}`, "info");
         } else {
-          showToast("Lançamento em lote somado na planilha!", "success");
+          showToast("Quantidades do dia atualizadas na planilha!", "success");
         }
 
         setTimeout(() => {
@@ -5041,20 +5186,26 @@
           const initial = displayCollab.charAt(0).toUpperCase();
           const saleFormatted = formatCurrencyBRL(rec.saleValue);
           const recQty = getRecordQuantity(rec);
-          const isBatchRec = !isPlus && ((Array.isArray(rec.batchItems) && rec.batchItems.length > 0) || recQty > 1);
+          const isBatchRec = !isPlus && ((Array.isArray(rec.batchItems) && rec.batchItems.length > 0) || recQty > 1 || recQty < 0);
           const displayPhotoSrc = resolveDisplayPhotoUrl(rec.photoUrl);
 
           const batchBreakdownHTML =
             Array.isArray(rec.batchItems) && rec.batchItems.length > 0
               ? `<div class="flex flex-wrap gap-1.5 pt-0.5">
                   ${rec.batchItems
-                    .map(
-                      (item) => `
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 border border-blue-200/80">
-                          ${escapeHTML(formatCollaboratorName(item.collaboratorName))}: <strong>+${Number(item.quantity) || 0}</strong>
+                    .map((item) => {
+                      const qVal = Number(item.quantity) || 0;
+                      const qSign = qVal > 0 ? `+${qVal}` : `${qVal}`;
+                      const pillCls =
+                        qVal < 0
+                          ? "bg-amber-50 text-amber-800 border-amber-200/80"
+                          : "bg-blue-50 text-blue-800 border-blue-200/80";
+                      return `
+                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md border ${pillCls}">
+                          ${escapeHTML(formatCollaboratorName(item.collaboratorName))}: <strong>${qSign}</strong>
                         </span>
-                      `
-                    )
+                      `;
+                    })
                     .join("")}
                 </div>`
               : "";
@@ -5083,8 +5234,8 @@
                           ${saleFormatted}
                         </span>`
                       : isBatchRec
-                      ? `<span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200/80 shrink-0">
-                          ${recQty} ${recQty === 1 ? "cadastro" : "cadastros"}
+                      ? `<span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${recQty < 0 ? "bg-amber-50 text-amber-700 border-amber-200/80" : "bg-blue-50 text-blue-700 border border-blue-200/80"} border shrink-0">
+                          ${recQty > 0 ? `+${recQty}` : recQty} ${Math.abs(recQty) === 1 ? "cadastro" : "cadastros"}
                         </span>`
                       : ""
                   }
