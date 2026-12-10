@@ -240,8 +240,12 @@
             <span class="inline-block w-14 h-3 bg-slate-200/80 rounded animate-pulse align-middle"></span>
           </p>
         </div>
-        <div id="metric-day-icon-box" class="bg-blue-50 text-blue-600 p-3.5 rounded-2xl transition-colors duration-200 shrink-0">
-          <i data-lucide="calendar-check" class="w-7 h-7"></i>
+        <div id="metric-day-icon-box" class="bg-blue-50 text-blue-600 p-3.5 rounded-2xl transition-all duration-200 shrink-0 flex items-center justify-center">
+          <div id="metric-day-lucide-wrap" class="flex items-center justify-center">
+            <i data-lucide="calendar-check" class="w-7 h-7"></i>
+          </div>
+          <img id="metric-day-custom-img" src="" alt="Ícone do dia" class="hidden object-contain" />
+          <div id="metric-day-custom-lottie" class="hidden overflow-hidden"></div>
         </div>
       </div>
 
@@ -270,8 +274,12 @@
             </button>
           </div>
         </div>
-        <div id="metric-month-icon-box" class="bg-blue-50 text-blue-600 p-3.5 rounded-2xl transition-colors duration-200 shrink-0">
-          <i data-lucide="calendar-range" class="w-7 h-7"></i>
+        <div id="metric-month-icon-box" class="bg-blue-50 text-blue-600 p-3.5 rounded-2xl transition-all duration-200 shrink-0 flex items-center justify-center">
+          <div id="metric-month-lucide-wrap" class="flex items-center justify-center">
+            <i data-lucide="calendar-range" class="w-7 h-7"></i>
+          </div>
+          <img id="metric-month-custom-img" src="" alt="Ícone do mês" class="hidden object-contain" />
+          <div id="metric-month-custom-lottie" class="hidden overflow-hidden"></div>
         </div>
       </div>
 
@@ -1402,6 +1410,170 @@
             </div>
           </div>
         </div>
+
+        <!-- Seção 3: Ícones dos Cards Iniciais (Feitos Hoje / Mês da Data) -->
+        <div class="p-4 rounded-2xl border border-slate-200 space-y-4 bg-white">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Ícones dos Cards Iniciais</p>
+            <p class="text-xs text-slate-500 mt-0.5">Escolha um ícone, envie GIF/PNG/JSON e ajuste o tamanho</p>
+          </div>
+
+          <!-- Opção para manter ou remover a caixa colorida de fundo nos ícones personalizados -->
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer select-none">
+            <input id="metric-icons-bg-checkbox" type="checkbox" checked class="accent-blue-600 rounded cursor-pointer" />
+            <span>Exibir fundo colorido nos ícones dos cards</span>
+          </label>
+
+          <!-- Sub-bloco Card 1: Dia / Feitos Hoje -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/90 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-slate-800">1º Card — Feitos Hoje / Dia</p>
+                <p id="metric-day-icon-status" class="text-[11px] text-slate-500">Padrão (Calendário Check)</p>
+              </div>
+              <button
+                type="button"
+                id="reset-metric-day-icon-btn"
+                class="hidden text-[11px] font-semibold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-2 py-1 rounded-lg transition cursor-pointer shrink-0"
+              >
+                Padrão
+              </button>
+            </div>
+
+            <!-- Prévia ao vivo Card 1 -->
+            <div id="anim-modal-day-icon-preview-box" class="flex items-center justify-center min-h-[3.75rem] py-2 rounded-xl bg-white border border-dashed border-slate-300 overflow-hidden transition-all duration-150">
+              <div id="anim-modal-day-icon-lucide" class="text-blue-600 flex items-center justify-center"></div>
+              <img id="anim-modal-day-icon-img" src="" alt="Prévia ícone dia" class="hidden object-contain transition-all duration-150" />
+              <div id="anim-modal-day-icon-lottie" class="hidden overflow-hidden transition-all duration-150"></div>
+            </div>
+
+            <!-- Grade rápida de ícones prontos para o Card 1 -->
+            <div id="metric-day-presets-grid" class="grid grid-cols-6 gap-1.5">
+              <button type="button" data-day-preset="calendar-check" title="Calendário Check (Padrão)" class="p-2 rounded-lg border flex items-center justify-center transition cursor-pointer"><i data-lucide="calendar-check" class="w-4 h-4"></i></button>
+              <button type="button" data-day-preset="flame" title="Chama" class="p-2 rounded-lg border flex items-center justify-center transition cursor-pointer"><i data-lucide="flame" class="w-4 h-4"></i></button>
+              <button type="button" data-day-preset="zap" title="Raio" class="p-2 rounded-lg border flex items-center justify-center transition cursor-pointer"><i data-lucide="zap" class="w-4 h-4"></i></button>
+              <button type="button" data-day-preset="trophy" title="Troféu" class="p-2 rounded-lg border flex items-center justify-center transition cursor-pointer"><i data-lucide="trophy" class="w-4 h-4"></i></button>
+              <button type="button" data-day-preset="target" title="Alvo / Meta" class="p-2 rounded-lg border flex items-center justify-center transition cursor-pointer"><i data-lucide="target" class="w-4 h-4"></i></button>
+              <button type="button" data-day-preset="star" title="Estrela" class="p-2 rounded-lg border flex items-center justify-center transition cursor-pointer"><i data-lucide="star" class="w-4 h-4"></i></button>
+            </div>
+
+            <input id="custom-metric-day-file-input" type="file" accept=".json,application/json,image/gif,image/webp,image/png,image/svg+xml,image/jpeg" class="hidden" />
+            <button
+              type="button"
+              id="upload-metric-day-icon-btn"
+              class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-300 hover:border-blue-200 text-xs font-bold active:scale-95 transition cursor-pointer"
+            >
+              <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Enviar IMG / GIF / JSON</span>
+            </button>
+
+            <!-- Controle deslizante de tamanho do ícone do 1º Card -->
+            <div class="pt-1 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <label for="metric-day-icon-size-slider" class="text-xs font-semibold text-slate-600">
+                  Tamanho do ícone (Dia)
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <span
+                    id="metric-day-icon-size-value"
+                    class="text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md tabular-nums"
+                  >100%</span>
+                  <button
+                    type="button"
+                    id="reset-metric-day-size-btn"
+                    class="hidden text-[11px] font-semibold text-slate-500 hover:text-slate-800 bg-slate-200/80 hover:bg-slate-300 px-1.5 py-0.5 rounded-md transition cursor-pointer"
+                  >
+                    100%
+                  </button>
+                </div>
+              </div>
+              <input
+                type="range"
+                id="metric-day-icon-size-slider"
+                min="50"
+                max="280"
+                step="5"
+                value="100"
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+              />
+            </div>
+          </div>
+
+          <!-- Sub-bloco Card 2: Mês da Data -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/90 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-slate-800">2º Card — Mês da Data</p>
+                <p id="metric-month-icon-status" class="text-[11px] text-slate-500">Padrão (Calendário Mês)</p>
+              </div>
+              <button
+                type="button"
+                id="reset-metric-month-icon-btn"
+                class="hidden text-[11px] font-semibold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-2 py-1 rounded-lg transition cursor-pointer shrink-0"
+              >
+                Padrão
+              </button>
+            </div>
+
+            <!-- Prévia ao vivo Card 2 -->
+            <div id="anim-modal-month-icon-preview-box" class="flex items-center justify-center min-h-[3.75rem] py-2 rounded-xl bg-white border border-dashed border-slate-300 overflow-hidden transition-all duration-150">
+              <div id="anim-modal-month-icon-lucide" class="text-blue-600 flex items-center justify-center"></div>
+              <img id="anim-modal-month-icon-img" src="" alt="Prévia ícone mês" class="hidden object-contain transition-all duration-150" />
+              <div id="anim-modal-month-icon-lottie" class="hidden overflow-hidden transition-all duration-150"></div>
+            </div>
+
+            <!-- Grade rápida de ícones prontos para o Card 2 -->
+            <div id="metric-month-presets-grid" class="grid grid-cols-6 gap-1.5">
+              <button type="button" data-month-preset="calendar-range" title="Calendário Mês (Padrão)" class="p-2 rounded-lg border flex items-center justify-center transition cursor-pointer"><i data-lucide="calendar-range" class="w-4 h-4"></i></button>
+              <button type="button" data-month-preset="trending-up" title="Crescimento" class="p-2 rounded-lg border flex items-center justify-center transition cursor-pointer"><i data-lucide="trending-up" class="w-4 h-4"></i></button>
+              <button type="button" data-month-preset="award" title="Medalha" class="p-2 rounded-lg border flex items-center justify-center transition cursor-pointer"><i data-lucide="award" class="w-4 h-4"></i></button>
+              <button type="button" data-month-preset="crown" title="Coroa" class="p-2 rounded-lg border flex items-center justify-center transition cursor-pointer"><i data-lucide="crown" class="w-4 h-4"></i></button>
+              <button type="button" data-month-preset="bar-chart-3" title="Gráfico" class="p-2 rounded-lg border flex items-center justify-center transition cursor-pointer"><i data-lucide="bar-chart-3" class="w-4 h-4"></i></button>
+              <button type="button" data-month-preset="rocket" title="Foguete" class="p-2 rounded-lg border flex items-center justify-center transition cursor-pointer"><i data-lucide="rocket" class="w-4 h-4"></i></button>
+            </div>
+
+            <input id="custom-metric-month-file-input" type="file" accept=".json,application/json,image/gif,image/webp,image/png,image/svg+xml,image/jpeg" class="hidden" />
+            <button
+              type="button"
+              id="upload-metric-month-icon-btn"
+              class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-300 hover:border-blue-200 text-xs font-bold active:scale-95 transition cursor-pointer"
+            >
+              <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Enviar IMG / GIF / JSON</span>
+            </button>
+
+            <!-- Controle deslizante de tamanho do ícone do 2º Card -->
+            <div class="pt-1 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <label for="metric-month-icon-size-slider" class="text-xs font-semibold text-slate-600">
+                  Tamanho do ícone (Mês)
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <span
+                    id="metric-month-icon-size-value"
+                    class="text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md tabular-nums"
+                  >100%</span>
+                  <button
+                    type="button"
+                    id="reset-metric-month-size-btn"
+                    class="hidden text-[11px] font-semibold text-slate-500 hover:text-slate-800 bg-slate-200/80 hover:bg-slate-300 px-1.5 py-0.5 rounded-md transition cursor-pointer"
+                  >
+                    100%
+                  </button>
+                </div>
+              </div>
+              <input
+                type="range"
+                id="metric-month-icon-size-slider"
+                min="50"
+                max="280"
+                step="5"
+                value="100"
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+              />
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
@@ -1916,10 +2088,43 @@
     const metricDay = document.getElementById("metric-day");
     const metricDayRevenue = document.getElementById("metric-day-revenue");
     const metricDayIconBox = document.getElementById("metric-day-icon-box");
+    const metricDayLucideWrap = document.getElementById("metric-day-lucide-wrap");
+    const metricDayCustomImg = document.getElementById("metric-day-custom-img");
+    const metricDayCustomLottie = document.getElementById("metric-day-custom-lottie");
 
     const metricMonth = document.getElementById("metric-month");
     const metricMonthRevenue = document.getElementById("metric-month-revenue");
     const metricMonthIconBox = document.getElementById("metric-month-icon-box");
+    const metricMonthLucideWrap = document.getElementById("metric-month-lucide-wrap");
+    const metricMonthCustomImg = document.getElementById("metric-month-custom-img");
+    const metricMonthCustomLottie = document.getElementById("metric-month-custom-lottie");
+
+    const metricIconsBgCheckbox = document.getElementById("metric-icons-bg-checkbox");
+    const metricDayIconStatus = document.getElementById("metric-day-icon-status");
+    const resetMetricDayIconBtn = document.getElementById("reset-metric-day-icon-btn");
+    const animModalDayIconPreviewBox = document.getElementById("anim-modal-day-icon-preview-box");
+    const animModalDayIconLucide = document.getElementById("anim-modal-day-icon-lucide");
+    const animModalDayIconImg = document.getElementById("anim-modal-day-icon-img");
+    const animModalDayIconLottie = document.getElementById("anim-modal-day-icon-lottie");
+    const metricDayPresetsGrid = document.getElementById("metric-day-presets-grid");
+    const customMetricDayFileInput = document.getElementById("custom-metric-day-file-input");
+    const uploadMetricDayIconBtn = document.getElementById("upload-metric-day-icon-btn");
+    const metricDayIconSizeSlider = document.getElementById("metric-day-icon-size-slider");
+    const metricDayIconSizeValue = document.getElementById("metric-day-icon-size-value");
+    const resetMetricDaySizeBtn = document.getElementById("reset-metric-day-size-btn");
+
+    const metricMonthIconStatus = document.getElementById("metric-month-icon-status");
+    const resetMetricMonthIconBtn = document.getElementById("reset-metric-month-icon-btn");
+    const animModalMonthIconPreviewBox = document.getElementById("anim-modal-month-icon-preview-box");
+    const animModalMonthIconLucide = document.getElementById("anim-modal-month-icon-lucide");
+    const animModalMonthIconImg = document.getElementById("anim-modal-month-icon-img");
+    const animModalMonthIconLottie = document.getElementById("anim-modal-month-icon-lottie");
+    const metricMonthPresetsGrid = document.getElementById("metric-month-presets-grid");
+    const customMetricMonthFileInput = document.getElementById("custom-metric-month-file-input");
+    const uploadMetricMonthIconBtn = document.getElementById("upload-metric-month-icon-btn");
+    const metricMonthIconSizeSlider = document.getElementById("metric-month-icon-size-slider");
+    const metricMonthIconSizeValue = document.getElementById("metric-month-icon-size-value");
+    const resetMetricMonthSizeBtn = document.getElementById("reset-metric-month-size-btn");
     const selectedDayLabel = document.getElementById("selected-day-label");
     const selectedMonthLabel = document.getElementById("selected-month-label");
 
@@ -2049,14 +2254,29 @@
       runnerType: "", // 'gif' | 'json' | ''
       cornerName: "",
       cornerType: "", // 'gif' | 'json' | ''
+      metricIconsShowBg: true,
+      dayIconType: "lucide", // 'lucide' | 'gif' | 'json'
+      dayIconLucide: "calendar-check",
+      dayIconName: "",
+      dayIconScale: 100, // 50 a 280 (%)
+      monthIconType: "lucide", // 'lucide' | 'gif' | 'json'
+      monthIconLucide: "calendar-range",
+      monthIconName: "",
+      monthIconScale: 100, // 50 a 280 (%)
     };
     let customRunnerPayload = null;
     let customCornerPayload = null;
+    let customDayIconPayload = null;
+    let customMonthIconPayload = null;
     let runnerLottieInstance = null;
     let initialRunnerLottieInstance = null;
     let cornerLottieInstance = null;
+    let dayIconLottieInstance = null;
+    let monthIconLottieInstance = null;
     let modalRunnerLottieInstance = null;
     let modalCornerLottieInstance = null;
+    let modalDayIconLottieInstance = null;
+    let modalMonthIconLottieInstance = null;
     let activeRunnerPreviewMode = "search"; // 'submit' | 'search'
     let testSimTimer = null;
     let searchTestTimer = null;
@@ -2191,6 +2411,230 @@
       if (animModalCornerPreviewBox) {
         animModalCornerPreviewBox.style.minHeight = `${Math.max(72, previewPx + 16)}px`;
       }
+    }
+
+    const LUCIDE_PRESET_LABELS = {
+      "calendar-check": "Calendário Check",
+      "flame": "Chama",
+      "zap": "Raio",
+      "trophy": "Troféu",
+      "target": "Alvo / Meta",
+      "star": "Estrela",
+      "calendar-range": "Calendário Mês",
+      "trending-up": "Crescimento",
+      "award": "Medalha",
+      "crown": "Coroa",
+      "bar-chart-3": "Gráfico",
+      "rocket": "Foguete",
+    };
+
+    function getNormalizedMetricIconScale(slot) {
+      const raw = slot === "month" ? Number(animConfig.monthIconScale) : Number(animConfig.dayIconScale);
+      if (!Number.isFinite(raw)) return 100;
+      return Math.min(280, Math.max(50, Math.round(raw)));
+    }
+
+    function applyMetricCardBoxTheme() {
+      const isPlus = activeTab === "plus";
+      const showBg = animConfig.metricIconsShowBg !== false;
+      const baseClasses = "rounded-2xl transition-all duration-200 shrink-0 flex items-center justify-center";
+      const themeClasses = showBg
+        ? isPlus
+          ? "bg-rose-50 text-rose-600 p-3.5"
+          : "bg-blue-50 text-blue-600 p-3.5"
+        : isPlus
+        ? "bg-transparent text-rose-600 p-1"
+        : "bg-transparent text-blue-600 p-1";
+
+      if (metricDayIconBox) metricDayIconBox.className = `${themeClasses} ${baseClasses}`;
+      if (metricMonthIconBox) metricMonthIconBox.className = `${themeClasses} ${baseClasses}`;
+    }
+
+    function applyMetricIconsSize() {
+      const dayPct = getNormalizedMetricIconScale("day");
+      const monthPct = getNormalizedMetricIconScale("month");
+      // Base do ícone nos cards iniciais: 28px (w-7 h-7)
+      const dayPx = Math.round(28 * (dayPct / 100));
+      const monthPx = Math.round(28 * (monthPct / 100));
+
+      if (metricDayLucideWrap) {
+        const svg = metricDayLucideWrap.querySelector("svg");
+        if (svg) {
+          svg.style.width = `${dayPx}px`;
+          svg.style.height = `${dayPx}px`;
+        }
+      }
+      if (metricDayCustomImg) {
+        metricDayCustomImg.style.width = `${dayPx}px`;
+        metricDayCustomImg.style.height = `${dayPx}px`;
+      }
+      if (metricDayCustomLottie) {
+        metricDayCustomLottie.style.width = `${dayPx}px`;
+        metricDayCustomLottie.style.height = `${dayPx}px`;
+      }
+
+      if (metricMonthLucideWrap) {
+        const svg = metricMonthLucideWrap.querySelector("svg");
+        if (svg) {
+          svg.style.width = `${monthPx}px`;
+          svg.style.height = `${monthPx}px`;
+        }
+      }
+      if (metricMonthCustomImg) {
+        metricMonthCustomImg.style.width = `${monthPx}px`;
+        metricMonthCustomImg.style.height = `${monthPx}px`;
+      }
+      if (metricMonthCustomLottie) {
+        metricMonthCustomLottie.style.width = `${monthPx}px`;
+        metricMonthCustomLottie.style.height = `${monthPx}px`;
+      }
+
+      // Atualiza também o tamanho das prévias dentro do modal
+      if (animModalDayIconLucide) {
+        const svg = animModalDayIconLucide.querySelector("svg");
+        if (svg) {
+          svg.style.width = `${dayPx}px`;
+          svg.style.height = `${dayPx}px`;
+        }
+      }
+      if (animModalDayIconImg) {
+        animModalDayIconImg.style.width = `${dayPx}px`;
+        animModalDayIconImg.style.height = `${dayPx}px`;
+      }
+      if (animModalDayIconLottie) {
+        animModalDayIconLottie.style.width = `${dayPx}px`;
+        animModalDayIconLottie.style.height = `${dayPx}px`;
+      }
+      if (animModalDayIconPreviewBox) {
+        animModalDayIconPreviewBox.style.minHeight = `${Math.max(56, dayPx + 20)}px`;
+      }
+
+      if (animModalMonthIconLucide) {
+        const svg = animModalMonthIconLucide.querySelector("svg");
+        if (svg) {
+          svg.style.width = `${monthPx}px`;
+          svg.style.height = `${monthPx}px`;
+        }
+      }
+      if (animModalMonthIconImg) {
+        animModalMonthIconImg.style.width = `${monthPx}px`;
+        animModalMonthIconImg.style.height = `${monthPx}px`;
+      }
+      if (animModalMonthIconLottie) {
+        animModalMonthIconLottie.style.width = `${monthPx}px`;
+        animModalMonthIconLottie.style.height = `${monthPx}px`;
+      }
+      if (animModalMonthIconPreviewBox) {
+        animModalMonthIconPreviewBox.style.minHeight = `${Math.max(56, monthPx + 20)}px`;
+      }
+    }
+
+    function mountMetricCardIcons() {
+      applyMetricCardBoxTheme();
+
+      // --- Card 1 (Dia) ---
+      if (dayIconLottieInstance) {
+        try { dayIconLottieInstance.destroy(); } catch (_) {}
+        dayIconLottieInstance = null;
+      }
+      if (metricDayCustomLottie) metricDayCustomLottie.innerHTML = "";
+
+      const useCustomDay =
+        animConfig.enabled &&
+        ((animConfig.dayIconType === "gif" && typeof customDayIconPayload === "string") ||
+          (animConfig.dayIconType === "json" && Boolean(customDayIconPayload) && window.lottie) ||
+          (animConfig.dayIconType === "lucide" && animConfig.dayIconLucide));
+
+      if (useCustomDay && animConfig.dayIconType === "gif" && typeof customDayIconPayload === "string") {
+        if (metricDayLucideWrap) metricDayLucideWrap.classList.add("hidden");
+        if (metricDayCustomLottie) metricDayCustomLottie.classList.add("hidden");
+        if (metricDayCustomImg) {
+          metricDayCustomImg.src = customDayIconPayload;
+          metricDayCustomImg.classList.remove("hidden");
+        }
+      } else if (useCustomDay && animConfig.dayIconType === "json" && customDayIconPayload && window.lottie) {
+        if (metricDayLucideWrap) metricDayLucideWrap.classList.add("hidden");
+        if (metricDayCustomImg) {
+          metricDayCustomImg.classList.add("hidden");
+          metricDayCustomImg.src = "";
+        }
+        if (metricDayCustomLottie) {
+          metricDayCustomLottie.classList.remove("hidden");
+          dayIconLottieInstance = window.lottie.loadAnimation({
+            container: metricDayCustomLottie,
+            renderer: "svg",
+            loop: true,
+            autoplay: true,
+            animationData: JSON.parse(JSON.stringify(customDayIconPayload)),
+          });
+        }
+      } else {
+        const iconName =
+          animConfig.enabled && animConfig.dayIconLucide ? animConfig.dayIconLucide : "calendar-check";
+        if (metricDayCustomImg) {
+          metricDayCustomImg.classList.add("hidden");
+          metricDayCustomImg.src = "";
+        }
+        if (metricDayCustomLottie) metricDayCustomLottie.classList.add("hidden");
+        if (metricDayLucideWrap) {
+          metricDayLucideWrap.classList.remove("hidden");
+          metricDayLucideWrap.innerHTML = `<i data-lucide="${escapeHTML(iconName)}"></i>`;
+          lucide.createIcons({ nodes: [metricDayLucideWrap] });
+        }
+      }
+
+      // --- Card 2 (Mês) ---
+      if (monthIconLottieInstance) {
+        try { monthIconLottieInstance.destroy(); } catch (_) {}
+        monthIconLottieInstance = null;
+      }
+      if (metricMonthCustomLottie) metricMonthCustomLottie.innerHTML = "";
+
+      const useCustomMonth =
+        animConfig.enabled &&
+        ((animConfig.monthIconType === "gif" && typeof customMonthIconPayload === "string") ||
+          (animConfig.monthIconType === "json" && Boolean(customMonthIconPayload) && window.lottie) ||
+          (animConfig.monthIconType === "lucide" && animConfig.monthIconLucide));
+
+      if (useCustomMonth && animConfig.monthIconType === "gif" && typeof customMonthIconPayload === "string") {
+        if (metricMonthLucideWrap) metricMonthLucideWrap.classList.add("hidden");
+        if (metricMonthCustomLottie) metricMonthCustomLottie.classList.add("hidden");
+        if (metricMonthCustomImg) {
+          metricMonthCustomImg.src = customMonthIconPayload;
+          metricMonthCustomImg.classList.remove("hidden");
+        }
+      } else if (useCustomMonth && animConfig.monthIconType === "json" && customMonthIconPayload && window.lottie) {
+        if (metricMonthLucideWrap) metricMonthLucideWrap.classList.add("hidden");
+        if (metricMonthCustomImg) {
+          metricMonthCustomImg.classList.add("hidden");
+          metricMonthCustomImg.src = "";
+        }
+        if (metricMonthCustomLottie) {
+          metricMonthCustomLottie.classList.remove("hidden");
+          monthIconLottieInstance = window.lottie.loadAnimation({
+            container: metricMonthCustomLottie,
+            renderer: "svg",
+            loop: true,
+            autoplay: true,
+            animationData: JSON.parse(JSON.stringify(customMonthIconPayload)),
+          });
+        }
+      } else {
+        const iconName =
+          animConfig.enabled && animConfig.monthIconLucide ? animConfig.monthIconLucide : "calendar-range";
+        if (metricMonthCustomImg) {
+          metricMonthCustomImg.classList.add("hidden");
+          metricMonthCustomImg.src = "";
+        }
+        if (metricMonthCustomLottie) metricMonthCustomLottie.classList.add("hidden");
+        if (metricMonthLucideWrap) {
+          metricMonthLucideWrap.classList.remove("hidden");
+          metricMonthLucideWrap.innerHTML = `<i data-lucide="${escapeHTML(iconName)}"></i>`;
+          lucide.createIcons({ nodes: [metricMonthLucideWrap] });
+        }
+      }
+
+      applyMetricIconsSize();
     }
 
     async function mountReindeerRunner() {
@@ -2572,6 +3016,139 @@
         animModalCornerEmptyPreview.classList.remove("hidden");
       }
       applyCornerOrnamentSize();
+
+      // --- Seção 3: Ícones dos Cards Iniciais (Dia e Mês) ---
+      if (metricIconsBgCheckbox) {
+        metricIconsBgCheckbox.checked = animConfig.metricIconsShowBg !== false;
+      }
+
+      const dayScale = getNormalizedMetricIconScale("day");
+      if (metricDayIconSizeSlider) metricDayIconSizeSlider.value = String(dayScale);
+      if (metricDayIconSizeValue) metricDayIconSizeValue.textContent = `${dayScale}%`;
+      if (resetMetricDaySizeBtn) resetMetricDaySizeBtn.classList.toggle("hidden", dayScale === 100);
+
+      const monthScale = getNormalizedMetricIconScale("month");
+      if (metricMonthIconSizeSlider) metricMonthIconSizeSlider.value = String(monthScale);
+      if (metricMonthIconSizeValue) metricMonthIconSizeValue.textContent = `${monthScale}%`;
+      if (resetMetricMonthSizeBtn) resetMetricMonthSizeBtn.classList.toggle("hidden", monthScale === 100);
+
+      // Destaque dos botões de preset e status do Card 1 (Dia)
+      const isDefaultDay =
+        animConfig.dayIconType === "lucide" &&
+        (!animConfig.dayIconLucide || animConfig.dayIconLucide === "calendar-check");
+      if (resetMetricDayIconBtn) resetMetricDayIconBtn.classList.toggle("hidden", isDefaultDay);
+
+      if (metricDayPresetsGrid) {
+        metricDayPresetsGrid.querySelectorAll("[data-day-preset]").forEach((btn) => {
+          const pName = btn.getAttribute("data-day-preset");
+          const isSelected =
+            animConfig.dayIconType === "lucide" &&
+            (animConfig.dayIconLucide || "calendar-check") === pName;
+          btn.className = isSelected
+            ? "p-2 rounded-lg border flex items-center justify-center transition cursor-pointer bg-blue-50 text-blue-700 border-blue-400 shadow-2xs"
+            : "p-2 rounded-lg border flex items-center justify-center transition cursor-pointer bg-white hover:bg-slate-100 text-slate-600 border-slate-200";
+        });
+      }
+
+      if (modalDayIconLottieInstance) {
+        try { modalDayIconLottieInstance.destroy(); } catch (_) {}
+        modalDayIconLottieInstance = null;
+      }
+      if (animModalDayIconLottie) animModalDayIconLottie.innerHTML = "";
+      if (animModalDayIconLucide) animModalDayIconLucide.classList.add("hidden");
+      if (animModalDayIconImg) animModalDayIconImg.classList.add("hidden");
+      if (animModalDayIconLottie) animModalDayIconLottie.classList.add("hidden");
+
+      if (animConfig.dayIconType === "gif" && typeof customDayIconPayload === "string") {
+        if (metricDayIconStatus) metricDayIconStatus.textContent = `IMG/GIF: ${animConfig.dayIconName || "personalizado"}`;
+        if (animModalDayIconImg) {
+          animModalDayIconImg.src = customDayIconPayload;
+          animModalDayIconImg.classList.remove("hidden");
+        }
+      } else if (animConfig.dayIconType === "json" && customDayIconPayload && window.lottie) {
+        if (metricDayIconStatus) metricDayIconStatus.textContent = `JSON: ${animConfig.dayIconName || "animação.json"}`;
+        if (animModalDayIconLottie) {
+          animModalDayIconLottie.classList.remove("hidden");
+          modalDayIconLottieInstance = window.lottie.loadAnimation({
+            container: animModalDayIconLottie,
+            renderer: "svg",
+            loop: true,
+            autoplay: true,
+            animationData: JSON.parse(JSON.stringify(customDayIconPayload)),
+          });
+        }
+      } else {
+        const dIcon = animConfig.dayIconLucide || "calendar-check";
+        const label = LUCIDE_PRESET_LABELS[dIcon] || dIcon;
+        if (metricDayIconStatus) {
+          metricDayIconStatus.textContent = dIcon === "calendar-check" ? `Padrão (${label})` : `Ícone: ${label}`;
+        }
+        if (animModalDayIconLucide) {
+          animModalDayIconLucide.classList.remove("hidden");
+          animModalDayIconLucide.innerHTML = `<i data-lucide="${escapeHTML(dIcon)}"></i>`;
+          lucide.createIcons({ nodes: [animModalDayIconLucide] });
+        }
+      }
+
+      // Destaque dos botões de preset e status do Card 2 (Mês)
+      const isDefaultMonth =
+        animConfig.monthIconType === "lucide" &&
+        (!animConfig.monthIconLucide || animConfig.monthIconLucide === "calendar-range");
+      if (resetMetricMonthIconBtn) resetMetricMonthIconBtn.classList.toggle("hidden", isDefaultMonth);
+
+      if (metricMonthPresetsGrid) {
+        metricMonthPresetsGrid.querySelectorAll("[data-month-preset]").forEach((btn) => {
+          const pName = btn.getAttribute("data-month-preset");
+          const isSelected =
+            animConfig.monthIconType === "lucide" &&
+            (animConfig.monthIconLucide || "calendar-range") === pName;
+          btn.className = isSelected
+            ? "p-2 rounded-lg border flex items-center justify-center transition cursor-pointer bg-blue-50 text-blue-700 border-blue-400 shadow-2xs"
+            : "p-2 rounded-lg border flex items-center justify-center transition cursor-pointer bg-white hover:bg-slate-100 text-slate-600 border-slate-200";
+        });
+      }
+
+      if (modalMonthIconLottieInstance) {
+        try { modalMonthIconLottieInstance.destroy(); } catch (_) {}
+        modalMonthIconLottieInstance = null;
+      }
+      if (animModalMonthIconLottie) animModalMonthIconLottie.innerHTML = "";
+      if (animModalMonthIconLucide) animModalMonthIconLucide.classList.add("hidden");
+      if (animModalMonthIconImg) animModalMonthIconImg.classList.add("hidden");
+      if (animModalMonthIconLottie) animModalMonthIconLottie.classList.add("hidden");
+
+      if (animConfig.monthIconType === "gif" && typeof customMonthIconPayload === "string") {
+        if (metricMonthIconStatus) metricMonthIconStatus.textContent = `IMG/GIF: ${animConfig.monthIconName || "personalizado"}`;
+        if (animModalMonthIconImg) {
+          animModalMonthIconImg.src = customMonthIconPayload;
+          animModalMonthIconImg.classList.remove("hidden");
+        }
+      } else if (animConfig.monthIconType === "json" && customMonthIconPayload && window.lottie) {
+        if (metricMonthIconStatus) metricMonthIconStatus.textContent = `JSON: ${animConfig.monthIconName || "animação.json"}`;
+        if (animModalMonthIconLottie) {
+          animModalMonthIconLottie.classList.remove("hidden");
+          modalMonthIconLottieInstance = window.lottie.loadAnimation({
+            container: animModalMonthIconLottie,
+            renderer: "svg",
+            loop: true,
+            autoplay: true,
+            animationData: JSON.parse(JSON.stringify(customMonthIconPayload)),
+          });
+        }
+      } else {
+        const mIcon = animConfig.monthIconLucide || "calendar-range";
+        const label = LUCIDE_PRESET_LABELS[mIcon] || mIcon;
+        if (metricMonthIconStatus) {
+          metricMonthIconStatus.textContent = mIcon === "calendar-range" ? `Padrão (${label})` : `Ícone: ${label}`;
+        }
+        if (animModalMonthIconLucide) {
+          animModalMonthIconLucide.classList.remove("hidden");
+          animModalMonthIconLucide.innerHTML = `<i data-lucide="${escapeHTML(mIcon)}"></i>`;
+          lucide.createIcons({ nodes: [animModalMonthIconLucide] });
+        }
+      }
+
+      applyMetricIconsSize();
     }
 
     async function initCustomAnimations() {
@@ -2590,7 +3167,24 @@
           animConfig.cornerName = "";
         }
       }
+      if (animConfig.dayIconType === "gif" || animConfig.dayIconType === "json") {
+        customDayIconPayload = await animDBGet("day_icon");
+        if (!customDayIconPayload) {
+          animConfig.dayIconType = "lucide";
+          animConfig.dayIconLucide = "calendar-check";
+          animConfig.dayIconName = "";
+        }
+      }
+      if (animConfig.monthIconType === "gif" || animConfig.monthIconType === "json") {
+        customMonthIconPayload = await animDBGet("month_icon");
+        if (!customMonthIconPayload) {
+          animConfig.monthIconType = "lucide";
+          animConfig.monthIconLucide = "calendar-range";
+          animConfig.monthIconName = "";
+        }
+      }
       mountChristmasOrnaments();
+      mountMetricCardIcons();
       await mountReindeerRunner();
       updateAnimSettingsModalUI();
     }
@@ -2635,6 +3229,16 @@
               animConfig.runnerType = "json";
               animConfig.runnerName = fileName;
               await animDBSet("runner", parsed);
+            } else if (targetSlot === "day_icon") {
+              customDayIconPayload = parsed;
+              animConfig.dayIconType = "json";
+              animConfig.dayIconName = fileName;
+              await animDBSet("day_icon", parsed);
+            } else if (targetSlot === "month_icon") {
+              customMonthIconPayload = parsed;
+              animConfig.monthIconType = "json";
+              animConfig.monthIconName = fileName;
+              await animDBSet("month_icon", parsed);
             } else {
               customCornerPayload = parsed;
               animConfig.cornerType = "json";
@@ -2648,6 +3252,16 @@
               animConfig.runnerType = "gif";
               animConfig.runnerName = fileName;
               await animDBSet("runner", dataUrl);
+            } else if (targetSlot === "day_icon") {
+              customDayIconPayload = dataUrl;
+              animConfig.dayIconType = "gif";
+              animConfig.dayIconName = fileName;
+              await animDBSet("day_icon", dataUrl);
+            } else if (targetSlot === "month_icon") {
+              customMonthIconPayload = dataUrl;
+              animConfig.monthIconType = "gif";
+              animConfig.monthIconName = fileName;
+              await animDBSet("month_icon", dataUrl);
             } else {
               customCornerPayload = dataUrl;
               animConfig.cornerType = "gif";
@@ -2659,6 +3273,7 @@
           animConfig.enabled = true;
           saveAnimConfigMeta();
           mountChristmasOrnaments();
+          mountMetricCardIcons();
           await mountReindeerRunner();
           updateAnimSettingsModalUI();
           showToast(`Animação "${fileName}" salva com sucesso!`, "success");
@@ -2685,6 +3300,7 @@
       animConfig.enabled = !animConfig.enabled;
       saveAnimConfigMeta();
       mountChristmasOrnaments();
+      mountMetricCardIcons();
       await mountReindeerRunner();
       updateAnimSettingsModalUI();
       showToast(
@@ -2856,6 +3472,139 @@
       updateAnimSettingsModalUI();
       showToast("Enfeites de Natal ativados no topo do card!", "success");
     });
+
+    // Listeners dos Ícones dos Cards Iniciais (Dia e Mês)
+    if (metricIconsBgCheckbox) {
+      metricIconsBgCheckbox.addEventListener("change", () => {
+        animConfig.metricIconsShowBg = metricIconsBgCheckbox.checked;
+        applyMetricCardBoxTheme();
+        saveAnimConfigMeta();
+      });
+    }
+
+    if (metricDayPresetsGrid) {
+      metricDayPresetsGrid.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-day-preset]");
+        if (!btn) return;
+        const presetIcon = btn.getAttribute("data-day-preset");
+        customDayIconPayload = null;
+        animConfig.dayIconType = "lucide";
+        animConfig.dayIconLucide = presetIcon;
+        animConfig.dayIconName = "";
+        animConfig.enabled = true;
+        saveAnimConfigMeta();
+        await animDBDelete("day_icon");
+        mountMetricCardIcons();
+        updateAnimSettingsModalUI();
+      });
+    }
+
+    if (uploadMetricDayIconBtn && customMetricDayFileInput) {
+      uploadMetricDayIconBtn.addEventListener("click", () => customMetricDayFileInput.click());
+      customMetricDayFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleAnimationFileUpload(file, "day_icon");
+        customMetricDayFileInput.value = "";
+      });
+    }
+
+    if (resetMetricDayIconBtn) {
+      resetMetricDayIconBtn.addEventListener("click", async () => {
+        customDayIconPayload = null;
+        animConfig.dayIconType = "lucide";
+        animConfig.dayIconLucide = "calendar-check";
+        animConfig.dayIconName = "";
+        saveAnimConfigMeta();
+        await animDBDelete("day_icon");
+        mountMetricCardIcons();
+        updateAnimSettingsModalUI();
+        showToast("Ícone do 1º card restaurado para o padrão.", "info");
+      });
+    }
+
+    if (metricDayIconSizeSlider) {
+      metricDayIconSizeSlider.addEventListener("input", () => {
+        const val = Math.min(280, Math.max(50, parseInt(metricDayIconSizeSlider.value, 10) || 100));
+        animConfig.dayIconScale = val;
+        if (metricDayIconSizeValue) metricDayIconSizeValue.textContent = `${val}%`;
+        if (resetMetricDaySizeBtn) resetMetricDaySizeBtn.classList.toggle("hidden", val === 100);
+        applyMetricIconsSize();
+        saveAnimConfigMeta();
+      });
+    }
+
+    if (resetMetricDaySizeBtn) {
+      resetMetricDaySizeBtn.addEventListener("click", () => {
+        animConfig.dayIconScale = 100;
+        if (metricDayIconSizeSlider) metricDayIconSizeSlider.value = "100";
+        if (metricDayIconSizeValue) metricDayIconSizeValue.textContent = "100%";
+        resetMetricDaySizeBtn.classList.add("hidden");
+        applyMetricIconsSize();
+        saveAnimConfigMeta();
+      });
+    }
+
+    if (metricMonthPresetsGrid) {
+      metricMonthPresetsGrid.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-month-preset]");
+        if (!btn) return;
+        const presetIcon = btn.getAttribute("data-month-preset");
+        customMonthIconPayload = null;
+        animConfig.monthIconType = "lucide";
+        animConfig.monthIconLucide = presetIcon;
+        animConfig.monthIconName = "";
+        animConfig.enabled = true;
+        saveAnimConfigMeta();
+        await animDBDelete("month_icon");
+        mountMetricCardIcons();
+        updateAnimSettingsModalUI();
+      });
+    }
+
+    if (uploadMetricMonthIconBtn && customMetricMonthFileInput) {
+      uploadMetricMonthIconBtn.addEventListener("click", () => customMetricMonthFileInput.click());
+      customMetricMonthFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleAnimationFileUpload(file, "month_icon");
+        customMetricMonthFileInput.value = "";
+      });
+    }
+
+    if (resetMetricMonthIconBtn) {
+      resetMetricMonthIconBtn.addEventListener("click", async () => {
+        customMonthIconPayload = null;
+        animConfig.monthIconType = "lucide";
+        animConfig.monthIconLucide = "calendar-range";
+        animConfig.monthIconName = "";
+        saveAnimConfigMeta();
+        await animDBDelete("month_icon");
+        mountMetricCardIcons();
+        updateAnimSettingsModalUI();
+        showToast("Ícone do 2º card restaurado para o padrão.", "info");
+      });
+    }
+
+    if (metricMonthIconSizeSlider) {
+      metricMonthIconSizeSlider.addEventListener("input", () => {
+        const val = Math.min(280, Math.max(50, parseInt(metricMonthIconSizeSlider.value, 10) || 100));
+        animConfig.monthIconScale = val;
+        if (metricMonthIconSizeValue) metricMonthIconSizeValue.textContent = `${val}%`;
+        if (resetMetricMonthSizeBtn) resetMetricMonthSizeBtn.classList.toggle("hidden", val === 100);
+        applyMetricIconsSize();
+        saveAnimConfigMeta();
+      });
+    }
+
+    if (resetMetricMonthSizeBtn) {
+      resetMetricMonthSizeBtn.addEventListener("click", () => {
+        animConfig.monthIconScale = 100;
+        if (metricMonthIconSizeSlider) metricMonthIconSizeSlider.value = "100";
+        if (metricMonthIconSizeValue) metricMonthIconSizeValue.textContent = "100%";
+        resetMetricMonthSizeBtn.classList.add("hidden");
+        applyMetricIconsSize();
+        saveAnimConfigMeta();
+      });
+    }
 
     testProgressAnimBtn.addEventListener("click", () => {
       closeAnimSettingsModal();
@@ -4234,8 +4983,7 @@
         metricDayBar.className = "absolute left-0 top-0 bottom-0 w-1.5 bg-rose-600 transition-colors duration-200";
         selectedDayLabel.className =
           "inline-flex items-center gap-1.5 text-xs text-rose-700 bg-rose-50 border border-rose-200/70 font-semibold px-2.5 py-0.5 rounded-full mt-1.5 transition-colors";
-        metricDayIconBox.className = "bg-rose-50 text-rose-600 p-3.5 rounded-2xl transition-colors duration-200 shrink-0";
-        metricMonthIconBox.className = "bg-rose-50 text-rose-600 p-3.5 rounded-2xl transition-colors duration-200 shrink-0";
+        applyMetricCardBoxTheme();
 
         metricDayRevenue.classList.remove("hidden");
         metricMonthRevenue.classList.remove("hidden");
@@ -4271,8 +5019,7 @@
         metricDayBar.className = "absolute left-0 top-0 bottom-0 w-1.5 bg-blue-600 transition-colors duration-200";
         selectedDayLabel.className =
           "inline-flex items-center gap-1.5 text-xs text-blue-700 bg-blue-50 border border-blue-200/70 font-semibold px-2.5 py-0.5 rounded-full mt-1.5 transition-colors";
-        metricDayIconBox.className = "bg-blue-50 text-blue-600 p-3.5 rounded-2xl transition-colors duration-200 shrink-0";
-        metricMonthIconBox.className = "bg-blue-50 text-blue-600 p-3.5 rounded-2xl transition-colors duration-200 shrink-0";
+        applyMetricCardBoxTheme();
 
         metricDayRevenue.classList.add("hidden");
         metricMonthRevenue.classList.add("hidden");
