@@ -232,7 +232,9 @@
           </p>
           <h2 id="metric-day" class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2.5 leading-none min-h-[2.25rem] flex items-center">
             <span class="inline-flex items-center gap-2 text-sm font-semibold text-slate-400">
-              <span class="tennis-lottie-loader w-11 h-11 inline-flex items-center justify-center shrink-0 overflow-hidden"></span>
+              <span class="tennis-lottie-loader w-11 h-11 inline-flex items-center justify-center shrink-0 overflow-hidden">
+                <i data-lucide="loader-2" class="w-7 h-7 animate-spin text-blue-600"></i>
+              </span>
               <span class="card-loader-label">Buscando...</span>
             </span>
           </h2>
@@ -256,7 +258,9 @@
           <p id="selected-month-label" class="text-xs text-slate-500 font-semibold mt-1.5">Carregando...</p>
           <h2 id="metric-month" class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2.5 leading-none min-h-[2.25rem] flex items-center">
             <span class="inline-flex items-center gap-2 text-sm font-semibold text-slate-400">
-              <span class="tennis-lottie-loader w-11 h-11 inline-flex items-center justify-center shrink-0 overflow-hidden"></span>
+              <span class="tennis-lottie-loader w-11 h-11 inline-flex items-center justify-center shrink-0 overflow-hidden">
+                <i data-lucide="loader-2" class="w-7 h-7 animate-spin text-blue-600"></i>
+              </span>
               <span class="card-loader-label">Buscando...</span>
             </span>
           </h2>
@@ -1215,6 +1219,43 @@
             </label>
           </div>
 
+          <!-- Controle deslizante de Velocidade do JSON da Barra (Envio e Busca) -->
+          <div class="pt-2 border-t border-slate-100 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="runner-speed-slider" class="text-xs font-semibold text-slate-600">
+                Velocidade do JSON (Envio e Busca)
+              </label>
+              <div class="flex items-center gap-1.5">
+                <span
+                  id="runner-speed-value"
+                  class="text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md tabular-nums"
+                >1.0x</span>
+                <button
+                  type="button"
+                  id="reset-runner-speed-btn"
+                  title="Restaurar velocidade padrão (1.0x)"
+                  class="hidden text-[11px] font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-1.5 py-0.5 rounded-md transition cursor-pointer"
+                >
+                  Padrão
+                </button>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="runner-speed-slider"
+              min="0.25"
+              max="3"
+              step="0.05"
+              value="1"
+              class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+            />
+            <div class="flex items-center justify-between text-[10px] font-medium text-slate-400 select-none">
+              <span>0.25x (Lento)</span>
+              <span>1.0x</span>
+              <span>3.0x (Rápido)</span>
+            </div>
+          </div>
+
           <!-- Controle deslizante para aumentar / diminuir a IMG ou JSON da Barra de Envio -->
           <div class="pt-2 border-t border-slate-100 space-y-1.5">
             <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -1409,6 +1450,43 @@
               <span>250% (Maior)</span>
             </div>
           </div>
+
+          <!-- Controle deslizante de Velocidade do JSON do Enfeite do Topo -->
+          <div class="pt-2 border-t border-slate-100 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="corner-speed-slider" class="text-xs font-semibold text-slate-600">
+                Velocidade do JSON (Topo do Card)
+              </label>
+              <div class="flex items-center gap-1.5">
+                <span
+                  id="corner-speed-value"
+                  class="text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md tabular-nums"
+                >1.0x</span>
+                <button
+                  type="button"
+                  id="reset-corner-speed-btn"
+                  title="Restaurar velocidade padrão (1.0x)"
+                  class="hidden text-[11px] font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-1.5 py-0.5 rounded-md transition cursor-pointer"
+                >
+                  Padrão
+                </button>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="corner-speed-slider"
+              min="0.25"
+              max="3"
+              step="0.05"
+              value="1"
+              class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+            />
+            <div class="flex items-center justify-between text-[10px] font-medium text-slate-400 select-none">
+              <span>0.25x (Lento)</span>
+              <span>1.0x</span>
+              <span>3.0x (Rápido)</span>
+            </div>
+          </div>
         </div>
 
         <!-- Seção 3: Ícones dos Cards Iniciais (Feitos Hoje / Mês da Data) -->
@@ -1497,6 +1575,37 @@
                 class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
               />
             </div>
+
+            <!-- Velocidade do JSON no 1º Card (Dia) -->
+            <div class="pt-1 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <label for="metric-day-icon-speed-slider" class="text-xs font-semibold text-slate-600">
+                  Velocidade do JSON (Dia)
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <span
+                    id="metric-day-icon-speed-value"
+                    class="text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md tabular-nums"
+                  >1.0x</span>
+                  <button
+                    type="button"
+                    id="reset-metric-day-speed-btn"
+                    class="hidden text-[11px] font-semibold text-slate-500 hover:text-slate-800 bg-slate-200/80 hover:bg-slate-300 px-1.5 py-0.5 rounded-md transition cursor-pointer"
+                  >
+                    1.0x
+                  </button>
+                </div>
+              </div>
+              <input
+                type="range"
+                id="metric-day-icon-speed-slider"
+                min="0.25"
+                max="3"
+                step="0.05"
+                value="1"
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+              />
+            </div>
           </div>
 
           <!-- Sub-bloco Card 2: Mês da Data -->
@@ -1572,6 +1681,37 @@
                 class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
               />
             </div>
+
+            <!-- Velocidade do JSON no 2º Card (Mês) -->
+            <div class="pt-1 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <label for="metric-month-icon-speed-slider" class="text-xs font-semibold text-slate-600">
+                  Velocidade do JSON (Mês)
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <span
+                    id="metric-month-icon-speed-value"
+                    class="text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md tabular-nums"
+                  >1.0x</span>
+                  <button
+                    type="button"
+                    id="reset-metric-month-speed-btn"
+                    class="hidden text-[11px] font-semibold text-slate-500 hover:text-slate-800 bg-slate-200/80 hover:bg-slate-300 px-1.5 py-0.5 rounded-md transition cursor-pointer"
+                  >
+                    1.0x
+                  </button>
+                </div>
+              </div>
+              <input
+                type="range"
+                id="metric-month-icon-speed-slider"
+                min="0.25"
+                max="3"
+                step="0.05"
+                value="1"
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+              />
+            </div>
           </div>
         </div>
 
@@ -1580,7 +1720,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <p class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Carregamento dentro dos Cards</p>
-              <p id="card-loader-file-status" class="text-xs text-slate-500 mt-0.5">Padrão (Tênis de Mesa 🏓)</p>
+              <p id="card-loader-file-status" class="text-xs text-slate-500 mt-0.5">Padrão (Giratório)</p>
             </div>
             <button
               type="button"
@@ -1597,23 +1737,23 @@
             <span id="anim-modal-card-loader-text" class="text-sm font-semibold text-slate-400">Buscando...</span>
           </div>
 
-          <!-- Opções rápidas: Tênis de Mesa (Padrão) ou Giratório Simples -->
+          <!-- Opções rápidas: Giratório (Padrão) ou Tênis de Mesa -->
           <div class="grid grid-cols-2 gap-2">
             <button
               type="button"
-              id="card-loader-preset-tennis-btn"
+              id="card-loader-preset-spinner-btn"
               class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-blue-50 text-blue-700 border-blue-300"
             >
-              <span>🏓</span>
-              <span>Tênis de Mesa</span>
+              <i data-lucide="loader-2" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Giratório (Padrão)</span>
             </button>
             <button
               type="button"
-              id="card-loader-preset-spinner-btn"
+              id="card-loader-preset-tennis-btn"
               class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
             >
-              <i data-lucide="loader-2" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>Giratório</span>
+              <span>🏓</span>
+              <span>Tênis de Mesa</span>
             </button>
           </div>
 
@@ -1672,6 +1812,43 @@
               <span>50% (Menor)</span>
               <span>100%</span>
               <span>300% (Maior)</span>
+            </div>
+          </div>
+
+          <!-- Controle deslizante para ajustar a velocidade do JSON (ou do Giratório) nos cards -->
+          <div class="pt-2 border-t border-slate-100 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="card-loader-speed-slider" class="text-xs font-semibold text-slate-600">
+                Velocidade do JSON / Carregamento
+              </label>
+              <div class="flex items-center gap-1.5">
+                <span
+                  id="card-loader-speed-value"
+                  class="text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md tabular-nums"
+                >1.0x</span>
+                <button
+                  type="button"
+                  id="reset-card-loader-speed-btn"
+                  title="Restaurar velocidade padrão (1.0x)"
+                  class="hidden text-[11px] font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-1.5 py-0.5 rounded-md transition cursor-pointer"
+                >
+                  Padrão
+                </button>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="card-loader-speed-slider"
+              min="0.25"
+              max="3"
+              step="0.05"
+              value="1"
+              class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+            />
+            <div class="flex items-center justify-between text-[10px] font-medium text-slate-400 select-none">
+              <span>0.25x (Lento)</span>
+              <span>1.0x</span>
+              <span>3.0x (Rápido)</span>
             </div>
           </div>
         </div>
@@ -2238,9 +2415,28 @@
     const uploadCardLoaderBtn = document.getElementById("upload-card-loader-btn");
     const cardLoaderShowTextCheckbox = document.getElementById("card-loader-show-text-checkbox");
     const cardLoaderBlendCheckbox = document.getElementById("card-loader-blend-checkbox");
+    const runnerSpeedSlider = document.getElementById("runner-speed-slider");
+    const runnerSpeedValue = document.getElementById("runner-speed-value");
+    const resetRunnerSpeedBtn = document.getElementById("reset-runner-speed-btn");
+
+    const cornerSpeedSlider = document.getElementById("corner-speed-slider");
+    const cornerSpeedValue = document.getElementById("corner-speed-value");
+    const resetCornerSpeedBtn = document.getElementById("reset-corner-speed-btn");
+
+    const metricDayIconSpeedSlider = document.getElementById("metric-day-icon-speed-slider");
+    const metricDayIconSpeedValue = document.getElementById("metric-day-icon-speed-value");
+    const resetMetricDaySpeedBtn = document.getElementById("reset-metric-day-speed-btn");
+
+    const metricMonthIconSpeedSlider = document.getElementById("metric-month-icon-speed-slider");
+    const metricMonthIconSpeedValue = document.getElementById("metric-month-icon-speed-value");
+    const resetMetricMonthSpeedBtn = document.getElementById("reset-metric-month-speed-btn");
+
     const cardLoaderSizeSlider = document.getElementById("card-loader-size-slider");
     const cardLoaderSizeValue = document.getElementById("card-loader-size-value");
     const resetCardLoaderSizeBtn = document.getElementById("reset-card-loader-size-btn");
+    const cardLoaderSpeedSlider = document.getElementById("card-loader-speed-slider");
+    const cardLoaderSpeedValue = document.getElementById("card-loader-speed-value");
+    const resetCardLoaderSpeedBtn = document.getElementById("reset-card-loader-speed-btn");
     const selectedDayLabel = document.getElementById("selected-day-label");
     const selectedMonthLabel = document.getElementById("selected-month-label");
 
@@ -2342,7 +2538,9 @@
       searchDisplayMode: "bar", // 'bar' | 'anim_only'
       submitRunnerScale: 100, // 50 a 300 (%)
       searchRunnerScale: 100, // 50 a 300 (%)
+      runnerSpeed: 1, // 0.25 a 3.0 (x)
       cornerOrnamentScale: 100, // 50 a 250 (%)
+      cornerSpeed: 1, // 0.25 a 3.0 (x)
       runnerName: "",
       runnerType: "", // 'gif' | 'json' | ''
       cornerName: "",
@@ -2352,13 +2550,17 @@
       dayIconLucide: "calendar-check",
       dayIconName: "",
       dayIconScale: 100, // 50 a 280 (%)
+      dayIconSpeed: 1, // 0.25 a 3.0 (x)
       monthIconType: "lucide", // 'lucide' | 'gif' | 'json'
       monthIconLucide: "calendar-range",
       monthIconName: "",
       monthIconScale: 100, // 50 a 280 (%)
-      cardLoaderType: "table_tennis", // 'table_tennis' | 'spinner' | 'gif' | 'json'
+      monthIconSpeed: 1, // 0.25 a 3.0 (x)
+      cardLoaderType: "spinner", // 'spinner' (padrão) | 'table_tennis' | 'gif' | 'json'
+      cardLoaderDefaultSpinnerMigrated: true,
       cardLoaderName: "",
       cardLoaderScale: 100, // 50 a 300 (%)
+      cardLoaderSpeed: 1, // 0.25 a 3.0 (x)
       cardLoaderShowText: true,
       cardLoaderBlend: false,
     };
@@ -2379,18 +2581,89 @@
     let modalMonthIconLottieInstance = null;
     let modalCardLoaderLottieInstance = null;
 
+    function normalizeAnimSpeed(val) {
+      const num = Number(val);
+      if (!Number.isFinite(num) || num <= 0) return 1;
+      return Math.min(3, Math.max(0.25, Math.round(num * 20) / 20));
+    }
+
+    function formatSpeedLabel(speedVal) {
+      const s = normalizeAnimSpeed(speedVal);
+      return Number.isInteger(s) ? `${s.toFixed(1)}x` : `${Number(s.toFixed(2))}x`;
+    }
+
     function getNormalizedCardLoaderScale() {
       const raw = Number(animConfig.cardLoaderScale);
       if (!Number.isFinite(raw)) return 100;
       return Math.min(300, Math.max(50, Math.round(raw)));
     }
 
+    function getNormalizedCardLoaderSpeed() {
+      return normalizeAnimSpeed(animConfig.cardLoaderSpeed);
+    }
+
     function getActiveCardLoaderMode() {
-      if (!animConfig.enabled) return "table_tennis";
+      if (!animConfig.enabled) return "spinner";
       if (animConfig.cardLoaderType === "gif" && typeof customCardLoaderPayload === "string") return "gif";
       if (animConfig.cardLoaderType === "json" && customCardLoaderPayload && window.lottie) return "json";
-      if (animConfig.cardLoaderType === "spinner") return "spinner";
-      return "table_tennis";
+      if (animConfig.cardLoaderType === "table_tennis" && window.lottie) return "table_tennis";
+      return "spinner";
+    }
+
+    function applyCardLoaderSpeed() {
+      const spd = animConfig.enabled ? getNormalizedCardLoaderSpeed() : 1;
+      cardLoaderLottieInstances.forEach((inst) => {
+        if (inst && typeof inst.setSpeed === "function") {
+          try { inst.setSpeed(spd); } catch (_) {}
+        }
+      });
+      if (modalCardLoaderLottieInstance && typeof modalCardLoaderLottieInstance.setSpeed === "function") {
+        try { modalCardLoaderLottieInstance.setSpeed(getNormalizedCardLoaderSpeed()); } catch (_) {}
+      }
+
+      // Aplica velocidade também ao Giratório (duração base 1s dividida pelo multiplicador)
+      const spinDuration = `${(1 / spd).toFixed(2)}s`;
+      const modalSpinDuration = `${(1 / getNormalizedCardLoaderSpeed()).toFixed(2)}s`;
+      document.querySelectorAll(".tennis-lottie-loader svg.lucide").forEach((svg) => {
+        svg.style.animationDuration = spinDuration;
+      });
+      if (animModalCardLoaderStage) {
+        const modalSvg = animModalCardLoaderStage.querySelector("svg.lucide");
+        if (modalSvg) modalSvg.style.animationDuration = modalSpinDuration;
+      }
+    }
+
+    function applyRunnerSpeed() {
+      const spd = normalizeAnimSpeed(animConfig.runnerSpeed);
+      [runnerLottieInstance, initialRunnerLottieInstance, modalRunnerLottieInstance].forEach((inst) => {
+        if (inst && typeof inst.setSpeed === "function") {
+          try { inst.setSpeed(spd); } catch (_) {}
+        }
+      });
+    }
+
+    function applyCornerSpeed() {
+      const spd = normalizeAnimSpeed(animConfig.cornerSpeed);
+      [cornerLottieInstance, modalCornerLottieInstance].forEach((inst) => {
+        if (inst && typeof inst.setSpeed === "function") {
+          try { inst.setSpeed(spd); } catch (_) {}
+        }
+      });
+    }
+
+    function applyMetricIconsSpeed() {
+      const daySpd = normalizeAnimSpeed(animConfig.dayIconSpeed);
+      const monthSpd = normalizeAnimSpeed(animConfig.monthIconSpeed);
+      [dayIconLottieInstance, modalDayIconLottieInstance].forEach((inst) => {
+        if (inst && typeof inst.setSpeed === "function") {
+          try { inst.setSpeed(daySpd); } catch (_) {}
+        }
+      });
+      [monthIconLottieInstance, modalMonthIconLottieInstance].forEach((inst) => {
+        if (inst && typeof inst.setSpeed === "function") {
+          try { inst.setSpeed(monthSpd); } catch (_) {}
+        }
+      });
     }
 
     function applyCardLoaderSize() {
@@ -2451,10 +2724,18 @@
         return null;
       }
 
+      const activeSpeed = isModalPreview
+        ? getNormalizedCardLoaderSpeed()
+        : animConfig.enabled
+        ? getNormalizedCardLoaderSpeed()
+        : 1;
+
       if (mode === "spinner") {
         const colorCls = isPlus ? "text-rose-600" : "text-blue-600";
         containerEl.innerHTML = `<i data-lucide="loader-2" class="animate-spin ${colorCls}"></i>`;
         lucide.createIcons({ nodes: [containerEl] });
+        const svg = containerEl.querySelector("svg.lucide");
+        if (svg) svg.style.animationDuration = `${(1 / activeSpeed).toFixed(2)}s`;
         return null;
       }
 
@@ -2472,6 +2753,9 @@
         autoplay: true,
         animationData: JSON.parse(JSON.stringify(animData)),
       });
+      if (anim && typeof anim.setSpeed === "function") {
+        anim.setSpeed(activeSpeed);
+      }
 
       if (mode === "table_tennis") {
         anim.addEventListener("DOMLoaded", () => {
@@ -2501,6 +2785,7 @@
       });
 
       applyCardLoaderSize();
+      applyCardLoaderSpeed();
     }
 
     function buildMetricCardLoadingHTML(labelText = "Buscando...") {
@@ -2878,61 +3163,7 @@
       }
 
       applyMetricIconsSize();
-
-      // --- Seção 4: Carregamento dentro dos Cards Iniciais ---
-      const cardLoaderScalePct = getNormalizedCardLoaderScale();
-      if (cardLoaderSizeSlider) cardLoaderSizeSlider.value = String(cardLoaderScalePct);
-      if (cardLoaderSizeValue) cardLoaderSizeValue.textContent = `${cardLoaderScalePct}%`;
-      if (resetCardLoaderSizeBtn) {
-        resetCardLoaderSizeBtn.classList.toggle("hidden", cardLoaderScalePct === 100);
-      }
-
-      if (cardLoaderShowTextCheckbox) {
-        cardLoaderShowTextCheckbox.checked = animConfig.cardLoaderShowText !== false;
-      }
-      if (cardLoaderBlendCheckbox) {
-        cardLoaderBlendCheckbox.checked = Boolean(animConfig.cardLoaderBlend);
-      }
-
-      const activeCardPresetCls =
-        "inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-blue-50 text-blue-700 border-blue-300";
-      const inactiveCardPresetCls =
-        "inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200";
-
-      if (animConfig.cardLoaderType === "gif" && typeof customCardLoaderPayload === "string") {
-        if (cardLoaderFileStatus) {
-          cardLoaderFileStatus.textContent = `IMG/GIF ativo: ${animConfig.cardLoaderName || "personalizado"}`;
-        }
-        if (resetCardLoaderBtn) resetCardLoaderBtn.classList.remove("hidden");
-        if (cardLoaderPresetTennisBtn) cardLoaderPresetTennisBtn.className = inactiveCardPresetCls;
-        if (cardLoaderPresetSpinnerBtn) cardLoaderPresetSpinnerBtn.className = inactiveCardPresetCls;
-      } else if (animConfig.cardLoaderType === "json" && customCardLoaderPayload && window.lottie) {
-        if (cardLoaderFileStatus) {
-          cardLoaderFileStatus.textContent = `JSON ativo: ${animConfig.cardLoaderName || "animação.json"}`;
-        }
-        if (resetCardLoaderBtn) resetCardLoaderBtn.classList.remove("hidden");
-        if (cardLoaderPresetTennisBtn) cardLoaderPresetTennisBtn.className = inactiveCardPresetCls;
-        if (cardLoaderPresetSpinnerBtn) cardLoaderPresetSpinnerBtn.className = inactiveCardPresetCls;
-      } else if (animConfig.cardLoaderType === "spinner") {
-        if (cardLoaderFileStatus) cardLoaderFileStatus.textContent = "Ativo: Giratório Simples";
-        if (resetCardLoaderBtn) resetCardLoaderBtn.classList.remove("hidden");
-        if (cardLoaderPresetTennisBtn) cardLoaderPresetTennisBtn.className = inactiveCardPresetCls;
-        if (cardLoaderPresetSpinnerBtn) cardLoaderPresetSpinnerBtn.className = activeCardPresetCls;
-      } else {
-        if (cardLoaderFileStatus) cardLoaderFileStatus.textContent = "Padrão (Tênis de Mesa 🏓)";
-        if (resetCardLoaderBtn) resetCardLoaderBtn.classList.add("hidden");
-        if (cardLoaderPresetTennisBtn) cardLoaderPresetTennisBtn.className = activeCardPresetCls;
-        if (cardLoaderPresetSpinnerBtn) cardLoaderPresetSpinnerBtn.className = inactiveCardPresetCls;
-      }
-
-      if (modalCardLoaderLottieInstance) {
-        try { modalCardLoaderLottieInstance.destroy(); } catch (_) {}
-        modalCardLoaderLottieInstance = null;
-      }
-      if (animModalCardLoaderStage) {
-        modalCardLoaderLottieInstance = renderCardLoaderIntoContainer(animModalCardLoaderStage, true);
-      }
-      applyCardLoaderSize();
+      applyMetricIconsSpeed();
     }
 
     async function mountReindeerRunner() {
@@ -3012,6 +3243,7 @@
             animationData: JSON.parse(JSON.stringify(customRunnerPayload)),
           });
         }
+        applyRunnerSpeed();
 
         if (sportDefaultEmoji) {
           sportDefaultEmoji.classList.add("hidden");
@@ -3106,7 +3338,14 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === "object") {
+            if (!parsed.cardLoaderDefaultSpinnerMigrated) {
+              if (!parsed.cardLoaderType || parsed.cardLoaderType === "table_tennis") {
+                parsed.cardLoaderType = "spinner";
+              }
+              parsed.cardLoaderDefaultSpinnerMigrated = true;
+            }
             animConfig = { ...animConfig, ...parsed };
+            saveAnimConfigMeta();
           }
         }
       } catch (_) {}
@@ -3169,6 +3408,7 @@
         autoplay: true,
         animationData: JSON.parse(JSON.stringify(dataToUse)),
       });
+      applyCornerSpeed();
     }
 
     function updateAnimSettingsModalUI() {
@@ -3447,6 +3687,93 @@
       }
 
       applyMetricIconsSize();
+
+      // Atualiza controles de velocidade de JSON nas Seções 1, 2 e 3
+      const runnerSpd = normalizeAnimSpeed(animConfig.runnerSpeed);
+      if (runnerSpeedSlider) runnerSpeedSlider.value = String(runnerSpd);
+      if (runnerSpeedValue) runnerSpeedValue.textContent = formatSpeedLabel(runnerSpd);
+      if (resetRunnerSpeedBtn) resetRunnerSpeedBtn.classList.toggle("hidden", runnerSpd === 1);
+      applyRunnerSpeed();
+
+      const cornerSpd = normalizeAnimSpeed(animConfig.cornerSpeed);
+      if (cornerSpeedSlider) cornerSpeedSlider.value = String(cornerSpd);
+      if (cornerSpeedValue) cornerSpeedValue.textContent = formatSpeedLabel(cornerSpd);
+      if (resetCornerSpeedBtn) resetCornerSpeedBtn.classList.toggle("hidden", cornerSpd === 1);
+      applyCornerSpeed();
+
+      const dayIconSpd = normalizeAnimSpeed(animConfig.dayIconSpeed);
+      if (metricDayIconSpeedSlider) metricDayIconSpeedSlider.value = String(dayIconSpd);
+      if (metricDayIconSpeedValue) metricDayIconSpeedValue.textContent = formatSpeedLabel(dayIconSpd);
+      if (resetMetricDaySpeedBtn) resetMetricDaySpeedBtn.classList.toggle("hidden", dayIconSpd === 1);
+
+      const monthIconSpd = normalizeAnimSpeed(animConfig.monthIconSpeed);
+      if (metricMonthIconSpeedSlider) metricMonthIconSpeedSlider.value = String(monthIconSpd);
+      if (metricMonthIconSpeedValue) metricMonthIconSpeedValue.textContent = formatSpeedLabel(monthIconSpd);
+      if (resetMetricMonthSpeedBtn) resetMetricMonthSpeedBtn.classList.toggle("hidden", monthIconSpd === 1);
+      applyMetricIconsSpeed();
+
+      // --- Seção 4: Carregamento dentro dos Cards Iniciais (Padrão: Giratório) ---
+      const cardLoaderScalePct = getNormalizedCardLoaderScale();
+      if (cardLoaderSizeSlider) cardLoaderSizeSlider.value = String(cardLoaderScalePct);
+      if (cardLoaderSizeValue) cardLoaderSizeValue.textContent = `${cardLoaderScalePct}%`;
+      if (resetCardLoaderSizeBtn) {
+        resetCardLoaderSizeBtn.classList.toggle("hidden", cardLoaderScalePct === 100);
+      }
+
+      const cardLoaderSpd = getNormalizedCardLoaderSpeed();
+      if (cardLoaderSpeedSlider) cardLoaderSpeedSlider.value = String(cardLoaderSpd);
+      if (cardLoaderSpeedValue) cardLoaderSpeedValue.textContent = formatSpeedLabel(cardLoaderSpd);
+      if (resetCardLoaderSpeedBtn) {
+        resetCardLoaderSpeedBtn.classList.toggle("hidden", cardLoaderSpd === 1);
+      }
+
+      if (cardLoaderShowTextCheckbox) {
+        cardLoaderShowTextCheckbox.checked = animConfig.cardLoaderShowText !== false;
+      }
+      if (cardLoaderBlendCheckbox) {
+        cardLoaderBlendCheckbox.checked = Boolean(animConfig.cardLoaderBlend);
+      }
+
+      const activeCardPresetCls =
+        "inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-blue-50 text-blue-700 border-blue-300";
+      const inactiveCardPresetCls =
+        "inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200";
+
+      if (animConfig.cardLoaderType === "gif" && typeof customCardLoaderPayload === "string") {
+        if (cardLoaderFileStatus) {
+          cardLoaderFileStatus.textContent = `IMG/GIF ativo: ${animConfig.cardLoaderName || "personalizado"}`;
+        }
+        if (resetCardLoaderBtn) resetCardLoaderBtn.classList.remove("hidden");
+        if (cardLoaderPresetSpinnerBtn) cardLoaderPresetSpinnerBtn.className = inactiveCardPresetCls;
+        if (cardLoaderPresetTennisBtn) cardLoaderPresetTennisBtn.className = inactiveCardPresetCls;
+      } else if (animConfig.cardLoaderType === "json" && customCardLoaderPayload && window.lottie) {
+        if (cardLoaderFileStatus) {
+          cardLoaderFileStatus.textContent = `JSON ativo: ${animConfig.cardLoaderName || "animação.json"}`;
+        }
+        if (resetCardLoaderBtn) resetCardLoaderBtn.classList.remove("hidden");
+        if (cardLoaderPresetSpinnerBtn) cardLoaderPresetSpinnerBtn.className = inactiveCardPresetCls;
+        if (cardLoaderPresetTennisBtn) cardLoaderPresetTennisBtn.className = inactiveCardPresetCls;
+      } else if (animConfig.cardLoaderType === "table_tennis") {
+        if (cardLoaderFileStatus) cardLoaderFileStatus.textContent = "Ativo: Tênis de Mesa 🏓";
+        if (resetCardLoaderBtn) resetCardLoaderBtn.classList.remove("hidden");
+        if (cardLoaderPresetSpinnerBtn) cardLoaderPresetSpinnerBtn.className = inactiveCardPresetCls;
+        if (cardLoaderPresetTennisBtn) cardLoaderPresetTennisBtn.className = activeCardPresetCls;
+      } else {
+        if (cardLoaderFileStatus) cardLoaderFileStatus.textContent = "Padrão (Giratório)";
+        if (resetCardLoaderBtn) resetCardLoaderBtn.classList.add("hidden");
+        if (cardLoaderPresetSpinnerBtn) cardLoaderPresetSpinnerBtn.className = activeCardPresetCls;
+        if (cardLoaderPresetTennisBtn) cardLoaderPresetTennisBtn.className = inactiveCardPresetCls;
+      }
+
+      if (modalCardLoaderLottieInstance) {
+        try { modalCardLoaderLottieInstance.destroy(); } catch (_) {}
+        modalCardLoaderLottieInstance = null;
+      }
+      if (animModalCardLoaderStage) {
+        modalCardLoaderLottieInstance = renderCardLoaderIntoContainer(animModalCardLoaderStage, true);
+      }
+      applyCardLoaderSize();
+      applyCardLoaderSpeed();
     }
 
     async function initCustomAnimations() {
@@ -3484,7 +3811,7 @@
       if (animConfig.cardLoaderType === "gif" || animConfig.cardLoaderType === "json") {
         customCardLoaderPayload = await animDBGet("card_loader");
         if (!customCardLoaderPayload) {
-          animConfig.cardLoaderType = "table_tennis";
+          animConfig.cardLoaderType = "spinner";
           animConfig.cardLoaderName = "";
         }
       }
@@ -4018,31 +4345,116 @@
       };
     }
 
-    // Listeners da Animação de Carregamento dentro dos Cards Iniciais
-    if (cardLoaderPresetTennisBtn) {
-      cardLoaderPresetTennisBtn.addEventListener("click", async () => {
+    // Listeners de velocidade de JSON para Barra (Envio/Busca), Topo do Card e Ícones dos Cards Iniciais
+    if (runnerSpeedSlider) {
+      runnerSpeedSlider.addEventListener("input", () => {
+        const spd = normalizeAnimSpeed(runnerSpeedSlider.value);
+        animConfig.runnerSpeed = spd;
+        if (runnerSpeedValue) runnerSpeedValue.textContent = formatSpeedLabel(spd);
+        if (resetRunnerSpeedBtn) resetRunnerSpeedBtn.classList.toggle("hidden", spd === 1);
+        applyRunnerSpeed();
+        saveAnimConfigMeta();
+      });
+    }
+    if (resetRunnerSpeedBtn) {
+      resetRunnerSpeedBtn.addEventListener("click", () => {
+        animConfig.runnerSpeed = 1;
+        if (runnerSpeedSlider) runnerSpeedSlider.value = "1";
+        if (runnerSpeedValue) runnerSpeedValue.textContent = "1.0x";
+        resetRunnerSpeedBtn.classList.add("hidden");
+        applyRunnerSpeed();
+        saveAnimConfigMeta();
+      });
+    }
+
+    if (cornerSpeedSlider) {
+      cornerSpeedSlider.addEventListener("input", () => {
+        const spd = normalizeAnimSpeed(cornerSpeedSlider.value);
+        animConfig.cornerSpeed = spd;
+        if (cornerSpeedValue) cornerSpeedValue.textContent = formatSpeedLabel(spd);
+        if (resetCornerSpeedBtn) resetCornerSpeedBtn.classList.toggle("hidden", spd === 1);
+        applyCornerSpeed();
+        saveAnimConfigMeta();
+      });
+    }
+    if (resetCornerSpeedBtn) {
+      resetCornerSpeedBtn.addEventListener("click", () => {
+        animConfig.cornerSpeed = 1;
+        if (cornerSpeedSlider) cornerSpeedSlider.value = "1";
+        if (cornerSpeedValue) cornerSpeedValue.textContent = "1.0x";
+        resetCornerSpeedBtn.classList.add("hidden");
+        applyCornerSpeed();
+        saveAnimConfigMeta();
+      });
+    }
+
+    if (metricDayIconSpeedSlider) {
+      metricDayIconSpeedSlider.addEventListener("input", () => {
+        const spd = normalizeAnimSpeed(metricDayIconSpeedSlider.value);
+        animConfig.dayIconSpeed = spd;
+        if (metricDayIconSpeedValue) metricDayIconSpeedValue.textContent = formatSpeedLabel(spd);
+        if (resetMetricDaySpeedBtn) resetMetricDaySpeedBtn.classList.toggle("hidden", spd === 1);
+        applyMetricIconsSpeed();
+        saveAnimConfigMeta();
+      });
+    }
+    if (resetMetricDaySpeedBtn) {
+      resetMetricDaySpeedBtn.addEventListener("click", () => {
+        animConfig.dayIconSpeed = 1;
+        if (metricDayIconSpeedSlider) metricDayIconSpeedSlider.value = "1";
+        if (metricDayIconSpeedValue) metricDayIconSpeedValue.textContent = "1.0x";
+        resetMetricDaySpeedBtn.classList.add("hidden");
+        applyMetricIconsSpeed();
+        saveAnimConfigMeta();
+      });
+    }
+
+    if (metricMonthIconSpeedSlider) {
+      metricMonthIconSpeedSlider.addEventListener("input", () => {
+        const spd = normalizeAnimSpeed(metricMonthIconSpeedSlider.value);
+        animConfig.monthIconSpeed = spd;
+        if (metricMonthIconSpeedValue) metricMonthIconSpeedValue.textContent = formatSpeedLabel(spd);
+        if (resetMetricMonthSpeedBtn) resetMetricMonthSpeedBtn.classList.toggle("hidden", spd === 1);
+        applyMetricIconsSpeed();
+        saveAnimConfigMeta();
+      });
+    }
+    if (resetMetricMonthSpeedBtn) {
+      resetMetricMonthSpeedBtn.addEventListener("click", () => {
+        animConfig.monthIconSpeed = 1;
+        if (metricMonthIconSpeedSlider) metricMonthIconSpeedSlider.value = "1";
+        if (metricMonthIconSpeedValue) metricMonthIconSpeedValue.textContent = "1.0x";
+        resetMetricMonthSpeedBtn.classList.add("hidden");
+        applyMetricIconsSpeed();
+        saveAnimConfigMeta();
+      });
+    }
+
+    // Listeners da Animação de Carregamento dentro dos Cards Iniciais (Padrão: Giratório)
+    if (cardLoaderPresetSpinnerBtn) {
+      cardLoaderPresetSpinnerBtn.addEventListener("click", async () => {
         customCardLoaderPayload = null;
-        animConfig.cardLoaderType = "table_tennis";
+        animConfig.cardLoaderType = "spinner";
         animConfig.cardLoaderName = "";
         saveAnimConfigMeta();
         await animDBDelete("card_loader");
         mountTennisBallLoaders(true);
         updateAnimSettingsModalUI();
-        showToast("Carregamento dos cards definido como Tênis de Mesa.", "info");
+        showToast("Carregamento dos cards definido como Giratório (padrão).", "info");
       });
     }
 
-    if (cardLoaderPresetSpinnerBtn) {
-      cardLoaderPresetSpinnerBtn.addEventListener("click", async () => {
+    if (cardLoaderPresetTennisBtn) {
+      cardLoaderPresetTennisBtn.addEventListener("click", async () => {
         customCardLoaderPayload = null;
-        animConfig.cardLoaderType = "spinner";
-        animConfig.cardLoaderName = "Giratório Simples";
+        animConfig.cardLoaderType = "table_tennis";
+        animConfig.cardLoaderName = "Tênis de Mesa";
         animConfig.enabled = true;
         saveAnimConfigMeta();
         await animDBDelete("card_loader");
         mountTennisBallLoaders(true);
         updateAnimSettingsModalUI();
-        showToast("Carregamento dos cards definido como Giratório.", "success");
+        showToast("Carregamento dos cards definido como Tênis de Mesa.", "success");
       });
     }
 
@@ -4058,13 +4470,35 @@
     if (resetCardLoaderBtn) {
       resetCardLoaderBtn.addEventListener("click", async () => {
         customCardLoaderPayload = null;
-        animConfig.cardLoaderType = "table_tennis";
+        animConfig.cardLoaderType = "spinner";
         animConfig.cardLoaderName = "";
         saveAnimConfigMeta();
         await animDBDelete("card_loader");
         mountTennisBallLoaders(true);
         updateAnimSettingsModalUI();
-        showToast("Carregamento dos cards restaurado para o padrão.", "info");
+        showToast("Carregamento dos cards restaurado para o Giratório (padrão).", "info");
+      });
+    }
+
+    if (cardLoaderSpeedSlider) {
+      cardLoaderSpeedSlider.addEventListener("input", () => {
+        const spd = normalizeAnimSpeed(cardLoaderSpeedSlider.value);
+        animConfig.cardLoaderSpeed = spd;
+        if (cardLoaderSpeedValue) cardLoaderSpeedValue.textContent = formatSpeedLabel(spd);
+        if (resetCardLoaderSpeedBtn) resetCardLoaderSpeedBtn.classList.toggle("hidden", spd === 1);
+        applyCardLoaderSpeed();
+        saveAnimConfigMeta();
+      });
+    }
+
+    if (resetCardLoaderSpeedBtn) {
+      resetCardLoaderSpeedBtn.addEventListener("click", () => {
+        animConfig.cardLoaderSpeed = 1;
+        if (cardLoaderSpeedSlider) cardLoaderSpeedSlider.value = "1";
+        if (cardLoaderSpeedValue) cardLoaderSpeedValue.textContent = "1.0x";
+        resetCardLoaderSpeedBtn.classList.add("hidden");
+        applyCardLoaderSpeed();
+        saveAnimConfigMeta();
       });
     }
 
@@ -5459,6 +5893,9 @@
 
       formError.classList.add("hidden");
       formError.classList.remove("flex");
+      if (!isSheetDataLoaded) {
+        mountTennisBallLoaders(true);
+      }
       updateDateHeaderUI();
       renderDashboard();
     }
