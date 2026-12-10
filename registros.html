@@ -1173,6 +1173,93 @@
           </button>
         </div>
 
+        <!-- Seção 0: Perfis Completos de Tema (1 Clique para Salvar / Alternar / Exportar) -->
+        <div class="p-4 rounded-2xl border border-amber-200/90 bg-gradient-to-br from-amber-50/70 via-white to-white space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+                <span>Perfis de Tema (1 Clique)</span>
+              </p>
+              <p id="active-profile-status" class="text-xs text-slate-500 mt-0.5">
+                Salve combinações completas de animações, ícones, tamanhos e velocidades
+              </p>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <input id="import-anim-profile-input" type="file" accept=".json,application/json" class="hidden" />
+              <button
+                type="button"
+                id="import-anim-profile-btn"
+                title="Importar perfil salvo em arquivo .JSON"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-blue-700 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 transition cursor-pointer"
+              >
+                <i data-lucide="folder-input" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Importar</span>
+              </button>
+              <button
+                type="button"
+                id="export-current-profile-btn"
+                title="Exportar a configuração atual completa (com GIFs/JSONs) em um arquivo"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-blue-700 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 transition cursor-pointer"
+              >
+                <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Exportar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Perfis prontos de fábrica (1 clique) -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button
+              type="button"
+              data-builtin-profile="padrao"
+              class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-white hover:bg-slate-50 text-slate-700 border-slate-200"
+            >
+              <span>🚴‍♂️</span>
+              <span class="truncate">Padrão</span>
+            </button>
+            <button
+              type="button"
+              data-builtin-profile="natal"
+              class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-white hover:bg-slate-50 text-slate-700 border-slate-200"
+            >
+              <span>🎄</span>
+              <span class="truncate">Natal</span>
+            </button>
+            <button
+              type="button"
+              data-builtin-profile="esportivo"
+              class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-white hover:bg-slate-50 text-slate-700 border-slate-200"
+            >
+              <span>🏓</span>
+              <span class="truncate">Esportivo</span>
+            </button>
+          </div>
+
+          <!-- Salvar estado atual como novo perfil personalizado -->
+          <div class="flex items-stretch gap-1.5 pt-1">
+            <input
+              type="text"
+              id="new-anim-profile-name-input"
+              maxlength="40"
+              placeholder="Nome do perfil (ex: Copa, Black Friday...)"
+              class="flex-1 min-w-0 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+            />
+            <button
+              type="button"
+              id="save-new-anim-profile-btn"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-bold shadow-2xs active:scale-95 transition cursor-pointer shrink-0"
+            >
+              <i data-lucide="bookmark-plus" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Salvar</span>
+            </button>
+          </div>
+
+          <!-- Lista de perfis personalizados salvos pelo usuário -->
+          <div id="saved-anim-profiles-list" class="space-y-1.5"></div>
+        </div>
+
         <!-- Seção 1: Animação da Barra de Progresso (Envio e Busca do Dia) -->
         <div class="p-4 rounded-2xl border border-slate-200 space-y-3 bg-white">
           <div class="flex items-center justify-between gap-2">
@@ -2236,6 +2323,13 @@
     const toggleAnimEnabledBtn = document.getElementById("toggle-anim-enabled-btn");
     const toggleAnimEnabledKnob = document.getElementById("toggle-anim-enabled-knob");
     const animEnabledDesc = document.getElementById("anim-enabled-desc");
+    const activeProfileStatus = document.getElementById("active-profile-status");
+    const newAnimProfileNameInput = document.getElementById("new-anim-profile-name-input");
+    const saveNewAnimProfileBtn = document.getElementById("save-new-anim-profile-btn");
+    const savedAnimProfilesList = document.getElementById("saved-anim-profiles-list");
+    const importAnimProfileInput = document.getElementById("import-anim-profile-input");
+    const importAnimProfileBtn = document.getElementById("import-anim-profile-btn");
+    const exportCurrentProfileBtn = document.getElementById("export-current-profile-btn");
     const customRunnerFileInput = document.getElementById("custom-runner-file-input");
     const uploadRunnerAnimBtn = document.getElementById("upload-runner-anim-btn");
     const resetRunnerAnimBtn = document.getElementById("reset-runner-anim-btn");
@@ -2528,10 +2622,14 @@
     // GERENCIADOR DE ANIMAÇÕES TEMÁTICAS (GIF / JSON) — EXCLUSIVO WHATYSON
     // =========================================================================
     const ANIM_CONFIG_KEY = "registrofacil_anim_config_v1";
+    const ANIM_PROFILES_META_KEY = "registrofacil_anim_profiles_v1";
     const ANIM_DB_NAME = "registrofacil_anim_db";
     const ANIM_DB_STORE = "media";
 
+    let savedAnimProfiles = [];
+
     let animConfig = {
+      activeProfileId: "builtin:padrao",
       enabled: true,
       flipRunner: true,
       blendRunner: true,
@@ -2786,6 +2884,7 @@
 
       applyCardLoaderSize();
       applyCardLoaderSpeed();
+      renderAnimProfilesUI();
     }
 
     function buildMetricCardLoadingHTML(labelText = "Buscando...") {
@@ -3351,6 +3450,505 @@
       } catch (_) {}
     }
 
+    function loadSavedAnimProfilesMeta() {
+      try {
+        const raw = localStorage.getItem(ANIM_PROFILES_META_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            savedAnimProfiles = parsed;
+            return;
+          }
+        }
+      } catch (_) {}
+      savedAnimProfiles = [];
+    }
+
+    function persistSavedAnimProfilesMeta() {
+      try {
+        localStorage.setItem(ANIM_PROFILES_META_KEY, JSON.stringify(savedAnimProfiles));
+      } catch (_) {}
+    }
+
+    function getDefaultBaseAnimConfig() {
+      return {
+        enabled: true,
+        flipRunner: true,
+        blendRunner: true,
+        searchDisplayMode: "bar",
+        submitRunnerScale: 100,
+        searchRunnerScale: 100,
+        runnerSpeed: 1,
+        cornerOrnamentScale: 100,
+        cornerSpeed: 1,
+        runnerName: "",
+        runnerType: "",
+        cornerName: "",
+        cornerType: "",
+        metricIconsShowBg: true,
+        dayIconType: "lucide",
+        dayIconLucide: "calendar-check",
+        dayIconName: "",
+        dayIconScale: 100,
+        dayIconSpeed: 1,
+        monthIconType: "lucide",
+        monthIconLucide: "calendar-range",
+        monthIconName: "",
+        monthIconScale: 100,
+        monthIconSpeed: 1,
+        cardLoaderType: "spinner",
+        cardLoaderDefaultSpinnerMigrated: true,
+        cardLoaderName: "",
+        cardLoaderScale: 100,
+        cardLoaderSpeed: 1,
+        cardLoaderShowText: true,
+        cardLoaderBlend: false,
+      };
+    }
+
+    function getBuiltinProfileDefinition(builtinKey) {
+      const base = getDefaultBaseAnimConfig();
+      if (builtinKey === "natal") {
+        return {
+          id: "builtin:natal",
+          name: "Natal",
+          config: {
+            ...base,
+            enabled: true,
+            cornerType: "christmas",
+            cornerName: "Enfeites de Natal",
+            cornerOrnamentScale: 110,
+            dayIconType: "lucide",
+            dayIconLucide: "star",
+            monthIconType: "lucide",
+            monthIconLucide: "award",
+            cardLoaderType: "spinner",
+          },
+        };
+      }
+      if (builtinKey === "esportivo") {
+        return {
+          id: "builtin:esportivo",
+          name: "Esportivo",
+          config: {
+            ...base,
+            enabled: true,
+            cornerType: "",
+            cornerName: "",
+            dayIconType: "lucide",
+            dayIconLucide: "trophy",
+            monthIconType: "lucide",
+            monthIconLucide: "flame" in LUCIDE_PRESET_LABELS ? "trending-up" : "trending-up",
+            cardLoaderType: "table_tennis",
+            cardLoaderName: "Tênis de Mesa",
+          },
+        };
+      }
+      return {
+        id: "builtin:padrao",
+        name: "Padrão",
+        config: { ...base },
+      };
+    }
+
+    function summarizeProfileBadges(cfg) {
+      if (!cfg || typeof cfg !== "object") return "Configuração salva";
+      const parts = [];
+      if (cfg.runnerType === "gif" || cfg.runnerType === "json") {
+        parts.push(`Barra: ${cfg.runnerName || cfg.runnerType.toUpperCase()}`);
+      } else {
+        parts.push("Barra: 🚴‍♂️");
+      }
+      if (cfg.cornerType === "christmas") {
+        parts.push("Topo: 🎄");
+      } else if (cfg.cornerType === "gif" || cfg.cornerType === "json") {
+        parts.push(`Topo: ${cfg.cornerName || cfg.cornerType.toUpperCase()}`);
+      } else {
+        parts.push("Topo: Vazio");
+      }
+      if (cfg.cardLoaderType === "table_tennis") {
+        parts.push("Cards: 🏓");
+      } else if (cfg.cardLoaderType === "gif" || cfg.cardLoaderType === "json") {
+        parts.push(`Cards: ${cfg.cardLoaderName || cfg.cardLoaderType.toUpperCase()}`);
+      } else {
+        parts.push("Cards: Giratório");
+      }
+      return parts.join(" • ");
+    }
+
+    async function applyFullProfileSnapshot(profileId, profileName, cfgSnapshot, mediaSnapshot) {
+      const base = getDefaultBaseAnimConfig();
+      const merged = {
+        ...base,
+        ...(cfgSnapshot || {}),
+        cardLoaderDefaultSpinnerMigrated: true,
+        activeProfileId: profileId,
+      };
+
+      customRunnerPayload = (mediaSnapshot && mediaSnapshot.runner) || null;
+      customCornerPayload = (mediaSnapshot && mediaSnapshot.corner) || null;
+      customDayIconPayload = (mediaSnapshot && mediaSnapshot.day_icon) || null;
+      customMonthIconPayload = (mediaSnapshot && mediaSnapshot.month_icon) || null;
+      customCardLoaderPayload = (mediaSnapshot && mediaSnapshot.card_loader) || null;
+
+      // Garante consistência caso algum payload personalizado não exista
+      if ((merged.runnerType === "gif" || merged.runnerType === "json") && !customRunnerPayload) {
+        merged.runnerType = "";
+        merged.runnerName = "";
+      }
+      if ((merged.cornerType === "gif" || merged.cornerType === "json") && !customCornerPayload) {
+        merged.cornerType = "";
+        merged.cornerName = "";
+      }
+      if ((merged.dayIconType === "gif" || merged.dayIconType === "json") && !customDayIconPayload) {
+        merged.dayIconType = "lucide";
+        merged.dayIconLucide = merged.dayIconLucide || "calendar-check";
+        merged.dayIconName = "";
+      }
+      if ((merged.monthIconType === "gif" || merged.monthIconType === "json") && !customMonthIconPayload) {
+        merged.monthIconType = "lucide";
+        merged.monthIconLucide = merged.monthIconLucide || "calendar-range";
+        merged.monthIconName = "";
+      }
+      if ((merged.cardLoaderType === "gif" || merged.cardLoaderType === "json") && !customCardLoaderPayload) {
+        merged.cardLoaderType = "spinner";
+        merged.cardLoaderName = "";
+      }
+
+      animConfig = merged;
+      saveAnimConfigMeta();
+
+      // Sincroniza os slots ativos do IndexedDB para persistir após F5
+      const slotPairs = [
+        ["runner", customRunnerPayload],
+        ["corner", customCornerPayload],
+        ["day_icon", customDayIconPayload],
+        ["month_icon", customMonthIconPayload],
+        ["card_loader", customCardLoaderPayload],
+      ];
+      for (const [slotKey, payloadVal] of slotPairs) {
+        if (payloadVal) {
+          await animDBSet(slotKey, payloadVal);
+        } else {
+          await animDBDelete(slotKey);
+        }
+      }
+
+      mountChristmasOrnaments();
+      mountMetricCardIcons();
+      mountTennisBallLoaders(true);
+      await mountReindeerRunner();
+      updateAnimSettingsModalUI();
+      showToast(`Perfil "${profileName}" aplicado!`, "success");
+    }
+
+    async function saveCurrentStateToProfile(existingId = null, customName = "") {
+      const trimmedName = String(customName || "").trim();
+      let targetProfile = existingId
+        ? savedAnimProfiles.find((p) => p.id === existingId)
+        : null;
+
+      if (!targetProfile && !trimmedName) {
+        showToast("Digite um nome para salvar o perfil (ex: Natal, Copa).", "error");
+        if (newAnimProfileNameInput) newAnimProfileNameInput.focus();
+        return;
+      }
+
+      const profileId = targetProfile
+        ? targetProfile.id
+        : `prof_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const finalName = targetProfile ? targetProfile.name : trimmedName;
+
+      const configCopy = JSON.parse(JSON.stringify(animConfig));
+      delete configCopy.activeProfileId;
+
+      const mediaBundle = {
+        runner:
+          animConfig.runnerType === "gif" || animConfig.runnerType === "json"
+            ? customRunnerPayload
+            : null,
+        corner:
+          animConfig.cornerType === "gif" || animConfig.cornerType === "json"
+            ? customCornerPayload
+            : null,
+        day_icon:
+          animConfig.dayIconType === "gif" || animConfig.dayIconType === "json"
+            ? customDayIconPayload
+            : null,
+        month_icon:
+          animConfig.monthIconType === "gif" || animConfig.monthIconType === "json"
+            ? customMonthIconPayload
+            : null,
+        card_loader:
+          animConfig.cardLoaderType === "gif" || animConfig.cardLoaderType === "json"
+            ? customCardLoaderPayload
+            : null,
+      };
+
+      await animDBSet(`profile_media_${profileId}`, mediaBundle);
+
+      const entryMeta = {
+        id: profileId,
+        name: finalName,
+        updatedAt: Date.now(),
+        config: configCopy,
+      };
+
+      if (targetProfile) {
+        const idx = savedAnimProfiles.findIndex((p) => p.id === profileId);
+        if (idx !== -1) savedAnimProfiles[idx] = entryMeta;
+      } else {
+        savedAnimProfiles.unshift(entryMeta);
+        if (newAnimProfileNameInput) newAnimProfileNameInput.value = "";
+      }
+
+      animConfig.activeProfileId = profileId;
+      persistSavedAnimProfilesMeta();
+      saveAnimConfigMeta();
+      updateAnimSettingsModalUI();
+      showToast(
+        targetProfile
+          ? `Perfil "${finalName}" atualizado com os ajustes atuais!`
+          : `Perfil "${finalName}" salvo!`,
+        "success"
+      );
+    }
+
+    async function activateSavedProfileById(profileId) {
+      if (profileId.startsWith("builtin:")) {
+        const key = profileId.replace("builtin:", "");
+        const def = getBuiltinProfileDefinition(key);
+        await applyFullProfileSnapshot(def.id, def.name, def.config, null);
+        return;
+      }
+
+      const found = savedAnimProfiles.find((p) => p.id === profileId);
+      if (!found) {
+        showToast("Perfil não encontrado.", "error");
+        return;
+      }
+      const mediaBundle = (await animDBGet(`profile_media_${profileId}`)) || {};
+      await applyFullProfileSnapshot(found.id, found.name, found.config, mediaBundle);
+    }
+
+    async function deleteSavedProfileById(profileId) {
+      const found = savedAnimProfiles.find((p) => p.id === profileId);
+      if (!found) return;
+      savedAnimProfiles = savedAnimProfiles.filter((p) => p.id !== profileId);
+      persistSavedAnimProfilesMeta();
+      await animDBDelete(`profile_media_${profileId}`);
+      if (animConfig.activeProfileId === profileId) {
+        animConfig.activeProfileId = "";
+        saveAnimConfigMeta();
+      }
+      updateAnimSettingsModalUI();
+      showToast(`Perfil "${found.name}" removido.`, "info");
+    }
+
+    async function exportProfileAsJsonFile(profileId = null) {
+      let exportName = "Tema Atual";
+      let cfgToExport = null;
+      let mediaToExport = null;
+
+      if (profileId) {
+        const found = savedAnimProfiles.find((p) => p.id === profileId);
+        if (!found) return;
+        exportName = found.name;
+        cfgToExport = JSON.parse(JSON.stringify(found.config || {}));
+        mediaToExport = (await animDBGet(`profile_media_${profileId}`)) || {};
+      } else {
+        if (animConfig.activeProfileId && !animConfig.activeProfileId.startsWith("builtin:")) {
+          const activeFound = savedAnimProfiles.find((p) => p.id === animConfig.activeProfileId);
+          if (activeFound) exportName = activeFound.name;
+        } else if (animConfig.activeProfileId === "builtin:natal") {
+          exportName = "Natal";
+        } else if (animConfig.activeProfileId === "builtin:esportivo") {
+          exportName = "Esportivo";
+        } else if (animConfig.activeProfileId === "builtin:padrao") {
+          exportName = "Padrao";
+        }
+        cfgToExport = JSON.parse(JSON.stringify(animConfig));
+        delete cfgToExport.activeProfileId;
+        mediaToExport = {
+          runner:
+            animConfig.runnerType === "gif" || animConfig.runnerType === "json"
+              ? customRunnerPayload
+              : null,
+          corner:
+            animConfig.cornerType === "gif" || animConfig.cornerType === "json"
+              ? customCornerPayload
+              : null,
+          day_icon:
+            animConfig.dayIconType === "gif" || animConfig.dayIconType === "json"
+              ? customDayIconPayload
+              : null,
+          month_icon:
+            animConfig.monthIconType === "gif" || animConfig.monthIconType === "json"
+              ? customMonthIconPayload
+              : null,
+          card_loader:
+            animConfig.cardLoaderType === "gif" || animConfig.cardLoaderType === "json"
+              ? customCardLoaderPayload
+              : null,
+        };
+      }
+
+      const bundle = {
+        format: "registrofacil_theme_profile_v1",
+        name: exportName,
+        exportedAt: new Date().toISOString(),
+        config: cfgToExport,
+        media: mediaToExport,
+      };
+
+      const blob = new Blob([JSON.stringify(bundle)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const safeSlug =
+        exportName
+          .normalize("NFD")
+          .replace(/[̀-ͯ]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || "tema";
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `perfil-tema-${safeSlug}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Perfil "${exportName}" exportado!`, "success");
+    }
+
+    function importProfileFromJsonFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || parsed.format !== "registrofacil_theme_profile_v1" || !parsed.config) {
+            throw new Error("Este JSON não é um arquivo de Perfil de Tema exportado pelo painel.");
+          }
+          const profileId = `prof_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          const importedName = String(parsed.name || file.name.replace(/\.json$/i, "") || "Perfil Importado").trim();
+          const mediaBundle = parsed.media && typeof parsed.media === "object" ? parsed.media : {};
+
+          await animDBSet(`profile_media_${profileId}`, mediaBundle);
+          const entryMeta = {
+            id: profileId,
+            name: importedName,
+            updatedAt: Date.now(),
+            config: parsed.config,
+          };
+          savedAnimProfiles.unshift(entryMeta);
+          persistSavedAnimProfilesMeta();
+
+          await applyFullProfileSnapshot(profileId, importedName, parsed.config, mediaBundle);
+        } catch (err) {
+          showToast(err.message || "Falha ao importar perfil de tema.", "error");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAnimProfilesUI() {
+      const currentId = String(animConfig.activeProfileId || "");
+
+      // Destaca botão de perfil pronto caso ativo
+      document.querySelectorAll("[data-builtin-profile]").forEach((btn) => {
+        const key = btn.getAttribute("data-builtin-profile");
+        const isActive = currentId === `builtin:${key}`;
+        btn.className = isActive
+          ? "inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer bg-amber-100/90 text-amber-950 border-amber-400 shadow-2xs"
+          : "inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-white hover:bg-slate-50 text-slate-700 border-slate-200";
+      });
+
+      // Atualiza subtítulo de perfil ativo
+      if (activeProfileStatus) {
+        let activeLabel = "";
+        if (currentId === "builtin:padrao") activeLabel = "Padrão";
+        else if (currentId === "builtin:natal") activeLabel = "Natal";
+        else if (currentId === "builtin:esportivo") activeLabel = "Esportivo";
+        else if (currentId) {
+          const found = savedAnimProfiles.find((p) => p.id === currentId);
+          if (found) activeLabel = found.name;
+        }
+        activeProfileStatus.textContent = activeLabel
+          ? `Perfil ativo: ${activeLabel} — alterne com 1 clique`
+          : "Personalizado — salve abaixo para reutilizar com 1 clique";
+      }
+
+      if (!savedAnimProfilesList) return;
+      if (savedAnimProfiles.length === 0) {
+        savedAnimProfilesList.innerHTML =
+          '<p class="text-[11px] text-slate-400 text-center py-1">Nenhum perfil personalizado salvo ainda.</p>';
+        return;
+      }
+
+      savedAnimProfilesList.innerHTML = savedAnimProfiles
+        .map((prof) => {
+          const isActive = currentId === prof.id;
+          const summary = summarizeProfileBadges(prof.config);
+          return `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl border transition ${
+              isActive
+                ? "bg-blue-50/80 border-blue-300 shadow-2xs"
+                : "bg-white border-slate-200 hover:border-slate-300"
+            }">
+              <button
+                type="button"
+                data-apply-profile-id="${escapeHTML(prof.id)}"
+                title="Aplicar perfil ${escapeHTML(prof.name)} com 1 clique"
+                class="flex-1 min-w-0 text-left cursor-pointer group"
+              >
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-extrabold ${
+                    isActive ? "text-blue-800" : "text-slate-800 group-hover:text-blue-700"
+                  } truncate">${escapeHTML(prof.name)}</span>
+                  ${
+                    isActive
+                      ? '<span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-blue-600 text-white shrink-0">Ativo</span>'
+                      : ""
+                  }
+                </div>
+                <p class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHTML(summary)}</p>
+              </button>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  data-overwrite-profile-id="${escapeHTML(prof.id)}"
+                  title="Atualizar este perfil com as configurações atuais"
+                  class="p-1.5 rounded-lg text-slate-500 hover:text-blue-700 hover:bg-blue-100/70 transition cursor-pointer"
+                >
+                  <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                </button>
+                <button
+                  type="button"
+                  data-export-profile-id="${escapeHTML(prof.id)}"
+                  title="Exportar este perfil em arquivo .JSON"
+                  class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
+                >
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                </button>
+                <button
+                  type="button"
+                  data-delete-profile-id="${escapeHTML(prof.id)}"
+                  title="Excluir este perfil"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                >
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      lucide.createIcons({ nodes: [savedAnimProfilesList] });
+    }
+
     function mountChristmasOrnaments() {
       const el = document.querySelector(".christmas-ornaments-corner");
       if (!el || !cornerOrnamentWrapper) return;
@@ -3777,6 +4375,7 @@
     }
 
     async function initCustomAnimations() {
+      loadSavedAnimProfilesMeta();
       loadAnimConfigMeta();
       if (animConfig.runnerType === "gif" || animConfig.runnerType === "json") {
         customRunnerPayload = await animDBGet("runner");
@@ -3936,6 +4535,76 @@
     openAnimSettingsBtn.addEventListener("click", openAnimSettingsModal);
     closeAnimSettingsBtn.addEventListener("click", closeAnimSettingsModal);
     doneAnimSettingsBtn.addEventListener("click", closeAnimSettingsModal);
+
+    // Listeners dos Perfis Completos de Tema (1 Clique)
+    document.querySelectorAll("[data-builtin-profile]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const key = btn.getAttribute("data-builtin-profile");
+        await activateSavedProfileById(`builtin:${key}`);
+      });
+    });
+
+    if (saveNewAnimProfileBtn) {
+      saveNewAnimProfileBtn.addEventListener("click", async () => {
+        const nameVal = newAnimProfileNameInput ? newAnimProfileNameInput.value : "";
+        await saveCurrentStateToProfile(null, nameVal);
+      });
+    }
+
+    if (newAnimProfileNameInput) {
+      newAnimProfileNameInput.addEventListener("keydown", async (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          await saveCurrentStateToProfile(null, newAnimProfileNameInput.value);
+        }
+      });
+    }
+
+    if (savedAnimProfilesList) {
+      savedAnimProfilesList.addEventListener("click", async (e) => {
+        const applyBtn = e.target.closest("[data-apply-profile-id]");
+        if (applyBtn) {
+          const profId = applyBtn.getAttribute("data-apply-profile-id");
+          await activateSavedProfileById(profId);
+          return;
+        }
+
+        const overwriteBtn = e.target.closest("[data-overwrite-profile-id]");
+        if (overwriteBtn) {
+          const profId = overwriteBtn.getAttribute("data-overwrite-profile-id");
+          await saveCurrentStateToProfile(profId);
+          return;
+        }
+
+        const exportBtn = e.target.closest("[data-export-profile-id]");
+        if (exportBtn) {
+          const profId = exportBtn.getAttribute("data-export-profile-id");
+          await exportProfileAsJsonFile(profId);
+          return;
+        }
+
+        const deleteBtn = e.target.closest("[data-delete-profile-id]");
+        if (deleteBtn) {
+          const profId = deleteBtn.getAttribute("data-delete-profile-id");
+          await deleteSavedProfileById(profId);
+        }
+      });
+    }
+
+    if (exportCurrentProfileBtn) {
+      exportCurrentProfileBtn.addEventListener("click", async () => {
+        await exportProfileAsJsonFile(null);
+      });
+    }
+
+    if (importAnimProfileBtn && importAnimProfileInput) {
+      importAnimProfileBtn.addEventListener("click", () => importAnimProfileInput.click());
+      importAnimProfileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) importProfileFromJsonFile(file);
+        importAnimProfileInput.value = "";
+      });
+    }
     animSettingsModal.addEventListener("click", (e) => {
       if (e.target === animSettingsModal) closeAnimSettingsModal();
     });
