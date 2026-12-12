@@ -228,6 +228,18 @@
       #profileDestinoRow > #userProfileCard { order: 1; min-width: 0; }
       #profileDestinoRow > #destinoBannerSlot { order: 2; min-width: 0; margin: 0 !important; position: sticky; top: 96px; }
     }
+    /* Menu maior em telas grandes */
+    @media (min-width: 1024px) {
+      #menuPanel { width: 600px; max-width: calc(100vw - 48px); max-height: 88vh; right: 24px; padding: 28px; font-size: 16px; border-radius: 32px; }
+      #menuPanel > div:first-child p { font-size: 15px; }
+      #menuPanel > div:first-child button { width: 40px; height: 40px; font-size: 16px; }
+      #menuLinksGroup1, #menuLinksGroup2 { display: grid; gap: 12px; }
+      #menuLinksGroup1 > *, #menuLinksGroup2 > * { margin: 0 !important; }
+      #menuPanel a { padding: 18px; border-radius: 20px; }
+      #menuPanel a > div > div:first-child { width: 56px; height: 56px; border-radius: 16px; font-size: 22px; }
+      #menuPanel a span:first-child { font-size: 16px; }
+      #menuPanel a span:last-child { font-size: 13.5px; margin-top: 4px; }
+    }
 
     /* ===== Banner de despedida (Vitória) ===== */
     .bd{width:100%;container-type:inline-size}
