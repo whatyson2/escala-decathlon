@@ -75,6 +75,10 @@
     .sport-athlete-run {
       animation: athleteBounce 0.35s ease-in-out infinite;
     }
+    /* Responsivo em telas grandes */
+    @media (min-width: 1024px) {
+      body { font-size: 16px; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
@@ -83,7 +87,7 @@
   <!-- CABEÇALHO PRINCIPAL FIXO (STICKY) E NAVEGAÇÃO ENTRE ABAS              -->
   <!-- ===================================================================== -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+    <div class="max-w-7xl lg:max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
       <!-- Botão de Login / Sessão do Colaborador -->
       <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
         <button
@@ -189,7 +193,7 @@
 
     <!-- Barra de Navegação entre Abas: Clube (Azul) vs Plus (Vermelho-Rosado) -->
     <div class="bg-slate-50/90 border-t border-slate-200/80 px-4 sm:px-6 lg:px-8 py-2.5">
-      <div class="max-w-7xl mx-auto flex items-center justify-center sm:justify-start">
+      <div class="max-w-7xl lg:max-w-[1680px] mx-auto flex items-center justify-center sm:justify-start">
         <nav aria-label="Páginas do sistema" class="inline-flex w-full sm:w-auto p-1 bg-slate-200/80 rounded-2xl gap-1">
           <button
             type="button"
@@ -217,7 +221,7 @@
   <!-- ===================================================================== -->
   <!-- CONTEÚDO PRINCIPAL                                                    -->
   <!-- ===================================================================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+  <main class="flex-1 max-w-7xl lg:max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
 
     <!-- Painel de Métricas (2 Cards Responsivos) -->
     <section aria-label="Resumo de Métricas" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
@@ -725,7 +729,7 @@
         </div>
 
         <!-- Grade de Cards dos Registros do Dia -->
-        <div id="records-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        <div id="records-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
 
       </section>
     </div>
