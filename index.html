@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Escala Decathlon</title>
+  <meta name="claude:search" content="Aplicativo de escala de trabalho de colaboradores de loja. Permite escolher o colaborador, ver turnos do mês em lista ou calendário, avisos e perfis, com login por senha ou biometria (digital/Face ID). Visual em azul, pensado para celular.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>📅</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
@@ -181,6 +183,52 @@
       user-select: none;
       animation: birthdayFloatUp 3.8s ease-in-out infinite;
     }
+
+    /* ===== Banner de despedida (Vitória) ===== */
+    .bd{width:100%}
+    .bd-card{display:grid;grid-template-columns:1fr;background:#F5F8FC;border-radius:24px;overflow:hidden;border:1px solid rgba(11,43,91,.12)}
+    @media (min-width:760px){.bd-card{grid-template-columns:1.1fr 1fr}}
+    .bd-gallery{padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+    .bd-stage{position:relative;aspect-ratio:4/5;max-height:70vh;width:100%;border-radius:18px;overflow:hidden;background:#0B2B5B;touch-action:pan-y;outline-offset:3px}
+    .bd-slide{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;pointer-events:none}
+    .bd-slide.is-active{opacity:1}
+    .bd-slide img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+    .bd-slide .bg{object-fit:cover;filter:blur(26px) brightness(.75);transform:scale(1.25)}
+    .bd-slide .fg{object-fit:contain}
+    .bd-meta{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+    .bd-chip{background:#FFD23F;color:#0B2B5B;font-weight:600;font-size:.85rem;padding:6px 12px;border-radius:999px}
+    .bd-count{background:rgba(11,43,91,.82);color:#fff;font-size:.85rem;padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+    .bd-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#0B2B5B;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(11,43,91,.3)}
+    .bd-nav:hover{background:#FFD23F}
+    .bd-nav.prev{left:10px}
+    .bd-nav.next{right:10px}
+    .bd-nav svg{width:22px;height:22px}
+    .bd-thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
+    .bd-thumb{flex:0 0 auto;width:56px;height:56px;border-radius:12px;border:0;padding:0;overflow:hidden;cursor:pointer;opacity:.6;outline:3px solid transparent;outline-offset:2px;background:#DCEBF7}
+    .bd-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .bd-thumb:hover{opacity:1}
+    .bd-thumb[aria-current="true"]{opacity:1;outline-color:#FFD23F}
+    .bd-text{background:#0B2B5B;color:#fff;padding:32px 26px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+    @media (min-width:760px){.bd-text{padding:48px 40px}}
+    .bd-title{font-family:'Bricolage Grotesque','Inter',sans-serif;font-weight:800;font-size:clamp(2.2rem,8vw,3.4rem);line-height:1.02;letter-spacing:-.02em;margin:0;color:#fff}
+    .bd-text p{margin:0;font-size:1.0625rem;line-height:1.65;max-width:46ch;color:rgba(255,255,255,.9)}
+    .bd-text p.bd-sign{font-weight:600;color:#FFD23F}
+    .bd button:focus-visible,.bd-stage:focus-visible{outline:3px solid #FFD23F}
+    .bd-nav:focus-visible{outline-color:#0082C3}
+    @media (prefers-reduced-motion:reduce){.bd-slide{transition:none}}
+    /* Perfil da Vitória: sem escala e sem métricas (nem Clube/Plus); só perfil e banners */
+    body.vitoria-mode #userMetricsWrap,
+    body.vitoria-mode #userProfileFooterBar,
+    body.vitoria-mode #shiftLegend,
+    body.vitoria-mode #viewList,
+    body.vitoria-mode #viewCalendar,
+    body.vitoria-mode #monthSelectorContainer,
+    body.vitoria-mode #sharedClosingCard,
+    body.vitoria-mode #silviaTurnAlertCard,
+    body.vitoria-mode #sharedDayOffCard,
+    body.vitoria-mode #whatysonVivianeDayOffCard,
+    body.vitoria-mode #whatysonVivianeSharedShiftCard,
+    body.vitoria-mode #tripleDayOffCard { display: none !important; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-16 antialiased select-none">
@@ -570,6 +618,9 @@
       </div>
     </div>
 
+    <!-- Banner Vingadores: Destino (acima do perfil) -->
+    <div id="destinoBannerSlot" class="hidden mb-3"></div>
+
     <!-- Perfil do Colaborador Selecionado -->
     <div id="userProfileCard" class="hidden relative bg-white rounded-3xl shadow-md border border-slate-200/80 p-3.5 sm:p-5 transition-all overflow-hidden">
       <video id="userProfileBgVideo" autoplay loop muted playsinline class="hidden pointer-events-none absolute inset-0 w-full h-full object-cover z-0"></video>
@@ -650,7 +701,7 @@
         </div>
 
         <!-- Blocos de Métricas -->
-        <div class="flex flex-col gap-3 w-full min-w-0">
+        <div id="userMetricsWrap" class="flex flex-col gap-3 w-full min-w-0">
           <!-- Linha Superior: Dias de Trabalho e Folgas -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
             <div class="relative overflow-hidden w-full min-w-0 bg-gradient-to-br from-blue-50/90 via-white to-blue-100/50 rounded-2xl px-3.5 py-3 border border-blue-200/80 border-l-4 border-l-blue-600 shadow-2xs flex items-center justify-between gap-3">
@@ -874,6 +925,12 @@
         </div>
       </div>
     </div>
+
+    <!-- Banner Vingadores: Destino (logo abaixo do perfil da Vitória) -->
+    <div id="destinoBannerSlotBelow" class="hidden"></div>
+
+    <!-- Banner de despedida da Vitória (logo abaixo do banner do Destino) -->
+    <div id="despedidaBannerSlotBelow" class="hidden"></div>
 
     <!-- Blocos Exclusivos de Turnos e Folgas Juntos -->
     <div id="sharedClosingCard" class="hidden bg-gradient-to-br from-sky-50 via-white to-indigo-50 rounded-2xl shadow-sm border border-sky-200/80 p-4 transition-all">
@@ -1164,7 +1221,7 @@
       </div>
 
       <!-- Abas das Configurações do Site -->
-      <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200/80 text-[11px] sm:text-xs font-bold">
+      <div class="grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200/80 text-[11px] sm:text-xs font-bold">
         <button type="button" id="btnSiteTabHtml" onclick="switchSiteSettingsTab('html')" class="py-2.5 px-1.5 rounded-xl bg-white text-indigo-600 shadow-xs transition flex items-center justify-center gap-1">
           <i class="fa-solid fa-file-code"></i>
           <span>HTML</span>
@@ -1176,6 +1233,10 @@
         <button type="button" id="btnSiteTabClubePlus" onclick="switchSiteSettingsTab('clubePlus')" class="py-2.5 px-1.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1">
           <i class="fa-solid fa-star"></i>
           <span>Clube</span>
+        </button>
+        <button type="button" id="btnSiteTabDestino" onclick="switchSiteSettingsTab('destino')" class="py-2.5 px-1.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1">
+          <i class="fa-solid fa-mask"></i>
+          <span>Destino</span>
         </button>
         <button type="button" id="btnSiteTabMaintenance" onclick="switchSiteSettingsTab('maintenance')" class="py-2.5 px-1.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
@@ -1393,6 +1454,27 @@
         </div>
       </div>
 
+      <!-- Aba: Banner Vingadores: Destino (escolher quem aparece) -->
+      <div id="siteTabDestino" class="hidden space-y-3.5">
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Escolha quais colaboradores terão o banner <strong>Vingadores: Destino</strong> (contagem regressiva e guia de preparação) no perfil, com o ícone de aviso no <strong>dia 16 de dezembro</strong>. Todos podem ver o banner, mas só o dono do perfil marca os filmes. Apenas <strong>Whatyson Duarte</strong> pode gerenciar esta lista.
+        </p>
+        <div class="flex items-center gap-2">
+          <select id="siteDestinoCollabSelect" class="flex-1 px-3.5 py-2.5 rounded-2xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-600 text-xs sm:text-sm bg-slate-50/60 font-semibold text-slate-800 transition"></select>
+          <button type="button" onclick="addCollabToDestinoBanner()" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 flex-shrink-0">
+            <i class="fa-solid fa-plus"></i>
+            <span>Adicionar</span>
+          </button>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Com o banner no perfil</span>
+            <span id="siteDestinoCountBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200/70">0</span>
+          </div>
+          <div id="siteDestinoMembersList" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+        </div>
+      </div>
+
       <!-- Aba 4: Tema de Natal e Modo Manutenção do Site -->
       <div id="siteTabMaintenance" class="hidden space-y-4">
         <!-- Bloco Tema de Natal -->
@@ -1540,6 +1622,12 @@
           </div>
         </div>
 
+        <div class="-mt-1">
+            <button type="button" onclick="toggleForgotPassword('forgotPassMsgSettings')" class="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline transition">Esqueci a senha</button>
+            <p id="forgotPassMsgSettings" class="hidden mt-2 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-info"></i> Procure o administrador.
+            </p>
+        </div>
         <p id="settingsLoginError" class="text-xs text-rose-500 font-bold hidden flex items-center gap-1.5">
           <i class="fa-solid fa-circle-exclamation"></i> Usuário ou senha incorretos para este colaborador.
         </p>
@@ -1548,6 +1636,18 @@
           <i class="fa-solid fa-right-to-bracket"></i>
           <span>Entrar</span>
         </button>
+
+        <div id="settingsBiometricBlock" class="hidden space-y-2.5">
+          <div class="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <span class="flex-1 h-px bg-slate-200"></span><span>ou</span><span class="flex-1 h-px bg-slate-200"></span>
+          </div>
+          <button type="button" id="btnSettingsBiometricLogin" onclick="handleBiometricLogin('profile')" class="w-full py-3 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold rounded-2xl text-sm transition shadow-md flex items-center justify-center gap-2">
+            <i class="fa-solid fa-fingerprint"></i><span>Entrar com digital / Face ID</span>
+          </button>
+          <p id="settingsBiometricError" class="text-xs text-rose-500 font-bold hidden flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-exclamation"></i><span></span>
+          </p>
+        </div>
       </form>
 
       <!-- Etapa 2: Opções após Login -->
@@ -1610,8 +1710,8 @@
 
           <!-- Foto do Perfil -->
           <div class="space-y-2">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
-              <i class="fa-regular fa-image text-blue-600 mr-1"></i> Foto do Perfil (ou GIF/Vídeo para Whatyson)
+            <label id="settingsPhotoLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <i class="fa-regular fa-image text-blue-600 mr-1"></i> Foto do Perfil
             </label>
             <div class="flex items-center gap-2">
               <label for="settingsPhotoInput" class="flex-1 cursor-pointer px-4 py-2.5 rounded-2xl border border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 text-blue-700 text-xs font-bold text-center transition flex items-center justify-center gap-2">
@@ -1855,6 +1955,17 @@
             <i class="fa-solid fa-check"></i>
             <span>Atualizar Senha</span>
           </button>
+
+          <div id="settingsBiometricCard" class="hidden pt-4 mt-1 border-t border-slate-200 space-y-2.5">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-fingerprint"></i></div>
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-slate-800">Digital / Face ID</p>
+                <p id="settingsBiometricStatus" class="text-[11px] text-slate-500 leading-snug mt-0.5"></p>
+              </div>
+            </div>
+            <button type="button" id="btnToggleBiometric" onclick="toggleBiometricFromSettings()" class="w-full py-2.5 rounded-2xl text-xs font-bold transition active:scale-95 flex items-center justify-center gap-2"></button>
+          </div>
         </form>
       </div>
     </div>
@@ -1930,11 +2041,11 @@
                       <i class="fa-solid fa-user-shield text-sm"></i>
                   </div>
                   <div>
-                      <h3 class="font-bold text-slate-900 text-base">Login Colaborador</h3>
-                      <p class="text-xs text-slate-500">Collection: colaboradores</p>
+                      <h3 id="authModalTitle" class="font-bold text-slate-900 text-base">Login Colaborador</h3>
+                      <p id="authModalSubtitle" class="text-xs text-slate-500">Collection: colaboradores</p>
                   </div>
               </div>
-              <button onclick="closeAuthModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition active:scale-95">
+              <button id="authModalCloseBtn" onclick="closeAuthModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition active:scale-95">
                   <i class="fa-solid fa-xmark text-sm"></i>
               </button>
           </div>
@@ -1955,6 +2066,12 @@
                       </button>
                   </div>
               </div>
+              <div class="-mt-1">
+                  <button type="button" onclick="toggleForgotPassword('forgotPassMsgAuth')" class="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline transition">Esqueci a senha</button>
+                  <p id="forgotPassMsgAuth" class="hidden mt-2 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex items-center gap-1.5">
+                      <i class="fa-solid fa-circle-info"></i> Procure o administrador.
+                  </p>
+              </div>
               <p id="loginErrorMsg" class="text-xs text-rose-500 font-bold hidden flex items-center gap-1.5">
                   <i class="fa-solid fa-circle-exclamation"></i> Usuário ou senha incorretos.
               </p>
@@ -1962,6 +2079,18 @@
                   Entrar no Sistema
               </button>
           </form>
+
+          <div id="biometricLoginBlock" class="hidden space-y-3">
+              <div class="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <span class="flex-1 h-px bg-slate-200"></span><span>ou</span><span class="flex-1 h-px bg-slate-200"></span>
+              </div>
+              <button type="button" id="btnBiometricLogin" onclick="handleBiometricLogin('auth')" class="w-full py-3 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold rounded-2xl text-sm transition shadow-md flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-fingerprint"></i><span>Entrar com digital / Face ID</span>
+              </button>
+              <p id="biometricLoginError" class="text-xs text-rose-500 font-bold hidden flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-exclamation"></i><span></span>
+              </p>
+          </div>
       </div>
   </div>
 
@@ -2173,6 +2302,100 @@
             .trim()
             .toLowerCase();
     }
+
+
+    /* BLOCO 2.2b: Banner Vingadores: Destino (iframe + salvar filmes no perfil) */
+    const DESTINO_FIELD = 'destinoAssistidos';
+
+    // Descobre o documento de "colaboradores" do dono do perfil exibido
+    function resolveDestinoDocId(collab) {
+        if (!collab) return null;
+        const info = (window.verifiedProfileDocs || {})[collab.id];
+        if (info && info.docId) return info.docId;
+
+        const target = normalizeText(collab.name || '');
+        const first = target.split(/\s+/)[0] || '';
+        const list = window.cachedColaboradores || [];
+        const exact = list.find(d => [d.nomeCompleto, d.name, d.username, d.usuario]
+            .filter(Boolean).map(normalizeText).includes(target));
+        if (exact) return exact.id;
+        const byFirst = list.find(d => [d.nomeCompleto, d.name]
+            .filter(Boolean).some(n => normalizeText(n).split(/\s+/)[0] === first));
+        return byFirst ? byFirst.id : null;
+    }
+
+    // Só o dono (logado naquele perfil) pode editar
+    function canEditDestino(collab) {
+        return !!(collab && window.verifiedProfileCollabIds
+            && window.verifiedProfileCollabIds.has(collab.id)
+            && (window.verifiedProfileDocs || {})[collab.id]
+            && window.verifiedProfileDocs[collab.id].docId);
+    }
+
+    window.canEditDestino = canEditDestino;
+
+    // Monta o banner (iframe) dentro de um container do perfil.
+    // `src` = endereço onde você hospedou o HTML da contagem regressiva.
+    window.mountDestinoBanner = function (container, collab, src) {
+        if (!container || !collab) return;
+        container.innerHTML = '';
+        const frame = document.createElement('iframe');
+        frame.src = src + (src.includes('?') ? '&' : '?') + 'embed=1';
+        frame.setAttribute('data-destino-frame', '1');
+        frame.dataset.collabId = collab.id;
+        frame.loading = 'lazy';
+        frame.title = 'Vingadores: Destino';
+        frame.style.cssText = 'width:100%;border:0;border-radius:16px;height:300px;display:block;';
+        container.appendChild(frame);
+    };
+
+    // Conversa com o iframe
+    window.addEventListener('message', async (ev) => {
+        const d = ev.data;
+        if (!d || typeof d.type !== 'string' || !d.type.startsWith('destino:')) return;
+
+        const frame = Array.from(document.querySelectorAll('iframe[data-destino-frame]'))
+            .find(f => f.contentWindow === ev.source);
+        if (!frame) return;
+
+        const reply = (msg) => frame.contentWindow.postMessage(msg, '*');
+        const collab = (window.collaborators || []).find(c => c.id === frame.dataset.collabId);
+        const docId = resolveDestinoDocId(collab);
+
+        if (d.type === 'destino:resize') {
+            if (Number.isFinite(d.height)) frame.style.height = Math.min(Math.max(d.height, 200), 1400) + 'px';
+            return;
+        }
+
+        if (d.type === 'destino:ready') {
+            let watched = [];
+            try {
+                if (docId) {
+                    const snap = await getDoc(doc(db, 'colaboradores', docId));
+                    const arr = snap.exists() ? snap.data()[DESTINO_FIELD] : [];
+                    watched = Array.isArray(arr) ? arr : [];
+                }
+            } catch (err) { console.warn('Destino: falha ao ler perfil', err); }
+            reply({ type: 'destino:init', canEdit: canEditDestino(collab), watched });
+            return;
+        }
+
+        if (d.type === 'destino:save') {
+            // Revalida a permissão no momento de salvar (nunca confia só no iframe)
+            if (!canEditDestino(collab) || !docId) {
+                reply({ type: 'destino:error', message: 'Somente o dono do perfil pode salvar.' });
+                return;
+            }
+            try {
+                const ids = Array.isArray(d.watched) ? d.watched.filter(x => typeof x === 'string').slice(0, 50) : [];
+                await updateDoc(doc(db, 'colaboradores', docId), { [DESTINO_FIELD]: ids });
+                reply({ type: 'destino:saved' });
+            } catch (err) {
+                console.error('Destino: erro ao salvar', err);
+                reply({ type: 'destino:error', message: 'Erro ao salvar no Firebase. Tente novamente.' });
+            }
+        }
+    });
 
     /* ------------------------------------------------------------------------- */
     /* BLOCO 2.3: Utilitários de Seções, Cargos, Esportes e Aniversários         */
@@ -2483,7 +2706,7 @@
                 });
             });
 
-            window.cachedColaboradores = list;
+            window.cachedColaboradores = list; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
             reconcileSavedSessionWithDb(list);
 
             if (!hasLoadedColaboradoresOnce) {
@@ -2712,7 +2935,7 @@
                 updateAuthUI();
                 if (typeof window.renderExclusiveProfileBlocks === 'function') window.renderExclusiveProfileBlocks();
                 if (typeof window.updateLoggedUserHeaderBadge === 'function') window.updateLoggedUserHeaderBadge();
-                showModal("Sessão Encerrada", "Você saiu da sua conta com sucesso.");
+                window.showLoginGate();
             });
             return;
         }
@@ -2726,10 +2949,56 @@
         if (icon) icon.className = 'fa-regular fa-eye text-slate-400';
 
         document.getElementById('loginErrorMsg').classList.add('hidden');
+        if (typeof window.refreshBiometricUI === 'function') window.refreshBiometricUI();
+    };
+
+    /* Login obrigatório ao carregar o app */
+    window.__loginGateActive = false;
+
+    function setLoginGateStyle(on) {
+        const modal = document.getElementById('authModal');
+        if (!modal) return;
+        modal.classList.toggle('bg-slate-950', on);
+        modal.classList.toggle('z-[100]', on);
+        modal.classList.toggle('bg-slate-900/60', !on);
+        modal.classList.toggle('backdrop-blur-md', !on);
+        modal.classList.toggle('z-50', !on);
+        const closeBtn = document.getElementById('authModalCloseBtn');
+        if (closeBtn) closeBtn.classList.toggle('hidden', on);
+        const title = document.getElementById('authModalTitle');
+        const sub = document.getElementById('authModalSubtitle');
+        if (title) title.textContent = on ? 'Entrar na Escala' : 'Login Colaborador';
+        if (sub) sub.textContent = on ? 'Faça login para continuar' : 'Collection: colaboradores';
+    }
+
+    window.showLoginGate = function() {
+        window.__loginGateActive = true;
+        setLoginGateStyle(true);
+        document.getElementById('authModal').classList.remove('hidden');
+        const userInput = document.getElementById('loginUsername');
+        if (userInput) userInput.value = '';
+        const passInput = document.getElementById('loginPassword');
+        if (passInput) { passInput.value = ''; passInput.type = 'password'; }
+        const icon = document.getElementById('passwordToggleIcon');
+        if (icon) icon.className = 'fa-regular fa-eye text-slate-400';
+        const err = document.getElementById('loginErrorMsg');
+        if (err) err.classList.add('hidden');
+        if (typeof window.refreshBiometricUI === 'function') window.refreshBiometricUI();
     };
 
     window.closeAuthModal = function() {
+        if (window.__loginGateActive) {
+            // Sem sessão, a tela de login não pode ser fechada
+            if (!window.loggedInProfileName && !window.currentAdminUser) return;
+            window.__loginGateActive = false;
+            setLoginGateStyle(false);
+        }
         document.getElementById('authModal').classList.add('hidden');
+    };
+
+    window.toggleForgotPassword = function(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden');
     };
 
     window.handleAdminLogin = async function(e) {
@@ -2747,7 +3016,7 @@
                 const collabsSnap = await getDocs(collection(db, "colaboradores"));
                 sourceDocs = [];
                 collabsSnap.forEach(docSnap => sourceDocs.push({ id: docSnap.id, ...docSnap.data() }));
-                window.cachedColaboradores = sourceDocs;
+                window.cachedColaboradores = sourceDocs; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
             }
 
             let foundUserName = null;
@@ -2820,6 +3089,9 @@
                 } else {
                     showModal("Sem Permissão para Publicar", `Você entrou como ${shortName}, mas sua conta não tem permissão para publicar ou excluir avisos.`, true);
                 }
+                window.maybeOfferBiometricEnrollment(foundDocId, foundUserName, foundHasPermission
+                    ? `Logado como ${shortName}!`
+                    : `Você entrou como ${shortName}, mas sua conta não tem permissão para publicar ou excluir avisos.`);
             } else {
                 errorMsg.classList.remove('hidden');
             }
@@ -2879,8 +3151,266 @@
         if (typeof renderLinks === 'function') renderLinks();
         if (typeof window.updateCollabSettingsGear === 'function') window.updateCollabSettingsGear();
         if (typeof window.syncCustomHtmlViewerContent === 'function') window.syncCustomHtmlViewerContent();
+        if (typeof window.renderCollaboratorChips === 'function') window.renderCollaboratorChips();
+        if (window.currentCollaboratorId && typeof displayScheduleFor === 'function') {
+            displayScheduleFor(window.currentCollaboratorId);
+        }
     }
     window.updateAuthUI = updateAuthUI;
+
+    /* ------------------------------------------------------------------------- */
+    /* BLOCO 2.5b: Login com Biometria (digital / Face ID via WebAuthn)          */
+    /* A biometria só destrava a conta neste aparelho; a senha nunca é guardada. */
+    /* ------------------------------------------------------------------------- */
+    const BIO_KEY = 'escala_decathlon_biometric_v1';
+    const BIO_DECLINED_KEY = 'escala_decathlon_biometric_declined_v1';
+    let biometricPlatformAvailable = false;
+    let pendingBiometricOffer = null;
+
+    const bioEnc = (buf) => { let s = ''; new Uint8Array(buf).forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+    const bioDec = (str) => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4)), c => c.charCodeAt(0));
+    const bioRead = (key) => { try { const a = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+    const bioWrite = (key, list) => { try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) { console.warn('Biometria: não foi possível salvar', e); } };
+    const bioEntries = () => bioRead(BIO_KEY).filter(e => e && e.credentialId && e.docId);
+    const isBiometricEnrolled = (docId) => bioEntries().some(e => e.docId === docId);
+    const removeBiometric = (docId) => bioWrite(BIO_KEY, bioEntries().filter(e => e.docId !== docId));
+    const bioCollab = () => (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+
+    function bioErrorMessage(err) {
+        const n = err && err.name;
+        if (n === 'NotAllowedError' || n === 'AbortError') return 'Autenticação cancelada ou não reconhecida. Tente novamente.';
+        if (n === 'SecurityError') return 'A biometria só funciona em páginas HTTPS hospedadas no seu próprio domínio.';
+        if (n === 'InvalidStateError') return 'A biometria já está ativada neste aparelho para esta conta.';
+        return 'Não foi possível usar a biometria neste aparelho.';
+    }
+
+    function docMatchesCollab(data, collab) {
+        const first = String(collab.name || '').split(' ')[0].toLowerCase();
+        const mat = String(collab.matricula || '').trim().toLowerCase();
+        const cid = String(collab.id || '').trim().toLowerCase();
+        const possible = [data.matricula, data.mat, data.id, data.username, data.usuario, data.user,
+            data.nomeCompleto ? data.nomeCompleto.split(' ')[0] : '', data.name ? data.name.split(' ')[0] : '']
+            .filter(Boolean).map(v => String(v).trim().toLowerCase());
+        return possible.includes(mat) || possible.includes(cid) || possible.includes(first);
+    }
+
+    async function ensureColaboradoresLoaded() {
+        if (Array.isArray(window.cachedColaboradores) && window.cachedColaboradores.length > 0) return window.cachedColaboradores;
+        const snap = await getDocs(collection(db, "colaboradores"));
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        window.cachedColaboradores = list; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
+        return list;
+    }
+
+    // Ativa a biometria para uma conta. Deve ser chamada direto de um clique (exigência do navegador).
+    window.enrollBiometric = async function(docId, displayName) {
+        if (!biometricPlatformAvailable) {
+            showModal("Biometria indisponível", "Este aparelho ou navegador não oferece digital / Face ID para esta página (é preciso HTTPS).", true);
+            return false;
+        }
+        try {
+            const label = String(displayName || docId);
+            const cred = await navigator.credentials.create({ publicKey: {
+                challenge: crypto.getRandomValues(new Uint8Array(32)),
+                rp: { name: 'Escala Decathlon' },
+                user: { id: new TextEncoder().encode(String(docId)).slice(0, 64), name: label, displayName: label },
+                pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+                authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+                excludeCredentials: bioEntries().filter(e => e.docId === docId).map(e => ({ type: 'public-key', id: bioDec(e.credentialId) })),
+                attestation: 'none',
+                timeout: 60000
+            }});
+            bioWrite(BIO_KEY, [...bioEntries().filter(e => e.docId !== docId), { credentialId: bioEnc(cred.rawId), docId, name: label, createdAt: Date.now() }]);
+            bioWrite(BIO_DECLINED_KEY, bioRead(BIO_DECLINED_KEY).filter(d => d !== docId));
+            window.refreshBiometricUI();
+            window.updateBiometricSettingsUI();
+            showModal("Biometria ativada", "Da próxima vez, use o botão “Entrar com digital / Face ID”. Sua senha não é guardada no aparelho.");
+            return true;
+        } catch (err) {
+            showModal("Biometria", bioErrorMessage(err), true);
+            return false;
+        }
+    };
+
+    async function biometricAuthenticate(entries) {
+        const assertion = await navigator.credentials.get({ publicKey: {
+            challenge: crypto.getRandomValues(new Uint8Array(32)),
+            allowCredentials: entries.map(e => ({ type: 'public-key', id: bioDec(e.credentialId), transports: ['internal'] })),
+            userVerification: 'required',
+            timeout: 60000
+        }});
+        if (!assertion) return null;
+        const authData = new Uint8Array(assertion.response.authenticatorData);
+        if (authData.length < 33 || (authData[32] & 0x04) === 0) return null; // flag UV: biometria/PIN confirmado
+        const usedId = bioEnc(assertion.rawId);
+        return entries.find(e => e.credentialId === usedId) || null;
+    }
+
+    function applyBiometricSession(data, forcedCollab) {
+        const candidateName = data.nomeCompleto || data.name || data.username || '';
+        const sessionName = forcedCollab ? forcedCollab.name : candidateName;
+        const hasPerm = window.canUserPostNotices(data, sessionName);
+        window.loggedInProfileName = sessionName;
+        if (hasPerm) {
+            window.currentAdminUser = forcedCollab ? (data.nomeCompleto || data.name || forcedCollab.name) : candidateName;
+            window.isSuperAdmin = data.superadmin === true || data.superAdmin === true;
+        } else {
+            window.currentAdminUser = null;
+            window.isSuperAdmin = false;
+        }
+        const matched = forcedCollab || (window.collaborators || []).find(c =>
+            candidateName && c.name.toLowerCase().includes(candidateName.split(' ')[0].toLowerCase()));
+        if (matched) {
+            window.verifiedProfileCollabIds.add(matched.id);
+            window.verifiedProfileDocs[matched.id] = { docId: data.id, data };
+        }
+        window.saveAuthSession();
+        updateAuthUI();
+        if (typeof window.renderExclusiveProfileBlocks === 'function') window.renderExclusiveProfileBlocks();
+        if (typeof window.updateLoggedUserHeaderBadge === 'function') window.updateLoggedUserHeaderBadge();
+        return { hasPerm, name: sessionName };
+    }
+
+    // scope: 'auth' (modal de login geral) ou 'profile' (login do perfil selecionado)
+    window.handleBiometricLogin = async function(scope) {
+        const isProfile = scope === 'profile';
+        const btn = document.getElementById(isProfile ? 'btnSettingsBiometricLogin' : 'btnBiometricLogin');
+        const errEl = document.getElementById(isProfile ? 'settingsBiometricError' : 'biometricLoginError');
+        const setErr = (msg) => {
+            if (!errEl) return;
+            const span = errEl.querySelector('span');
+            if (span) span.textContent = msg || '';
+            errEl.classList.toggle('hidden', !msg);
+        };
+        const collab = isProfile ? bioCollab() : null;
+        if (isProfile && !collab) return;
+        const original = btn ? btn.innerHTML : '';
+        setErr('');
+
+        try {
+            let entries = bioEntries();
+            const cached = Array.isArray(window.cachedColaboradores) && window.cachedColaboradores.length > 0 ? window.cachedColaboradores : null;
+            if (isProfile && cached) {
+                entries = entries.filter(e => { const d = cached.find(x => x.id === e.docId); return d && docMatchesCollab(d, collab); });
+            }
+            if (!entries.length) { setErr('Nenhuma biometria ativada neste aparelho para esta conta.'); return; }
+
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Aguardando biometria...</span>'; }
+            const entry = await biometricAuthenticate(entries);
+            if (!entry) { setErr('Não foi possível confirmar sua identidade.'); return; }
+
+            const docs = await ensureColaboradoresLoaded();
+            const data = docs.find(d => d.id === entry.docId);
+            if (!data) {
+                removeBiometric(entry.docId);
+                window.refreshBiometricUI();
+                setErr('Conta não encontrada. Entre com usuário e senha.');
+                return;
+            }
+            if (isProfile && !docMatchesCollab(data, collab)) { setErr('Esta biometria pertence a outra conta.'); return; }
+
+            const result = applyBiometricSession(data, isProfile ? collab : null);
+            const shortName = window.formatFirstTwoNames(result.name);
+            if (isProfile) {
+                closeProfileSettingsModal();
+                showModal("Login Realizado", `Bem-vindo, ${collab.name.split(' ')[0]}! O botão de configurações foi liberado.`);
+            } else {
+                closeAuthModal();
+                if (result.hasPerm) showModal("Bem-vindo", `Logado com sucesso como: ${shortName}!`);
+                else showModal("Sem Permissão para Publicar", `Você entrou como ${shortName}, mas sua conta não tem permissão para publicar ou excluir avisos.`, true);
+            }
+        } catch (err) {
+            console.warn('Erro no login por biometria:', err);
+            setErr(bioErrorMessage(err));
+        } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = original; }
+        }
+    };
+
+    // Oferta de ativação logo após um login com senha bem-sucedido
+    window.maybeOfferBiometricEnrollment = function(docId, name, prefix) {
+        try {
+            if (!docId || !biometricPlatformAvailable) return;
+            if (isBiometricEnrolled(docId) || bioRead(BIO_DECLINED_KEY).includes(docId)) return;
+            pendingBiometricOffer = { docId, name };
+            const buttons = `
+                <button onclick="declineBiometricOffer()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs transition">Agora não</button>
+                <button onclick="acceptBiometricOffer()" class="flex-1 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-fingerprint"></i><span>Ativar</span>
+                </button>`;
+            showModal("Ativar digital / Face ID?", `${prefix || 'Login realizado!'} Quer entrar mais rápido da próxima vez usando a biometria deste aparelho? Sua senha não é guardada. Você também pode ativar depois em Configurações do Perfil > Alterar Senha.`, false, null, buttons);
+        } catch (err) { console.warn(err); }
+    };
+    window.acceptBiometricOffer = function() {
+        const o = pendingBiometricOffer; pendingBiometricOffer = null;
+        closeModal();
+        if (o) window.enrollBiometric(o.docId, o.name);
+    };
+    window.declineBiometricOffer = function() {
+        if (pendingBiometricOffer) bioWrite(BIO_DECLINED_KEY, [...bioRead(BIO_DECLINED_KEY), pendingBiometricOffer.docId]);
+        pendingBiometricOffer = null;
+        closeModal();
+    };
+
+    // Mostra/esconde os botões de biometria conforme suporte e cadastro neste aparelho
+    window.refreshBiometricUI = function() {
+        const entries = bioEntries();
+        const authBlock = document.getElementById('biometricLoginBlock');
+        if (authBlock) authBlock.classList.toggle('hidden', !(biometricPlatformAvailable && entries.length));
+        const profBlock = document.getElementById('settingsBiometricBlock');
+        if (profBlock) {
+            const collab = bioCollab();
+            const docs = window.cachedColaboradores || [];
+            const show = biometricPlatformAvailable && collab && entries.some(e => { const d = docs.find(x => x.id === e.docId); return d && docMatchesCollab(d, collab); });
+            profBlock.classList.toggle('hidden', !show);
+        }
+        ['biometricLoginError', 'settingsBiometricError'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
+    };
+
+    // Cartão "Digital / Face ID" na aba Alterar Senha (só para o próprio perfil logado)
+    window.updateBiometricSettingsUI = function() {
+        const card = document.getElementById('settingsBiometricCard');
+        if (!card) return;
+        const collab = bioCollab();
+        const info = collab && window.verifiedProfileDocs ? window.verifiedProfileDocs[collab.id] : null;
+        const own = !!(biometricPlatformAvailable && info && info.docId && info.docId === activeSettingsDocId && window.verifiedProfileCollabIds.has(collab.id));
+        card.classList.toggle('hidden', !own);
+        if (!own) return;
+        const enrolled = isBiometricEnrolled(info.docId);
+        document.getElementById('settingsBiometricStatus').textContent = enrolled
+            ? 'Ativada neste aparelho. Você pode entrar com digital ou Face ID.'
+            : 'Entre sem digitar a senha usando a biometria deste aparelho.';
+        const b = document.getElementById('btnToggleBiometric');
+        b.className = 'w-full py-2.5 rounded-2xl text-xs font-bold transition active:scale-95 flex items-center justify-center gap-2 ' +
+            (enrolled ? 'bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20');
+        b.innerHTML = enrolled ? '<i class="fa-solid fa-trash-can"></i><span>Remover biometria deste aparelho</span>' : '<i class="fa-solid fa-fingerprint"></i><span>Ativar digital / Face ID</span>';
+    };
+
+    window.toggleBiometricFromSettings = function() {
+        const collab = bioCollab();
+        const info = collab && window.verifiedProfileDocs ? window.verifiedProfileDocs[collab.id] : null;
+        if (!info || !info.docId) return;
+        if (isBiometricEnrolled(info.docId)) {
+            showModal("Remover biometria", "Deseja remover a digital / Face ID deste aparelho para esta conta?", false, () => {
+                removeBiometric(info.docId);
+                window.refreshBiometricUI();
+                window.updateBiometricSettingsUI();
+                showModal("Biometria removida", "Você ainda pode entrar com usuário e senha.");
+            });
+        } else {
+            window.enrollBiometric(info.docId, collab.name);
+        }
+    };
+
+    (async () => {
+        try {
+            biometricPlatformAvailable = !!(window.isSecureContext && window.PublicKeyCredential && navigator.credentials
+                && typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function'
+                && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+        } catch (e) { biometricPlatformAvailable = false; }
+        window.refreshBiometricUI();
+    })();
 
     /* ------------------------------------------------------------------------- */
     /* BLOCO 2.6: Configurações do Perfil e Recorte de Foto                      */
@@ -3503,6 +4033,8 @@
         const collabBgTab = document.getElementById('siteTabCollabBg');
         const clubePlusTab = document.getElementById('siteTabClubePlus');
         const maintenanceTab = document.getElementById('siteTabMaintenance');
+        const destinoTab = document.getElementById('siteTabDestino');
+        const btnDestino = document.getElementById('btnSiteTabDestino');
         const btnHtml = document.getElementById('btnSiteTabHtml');
         const btnCollabBg = document.getElementById('btnSiteTabCollabBg');
         const btnClubePlus = document.getElementById('btnSiteTabClubePlus');
@@ -3515,13 +4047,17 @@
         if (collabBgTab) collabBgTab.classList.toggle('hidden', tab !== 'collabBg');
         if (clubePlusTab) clubePlusTab.classList.toggle('hidden', tab !== 'clubePlus');
         if (maintenanceTab) maintenanceTab.classList.toggle('hidden', tab !== 'maintenance');
+        if (destinoTab) destinoTab.classList.toggle('hidden', tab !== 'destino');
 
         if (btnHtml) btnHtml.className = tab === 'html' ? activeClasses : inactiveClasses;
         if (btnCollabBg) btnCollabBg.className = tab === 'collabBg' ? activeClasses : inactiveClasses;
         if (btnClubePlus) btnClubePlus.className = tab === 'clubePlus' ? activeClasses : inactiveClasses;
         if (btnMaintenance) btnMaintenance.className = tab === 'maintenance' ? activeClasses : inactiveClasses;
+        if (btnDestino) btnDestino.className = tab === 'destino' ? activeClasses : inactiveClasses;
 
-        if (tab === 'clubePlus') {
+        if (tab === 'destino') {
+            renderDestinoManagerList();
+        } else if (tab === 'clubePlus') {
             renderClubePlusManagerLists();
         } else if (tab === 'maintenance') {
             window.updateSiteMaintenanceUI();
@@ -4084,6 +4620,86 @@
         }
     };
 
+    /* BLOCO: Banner Vingadores: Destino — lista de colaboradores (somente Whatyson) */
+    window.canManageDestinoBanner = function() {
+        return window.isWhatysonLoggedIn();
+    };
+
+    window.getDestinoRecord = function(collab) {
+        const docId = resolveDestinoDocId(collab);
+        return docId ? (window.cachedColaboradores || []).find(d => d.id === docId) || null : null;
+    };
+
+    function renderDestinoManagerList() {
+        const allCollabs = [...(window.cachedColaboradores || [])]
+            .filter(d => !window.isHiringPlaceholderName(d.nomeCompleto || d.name || d.username || d.id))
+            .sort((a, b) => window.formatFirstTwoNames(a.nomeCompleto || a.name || a.id)
+                .localeCompare(window.formatFirstTwoNames(b.nomeCompleto || b.name || b.id), 'pt-BR'));
+        const members = allCollabs.filter(d => d.mostrarBannerDestino === true);
+        const available = allCollabs.filter(d => d.mostrarBannerDestino !== true);
+
+        const sel = document.getElementById('siteDestinoCollabSelect');
+        if (sel) {
+            sel.innerHTML = available.length
+                ? available.map(d => `<option value="${d.id}">${window.formatFirstTwoNames(d.nomeCompleto || d.name || d.id)}</option>`).join('')
+                : '<option value="">Todos os colaboradores já têm o banner</option>';
+            sel.disabled = available.length === 0;
+        }
+        const badge = document.getElementById('siteDestinoCountBadge');
+        if (badge) badge.textContent = String(members.length);
+
+        const box = document.getElementById('siteDestinoMembersList');
+        if (!box) return;
+        box.innerHTML = members.length
+            ? members.map(m => {
+                const displayName = window.formatFirstTwoNames(m.nomeCompleto || m.name || m.id);
+                const avatarHtml = m.fotoPerfil
+                    ? `<img src="${m.fotoPerfil}" alt="${displayName}" class="w-full h-full object-cover rounded-xl">`
+                    : `<span>${displayName.charAt(0)}</span>`;
+                return `
+                  <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-700 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 overflow-hidden">${avatarHtml}</div>
+                      <p class="text-xs font-extrabold text-slate-900 truncate">${displayName}</p>
+                    </div>
+                    <button type="button" onclick="removeCollabFromDestinoBanner('${m.id}')" title="Remover banner do perfil" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 flex items-center justify-center flex-shrink-0 transition">
+                      <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                  </div>`;
+            }).join('')
+            : '<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-xs text-slate-500 font-medium">Nenhum colaborador com o banner ainda.</div>';
+    }
+
+    async function setDestinoFlag(docId, value) {
+        if (!window.canManageDestinoBanner()) {
+            showModal("Acesso Restrito", "Somente Whatyson Duarte pode escolher quem tem o banner Vingadores: Destino.", true);
+            return;
+        }
+        if (!docId) return;
+        try {
+            await updateDoc(doc(db, "colaboradores", docId), {
+                mostrarBannerDestino: value,
+                updatedAt: new Date().toISOString()
+            });
+            const idx = (window.cachedColaboradores || []).findIndex(c => c.id === docId);
+            if (idx !== -1) window.cachedColaboradores[idx].mostrarBannerDestino = value;
+            renderDestinoManagerList();
+            if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
+            if (typeof displayScheduleFor === 'function' && window.currentCollaboratorId) displayScheduleFor(window.currentCollaboratorId);
+        } catch (err) {
+            console.error("Erro ao salvar banner Destino:", err);
+            showModal("Erro", "Não foi possível salvar essa alteração no banco de dados.", true);
+        }
+    }
+
+    window.addCollabToDestinoBanner = function() {
+        const sel = document.getElementById('siteDestinoCollabSelect');
+        return setDestinoFlag(sel ? sel.value : '', true);
+    };
+    window.removeCollabFromDestinoBanner = function(docId) {
+        return setDestinoFlag(docId, false);
+    };
+
     window.openClubePlusListManager = function() {
         if (!window.canManageClubePlusList()) {
             showModal("Acesso Restrito", "Somente Whatyson Duarte e Sabrinna podem gerenciar as permissões do Clube e Plus.", true);
@@ -4124,6 +4740,7 @@
         if (tab === 'password') {
             if (appearanceTab) appearanceTab.classList.add('hidden');
             if (passwordTab) passwordTab.classList.remove('hidden');
+            if (typeof window.updateBiometricSettingsUI === 'function') window.updateBiometricSettingsUI();
             if (btnAppearance) btnAppearance.className = inactiveClasses;
             if (btnPassword) btnPassword.className = activeClasses;
         } else {
@@ -4212,6 +4829,7 @@
         document.getElementById('settingsLoginStep').classList.remove('hidden');
         document.getElementById('settingsOptionsStep').classList.add('hidden');
         document.getElementById('profileSettingsModal').classList.remove('hidden');
+        if (typeof window.refreshBiometricUI === 'function') window.refreshBiometricUI();
     }
 
     window.openProfileSettingsModal = function() {
@@ -4271,6 +4889,11 @@
         }
         if (photoBtnLabel) {
             photoBtnLabel.textContent = isWhatyson ? 'Escolher Foto, GIF ou Vídeo' : 'Escolher Foto';
+        }
+        const photoLabel = document.getElementById('settingsPhotoLabel');
+        if (photoLabel) {
+            photoLabel.innerHTML = '<i class="fa-regular fa-image text-blue-600 mr-1"></i> '
+                + (isWhatyson ? 'Foto do Perfil (ou GIF/Vídeo)' : 'Foto do Perfil');
         }
 
         const selfBgSection = document.getElementById('settingsSelfBgImageSection');
@@ -4415,7 +5038,7 @@
                 const collabsSnap = await getDocs(collection(db, "colaboradores"));
                 sourceDocs = [];
                 collabsSnap.forEach(docSnap => sourceDocs.push({ id: docSnap.id, ...docSnap.data() }));
-                window.cachedColaboradores = sourceDocs;
+                window.cachedColaboradores = sourceDocs; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
             }
 
             let matchedDocId = null;
@@ -4473,6 +5096,7 @@
 
             closeProfileSettingsModal();
             showModal("Login Realizado", `Bem-vindo, ${collab.name.split(' ')[0]}! O botão de configurações foi liberado.`);
+            window.maybeOfferBiometricEnrollment(matchedDocId, collab.name, `Bem-vindo, ${collab.name.split(' ')[0]}!`);
         } catch (err) {
             console.error("Erro ao validar login nas configurações:", err);
             errorMsg.classList.remove('hidden');
@@ -5685,6 +6309,9 @@
         loadColaboradoresOnce(false);
         loadNoticesOnce(false);
         updateAuthUI();
+        if (!window.loggedInProfileName && !window.currentAdminUser && typeof window.showLoginGate === 'function') {
+            window.showLoginGate();
+        }
     });
   </script>
 
@@ -6497,6 +7124,9 @@
     window.syncCollaboratorsSectorsFromDb = function() {
       if (!Array.isArray(collaborators) || collaborators.length === 0) return;
       let changed = false;
+      if (typeof window.ensureVitoriaCollaborator === 'function' && window.ensureVitoriaCollaborator()) {
+        changed = true;
+      }
 
       collaborators.forEach(collab => {
         const found = findDbRecordForCollab(collab);
@@ -6779,6 +7409,7 @@
     function renderSectors() {
       const orderedSectors = [];
       collaborators.forEach(c => {
+        if (window.isCollabHiddenFromViewer(c)) return;
         if (c.sector && !orderedSectors.includes(c.sector)) {
           orderedSectors.push(c.sector);
         }
@@ -6806,7 +7437,7 @@
     function renderCollaboratorChips() {
       const container = document.getElementById('collaboratorList');
       if (!container) return;
-      const visibleCollabs = collaborators.filter(c => !window.isHiringPlaceholderName(c.name));
+      const visibleCollabs = collaborators.filter(c => !window.isHiringPlaceholderName(c.name) && !window.isCollabHiddenFromViewer(c));
       const filtered = activeSector === 'Todos' ? visibleCollabs : visibleCollabs.filter(c => c.sector === activeSector);
 
       const badge = document.getElementById('collabCountBadge');
@@ -6870,6 +7501,8 @@
     window.renderCollaboratorChips = renderCollaboratorChips;
 
     function selectCollaborator(id) {
+      const __target = collaborators.find(c => c.id === id);
+      if (__target && window.isCollabHiddenFromViewer(__target)) return;
       if (typeof window.stopBirthdayTune === 'function') {
         window.stopBirthdayTune(true);
       }
@@ -7988,7 +8621,278 @@
       card.classList.remove('hidden');
     };
 
+    const DESTINO_MASK_SVG = '<svg viewBox="0 0 320 340" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg"><path d="M160 14 C92 14 42 78 32 175 C24 248 46 305 84 328 L236 328 C274 305 296 248 288 175 C278 78 228 14 160 14 Z" fill="#022c22" stroke="#34d399" stroke-width="14"/><path d="M160 76 L104 94 L88 156 L96 226 L128 278 L160 294 Z" fill="#cbd5e1"/><path d="M160 76 L216 94 L232 156 L224 226 L192 278 L160 294 Z" fill="#94a3b8"/><polygon points="100,140 148,152 144,176 104,168" fill="#020503"/><polygon points="220,140 172,152 176,176 216,168" fill="#020503"/><polygon points="106,148 142,158 139,170 109,164" fill="#34d399"/><polygon points="214,148 178,158 181,170 211,164" fill="#34d399"/><path d="M126 216 L194 216 L186 266 L160 278 L134 266 Z" fill="#1e293b" stroke="#64748b" stroke-width="5"/></svg>';
+
+    window.isDestinoReleaseDay = function(day) {
+      if (currentMonth !== 'DEZEMBRO' || day !== 16 || new Date().getFullYear() !== 2026) return false;
+      const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+      const rec = collab && typeof window.getDestinoRecord === 'function' ? window.getDestinoRecord(collab) : null;
+      return !!(rec && rec.mostrarBannerDestino === true);
+    };
+
+    window.destinoDayBadge = function(day, compact) {
+      if (!window.isDestinoReleaseDay(day)) return '';
+      if (compact) {
+        return `<button type="button" onclick="showDestinoDayModal()" title="Estreia: Vingadores: Destino" class="w-5 h-5 rounded-full bg-emerald-950 border border-emerald-400 p-0.5 animate-bounce shadow-sm flex-shrink-0">${DESTINO_MASK_SVG}</button>`;
+      }
+      return `<button type="button" onclick="showDestinoDayModal()" title="Estreia: Vingadores: Destino" class="h-8 pl-1 pr-2.5 rounded-full bg-emerald-950 hover:bg-emerald-900 border border-emerald-400/70 flex items-center gap-1.5 animate-bounce shadow-sm transition-colors text-emerald-200 text-[11px] font-extrabold">
+        <span class="w-6 h-6 block">${DESTINO_MASK_SVG}</span>
+        <span class="hidden sm:inline">Estreia</span>
+      </button>`;
+    };
+
+    window.showDestinoDayModal = function() {
+      let modal = document.getElementById('destinoDayModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'destinoDayModal';
+        modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm';
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+        document.body.appendChild(modal);
+      }
+      const now = new Date();
+      const isToday = now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDate() === 16;
+      modal.innerHTML = `
+        <div class="w-full max-w-sm rounded-3xl bg-gradient-to-b from-emerald-950 to-slate-950 border border-emerald-400/40 shadow-2xl p-6 text-center">
+          <div class="w-24 h-24 mx-auto mb-3">${DESTINO_MASK_SVG}</div>
+          <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-emerald-300">Marvel Studios • Nos cinemas</p>
+          <h3 class="mt-1 text-xl font-black tracking-wider uppercase text-slate-100">Vingadores: <span class="text-emerald-300">Destino</span></h3>
+          <p class="mt-3 text-sm text-slate-300 leading-relaxed">${isToday ? 'Estreia hoje! O reinado do Doutor Destino começou.' : 'Estreia em 16 de dezembro de 2026.'}</p>
+          <button type="button" onclick="document.getElementById('destinoDayModal').classList.add('hidden')" class="mt-5 px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">Fechar</button>
+        </div>`;
+      modal.classList.remove('hidden');
+    };
+
+    window.DESTINO_BANNER_SRC = 'Contagem_Regressiva_-_Vingadores_Destino.html';
+    /* Perfil da Vitória: visível só para ela e para o Whatyson */
+    function __firstNameNorm(v) {
+      return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/)[0] || '';
+    }
+    window.isVitoriaCollab = function(collab) {
+      return !!collab && __firstNameNorm(collab.name) === 'vitoria';
+    };
+    window.ensureVitoriaCollaborator = function() {
+      if (!Array.isArray(collaborators)) return false;
+      if (collaborators.some(c => window.isVitoriaCollab(c))) return false;
+      const dbDoc = (window.cachedColaboradores || []).find(d => __firstNameNorm(d.nomeCompleto || d.name) === 'vitoria');
+      if (!dbDoc) return false;
+
+      const id = 'vitoria-gerente';
+      const name = window.formatFirstTwoNames(dbDoc.nomeCompleto || dbDoc.name || 'Vitória');
+      const matricula = String(dbDoc.matricula || dbDoc.mat || '').trim() || '-';
+      // Usa a mesma aba dos outros gerentes (nome vindo da planilha); se não houver, cria "Gerentes"
+      const existingSector = collaborators
+        .map(c => c.sector)
+        .find(sec => /GERENT|GERENCIA/.test(stripAccents(String(sec || '').toUpperCase())));
+      const sector = existingSector || 'Gerentes';
+
+      collaborators.push({
+        id,
+        name,
+        matricula,
+        section: 'Gerente',
+        sector,
+        sheetSector: sector,
+        role: 'Gerente'
+      });
+      if (scheduleData && !scheduleData[id]) {
+        scheduleData[id] = Array(monthDaysCount || 31).fill('-');
+      }
+      return true;
+    };
+
+    window.canViewVitoriaProfile = function() {
+      const whatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      return whatyson || __firstNameNorm(window.loggedInProfileName || window.currentAdminUser) === 'vitoria';
+    };
+    window.isCollabHiddenFromViewer = function(collab) {
+      return window.isVitoriaCollab(collab) && !window.canViewVitoriaProfile();
+    };
+    window.syncVitoriaMode = function() {
+      const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+      const on = !!collab && window.isVitoriaCollab(collab) && window.canViewVitoriaProfile()
+        && currentView !== 'avisos' && currentView !== 'custom_html';
+      document.body.classList.toggle('vitoria-mode', on);
+    };
+
+
+    /* ===== Banner de despedida da Vitória (só ela e o Whatyson veem o perfil) ===== */
+    window.DESPEDIDA_VIT = {
+      base: 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Vit/',
+      fotos: [
+        'IMG-20250227-WA0008.jpg','IMG-20250312-WA0016.jpg','IMG-20250413-WA0026.jpg',
+        'IMG-20250813-WA0040.jpg','IMG-20250813-WA0047.jpg','IMG-20250913-WA0012.jpg',
+        'IMG-20250921-WA0014.jpg','IMG-20251022-WA0053.jpg','IMG-20251130-WA0039.jpg',
+        'IMG-20251229-WA0085.jpg','IMG-20260311-WA0090.jpg','IMG-20260311-WA0091.jpg',
+        'IMG-20260311-WA0120.jpg','IMG-20261209-WA0022.jpg','IMG-20261209-WA0024.jpg'
+      ],
+      intervalo: 5000
+    };
+
+    window.renderDespedidaBanner = function() {
+      const slot = document.getElementById('despedidaBannerSlotBelow');
+      if (!slot) return;
+      const hide = () => {
+        clearInterval(window.__despedidaTimer);
+        window.__despedidaTimer = null;
+        slot.classList.add('hidden');
+        slot.innerHTML = '';
+        slot.dataset.key = '';
+      };
+      const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+      if (isMaintenanceMode || currentView === 'avisos' || currentView === 'custom_html' || !collab
+          || !window.isVitoriaCollab(collab) || !window.canViewVitoriaProfile()) {
+        hide();
+        return;
+      }
+      slot.classList.remove('hidden');
+      if (slot.dataset.key === collab.id && slot.firstChild) return;
+      slot.dataset.key = collab.id;
+
+      const cfg = window.DESPEDIDA_VIT;
+      const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+      slot.innerHTML =
+        '<section class="bd" aria-label="Despedida da Vitória"><div class="bd-card">' +
+          '<div class="bd-gallery">' +
+            '<div class="bd-stage" data-bd="stage" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="Fotos da Vitória">' +
+              '<div data-bd="slides"></div>' +
+              '<div class="bd-meta"><span class="bd-chip" data-bd="date"></span><span class="bd-count" data-bd="count"></span></div>' +
+              '<button type="button" class="bd-nav prev" data-bd="prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+              '<button type="button" class="bd-nav next" data-bd="next" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
+            '</div>' +
+            '<div class="bd-thumbs" data-bd="thumbs"></div>' +
+          '</div>' +
+          '<div class="bd-text">' +
+            '<h2 class="bd-title">Até logo, Vitória</h2>' +
+            '<p>Mais de 10 anos de Decathlon e 5 deles fundando e construindo esta loja com a gente. Você não está dizendo adeus, está só mudando de loja, e tudo o que você plantou aqui continua vivo em cada um de nós.</p>' +
+            '<p>Obrigado pela parceria e por tudo que aprendemos com você. Nos dias bons e nos difíceis, foi você quem sempre nos motivou a ir um pouco além.</p>' +
+            '<p>Com a sua dedicação aos treinos, você sempre mostrou que a casa do futuro é o nosso corpo, e que ela se constrói um dia de cada vez. Continue construindo a sua. Vai com tudo, Vit. Isso não é um adeus, é um até logo.</p>' +
+            '<p class="bd-sign">Com carinho, equipe</p>' +
+          '</div>' +
+        '</div></section>';
+
+      const q = (k) => slot.querySelector('[data-bd="' + k + '"]');
+      const slidesEl = q('slides'), thumbsEl = q('thumbs'), stage = q('stage');
+      const dateEl = q('date'), countEl = q('count');
+      let atual = 0, pausado = false;
+
+      const rotulo = (nome) => {
+        const m = /IMG-(\d{4})(\d{2})/.exec(nome);
+        return m ? MESES[parseInt(m[2], 10) - 1] + ' ' + m[1] : '';
+      };
+      const ir = (n) => {
+        const slides = slidesEl.children, thumbs = thumbsEl.children;
+        atual = (n + cfg.fotos.length) % cfg.fotos.length;
+        for (let i = 0; i < slides.length; i++) {
+          const ativo = i === atual;
+          slides[i].classList.toggle('is-active', ativo);
+          slides[i].setAttribute('aria-hidden', ativo ? 'false' : 'true');
+          if (ativo) thumbs[i].setAttribute('aria-current', 'true'); else thumbs[i].removeAttribute('aria-current');
+        }
+        dateEl.textContent = rotulo(cfg.fotos[atual]);
+        dateEl.style.display = dateEl.textContent ? '' : 'none';
+        countEl.textContent = (atual + 1) + ' / ' + cfg.fotos.length;
+        const th = thumbs[atual];
+        if (th && th.scrollTo) th.parentNode.scrollTo({ left: th.offsetLeft - (th.parentNode.clientWidth - th.clientWidth) / 2, behavior: 'smooth' });
+      };
+
+      const reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const iniciar = () => {
+        if (reduzir || window.__despedidaTimer) return;
+        window.__despedidaTimer = setInterval(() => {
+          if (!pausado && !document.hidden) ir(atual + 1);
+        }, cfg.intervalo);
+      };
+      const reiniciar = () => { clearInterval(window.__despedidaTimer); window.__despedidaTimer = null; iniciar(); };
+
+      cfg.fotos.forEach((nome, i) => {
+        const url = cfg.base + nome;
+        const s = document.createElement('div');
+        s.className = 'bd-slide';
+        s.setAttribute('aria-hidden', 'true');
+        const bg = new Image(); bg.className = 'bg'; bg.alt = ''; bg.src = url; bg.loading = i < 2 ? 'eager' : 'lazy';
+        const fg = new Image(); fg.className = 'fg'; fg.alt = 'Foto ' + (i + 1) + ' de ' + cfg.fotos.length + ' da Vitória'; fg.src = url; fg.loading = i < 2 ? 'eager' : 'lazy';
+        s.appendChild(bg); s.appendChild(fg);
+        slidesEl.appendChild(s);
+
+        const t = document.createElement('button');
+        t.type = 'button';
+        t.className = 'bd-thumb';
+        t.setAttribute('aria-label', 'Ir para a foto ' + (i + 1));
+        const ti = new Image(); ti.alt = ''; ti.src = url; ti.loading = 'lazy';
+        t.appendChild(ti);
+        t.addEventListener('click', () => { ir(i); reiniciar(); });
+        thumbsEl.appendChild(t);
+      });
+
+      q('prev').addEventListener('click', () => { ir(atual - 1); reiniciar(); });
+      q('next').addEventListener('click', () => { ir(atual + 1); reiniciar(); });
+      stage.addEventListener('mouseenter', () => { pausado = true; });
+      stage.addEventListener('mouseleave', () => { pausado = false; });
+      stage.addEventListener('focusin', () => { pausado = true; });
+      stage.addEventListener('focusout', () => { pausado = false; });
+      stage.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { ir(atual - 1); reiniciar(); }
+        if (e.key === 'ArrowRight') { ir(atual + 1); reiniciar(); }
+      });
+      let x0 = null;
+      stage.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; pausado = true; }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        pausado = false;
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 40) { ir(atual + (dx < 0 ? 1 : -1)); reiniciar(); }
+      });
+
+      ir(0);
+      iniciar();
+    };
+
+    window.renderDestinoBanner = function() {
+      if (typeof window.renderDespedidaBanner === 'function') window.renderDespedidaBanner();
+      const slotAbove = document.getElementById('destinoBannerSlot');
+      const slotBelow = document.getElementById('destinoBannerSlotBelow');
+      if (!slotAbove) return;
+      const hideSlot = (el) => {
+        if (!el) return;
+        el.classList.add('hidden');
+        el.innerHTML = '';
+        el.dataset.key = '';
+      };
+      window.syncVitoriaMode();
+
+      const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+      if (isMaintenanceMode || currentView === 'avisos' || currentView === 'custom_html' || !collab
+          || typeof window.mountDestinoBanner !== 'function' || window.isCollabHiddenFromViewer(collab)) {
+        hideSlot(slotAbove);
+        hideSlot(slotBelow);
+        return;
+      }
+
+      // Vitória: banner sempre logo abaixo do perfil. Demais: acima do perfil, se o Whatyson liberou.
+      const isVit = window.isVitoriaCollab(collab);
+      if (!isVit) {
+        const destinoRec = typeof window.getDestinoRecord === 'function' ? window.getDestinoRecord(collab) : null;
+        if (!destinoRec || destinoRec.mostrarBannerDestino !== true) {
+          hideSlot(slotAbove);
+          hideSlot(slotBelow);
+          return;
+        }
+      }
+      const slot = isVit ? slotBelow : slotAbove;
+      hideSlot(isVit ? slotAbove : slotBelow);
+      if (!slot) return;
+
+      const editable = typeof window.canEditDestino === 'function' && window.canEditDestino(collab);
+      const key = collab.id + '|' + editable;
+      slot.classList.remove('hidden');
+      if (slot.querySelector('iframe') && slot.dataset.key === key) return;
+      slot.dataset.key = key;
+      window.mountDestinoBanner(slot, collab, window.DESTINO_BANNER_SRC);
+    };
+
     window.renderExclusiveProfileBlocks = function() {
+      window.renderDestinoBanner();
       window.renderSharedClosingCard();
       window.renderSilviaTurnAlertCard();
       window.renderSharedDayOffCard();
@@ -8009,7 +8913,7 @@
       const customizedList = [];
 
       collaborators.forEach(collab => {
-        if (window.isHiringPlaceholderName(collab.name)) return;
+        if (window.isHiringPlaceholderName(collab.name) || window.isCollabHiddenFromViewer(collab)) return;
         const found = findDbRecordForCollab(collab);
         if (!found) return;
 
@@ -8226,7 +9130,7 @@
       const birthdayList = [];
 
       collaborators.forEach(collab => {
-        if (window.isHiringPlaceholderName(collab.name)) return;
+        if (window.isHiringPlaceholderName(collab.name) || window.isCollabHiddenFromViewer(collab)) return;
         const found = findDbRecordForCollab(collab);
         if (!found || !found.dataAniversario) return;
 
@@ -8336,6 +9240,14 @@
     /* BLOCO 3.6: Exibição da Escala (Equipe, Lista Diária, Calendário e Avisos) */
     /* ------------------------------------------------------------------------- */
     function displayScheduleFor(id) {
+      if (id) {
+        const __c = collaborators.find(c => c.id === id);
+        if (__c && window.isCollabHiddenFromViewer(__c)) {
+          currentCollaboratorId = null;
+          window.currentCollaboratorId = null;
+          id = null;
+        }
+      }
       const profileCard = document.getElementById('userProfileCard');
       const monthSelectorContainer = document.getElementById('monthSelectorContainer');
       const calHeaderBar = document.getElementById('calHeaderBar');
@@ -8375,7 +9287,7 @@
         };
 
         collaborators.forEach(collab => {
-          if (window.isHiringPlaceholderName(collab.name)) return;
+          if (window.isHiringPlaceholderName(collab.name) || window.isCollabHiddenFromViewer(collab)) return;
           const sched = scheduleData[collab.id];
           if (!sched) return;
           const shift = sched[targetDay - 1];
@@ -8688,6 +9600,7 @@
                 </div>
                 ${isToday ? '<span class="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-xs">Hoje</span>' : ''}
                 ${shirtBadgeHtml}
+                ${window.destinoDayBadge(day, false)}
                 ${avisosArray && avisosArray.length > 0 ? `
                   <button onclick="showAvisoModal('${currentMonth}', ${day})" class="h-8 px-2.5 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 flex items-center gap-1.5 animate-bounce shadow-sm transition-colors border border-blue-200 shrink-0 font-bold text-xs" title="Ver Avisos (${avisosArray.length})">
                     <i class="fa-solid fa-bullhorn text-xs"></i>
@@ -8793,6 +9706,7 @@
             <div class="flex items-center justify-between">
               <span class="text-[11px] sm:text-xs font-black ${isToday ? 'text-blue-600' : 'text-slate-800'}">${day}</span>
               ${isToday ? '<span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>' : ''}
+              ${window.destinoDayBadge(day, true)}
             </div>
 
             ${holiday ? `
