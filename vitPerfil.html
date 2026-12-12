@@ -203,6 +203,21 @@
     }
     #profileCardsGrid:not(:has(> :not(.hidden))) { display: none; }
 
+    /* Perfil individual responsivo em telas grandes */
+    @media (min-width: 1024px) {
+      #collaboratorList, #sectorFilterContainer { flex-wrap: wrap; overflow-x: visible; }
+      #userProfileCard { padding: 28px; }
+      #userAvatar { width: 80px; height: 80px; font-size: 32px; border-radius: 24px; }
+      #userName { font-size: 28px; }
+      #userMetricsWrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+      #userMetricsWrap > * { margin: 0 !important; min-width: 0; }
+      #userMetricsWrap > *:first-child { grid-column: 1 / -1; }
+      #profileCardsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1280px) {
+      #profileCardsGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
     /* ===== Banner de despedida (Vitória) ===== */
     .bd{width:100%;container-type:inline-size}
     .bd-card{display:grid;grid-template-columns:1fr;background:#F5F8FC;border-radius:24px;overflow:hidden;border:1px solid rgba(11,43,91,.12)}
