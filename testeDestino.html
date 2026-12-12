@@ -1168,7 +1168,7 @@
       </div>
 
       <!-- Abas das Configurações do Site -->
-      <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200/80 text-[11px] sm:text-xs font-bold">
+      <div class="grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200/80 text-[11px] sm:text-xs font-bold">
         <button type="button" id="btnSiteTabHtml" onclick="switchSiteSettingsTab('html')" class="py-2.5 px-1.5 rounded-xl bg-white text-indigo-600 shadow-xs transition flex items-center justify-center gap-1">
           <i class="fa-solid fa-file-code"></i>
           <span>HTML</span>
@@ -1180,6 +1180,10 @@
         <button type="button" id="btnSiteTabClubePlus" onclick="switchSiteSettingsTab('clubePlus')" class="py-2.5 px-1.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1">
           <i class="fa-solid fa-star"></i>
           <span>Clube</span>
+        </button>
+        <button type="button" id="btnSiteTabDestino" onclick="switchSiteSettingsTab('destino')" class="py-2.5 px-1.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1">
+          <i class="fa-solid fa-mask"></i>
+          <span>Destino</span>
         </button>
         <button type="button" id="btnSiteTabMaintenance" onclick="switchSiteSettingsTab('maintenance')" class="py-2.5 px-1.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
@@ -1394,6 +1398,27 @@
             <span id="siteClubePlusCountBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200/70">0</span>
           </div>
           <div id="siteClubePlusMembersList" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+        </div>
+      </div>
+
+      <!-- Aba: Banner Vingadores: Destino (escolher quem aparece) -->
+      <div id="siteTabDestino" class="hidden space-y-3.5">
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Escolha quais colaboradores terão o banner <strong>Vingadores: Destino</strong> (contagem regressiva e guia de preparação) no perfil, com o ícone de aviso no <strong>dia 16 de dezembro</strong>. Todos podem ver o banner, mas só o dono do perfil marca os filmes. Apenas <strong>Whatyson Duarte</strong> pode gerenciar esta lista.
+        </p>
+        <div class="flex items-center gap-2">
+          <select id="siteDestinoCollabSelect" class="flex-1 px-3.5 py-2.5 rounded-2xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-600 text-xs sm:text-sm bg-slate-50/60 font-semibold text-slate-800 transition"></select>
+          <button type="button" onclick="addCollabToDestinoBanner()" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 flex-shrink-0">
+            <i class="fa-solid fa-plus"></i>
+            <span>Adicionar</span>
+          </button>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Com o banner no perfil</span>
+            <span id="siteDestinoCountBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200/70">0</span>
+          </div>
+          <div id="siteDestinoMembersList" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
         </div>
       </div>
 
@@ -2616,7 +2641,7 @@
                 });
             });
 
-            window.cachedColaboradores = list;
+            window.cachedColaboradores = list; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
             reconcileSavedSessionWithDb(list);
 
             if (!hasLoadedColaboradoresOnce) {
@@ -2881,7 +2906,7 @@
                 const collabsSnap = await getDocs(collection(db, "colaboradores"));
                 sourceDocs = [];
                 collabsSnap.forEach(docSnap => sourceDocs.push({ id: docSnap.id, ...docSnap.data() }));
-                window.cachedColaboradores = sourceDocs;
+                window.cachedColaboradores = sourceDocs; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
             }
 
             let foundUserName = null;
@@ -3060,7 +3085,7 @@
         const snap = await getDocs(collection(db, "colaboradores"));
         const list = [];
         snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-        window.cachedColaboradores = list;
+        window.cachedColaboradores = list; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
         return list;
     }
 
@@ -3894,6 +3919,8 @@
         const collabBgTab = document.getElementById('siteTabCollabBg');
         const clubePlusTab = document.getElementById('siteTabClubePlus');
         const maintenanceTab = document.getElementById('siteTabMaintenance');
+        const destinoTab = document.getElementById('siteTabDestino');
+        const btnDestino = document.getElementById('btnSiteTabDestino');
         const btnHtml = document.getElementById('btnSiteTabHtml');
         const btnCollabBg = document.getElementById('btnSiteTabCollabBg');
         const btnClubePlus = document.getElementById('btnSiteTabClubePlus');
@@ -3906,13 +3933,17 @@
         if (collabBgTab) collabBgTab.classList.toggle('hidden', tab !== 'collabBg');
         if (clubePlusTab) clubePlusTab.classList.toggle('hidden', tab !== 'clubePlus');
         if (maintenanceTab) maintenanceTab.classList.toggle('hidden', tab !== 'maintenance');
+        if (destinoTab) destinoTab.classList.toggle('hidden', tab !== 'destino');
 
         if (btnHtml) btnHtml.className = tab === 'html' ? activeClasses : inactiveClasses;
         if (btnCollabBg) btnCollabBg.className = tab === 'collabBg' ? activeClasses : inactiveClasses;
         if (btnClubePlus) btnClubePlus.className = tab === 'clubePlus' ? activeClasses : inactiveClasses;
         if (btnMaintenance) btnMaintenance.className = tab === 'maintenance' ? activeClasses : inactiveClasses;
+        if (btnDestino) btnDestino.className = tab === 'destino' ? activeClasses : inactiveClasses;
 
-        if (tab === 'clubePlus') {
+        if (tab === 'destino') {
+            renderDestinoManagerList();
+        } else if (tab === 'clubePlus') {
             renderClubePlusManagerLists();
         } else if (tab === 'maintenance') {
             window.updateSiteMaintenanceUI();
@@ -4475,6 +4506,86 @@
         }
     };
 
+    /* BLOCO: Banner Vingadores: Destino — lista de colaboradores (somente Whatyson) */
+    window.canManageDestinoBanner = function() {
+        return window.isWhatysonLoggedIn();
+    };
+
+    window.getDestinoRecord = function(collab) {
+        const docId = resolveDestinoDocId(collab);
+        return docId ? (window.cachedColaboradores || []).find(d => d.id === docId) || null : null;
+    };
+
+    function renderDestinoManagerList() {
+        const allCollabs = [...(window.cachedColaboradores || [])]
+            .filter(d => !window.isHiringPlaceholderName(d.nomeCompleto || d.name || d.username || d.id))
+            .sort((a, b) => window.formatFirstTwoNames(a.nomeCompleto || a.name || a.id)
+                .localeCompare(window.formatFirstTwoNames(b.nomeCompleto || b.name || b.id), 'pt-BR'));
+        const members = allCollabs.filter(d => d.mostrarBannerDestino === true);
+        const available = allCollabs.filter(d => d.mostrarBannerDestino !== true);
+
+        const sel = document.getElementById('siteDestinoCollabSelect');
+        if (sel) {
+            sel.innerHTML = available.length
+                ? available.map(d => `<option value="${d.id}">${window.formatFirstTwoNames(d.nomeCompleto || d.name || d.id)}</option>`).join('')
+                : '<option value="">Todos os colaboradores já têm o banner</option>';
+            sel.disabled = available.length === 0;
+        }
+        const badge = document.getElementById('siteDestinoCountBadge');
+        if (badge) badge.textContent = String(members.length);
+
+        const box = document.getElementById('siteDestinoMembersList');
+        if (!box) return;
+        box.innerHTML = members.length
+            ? members.map(m => {
+                const displayName = window.formatFirstTwoNames(m.nomeCompleto || m.name || m.id);
+                const avatarHtml = m.fotoPerfil
+                    ? `<img src="${m.fotoPerfil}" alt="${displayName}" class="w-full h-full object-cover rounded-xl">`
+                    : `<span>${displayName.charAt(0)}</span>`;
+                return `
+                  <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-700 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 overflow-hidden">${avatarHtml}</div>
+                      <p class="text-xs font-extrabold text-slate-900 truncate">${displayName}</p>
+                    </div>
+                    <button type="button" onclick="removeCollabFromDestinoBanner('${m.id}')" title="Remover banner do perfil" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 flex items-center justify-center flex-shrink-0 transition">
+                      <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                  </div>`;
+            }).join('')
+            : '<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-xs text-slate-500 font-medium">Nenhum colaborador com o banner ainda.</div>';
+    }
+
+    async function setDestinoFlag(docId, value) {
+        if (!window.canManageDestinoBanner()) {
+            showModal("Acesso Restrito", "Somente Whatyson Duarte pode escolher quem tem o banner Vingadores: Destino.", true);
+            return;
+        }
+        if (!docId) return;
+        try {
+            await updateDoc(doc(db, "colaboradores", docId), {
+                mostrarBannerDestino: value,
+                updatedAt: new Date().toISOString()
+            });
+            const idx = (window.cachedColaboradores || []).findIndex(c => c.id === docId);
+            if (idx !== -1) window.cachedColaboradores[idx].mostrarBannerDestino = value;
+            renderDestinoManagerList();
+            if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
+            if (typeof displayScheduleFor === 'function' && window.currentCollaboratorId) displayScheduleFor(window.currentCollaboratorId);
+        } catch (err) {
+            console.error("Erro ao salvar banner Destino:", err);
+            showModal("Erro", "Não foi possível salvar essa alteração no banco de dados.", true);
+        }
+    }
+
+    window.addCollabToDestinoBanner = function() {
+        const sel = document.getElementById('siteDestinoCollabSelect');
+        return setDestinoFlag(sel ? sel.value : '', true);
+    };
+    window.removeCollabFromDestinoBanner = function(docId) {
+        return setDestinoFlag(docId, false);
+    };
+
     window.openClubePlusListManager = function() {
         if (!window.canManageClubePlusList()) {
             showModal("Acesso Restrito", "Somente Whatyson Duarte e Sabrinna podem gerenciar as permissões do Clube e Plus.", true);
@@ -4808,7 +4919,7 @@
                 const collabsSnap = await getDocs(collection(db, "colaboradores"));
                 sourceDocs = [];
                 collabsSnap.forEach(docSnap => sourceDocs.push({ id: docSnap.id, ...docSnap.data() }));
-                window.cachedColaboradores = sourceDocs;
+                window.cachedColaboradores = sourceDocs; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
             }
 
             let matchedDocId = null;
@@ -8382,12 +8493,61 @@
       card.classList.remove('hidden');
     };
 
+    const DESTINO_MASK_SVG = '<svg viewBox="0 0 320 340" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg"><path d="M160 14 C92 14 42 78 32 175 C24 248 46 305 84 328 L236 328 C274 305 296 248 288 175 C278 78 228 14 160 14 Z" fill="#022c22" stroke="#34d399" stroke-width="14"/><path d="M160 76 L104 94 L88 156 L96 226 L128 278 L160 294 Z" fill="#cbd5e1"/><path d="M160 76 L216 94 L232 156 L224 226 L192 278 L160 294 Z" fill="#94a3b8"/><polygon points="100,140 148,152 144,176 104,168" fill="#020503"/><polygon points="220,140 172,152 176,176 216,168" fill="#020503"/><polygon points="106,148 142,158 139,170 109,164" fill="#34d399"/><polygon points="214,148 178,158 181,170 211,164" fill="#34d399"/><path d="M126 216 L194 216 L186 266 L160 278 L134 266 Z" fill="#1e293b" stroke="#64748b" stroke-width="5"/></svg>';
+
+    window.isDestinoReleaseDay = function(day) {
+      if (currentMonth !== 'DEZEMBRO' || day !== 16 || new Date().getFullYear() !== 2026) return false;
+      const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+      const rec = collab && typeof window.getDestinoRecord === 'function' ? window.getDestinoRecord(collab) : null;
+      return !!(rec && rec.mostrarBannerDestino === true);
+    };
+
+    window.destinoDayBadge = function(day, compact) {
+      if (!window.isDestinoReleaseDay(day)) return '';
+      if (compact) {
+        return `<button type="button" onclick="showDestinoDayModal()" title="Estreia: Vingadores: Destino" class="w-5 h-5 rounded-full bg-emerald-950 border border-emerald-400 p-0.5 animate-bounce shadow-sm flex-shrink-0">${DESTINO_MASK_SVG}</button>`;
+      }
+      return `<button type="button" onclick="showDestinoDayModal()" title="Estreia: Vingadores: Destino" class="h-8 pl-1 pr-2.5 rounded-full bg-emerald-950 hover:bg-emerald-900 border border-emerald-400/70 flex items-center gap-1.5 animate-bounce shadow-sm transition-colors text-emerald-200 text-[11px] font-extrabold">
+        <span class="w-6 h-6 block">${DESTINO_MASK_SVG}</span>
+        <span class="hidden sm:inline">Estreia</span>
+      </button>`;
+    };
+
+    window.showDestinoDayModal = function() {
+      let modal = document.getElementById('destinoDayModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'destinoDayModal';
+        modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm';
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+        document.body.appendChild(modal);
+      }
+      const now = new Date();
+      const isToday = now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDate() === 16;
+      modal.innerHTML = `
+        <div class="w-full max-w-sm rounded-3xl bg-gradient-to-b from-emerald-950 to-slate-950 border border-emerald-400/40 shadow-2xl p-6 text-center">
+          <div class="w-24 h-24 mx-auto mb-3">${DESTINO_MASK_SVG}</div>
+          <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-emerald-300">Marvel Studios • Nos cinemas</p>
+          <h3 class="mt-1 text-xl font-black tracking-wider uppercase text-slate-100">Vingadores: <span class="text-emerald-300">Destino</span></h3>
+          <p class="mt-3 text-sm text-slate-300 leading-relaxed">${isToday ? 'Estreia hoje! O reinado do Doutor Destino começou.' : 'Estreia em 16 de dezembro de 2026.'}</p>
+          <button type="button" onclick="document.getElementById('destinoDayModal').classList.add('hidden')" class="mt-5 px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">Fechar</button>
+        </div>`;
+      modal.classList.remove('hidden');
+    };
+
     window.DESTINO_BANNER_SRC = 'Contagem_Regressiva_-_Vingadores_Destino.html';
     window.renderDestinoBanner = function() {
       const slot = document.getElementById('destinoBannerSlot');
       if (!slot) return;
       const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
       if (isMaintenanceMode || currentView === 'avisos' || currentView === 'custom_html' || !collab || typeof window.mountDestinoBanner !== 'function') {
+        slot.classList.add('hidden');
+        slot.innerHTML = '';
+        slot.dataset.key = '';
+        return;
+      }
+      const destinoRec = typeof window.getDestinoRecord === 'function' ? window.getDestinoRecord(collab) : null;
+      if (!destinoRec || destinoRec.mostrarBannerDestino !== true) {
         slot.classList.add('hidden');
         slot.innerHTML = '';
         slot.dataset.key = '';
@@ -9102,6 +9262,7 @@
                 </div>
                 ${isToday ? '<span class="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-xs">Hoje</span>' : ''}
                 ${shirtBadgeHtml}
+                ${window.destinoDayBadge(day, false)}
                 ${avisosArray && avisosArray.length > 0 ? `
                   <button onclick="showAvisoModal('${currentMonth}', ${day})" class="h-8 px-2.5 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 flex items-center gap-1.5 animate-bounce shadow-sm transition-colors border border-blue-200 shrink-0 font-bold text-xs" title="Ver Avisos (${avisosArray.length})">
                     <i class="fa-solid fa-bullhorn text-xs"></i>
@@ -9207,6 +9368,7 @@
             <div class="flex items-center justify-between">
               <span class="text-[11px] sm:text-xs font-black ${isToday ? 'text-blue-600' : 'text-slate-800'}">${day}</span>
               ${isToday ? '<span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>' : ''}
+              ${window.destinoDayBadge(day, true)}
             </div>
 
             ${holiday ? `
