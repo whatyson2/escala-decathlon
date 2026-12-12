@@ -191,10 +191,22 @@
       body.view-registro #customHtmlFrameWrapper { border-radius: 14px; }
     }
 
+    /* Cards do perfil lado a lado em monitores (até 3 colunas; some a coluna vazia se houver menos cards) */
+    @media (min-width: 1024px) {
+      #profileCardsGrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+      #profileCardsGrid > * { margin: 0 !important; min-width: 0; }
+    }
+    #profileCardsGrid:not(:has(> :not(.hidden))) { display: none; }
+
     /* ===== Banner de despedida (Vitória) ===== */
-    .bd{width:100%}
+    .bd{width:100%;container-type:inline-size}
     .bd-card{display:grid;grid-template-columns:1fr;background:#F5F8FC;border-radius:24px;overflow:hidden;border:1px solid rgba(11,43,91,.12)}
-    @media (min-width:760px){.bd-card{grid-template-columns:1.1fr 1fr}}
+    @container (min-width:680px){.bd-card{grid-template-columns:1.1fr 1fr}}
     .bd-gallery{padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
     .bd-stage{position:relative;aspect-ratio:4/5;max-height:70vh;width:100%;border-radius:18px;overflow:hidden;background:#0B2B5B;touch-action:pan-y;outline-offset:3px}
     .bd-slide{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;pointer-events:none}
@@ -216,7 +228,7 @@
     .bd-thumb:hover{opacity:1}
     .bd-thumb[aria-current="true"]{opacity:1;outline-color:#FFD23F}
     .bd-text{background:#0B2B5B;color:#fff;padding:32px 26px;display:flex;flex-direction:column;justify-content:center;gap:18px}
-    @media (min-width:760px){.bd-text{padding:48px 40px}}
+    @container (min-width:680px){.bd-text{padding:48px 40px}}
     .bd-title{font-family:'Bricolage Grotesque','Inter',sans-serif;font-weight:800;font-size:clamp(2.2rem,8vw,3.4rem);line-height:1.02;letter-spacing:-.02em;margin:0;color:#fff}
     .bd-text p{margin:0;font-size:1.0625rem;line-height:1.65;max-width:46ch;color:rgba(255,255,255,.9)}
     .bd-text p.bd-sign{font-weight:600;color:#FFD23F}
@@ -937,6 +949,8 @@
       </div>
     </div>
 
+    <!-- Grupo de cards do perfil: 1 coluna no celular, até 3 lado a lado em monitores -->
+    <div id="profileCardsGrid" class="space-y-4">
     <!-- Banner Vingadores: Destino (logo abaixo do perfil da Vitória) -->
     <div id="destinoBannerSlotBelow" class="hidden"></div>
 
@@ -1086,6 +1100,7 @@
       <div id="tripleDayOffBody" class="hidden mt-3 pt-2.5 border-t border-purple-200/60">
         <div id="tripleDayOffList" class="space-y-2"></div>
       </div>
+    </div>
     </div>
 
     <!-- Legenda de Turnos -->
