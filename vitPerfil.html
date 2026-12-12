@@ -217,6 +217,17 @@
     @media (min-width: 1280px) {
       #profileCardsGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
+    /* Perfil e banner do Destino lado a lado em telas grandes */
+    @media (min-width: 1280px) {
+      #profileDestinoRow:has(> #destinoBannerSlot:not(.hidden)) {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+        gap: 16px;
+        align-items: start;
+      }
+      #profileDestinoRow > #userProfileCard { order: 1; min-width: 0; }
+      #profileDestinoRow > #destinoBannerSlot { order: 2; min-width: 0; margin: 0 !important; position: sticky; top: 96px; }
+    }
 
     /* ===== Banner de despedida (Vitória) ===== */
     .bd{width:100%;container-type:inline-size}
@@ -656,7 +667,8 @@
       </div>
     </div>
 
-    <!-- Banner Vingadores: Destino (acima do perfil) -->
+    <!-- Perfil + Banner Vingadores: Destino (lado a lado em telas grandes) -->
+    <div id="profileDestinoRow">
     <div id="destinoBannerSlot" class="hidden mb-3"></div>
 
     <!-- Perfil do Colaborador Selecionado -->
@@ -962,6 +974,8 @@
           </button>
         </div>
       </div>
+    </div>
+
     </div>
 
     <!-- Grupo de cards do perfil: 1 coluna no celular, até 3 lado a lado em monitores -->
@@ -8920,8 +8934,8 @@
           return;
         }
       }
-      const slot = isVit ? slotBelow : slotAbove;
-      hideSlot(isVit ? slotAbove : slotBelow);
+      const slot = slotAbove;
+      hideSlot(slotBelow);
       if (!slot) return;
 
       const editable = typeof window.canEditDestino === 'function' && window.canEditDestino(collab);
