@@ -424,7 +424,7 @@
           </div>
           <div class="min-w-0">
             <h2 id="customHtmlViewerTitle" class="text-sm font-extrabold text-slate-900 truncate">Página Personalizada</h2>
-            <p class="text-[11px] text-slate-500 truncate">Configurado nas Configurações do Site (Whatyson)</p>
+            <p id="customHtmlViewerSubtitle" class="text-[11px] text-slate-500 truncate">Configurado nas Configurações do Site (Whatyson)</p>
           </div>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
@@ -432,6 +432,10 @@
             <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
             <span>Nova Aba</span>
           </a>
+          <button id="btnDownloadCustomHtml" type="button" onclick="downloadCustomHtml()" class="hidden px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold border border-amber-200/80 transition inline-flex items-center gap-1.5 active:scale-95">
+            <i class="fa-solid fa-download text-[11px]"></i>
+            <span>Baixar HTML</span>
+          </button>
           <button id="btnEditCustomHtmlFromViewer" type="button" onclick="openWhatysonHtmlSettings()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold border border-blue-200/80 transition inline-flex items-center gap-1.5 active:scale-95">
             <i class="fa-solid fa-code text-[11px]"></i>
             <span>Editar HTML</span>
@@ -10494,6 +10498,35 @@
       }
     });
 
+    window.downloadCustomHtml = async function() {
+      if (typeof window.isWhatysonLoggedIn !== 'function' || !window.isWhatysonLoggedIn()) return;
+      const ctx = window.__customHtmlDownloadCtx || {};
+      const safeName = (String(ctx.title || 'pagina').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'pagina') + '.html';
+      const saveBlob = (text) => {
+        const blob = new Blob([text], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = safeName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      };
+      try {
+        if (ctx.url) {
+          const resp = await fetch(ctx.url, { mode: 'cors', credentials: 'omit' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          saveBlob(await resp.text());
+        } else if (ctx.code) {
+          saveBlob(ctx.code);
+        }
+      } catch (err) {
+        console.error('Erro ao baixar HTML:', err);
+        showModal('Não foi possível baixar', 'O site do link bloqueia o download direto por aqui. Use o botão Nova Aba e salve a página pelo navegador (Compartilhar > Salvar, ou Ctrl+S).', true);
+      }
+    };
+
     window.syncCustomHtmlViewerContent = function() {
       const headerBar = document.getElementById('customHtmlHeaderBar');
       const titleEl = document.getElementById('customHtmlViewerTitle');
@@ -10559,8 +10592,14 @@
       }
 
       if (headerBar) {
-        headerBar.classList.toggle('hidden', !isWhatysonVerified);
+        // Nova Aba vale para todos; a barra aparece quando há link ou para o Whatyson
+        headerBar.classList.toggle('hidden', !(isWhatysonVerified || hasUrl));
       }
+      const subtitleEl = document.getElementById('customHtmlViewerSubtitle');
+      if (subtitleEl) subtitleEl.classList.toggle('hidden', !isWhatysonVerified);
+      const btnDownload = document.getElementById('btnDownloadCustomHtml');
+      if (btnDownload) btnDownload.classList.toggle('hidden', !(isWhatysonVerified && (hasUrl || hasCode)));
+      window.__customHtmlDownloadCtx = { url: activeUrl, code: activeCode, title: activeTitle };
       if (btnEdit) {
         btnEdit.classList.toggle('hidden', !isWhatysonVerified);
       }
