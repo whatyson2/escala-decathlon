@@ -274,7 +274,7 @@
       <!-- Controles de Ação do Header -->
       <div class="flex flex-col items-end gap-1.5 flex-shrink-0 ml-auto">
         <div class="flex items-center gap-1.5">
-          <button id="btnCustomHtmlShortcut" onclick="openCustomHtmlShortcut()" title="Abrir HTML Personalizado" class="hidden w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white p-1.5 border border-white/15">
+          <button id="btnCustomHtmlShortcut" onclick="openCustomHtmlShortcut()" title="Abrir Cadastro de Clube e Vendas PLUS" class="hidden w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white p-1.5 border border-white/15">
             <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-xs">
               <defs>
                 <linearGradient id="storeShortcutGrad" x1="8" y1="10" x2="58" y2="56" gradientUnits="userSpaceOnUse">
@@ -423,7 +423,7 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <h2 id="customHtmlViewerTitle" class="text-sm font-extrabold text-slate-900 truncate">Página Personalizada</h2>
+            <h2 id="customHtmlViewerTitle" class="text-sm font-extrabold text-slate-900 truncate">Cadastro de Clube e Vendas PLUS</h2>
             <p class="text-[11px] text-slate-500 truncate">Configurado nas Configurações do Site (Whatyson)</p>
           </div>
         </div>
@@ -432,6 +432,10 @@
             <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
             <span>Nova Aba</span>
           </a>
+          <button id="btnDownloadCustomHtml" type="button" onclick="downloadCustomHtml()" class="hidden px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold border border-amber-200/80 transition inline-flex items-center gap-1.5 active:scale-95">
+            <i class="fa-solid fa-download text-[11px]"></i>
+            <span>Baixar HTML</span>
+          </button>
           <button id="btnEditCustomHtmlFromViewer" type="button" onclick="openWhatysonHtmlSettings()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold border border-blue-200/80 transition inline-flex items-center gap-1.5 active:scale-95">
             <i class="fa-solid fa-code text-[11px]"></i>
             <span>Editar HTML</span>
@@ -10104,13 +10108,13 @@
     function getStoredWhatysonCustomHtml() {
       const whatysonDoc = getWhatysonDbDoc();
       if (!whatysonDoc) {
-        return { mode: 'html', code: '', url: '', title: 'Registro' };
+        return { mode: 'html', code: '', url: '', title: 'Cadastro de Clube e Vendas PLUS' };
       }
       return {
         mode: whatysonDoc.customHtmlMode === 'link' ? 'link' : 'html',
         code: String(whatysonDoc.customHtmlCode || '').trim(),
         url: String(whatysonDoc.customHtmlUrl || '').trim(),
-        title: String(whatysonDoc.customHtmlTitle || '').trim() || 'Registro'
+        title: 'Cadastro de Clube e Vendas PLUS'
       };
     }
 
@@ -10494,6 +10498,35 @@
       }
     });
 
+    window.downloadCustomHtml = async function() {
+      if (typeof window.isWhatysonLoggedIn !== 'function' || !window.isWhatysonLoggedIn()) return;
+      const ctx = window.__customHtmlDownloadCtx || {};
+      const safeName = (String(ctx.title || 'pagina').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'pagina') + '.html';
+      const saveBlob = (text) => {
+        const blob = new Blob([text], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = safeName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      };
+      try {
+        if (ctx.url) {
+          const resp = await fetch(ctx.url, { mode: 'cors', credentials: 'omit' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          saveBlob(await resp.text());
+        } else if (ctx.code) {
+          saveBlob(ctx.code);
+        }
+      } catch (err) {
+        console.error('Erro ao baixar HTML:', err);
+        showModal('Não foi possível baixar', 'O site do link bloqueia o download direto por aqui. Use o botão Nova Aba e salve a página pelo navegador (Compartilhar > Salvar, ou Ctrl+S).', true);
+      }
+    };
+
     window.syncCustomHtmlViewerContent = function() {
       const headerBar = document.getElementById('customHtmlHeaderBar');
       const titleEl = document.getElementById('customHtmlViewerTitle');
@@ -10534,7 +10567,7 @@
 
       if (shortcutBtn) {
         const shouldShowShortcut = hasPrimaryConfig || isWhatysonVerified;
-        shortcutBtn.title = hasPrimaryConfig ? `Abrir: ${storedPrimary.title}` : 'Registro (Configurações do Site - Whatyson)';
+        shortcutBtn.title = hasPrimaryConfig ? `Abrir: ${storedPrimary.title}` : 'Cadastro de Clube e Vendas PLUS (Configurações do Site - Whatyson)';
         if (currentView === 'custom_html' && !isWorkloadSlot) {
           shortcutBtn.className = `${shouldShowShortcut ? '' : 'hidden '}w-8 h-8 rounded-xl bg-white hover:bg-slate-100 active:scale-95 transition flex items-center justify-center text-slate-900 p-1.5 border border-white shadow-sm`;
         } else {
@@ -10555,12 +10588,15 @@
       }
 
       if (titleEl) {
-        titleEl.textContent = activeTitle || 'Página Personalizada';
+        titleEl.textContent = activeTitle || 'Cadastro de Clube e Vendas PLUS';
       }
 
       if (headerBar) {
         headerBar.classList.toggle('hidden', !isWhatysonVerified);
       }
+      const btnDownload = document.getElementById('btnDownloadCustomHtml');
+      if (btnDownload) btnDownload.classList.toggle('hidden', !(isWhatysonVerified && (hasUrl || hasCode)));
+      window.__customHtmlDownloadCtx = { url: activeUrl, code: activeCode, title: activeTitle };
       if (btnEdit) {
         btnEdit.classList.toggle('hidden', !isWhatysonVerified);
       }
@@ -10601,9 +10637,21 @@
         if (iframe.dataset.lastLoadedCode !== guardKey) {
           iframe.removeAttribute('src');
           const guardScript = isWorkloadSlot ? '' : buildClubePlusGuardScript(authPayload);
+          const responsiveHead = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            + '<style>'
+            + '*,*::before,*::after{box-sizing:border-box}'
+            + 'html{-webkit-text-size-adjust:100%}'
+            + 'html,body{overflow-y:auto!important;overflow-x:auto!important;height:auto!important;min-height:100%;max-width:100%;-webkit-overflow-scrolling:touch}'
+            + 'img,video,canvas,svg,iframe,embed,object{max-width:100%}'
+            + 'img,video{height:auto}'
+            + 'table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}'
+            + 'pre,code{white-space:pre-wrap;overflow-wrap:anywhere}'
+            + 'input,select,textarea,button{max-width:100%;font-size:max(16px,1em)}'
+            + '@media (max-width:640px){body{overflow-wrap:anywhere}[style*="grid-template-columns"]{grid-template-columns:1fr!important}}'
+            + '</style>';
           const scrollableCode = activeCode.includes('</head>')
-            ? activeCode.replace('</head>', `<style>html,body{overflow-y:auto!important;overflow-x:auto!important;height:auto!important;min-height:100%;-webkit-overflow-scrolling:touch;}</style>${guardScript}</head>`)
-            : `<style>html,body{overflow-y:auto!important;overflow-x:auto!important;height:auto!important;min-height:100%;-webkit-overflow-scrolling:touch;}</style>${guardScript}${activeCode}`;
+            ? activeCode.replace('</head>', `${responsiveHead}${guardScript}</head>`)
+            : `${responsiveHead}${guardScript}${activeCode}`;
           iframe.srcdoc = scrollableCode;
           iframe.dataset.lastLoadedCode = guardKey;
         }
