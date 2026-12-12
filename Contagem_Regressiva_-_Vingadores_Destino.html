@@ -42,6 +42,7 @@
       min-height: auto;
     }
 
+    body.embed-mode .watchlist-grid { max-height: 72vh; }
     body.embed-mode .top-controls {
       display: none !important;
     }
@@ -1361,6 +1362,19 @@
       if (msg.type === "SET_MARVEL_USER") setMarvelUser(msg.uid);
       if (msg.type === "destino:init") setMarvelUser(msg.uid || msg.docId);
     });
+    function reportHeightToParent() {
+      try {
+        if (window.parent && window.parent !== window) {
+          const h = Math.ceil(document.documentElement.scrollHeight);
+          window.parent.postMessage({ type: "destino:height", height: h }, "*");
+        }
+      } catch (e) {}
+    }
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => reportHeightToParent()).observe(document.body);
+    }
+    window.addEventListener("load", reportHeightToParent);
+
     function requestLoggedUserFromParent() {
       try {
         if (window.parent && window.parent !== window) {
@@ -1563,6 +1577,7 @@
         drawer.classList.remove("open");
         triggerGuia.classList.remove("active");
         triggerMulti.classList.remove("active");
+        requestAnimationFrame(reportHeightToParent);
         return;
       }
 
@@ -1577,6 +1592,7 @@
       renderFilterPills();
       updateProgressBars();
       renderWatchlist();
+      requestAnimationFrame(reportHeightToParent);
     }
 
     triggerGuia.addEventListener("click", () => openDrawerTab("guia"));
