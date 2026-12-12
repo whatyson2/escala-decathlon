@@ -1704,8 +1704,8 @@
 
           <!-- Foto do Perfil -->
           <div class="space-y-2">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
-              <i class="fa-regular fa-image text-blue-600 mr-1"></i> Foto do Perfil (ou GIF/Vídeo para Whatyson)
+            <label id="settingsPhotoLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <i class="fa-regular fa-image text-blue-600 mr-1"></i> Foto do Perfil
             </label>
             <div class="flex items-center gap-2">
               <label for="settingsPhotoInput" class="flex-1 cursor-pointer px-4 py-2.5 rounded-2xl border border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 text-blue-700 text-xs font-bold text-center transition flex items-center justify-center gap-2">
@@ -4872,6 +4872,11 @@
         }
         if (photoBtnLabel) {
             photoBtnLabel.textContent = isWhatyson ? 'Escolher Foto, GIF ou Vídeo' : 'Escolher Foto';
+        }
+        const photoLabel = document.getElementById('settingsPhotoLabel');
+        if (photoLabel) {
+            photoLabel.innerHTML = '<i class="fa-regular fa-image text-blue-600 mr-1"></i> '
+                + (isWhatyson ? 'Foto do Perfil (ou GIF/Vídeo)' : 'Foto do Perfil');
         }
 
         const selfBgSection = document.getElementById('settingsSelfBgImageSection');
