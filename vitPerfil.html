@@ -7065,6 +7065,9 @@
     window.syncCollaboratorsSectorsFromDb = function() {
       if (!Array.isArray(collaborators) || collaborators.length === 0) return;
       let changed = false;
+      if (typeof window.ensureVitoriaCollaborator === 'function' && window.ensureVitoriaCollaborator()) {
+        changed = true;
+      }
 
       collaborators.forEach(collab => {
         const found = findDbRecordForCollab(collab);
@@ -7347,6 +7350,7 @@
     function renderSectors() {
       const orderedSectors = [];
       collaborators.forEach(c => {
+        if (window.isCollabHiddenFromViewer(c)) return;
         if (c.sector && !orderedSectors.includes(c.sector)) {
           orderedSectors.push(c.sector);
         }
@@ -8608,6 +8612,36 @@
     window.isVitoriaCollab = function(collab) {
       return !!collab && __firstNameNorm(collab.name) === 'vitoria';
     };
+    window.ensureVitoriaCollaborator = function() {
+      if (!Array.isArray(collaborators)) return false;
+      if (collaborators.some(c => window.isVitoriaCollab(c))) return false;
+      const dbDoc = (window.cachedColaboradores || []).find(d => __firstNameNorm(d.nomeCompleto || d.name) === 'vitoria');
+      if (!dbDoc) return false;
+
+      const id = 'vitoria-gerente';
+      const name = window.formatFirstTwoNames(dbDoc.nomeCompleto || dbDoc.name || 'Vitória');
+      const matricula = String(dbDoc.matricula || dbDoc.mat || '').trim() || '-';
+      // Usa a mesma aba dos outros gerentes (nome vindo da planilha); se não houver, cria "Gerentes"
+      const existingSector = collaborators
+        .map(c => c.sector)
+        .find(sec => /GERENT|GERENCIA/.test(stripAccents(String(sec || '').toUpperCase())));
+      const sector = existingSector || 'Gerentes';
+
+      collaborators.push({
+        id,
+        name,
+        matricula,
+        section: 'Gerente',
+        sector,
+        sheetSector: sector,
+        role: 'Gerente'
+      });
+      if (scheduleData && !scheduleData[id]) {
+        scheduleData[id] = Array(monthDaysCount || 31).fill('-');
+      }
+      return true;
+    };
+
     window.canViewVitoriaProfile = function() {
       const whatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
       return whatyson || __firstNameNorm(window.loggedInProfileName || window.currentAdminUser) === 'vitoria';
