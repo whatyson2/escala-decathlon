@@ -6,6 +6,7 @@
   <title>Escala Decathlon</title>
   <meta name="claude:search" content="Aplicativo de escala de trabalho de colaboradores de loja. Permite escolher o colaborador, ver turnos do mês em lista ou calendário, avisos e perfis, com login por senha ou biometria (digital/Face ID). Visual em azul, pensado para celular.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>📅</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
@@ -182,8 +183,41 @@
       user-select: none;
       animation: birthdayFloatUp 3.8s ease-in-out infinite;
     }
-    /* Perfil da Vitória: sem escala (só perfil, banner e métricas do Clube/Plus) */
-    body.vitoria-mode #userMetricsWrap > :not(#userCommerceStatsBlock),
+
+    /* ===== Banner de despedida (Vitória) ===== */
+    .bd{width:100%}
+    .bd-card{display:grid;grid-template-columns:1fr;background:#F5F8FC;border-radius:24px;overflow:hidden;border:1px solid rgba(11,43,91,.12)}
+    @media (min-width:760px){.bd-card{grid-template-columns:1.1fr 1fr}}
+    .bd-gallery{padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+    .bd-stage{position:relative;aspect-ratio:4/5;max-height:70vh;width:100%;border-radius:18px;overflow:hidden;background:#0B2B5B;touch-action:pan-y;outline-offset:3px}
+    .bd-slide{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;pointer-events:none}
+    .bd-slide.is-active{opacity:1}
+    .bd-slide img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+    .bd-slide .bg{object-fit:cover;filter:blur(26px) brightness(.75);transform:scale(1.25)}
+    .bd-slide .fg{object-fit:contain}
+    .bd-meta{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+    .bd-chip{background:#FFD23F;color:#0B2B5B;font-weight:600;font-size:.85rem;padding:6px 12px;border-radius:999px}
+    .bd-count{background:rgba(11,43,91,.82);color:#fff;font-size:.85rem;padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+    .bd-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#0B2B5B;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(11,43,91,.3)}
+    .bd-nav:hover{background:#FFD23F}
+    .bd-nav.prev{left:10px}
+    .bd-nav.next{right:10px}
+    .bd-nav svg{width:22px;height:22px}
+    .bd-thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
+    .bd-thumb{flex:0 0 auto;width:56px;height:56px;border-radius:12px;border:0;padding:0;overflow:hidden;cursor:pointer;opacity:.6;outline:3px solid transparent;outline-offset:2px;background:#DCEBF7}
+    .bd-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .bd-thumb:hover{opacity:1}
+    .bd-thumb[aria-current="true"]{opacity:1;outline-color:#FFD23F}
+    .bd-text{background:#0B2B5B;color:#fff;padding:32px 26px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+    @media (min-width:760px){.bd-text{padding:48px 40px}}
+    .bd-title{font-family:'Bricolage Grotesque','Inter',sans-serif;font-weight:800;font-size:clamp(2.2rem,8vw,3.4rem);line-height:1.02;letter-spacing:-.02em;margin:0;color:#fff}
+    .bd-text p{margin:0;font-size:1.0625rem;line-height:1.65;max-width:46ch;color:rgba(255,255,255,.9)}
+    .bd-text p.bd-sign{font-weight:600;color:#FFD23F}
+    .bd button:focus-visible,.bd-stage:focus-visible{outline:3px solid #FFD23F}
+    .bd-nav:focus-visible{outline-color:#0082C3}
+    @media (prefers-reduced-motion:reduce){.bd-slide{transition:none}}
+    /* Perfil da Vitória: sem escala e sem métricas (nem Clube/Plus); só perfil e banners */
+    body.vitoria-mode #userMetricsWrap,
     body.vitoria-mode #userProfileFooterBar,
     body.vitoria-mode #shiftLegend,
     body.vitoria-mode #viewList,
@@ -894,6 +928,9 @@
 
     <!-- Banner Vingadores: Destino (logo abaixo do perfil da Vitória) -->
     <div id="destinoBannerSlotBelow" class="hidden"></div>
+
+    <!-- Banner de despedida da Vitória (logo abaixo do banner do Destino) -->
+    <div id="despedidaBannerSlotBelow" class="hidden"></div>
 
     <!-- Blocos Exclusivos de Turnos e Folgas Juntos -->
     <div id="sharedClosingCard" class="hidden bg-gradient-to-br from-sky-50 via-white to-indigo-50 rounded-2xl shadow-sm border border-sky-200/80 p-4 transition-all">
@@ -8656,7 +8693,141 @@
       document.body.classList.toggle('vitoria-mode', on);
     };
 
+
+    /* ===== Banner de despedida da Vitória (só ela e o Whatyson veem o perfil) ===== */
+    window.DESPEDIDA_VIT = {
+      base: 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Vit/',
+      fotos: [
+        'IMG-20250227-WA0008.jpg','IMG-20250312-WA0016.jpg','IMG-20250413-WA0026.jpg',
+        'IMG-20250813-WA0040.jpg','IMG-20250813-WA0047.jpg','IMG-20250913-WA0012.jpg',
+        'IMG-20250921-WA0014.jpg','IMG-20251022-WA0053.jpg','IMG-20251130-WA0039.jpg',
+        'IMG-20251229-WA0085.jpg','IMG-20260311-WA0090.jpg','IMG-20260311-WA0091.jpg',
+        'IMG-20260311-WA0120.jpg','IMG-20261209-WA0022.jpg','IMG-20261209-WA0024.jpg'
+      ],
+      intervalo: 5000
+    };
+
+    window.renderDespedidaBanner = function() {
+      const slot = document.getElementById('despedidaBannerSlotBelow');
+      if (!slot) return;
+      const hide = () => {
+        clearInterval(window.__despedidaTimer);
+        window.__despedidaTimer = null;
+        slot.classList.add('hidden');
+        slot.innerHTML = '';
+        slot.dataset.key = '';
+      };
+      const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+      if (isMaintenanceMode || currentView === 'avisos' || currentView === 'custom_html' || !collab
+          || !window.isVitoriaCollab(collab) || !window.canViewVitoriaProfile()) {
+        hide();
+        return;
+      }
+      slot.classList.remove('hidden');
+      if (slot.dataset.key === collab.id && slot.firstChild) return;
+      slot.dataset.key = collab.id;
+
+      const cfg = window.DESPEDIDA_VIT;
+      const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+      slot.innerHTML =
+        '<section class="bd" aria-label="Despedida da Vitória"><div class="bd-card">' +
+          '<div class="bd-gallery">' +
+            '<div class="bd-stage" data-bd="stage" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="Fotos da Vitória">' +
+              '<div data-bd="slides"></div>' +
+              '<div class="bd-meta"><span class="bd-chip" data-bd="date"></span><span class="bd-count" data-bd="count"></span></div>' +
+              '<button type="button" class="bd-nav prev" data-bd="prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+              '<button type="button" class="bd-nav next" data-bd="next" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
+            '</div>' +
+            '<div class="bd-thumbs" data-bd="thumbs"></div>' +
+          '</div>' +
+          '<div class="bd-text">' +
+            '<h2 class="bd-title">Até logo, Vitória</h2>' +
+            '<p>Mais de 10 anos de Decathlon e 5 deles fundando e construindo esta loja com a gente. Você não está dizendo adeus, está só mudando de loja, e tudo o que você plantou aqui continua vivo em cada um de nós.</p>' +
+            '<p>Obrigado pela parceria e por tudo que aprendemos com você. Nos dias bons e nos difíceis, foi você quem sempre nos motivou a ir um pouco além.</p>' +
+            '<p>Com a sua dedicação aos treinos, você sempre mostrou que a casa do futuro é o nosso corpo, e que ela se constrói um dia de cada vez. Continue construindo a sua. Vai com tudo, Vit. Isso não é um adeus, é um até logo.</p>' +
+            '<p class="bd-sign">Com carinho, equipe</p>' +
+          '</div>' +
+        '</div></section>';
+
+      const q = (k) => slot.querySelector('[data-bd="' + k + '"]');
+      const slidesEl = q('slides'), thumbsEl = q('thumbs'), stage = q('stage');
+      const dateEl = q('date'), countEl = q('count');
+      let atual = 0, pausado = false;
+
+      const rotulo = (nome) => {
+        const m = /IMG-(\d{4})(\d{2})/.exec(nome);
+        return m ? MESES[parseInt(m[2], 10) - 1] + ' ' + m[1] : '';
+      };
+      const ir = (n) => {
+        const slides = slidesEl.children, thumbs = thumbsEl.children;
+        atual = (n + cfg.fotos.length) % cfg.fotos.length;
+        for (let i = 0; i < slides.length; i++) {
+          const ativo = i === atual;
+          slides[i].classList.toggle('is-active', ativo);
+          slides[i].setAttribute('aria-hidden', ativo ? 'false' : 'true');
+          if (ativo) thumbs[i].setAttribute('aria-current', 'true'); else thumbs[i].removeAttribute('aria-current');
+        }
+        dateEl.textContent = rotulo(cfg.fotos[atual]);
+        dateEl.style.display = dateEl.textContent ? '' : 'none';
+        countEl.textContent = (atual + 1) + ' / ' + cfg.fotos.length;
+        const th = thumbs[atual];
+        if (th && th.scrollTo) th.parentNode.scrollTo({ left: th.offsetLeft - (th.parentNode.clientWidth - th.clientWidth) / 2, behavior: 'smooth' });
+      };
+
+      const reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const iniciar = () => {
+        if (reduzir || window.__despedidaTimer) return;
+        window.__despedidaTimer = setInterval(() => {
+          if (!pausado && !document.hidden) ir(atual + 1);
+        }, cfg.intervalo);
+      };
+      const reiniciar = () => { clearInterval(window.__despedidaTimer); window.__despedidaTimer = null; iniciar(); };
+
+      cfg.fotos.forEach((nome, i) => {
+        const url = cfg.base + nome;
+        const s = document.createElement('div');
+        s.className = 'bd-slide';
+        s.setAttribute('aria-hidden', 'true');
+        const bg = new Image(); bg.className = 'bg'; bg.alt = ''; bg.src = url; bg.loading = i < 2 ? 'eager' : 'lazy';
+        const fg = new Image(); fg.className = 'fg'; fg.alt = 'Foto ' + (i + 1) + ' de ' + cfg.fotos.length + ' da Vitória'; fg.src = url; fg.loading = i < 2 ? 'eager' : 'lazy';
+        s.appendChild(bg); s.appendChild(fg);
+        slidesEl.appendChild(s);
+
+        const t = document.createElement('button');
+        t.type = 'button';
+        t.className = 'bd-thumb';
+        t.setAttribute('aria-label', 'Ir para a foto ' + (i + 1));
+        const ti = new Image(); ti.alt = ''; ti.src = url; ti.loading = 'lazy';
+        t.appendChild(ti);
+        t.addEventListener('click', () => { ir(i); reiniciar(); });
+        thumbsEl.appendChild(t);
+      });
+
+      q('prev').addEventListener('click', () => { ir(atual - 1); reiniciar(); });
+      q('next').addEventListener('click', () => { ir(atual + 1); reiniciar(); });
+      stage.addEventListener('mouseenter', () => { pausado = true; });
+      stage.addEventListener('mouseleave', () => { pausado = false; });
+      stage.addEventListener('focusin', () => { pausado = true; });
+      stage.addEventListener('focusout', () => { pausado = false; });
+      stage.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { ir(atual - 1); reiniciar(); }
+        if (e.key === 'ArrowRight') { ir(atual + 1); reiniciar(); }
+      });
+      let x0 = null;
+      stage.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; pausado = true; }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        pausado = false;
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 40) { ir(atual + (dx < 0 ? 1 : -1)); reiniciar(); }
+      });
+
+      ir(0);
+      iniciar();
+    };
+
     window.renderDestinoBanner = function() {
+      if (typeof window.renderDespedidaBanner === 'function') window.renderDespedidaBanner();
       const slotAbove = document.getElementById('destinoBannerSlot');
       const slotBelow = document.getElementById('destinoBannerSlotBelow');
       if (!slotAbove) return;
