@@ -2412,11 +2412,22 @@
 
     // Monta o banner (iframe) dentro de um container do perfil.
     // `src` = endereço onde você hospedou o HTML da contagem regressiva.
+    // Colaborador logado (docId no Firestore), para a contagem salvar o progresso dele
+    window.getLoggedCollabDocId = function () {
+        const docs = window.verifiedProfileDocs || {};
+        for (const cid of Object.keys(docs)) {
+            if (docs[cid] && docs[cid].docId) return docs[cid].docId;
+        }
+        return null;
+    };
+
     window.mountDestinoBanner = function (container, collab, src) {
         if (!container || !collab) return;
         container.innerHTML = '';
         const frame = document.createElement('iframe');
-        frame.src = src + (src.includes('?') ? '&' : '?') + 'embed=1';
+        const loggedUid = window.getLoggedCollabDocId();
+        frame.src = src + (src.includes('?') ? '&' : '?') + 'embed=1'
+            + (loggedUid ? '&uid=' + encodeURIComponent(loggedUid) : '');
         frame.setAttribute('data-destino-frame', '1');
         frame.dataset.collabId = collab.id;
         frame.loading = 'lazy';
@@ -2443,6 +2454,11 @@
             return;
         }
 
+        if (d.type === 'REQUEST_MARVEL_USER') {
+            reply({ type: 'SET_MARVEL_USER', uid: window.getLoggedCollabDocId() });
+            return;
+        }
+
         if (d.type === 'destino:ready') {
             let watched = [];
             try {
@@ -2452,7 +2468,7 @@
                     watched = Array.isArray(arr) ? arr : [];
                 }
             } catch (err) { console.warn('Destino: falha ao ler perfil', err); }
-            reply({ type: 'destino:init', canEdit: canEditDestino(collab), watched });
+            reply({ type: 'destino:init', canEdit: canEditDestino(collab), watched, uid: window.getLoggedCollabDocId() });
             return;
         }
 
