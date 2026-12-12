@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vingadores: Destino — Contagem Regressiva &amp; Guia de Preparação</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel, Orbitron e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cinzel: ['Cinzel', 'serif'],
+            orbitron: ['Orbitron', 'sans-serif'],
+            inter: ['Inter', 'sans-serif'],
+          },
+          animation: {
+            'spin-slow': 'spin 42s linear infinite',
+            'spin-reverse-slower': 'spinReverse 60s linear infinite',
+            'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+            'float': 'floatMask 5s ease-in-out infinite',
+          },
+          keyframes: {
+            spinReverse: {
+              '0%': { transform: 'rotate(360deg)' },
+              '100%': { transform: 'rotate(0deg)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '0.8', filter: 'drop-shadow(0 0 10px rgba(16, 185, 129, 0.7))' },
+              '50%': { opacity: '1', filter: 'drop-shadow(0 0 22px rgba(52, 211, 153, 1))' },
+            },
+            floatMask: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #050806;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body.embed-active {
+      background-color: transparent;
+    }
+
+    /* Tipografia Metálica */
+    .metallic-text {
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 45%, #64748b 52%, #e2e8f0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+    }
+
+    .emerald-metallic-text {
+      background: linear-gradient(180deg, #a7f3d0 0%, #34d399 45%, #059669 80%, #064e3b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.45));
+    }
+
+    /* Cards do Contador */
+    .doom-card {
+      background: linear-gradient(145deg, rgba(13, 25, 19, 0.9), rgba(5, 9, 7, 0.96));
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      box-shadow:
+        0 8px 24px -4px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 0 rgba(226, 232, 240, 0.14),
+        0 0 16px rgba(16, 185, 129, 0.08);
+      backdrop-filter: blur(10px);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .doom-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(52, 211, 153, 0.65);
+      box-shadow:
+        0 12px 28px -4px rgba(0, 0, 0, 0.95),
+        inset 0 1px 0 0 rgba(226, 232, 240, 0.25),
+        0 0 24px rgba(16, 185, 129, 0.22);
+    }
+
+    @keyframes digitFlip {
+      0% {
+        transform: scale(1.1);
+        color: #6ee7b7;
+        text-shadow: 0 0 20px rgba(52, 211, 153, 0.9);
+      }
+      100% {
+        transform: scale(1);
+        color: #f8fafc;
+        text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+      }
+    }
+
+    .digit-updated {
+      animation: digitFlip 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Gaveta Expansível Fluida */
+    .prep-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .prep-drawer.open {
+      grid-template-rows: 1fr;
+    }
+
+    .prep-drawer-inner {
+      overflow: hidden;
+    }
+
+    /* Card de Filme no Checklist */
+    .movie-item-card {
+      background: linear-gradient(145deg, rgba(11, 20, 16, 0.9), rgba(5, 9, 7, 0.96));
+      border: 1px solid rgba(52, 211, 153, 0.18);
+      transition: all 0.2s ease;
+    }
+
+    .movie-item-card:hover {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: linear-gradient(145deg, rgba(16, 30, 23, 0.96), rgba(7, 13, 10, 0.98));
+    }
+
+    .movie-item-card.watched {
+      border-color: rgba(16, 185, 129, 0.6);
+      background: linear-gradient(145deg, rgba(6, 46, 35, 0.6), rgba(5, 12, 9, 0.95));
+    }
+
+    /* Acordeão suave para a descrição do filme */
+    .desc-accordion {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .desc-accordion.expanded {
+      grid-template-rows: 1fr;
+    }
+
+    .desc-accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Modo somente leitura (visitante vendo o perfil de outra pessoa) */
+    body.readonly [data-toggle-watch] { cursor: not-allowed !important; }
+    body.readonly .poster-trigger:hover { border-color: rgba(52, 211, 153, 0.3) !important; }
+    body.readonly #clear-watched-btn,
+    body.readonly #save-watched-btn { display: none; }
+    body:not(.readonly) #readonly-note { display: none; }
+
+    /* Scrollbar customizada */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050806;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #047857;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body id="app-body" class="min-h-screen flex flex-col justify-center items-center p-3 sm:p-5 relative">
+
+  <!-- Barra Superior de Ferramentas (Oculta automaticamente quando ?embed=1) -->
+  <header id="top-toolbar" class="relative z-20 w-full max-w-5xl mx-auto mb-3 flex flex-wrap items-center justify-between gap-2 bg-[#08110c]/90 border border-emerald-500/25 rounded-xl px-3.5 py-2.5 backdrop-blur-md shadow-lg">
+    <div class="flex items-center gap-2 text-xs tracking-wider uppercase text-emerald-400 font-semibold">
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <span>Widget Banner • Perfil de Colaborador</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Botão Trocar Fundo (Arquivo) -->
+      <label for="bg-upload-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/35 hover:border-emerald-400 text-xs font-medium text-slate-200 transition">
+        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>Trocar Fundo</span>
+      </label>
+      <input id="bg-upload-input" type="file" accept="image/*" class="hidden" />
+
+      <!-- Botão URL de Fundo -->
+      <button id="open-bg-url-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-emerald-950 border border-emerald-500/30 hover:border-emerald-400/70 text-xs font-medium text-slate-200 transition">
+        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+        </svg>
+        <span>URL Fundo</span>
+      </button>
+
+      <!-- Botão Restaurar Fundo -->
+      <button id="reset-bg-btn" type="button" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-red-950/80 border border-slate-700 hover:border-red-500/50 text-xs text-slate-300 transition">
+        <span>Restaurar Fundo</span>
+      </button>
+
+      <!-- Botão Abrir/Fechar Checklist -->
+      <button id="toolbar-toggle-prep-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-emerald-950 border border-emerald-500/30 hover:border-emerald-400/70 text-xs font-medium text-emerald-300 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span>Checklist</span>
+      </button>
+
+      <!-- Botão Código para Perfil (Embed Modal) -->
+      <button id="open-embed-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-md shadow-emerald-950/60">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+        </svg>
+        <span>Código para Perfil</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Barra Flutuante para Inserir URL de Imagem de Fundo -->
+  <div id="bg-url-bar" class="hidden relative z-20 w-full max-w-5xl mx-auto mb-3 bg-[#08110c]/95 border border-emerald-500/35 rounded-xl px-3.5 py-2.5 backdrop-blur-md shadow-lg">
+    <form id="bg-url-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+      <label for="bg-url-input" class="text-xs font-semibold text-emerald-300 shrink-0">URL da Imagem:</label>
+      <input id="bg-url-input" type="url" placeholder="https://exemplo.com/imagem-fundo.jpg" required class="flex-1 rounded-lg bg-slate-950 border border-emerald-500/30 px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+      <div class="flex items-center gap-2">
+        <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+          Aplicar
+        </button>
+        <button id="cancel-bg-url-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
+          Fechar
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- BANNER PRINCIPAL HORIZONTAL -->
+  <main id="banner-container" class="relative z-10 w-full max-w-5xl mx-auto">
+    <div id="banner-card" class="relative overflow-hidden rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-[#06100b] via-[#091610] to-[#040806] shadow-[0_14px_40px_rgba(0,0,0,0.88),0_0_24px_rgba(16,185,129,0.14)]">
+
+      <!-- Camada de Imagem de Fundo Personalizada do Banner -->
+      <div id="custom-bg-layer" class="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-0 transition-opacity duration-500 pointer-events-none"></div>
+
+      <!-- Gradiente Atmosférico Interno -->
+      <div class="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_18%_50%,rgba(16,185,129,0.18)_0%,rgba(5,9,7,0.82)_62%,rgba(3,6,4,0.95)_100%)]"></div>
+
+      <!-- Canvas HTML5 Animado de Partículas Místicas Verdes -->
+      <canvas id="energy-canvas" class="absolute inset-0 z-0 w-full h-full pointer-events-none"></canvas>
+
+      <!-- Linhas Metálicas de Borda Superior e Inferior -->
+      <div class="absolute top-0 inset-x-0 h-[2px] z-10 bg-gradient-to-r from-transparent via-emerald-400 to-transparent opacity-85"></div>
+      <div class="absolute bottom-0 inset-x-0 h-[1px] z-10 bg-gradient-to-r from-transparent via-emerald-600/50 to-transparent"></div>
+
+      <!-- Conteúdo Horizontal do Banner -->
+      <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6 px-4 py-4 sm:px-6 sm:py-5">
+
+        <!-- ESQUERDA: Ilustração SVG Animada do Doutor Destino + Título -->
+        <div class="flex items-center gap-3.5 sm:gap-5 w-full lg:w-auto justify-center lg:justify-start">
+
+          <!-- Emblema SVG com Runas Giratórias e Máscara Metálica -->
+          <div class="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center select-none">
+            <!-- Runas Arcanas Externas -->
+            <svg class="absolute inset-0 w-full h-full animate-spin-slow opacity-80" viewBox="0 0 400 400" fill="none">
+              <defs>
+                <linearGradient id="runeGradOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#34d399" stop-opacity="0.95" />
+                  <stop offset="50%" stop-color="#047857" stop-opacity="0.25" />
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.95" />
+                </linearGradient>
+              </defs>
+              <circle cx="200" cy="200" r="188" stroke="url(#runeGradOuter)" stroke-width="3" stroke-dasharray="14 8 4 8" />
+              <polygon points="200,16 330,70 384,200 330,330 200,384 70,330 16,200 70,70" stroke="#34d399" stroke-opacity="0.45" stroke-width="2" />
+            </svg>
+
+            <!-- Anel Rúnico Interno Reverso -->
+            <svg class="absolute inset-2 w-[calc(100%-1rem)] h-[calc(100%-1rem)] animate-spin-reverse-slower opacity-65" viewBox="0 0 300 300" fill="none">
+              <circle cx="150" cy="150" r="136" stroke="#6ee7b7" stroke-width="2" stroke-dasharray="6 10" />
+            </svg>
+
+            <!-- Máscara Metálica do Doutor Destino -->
+            <svg class="relative z-10 w-16 h-16 sm:w-20 sm:h-20 animate-float drop-shadow-[0_8px_14px_rgba(0,0,0,0.95)]" viewBox="0 0 320 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="doomHoodGrad" x1="160" y1="15" x2="160" y2="330" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#065f46" />
+                  <stop offset="42%" stop-color="#022c22" />
+                  <stop offset="100%" stop-color="#010906" />
+                </linearGradient>
+                <linearGradient id="doomHoodRim" x1="40" y1="30" x2="280" y2="290" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#34d399" stop-opacity="0.85" />
+                  <stop offset="50%" stop-color="#047857" stop-opacity="0.25" />
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.75" />
+                </linearGradient>
+                <linearGradient id="doomSteelLeft" x1="75" y1="90" x2="160" y2="290" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f8fafc" />
+                  <stop offset="40%" stop-color="#94a3b8" />
+                  <stop offset="100%" stop-color="#1e293b" />
+                </linearGradient>
+                <linearGradient id="doomSteelRight" x1="160" y1="90" x2="245" y2="290" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#cbd5e1" />
+                  <stop offset="40%" stop-color="#64748b" />
+                  <stop offset="100%" stop-color="#0f172a" />
+                </linearGradient>
+                <filter id="doomEyeGlow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Capuz Sombrio -->
+              <path d="M160 14 C92 14, 42 78, 32 175 C24 248, 46 305, 84 328 L236 328 C274 305, 296 248, 288 175 C278 78, 228 14, 160 14 Z" fill="url(#doomHoodGrad)" stroke="url(#doomHoodRim)" stroke-width="3" />
+              <path d="M160 32 C104 32, 64 90, 58 178 C53 238, 74 290, 106 316 L214 316 C246 290, 267 238, 262 178 C256 90, 216 32, 160 32 Z" fill="#020604" />
+
+              <!-- Placas Faciais Metálicas -->
+              <path d="M160 76 L104 94 L88 156 L96 226 L128 278 L160 294 Z" fill="url(#doomSteelLeft)" />
+              <path d="M160 76 L216 94 L232 156 L224 226 L192 278 L160 294 Z" fill="url(#doomSteelRight)" />
+              <line x1="160" y1="76" x2="160" y2="294" stroke="#f8fafc" stroke-width="1.5" stroke-opacity="0.45" />
+
+              <!-- Sobrancelhas Metálicas -->
+              <path d="M98 134 L148 150 L144 158 L95 143 Z" fill="#0f172a" />
+              <path d="M222 134 L172 150 L176 158 L225 143 Z" fill="#090d16" />
+
+              <!-- Cavidades dos Olhos -->
+              <polygon points="103,147 145,158 141,170 107,163" fill="#020503" />
+              <polygon points="217,147 175,158 179,170 213,163" fill="#020503" />
+
+              <!-- Olhos Brilhantes em Energia Verde Esmeralda -->
+              <g filter="url(#doomEyeGlow)" class="animate-pulse-glow">
+                <polygon points="108,151 141,159 138,166 111,160" fill="#34d399" />
+                <polygon points="114,154 136,159 134,163 116,159" fill="#ecfdf5" />
+                <polygon points="212,151 179,159 182,166 209,160" fill="#34d399" />
+                <polygon points="206,154 184,159 186,163 204,159" fill="#ecfdf5" />
+              </g>
+
+              <!-- Grade Respiratória da Máscara -->
+              <path d="M126 216 L194 216 L186 266 L160 278 L134 266 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />
+              <g stroke="#050806" stroke-width="3.2" stroke-linecap="round">
+                <line x1="138" y1="224" x2="140" y2="258" />
+                <line x1="149" y1="222" x2="150" y2="262" />
+                <line x1="160" y1="221" x2="160" y2="264" />
+                <line x1="171" y1="222" x2="170" y2="262" />
+                <line x1="182" y1="224" x2="180" y2="258" />
+              </g>
+              <line x1="131" y1="241" x2="189" y2="241" stroke="#050806" stroke-width="3.5" />
+            </svg>
+          </div>
+
+          <!-- Títulos e Data Oficial -->
+          <div class="text-left">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/35 text-emerald-300 text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase mb-1.5">
+              <span>MARVEL STUDIOS</span>
+              <span class="text-emerald-400">•</span>
+              <span>NOS CINEMAS</span>
+            </div>
+
+            <h1 class="font-cinzel font-black text-xl sm:text-2xl md:text-[28px] tracking-[0.12em] uppercase metallic-text leading-none">
+              VINGADORES:
+            </h1>
+
+            <div class="flex items-center gap-2 mt-0.5">
+              <h2 class="font-cinzel font-black text-xl sm:text-2xl md:text-[28px] tracking-[0.18em] uppercase emerald-metallic-text leading-none">
+                DESTINO
+              </h2>
+              <span class="hidden sm:inline-block h-[1px] w-10 bg-gradient-to-r from-emerald-400 to-transparent"></span>
+            </div>
+
+            <p class="mt-2 text-xs sm:text-[13px] font-semibold tracking-[0.16em] text-slate-300 uppercase flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>16 DE DEZEMBRO DE 2026</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Divisor Vertical em Desktop -->
+        <div class="hidden lg:block w-[1px] h-24 bg-gradient-to-b from-transparent via-emerald-500/35 to-transparent"></div>
+
+        <!-- DIREITA: Contador Regressivo + Botão Expansível Guia de Preparação -->
+        <div class="flex flex-col items-center lg:items-end gap-2.5 w-full lg:w-auto shrink-0">
+
+          <!-- 4 Blocos Digitais do Contador -->
+          <div id="countdown-grid" class="grid grid-cols-4 gap-2 sm:gap-2.5 w-full lg:w-auto">
+            <!-- DIAS -->
+            <div class="doom-card rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 min-w-[68px] sm:min-w-[82px] flex flex-col items-center justify-center">
+              <span class="text-[9px] sm:text-[10px] font-bold tracking-[0.2em] text-emerald-400 uppercase">DIAS</span>
+              <div id="days-val" class="font-orbitron font-black text-xl sm:text-3xl text-slate-50 tracking-wider my-0.5">00</div>
+              <div class="w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-0.5">
+                <div id="days-bar" class="h-full bg-gradient-to-r from-emerald-700 via-emerald-400 to-teal-200 rounded-full transition-all duration-500" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <!-- HORAS -->
+            <div class="doom-card rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 min-w-[68px] sm:min-w-[82px] flex flex-col items-center justify-center">
+              <span class="text-[9px] sm:text-[10px] font-bold tracking-[0.2em] text-emerald-400 uppercase">HORAS</span>
+              <div id="hours-val" class="font-orbitron font-black text-xl sm:text-3xl text-slate-50 tracking-wider my-0.5">00</div>
+              <div class="w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-0.5">
+                <div id="hours-bar" class="h-full bg-gradient-to-r from-emerald-700 via-emerald-400 to-teal-200 rounded-full transition-all duration-500" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <!-- MIN -->
+            <div class="doom-card rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 min-w-[68px] sm:min-w-[82px] flex flex-col items-center justify-center">
+              <span class="text-[9px] sm:text-[10px] font-bold tracking-[0.2em] text-emerald-400 uppercase">MIN</span>
+              <div id="minutes-val" class="font-orbitron font-black text-xl sm:text-3xl text-slate-50 tracking-wider my-0.5">00</div>
+              <div class="w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-0.5">
+                <div id="minutes-bar" class="h-full bg-gradient-to-r from-emerald-700 via-emerald-400 to-teal-200 rounded-full transition-all duration-500" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <!-- SEG -->
+            <div class="doom-card rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 min-w-[68px] sm:min-w-[82px] flex flex-col items-center justify-center">
+              <span class="text-[9px] sm:text-[10px] font-bold tracking-[0.2em] text-emerald-300 uppercase">SEG</span>
+              <div id="seconds-val" class="font-orbitron font-black text-xl sm:text-3xl text-emerald-300 tracking-wider my-0.5">00</div>
+              <div class="w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-0.5">
+                <div id="seconds-bar" class="h-full bg-gradient-to-r from-emerald-500 via-emerald-300 to-white rounded-full transition-all duration-300" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banner de Estreia (Aparece automaticamente quando a contagem zera) -->
+          <div id="release-banner" class="hidden doom-card rounded-xl px-5 py-2.5 border-emerald-400/80 text-center lg:text-right animate-pulse-glow w-full">
+            <div class="font-cinzel font-black text-lg sm:text-xl emerald-metallic-text tracking-[0.15em] uppercase">
+              NOS CINEMAS AGORA!
+            </div>
+            <p class="text-slate-300 text-xs tracking-wider uppercase">
+              O reinado do Doutor Destino começou.
+            </p>
+          </div>
+
+          <!-- Botão Expansível Guia de Preparação (X/15) -->
+          <button id="toggle-prep-btn" type="button" aria-expanded="false" class="group w-full flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-500/40 hover:border-emerald-400 transition shadow-md cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0 group-hover:scale-125 transition-transform"></span>
+              <span id="prep-btn-label" class="text-xs font-bold tracking-wider uppercase text-slate-100 truncate">
+                Guia de Preparação (0/15)
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div class="w-16 sm:w-20 h-1.5 bg-slate-950 rounded-full overflow-hidden border border-emerald-500/30">
+                <div id="prep-mini-bar" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <span id="prep-pct-badge" class="font-orbitron text-[11px] font-bold text-emerald-300">0%</span>
+              <svg id="prep-chevron" class="w-4 h-4 text-emerald-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- GAVETA EXPANSÍVEL: GUIA DE PREPARAÇÃO INTERATIVO -->
+      <section id="prep-drawer" class="prep-drawer relative z-10 border-t border-emerald-500/25 bg-[#040907]/95">
+        <div class="prep-drawer-inner">
+          <div class="p-4 sm:p-6">
+
+            <!-- Cabeçalho da Gaveta + Patente Dinâmica + Filtros -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-emerald-500/20">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-cinzel font-bold text-sm sm:text-base tracking-wider uppercase text-emerald-300">
+                    Guia de Preparação • Maratona Destino
+                  </h3>
+                  <span id="prep-rank-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-950/90 border border-emerald-400/40 text-emerald-200">
+                    Recruta
+                  </span>
+                </div>
+                <p id="prep-hint" class="text-xs text-slate-400 mt-1"></p>
+              </div>
+
+              <!-- Botões de Filtro -->
+              <div id="prep-filters" class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-filter="all" class="prep-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold tracking-wide transition bg-emerald-500 text-slate-950 shadow">
+                  Todos (15)
+                </button>
+                <button type="button" data-filter="atalho" class="prep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition bg-slate-900 hover:bg-emerald-950 text-slate-300 border border-emerald-500/25">
+                  ⚡ Atalho Rápido (3)
+                </button>
+                <button type="button" data-filter="indispensavel" class="prep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition bg-slate-900 hover:bg-emerald-950 text-slate-300 border border-emerald-500/25">
+                  🎯 Indispensáveis (8)
+                </button>
+                <button type="button" data-filter="completa" class="prep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition bg-slate-900 hover:bg-emerald-950 text-slate-300 border border-emerald-500/25">
+                  📋 Lista Completa (15)
+                </button>
+              </div>
+            </div>
+
+            <!-- Barra de Progresso Detalhada + Botão Limpar Seleção -->
+            <div class="flex flex-wrap items-center justify-between gap-3 my-3.5 bg-slate-950/80 border border-emerald-500/20 rounded-xl px-3.5 py-2.5">
+              <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+                <span class="text-xs font-semibold text-slate-300 whitespace-nowrap">
+                  Concluído: <strong id="drawer-count-text" class="text-emerald-400 font-orbitron">0/15</strong>
+                </span>
+                <div class="flex-1 h-2 bg-slate-900 rounded-full overflow-hidden border border-emerald-500/20">
+                  <div id="drawer-progress-bar" class="h-full bg-gradient-to-r from-emerald-700 via-emerald-500 to-emerald-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <span id="drawer-pct-text" class="font-orbitron text-xs font-bold text-emerald-300">0%</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="save-status" class="text-[11px] font-semibold text-slate-400"></span>
+                <span id="readonly-note" class="text-[11px] font-semibold text-amber-300/90">🔒 Somente o dono do perfil pode marcar os filmes</span>
+                <button id="clear-watched-btn" type="button" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-900 hover:bg-red-950/80 text-slate-300 hover:text-red-300 border border-slate-700 hover:border-red-500/40 transition">
+                  Limpar Seleção
+                </button>
+                <button id="save-watched-btn" type="button" disabled class="text-xs font-bold px-3.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-500">
+                  Salvar no perfil
+                </button>
+              </div>
+            </div>
+
+            <!-- Grid dos 15 Títulos com Pôsteres -->
+            <div id="movies-checklist-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[420px] overflow-y-auto pr-1">
+              <!-- Itens renderizados via JavaScript -->
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL DE CÓDIGO PARA PERFIL (?embed=1) -->
+  <div id="embed-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="doom-card rounded-2xl max-w-xl w-full p-5 sm:p-6 border border-emerald-500/40 relative">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <h3 class="font-cinzel font-bold text-lg text-slate-100 tracking-wider">
+            Código para Perfil de Colaborador
+          </h3>
+        </div>
+        <button id="close-embed-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-300 mb-3 leading-relaxed">
+        Copie e cole o código <code class="text-emerald-400 bg-emerald-950/70 px-1.5 py-0.5 rounded">&lt;iframe&gt;</code> abaixo no perfil do colaborador. O parâmetro <code class="text-emerald-300">?embed=1</code> oculta a barra superior e mantém o banner compacto (altura sugerida: <code class="text-emerald-300">195px</code> fechado ou <code class="text-emerald-300">680px</code> para acomodar o checklist expandido):
+      </p>
+
+      <div class="mb-4">
+        <textarea id="embed-code-box" readonly rows="4" class="w-full rounded-xl bg-slate-950 border border-emerald-500/35 p-3 text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-400 resize-none">&lt;iframe src="vingadores-destino-countdown.html?embed=1" width="100%" height="195" style="border:none; border-radius:16px; overflow:hidden; background:transparent;" title="Contagem Regressiva - Vingadores: Destino" loading="lazy"&gt;&lt;/iframe&gt;</textarea>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <span id="copy-feedback" class="text-xs font-semibold text-emerald-400 opacity-0 transition-opacity duration-300">
+          ✓ Código copiado para a área de transferência!
+        </span>
+        <button id="copy-embed-btn" type="button" class="ml-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>Copiar Código</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /**
+       * ==========================================================================
+       * 1. DADOS OFICIAIS DOS 15 TÍTULOS EM ORDEM CRONOLÓGICA / ESTRATÉGICA
+       * ==========================================================================
+       */
+      const WATCHLIST_DATA = [
+        {
+          id: 'xmen1',
+          order: 1,
+          title: 'X-Men: O Filme',
+          year: '2000',
+          type: 'Filme',
+          isAtalho: false,
+          isIndispensavel: true,
+          badgeText: '🎯 Indispensável',
+          posterColors: ['#0f172a', '#1e3a8a', '#60a5fa'],
+          posterTag: 'X-MEN',
+          posterSub: '2000 • FILME',
+          posterIcon: 'x',
+          reason: 'Apresenta a formação clássica dos mutantes (Xavier, Magneto, Ciclope) que retorna no longa.'
+        },
+        {
+          id: 'xmen2',
+          order: 2,
+          title: 'X-Men 2',
+          year: '2003',
+          type: 'Filme',
+          isAtalho: false,
+          isIndispensavel: true,
+          badgeText: '🎯 Indispensável',
+          posterColors: ['#090d16', '#1e40af', '#93c5fd'],
+          posterTag: 'X-MEN 2',
+          posterSub: '2003 • FILME',
+          posterIcon: 'x',
+          reason: 'Aprofunda os laços dos X-Men originais e a aliança diante de uma ameaça em escala global.'
+        },
+        {
+          id: 'cap1',
+          order: 3,
+          title: 'Capitão América: O Primeiro Vingador',
+          year: '2011',
+          type: 'Filme',
+          isAtalho: false,
+          isIndispensavel: false,
+          badgeText: '📋 Lista Completa',
+          posterColors: ['#1e293b', '#1e40af', '#f87171'],
+          posterTag: 'CAP. AMÉRICA',
+          posterSub: '2011 • FILME',
+          posterIcon: 'shield',
+          reason: 'Contexto essencial sobre Steve Rogers, o Tesseract e sua conexão histórica com Peggy Carter.'
+        },
+        {
+          id: 'vingadores1',
+          order: 4,
+          title: 'Os Vingadores',
+          year: '2012',
+          type: 'Filme',
+          isAtalho: false,
+          isIndispensavel: false,
+          badgeText: '📋 Lista Completa',
+          posterColors: ['#0c4a6e', '#0284c7', '#bae6fd'],
+          posterTag: 'VINGADORES',
+          posterSub: '2012 • FILME',
+          posterIcon: 'avengers',
+          reason: 'A primeira reunião dos heróis mais poderosos da Terra contra uma invasão interdimensional.'
+        },
+        {
+          id: 'guerra_infinita',
+          order: 5,
+          title: 'Vingadores: Guerra Infinita',
+          year: '2018',
+          type: 'Filme',
+          isAtalho: false,
+          isIndispensavel: false,
+          badgeText: '📋 Lista Completa',
+          posterColors: ['#2e1065', '#6b21a8', '#f59e0b'],
+          posterTag: 'GUERRA INF.',
+          posterSub: '2018 • FILME',
+          posterIcon: 'stones',
+          reason: 'Estabelece o padrão de ameaça cósmica total antes da chegada do Doutor Destino.'
+        },
+        {
+          id: 'ultimato',
+          order: 6,
+          title: 'Vingadores: Ultimato / Encore',
+          year: '2019 / 2026',
+          type: 'Filme',
+          isAtalho: true,
+          isIndispensavel: true,
+          badgeText: '⚡ Atalho & Indispensável',
+          posterColors: ['#1e1b4b', '#581c87', '#c084fc'],
+          posterTag: 'ULTIMATO',
+          posterSub: '2019 • ENCORE',
+          posterIcon: 'shield',
+          reason: 'Explica a viagem no tempo, o sacrifício de Tony Stark e as ramificações que atraem Destino.'
+        },
+        {
+          id: 'loki',
+          order: 7,
+          title: 'Loki — Temporadas 1 e 2',
+          year: '2021–2023',
+          type: 'Série',
+          isAtalho: true,
+          isIndispensavel: true,
+          badgeText: '⚡ Atalho & Indispensável',
+          posterColors: ['#022c22', '#065f46', '#34d399'],
+          posterTag: 'LOKI • AVT',
+          posterSub: '2021–23 • SÉRIE',
+          posterIcon: 'timeline',
+          reason: 'Fundamental para entender a AVT, o colapso das linhas do tempo e o trono do Multiverso.'
+        },
+        {
+          id: 'shang_chi',
+          order: 8,
+          title: 'Shang-Chi e a Lenda dos Dez Anéis',
+          year: '2021',
+          type: 'Filme',
+          isAtalho: false,
+          isIndispensavel: false,
+          badgeText: '📋 Lista Completa',
+          posterColors: ['#431407', '#b45309', '#fbbf24'],
+          posterTag: 'SHANG-CHI',
+          posterSub: '2021 • FILME',
+          posterIcon: 'rings',
+          reason: 'Revela o misterioso sinal cósmico emitido pelos Dez Anéis para além deste universo.'
+        },
+        {
+          id: 'aranha3',
+          order: 9,
+          title: 'Homem-Aranha: Sem Volta Para Casa',
+          year: '2021',
+          type: 'Filme',
+          isAtalho: false,
+          isIndispensavel: false,
+          badgeText: '📋 Lista Completa',
+          posterColors: ['#450a0a', '#1d4ed8', '#f87171'],
+          posterTag: 'ARANHA 3',
+          posterSub: '2021 • FILME',
+          posterIcon: 'web',
+          reason: 'Mostra a ruptura das barreiras multiversais diretamente nos céus da Terra.'
+        },
+        {
+          id: 'estranho2',
+          order: 10,
+          title: 'Doutor Estranho no Multiverso da Loucura',
+          year: '2022',
+          type: 'Filme',
+          isAtalho: false,
+          isIndispensavel: true,
+          badgeText: '🎯 Indispensável',
+          posterColors: ['#450a0a', '#991b1b', '#f87171'],
+          posterTag: 'ESTRANHO 2',
+          posterSub: '2022 • FILME',
+          posterIcon: 'eye',
+          reason: 'Introduz o conceito de Incursões (colisão entre universos), base central da trama.'
+        },
+        {
+          id: 'wakanda2',
+          order: 11,
+          title: 'Pantera Negra: Wakanda Para Sempre',
+          year: '2022',
+          type: 'Filme',
+          isAtalho: false,
+          isIndispensavel: false,
+          badgeText: '📋 Lista Completa',
+          posterColors: ['#090d16', '#4c1d95', '#a78bfa'],
+          posterTag: 'WAKANDA 2',
+          posterSub: '2022 • FILME',
+          posterIcon: 'claw',
+          reason: 'Apresenta Shuri como a nova Pantera Negra e o reino submarino de Talokan (Namor).'
+        },
+        {
+          id: 'deadpool3',
+          order: 12,
+          title: 'Deadpool & Wolverine',
+          year: '2024',
+          type: 'Filme',
+          isAtalho: false,
+          isIndispensavel: true,
+          badgeText: '🎯 Indispensável',
+          posterColors: ['#450a0a', '#b91c1c', '#eab308'],
+          posterTag: 'DP & WOLV',
+          posterSub: '2024 • FILME',
+          posterIcon: 'claws',
+          reason: 'Conecta definitivamente o universo mutante clássico da Fox e o Vazio da AVT ao MCU.'
+        },
+        {
+          id: 'cap4',
+          order: 13,
+          title: 'Capitão América: Admirável Mundo Novo',
+          year: '2025',
+          type: 'Filme',
+          isAtalho: false,
+          isIndispensavel: true,
+          badgeText: '🎯 Indispensável',
+          posterColors: ['#172554', '#1d4ed8', '#ef4444'],
+          posterTag: 'CAPITÃO 4',
+          posterSub: '2025 • FILME',
+          posterIcon: 'shield',
+          reason: 'Estabelece Sam Wilson como o novo Capitão América tentando reorganizar os Vingadores.'
+        },
+        {
+          id: 'thunderbolts',
+          order: 14,
+          title: 'Thunderbolts*',
+          year: '2025',
+          type: 'Filme',
+          isAtalho: false,
+          isIndispensavel: true,
+          badgeText: '🎯 Indispensável',
+          posterColors: ['#18181b', '#3f3f46', '#facc15'],
+          posterTag: 'THUNDERBOLTS*',
+          posterSub: '2025 • FILME',
+          posterIcon: 'star',
+          reason: 'Apresenta a nova equipe de anti-heróis e a divisão entre os grupos antes da crise.'
+        },
+        {
+          id: 'quarteto',
+          order: 15,
+          title: 'Quarteto Fantástico: Primeiros Passos',
+          year: '2025',
+          type: 'Filme',
+          isAtalho: true,
+          isIndispensavel: true,
+          badgeText: '⚡ Atalho & Indispensável',
+          posterColors: ['#082f49', '#0369a1', '#38bdf8'],
+          posterTag: 'QUARTETO',
+          posterSub: '2025 • FILME',
+          posterIcon: 'four',
+          reason: 'Apresenta a equipe ligada historicamente ao Doutor Destino e introduz o vilão.'
+        }
+      ];
+
+      /**
+       * ==========================================================================
+       * 2. PERSISTÊNCIA SEGURA EM LOCALSTORAGE (FALLBACK EM MEMÓRIA PARA IFRAMES)
+       * ==========================================================================
+       */
+      const STORAGE_KEY = 'vingadores_destino_checklist_v2';
+      let watchedIds = new Set();
+
+      // Contexto: dentro do iframe do perfil (hostMode) quem manda é o site principal.
+      const hostMode = window.parent !== window;
+      let canEdit = !hostMode;      // standalone = modo teste (localStorage); no perfil começa bloqueado
+      let dirty = false;
+      let saving = false;
+      let saveTimer = null;
+      const VALID_IDS = () => new Set(WATCHLIST_DATA.map((m) => m.id));
+      function watchTitle() {
+        return canEdit ? 'Marcar/desmarcar como assistido' : 'Somente o dono do perfil pode marcar';
+      }
+
+      function loadWatchedState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              watchedIds = new Set(parsed);
+            }
+          }
+        } catch (err) {
+          console.warn('Persistência local indisponível neste contexto, usando memória temporária.');
+        }
+      }
+
+      function saveWatchedState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(watchedIds)));
+        } catch (err) {
+          // Ignora silenciosamente se bloqueado por políticas de sandbox
+        }
+      }
+
+      /**
+       * ==========================================================================
+       * 3. CONTADOR REGRESSIVO EM TEMPO REAL (16/12/2026 00:00 -03:00)
+       * ==========================================================================
+       */
+      const TARGET_TIMESTAMP = new Date('2026-12-16T00:00:00-03:00').getTime();
+      const prevDigits = { days: null, hours: null, minutes: null, seconds: null };
+
+      function padZero(val) {
+        return String(Math.max(0, val)).padStart(2, '0');
+      }
+
+      function setDigitAnimated(el, valueStr, key) {
+        if (!el) return;
+        if (prevDigits[key] !== valueStr) {
+          el.textContent = valueStr;
+          el.classList.remove('digit-updated');
+          void el.offsetWidth;
+          el.classList.add('digit-updated');
+          prevDigits[key] = valueStr;
+        }
+      }
+
+      function updateCountdown() {
+        const now = Date.now();
+        const diff = TARGET_TIMESTAMP - now;
+
+        const gridEl = document.getElementById('countdown-grid');
+        const releaseEl = document.getElementById('release-banner');
+
+        if (diff <= 0) {
+          if (gridEl) gridEl.classList.add('hidden');
+          if (releaseEl) releaseEl.classList.remove('hidden');
+          return;
+        }
+
+        const totalSeconds = Math.floor(diff / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        setDigitAnimated(document.getElementById('days-val'), padZero(days), 'days');
+        setDigitAnimated(document.getElementById('hours-val'), padZero(hours), 'hours');
+        setDigitAnimated(document.getElementById('minutes-val'), padZero(minutes), 'minutes');
+        setDigitAnimated(document.getElementById('seconds-val'), padZero(seconds), 'seconds');
+
+        const daysBar = document.getElementById('days-bar');
+        const hoursBar = document.getElementById('hours-bar');
+        const minutesBar = document.getElementById('minutes-bar');
+        const secondsBar = document.getElementById('seconds-bar');
+
+        if (daysBar) daysBar.style.width = `${Math.min(100, Math.max(5, (days / 365) * 100))}%`;
+        if (hoursBar) hoursBar.style.width = `${(hours / 24) * 100}%`;
+        if (minutesBar) minutesBar.style.width = `${(minutes / 60) * 100}%`;
+        if (secondsBar) secondsBar.style.width = `${(seconds / 60) * 100}%`;
+      }
+
+      /**
+       * ==========================================================================
+       * 4. RENDERIZAÇÃO DO CHECKLIST COM MINIATURAS DE PÔSTERES E PATENTES
+       * ==========================================================================
+       */
+      let currentFilter = 'all';
+      const expandedIds = new Set();
+
+      function getRankTitle(count) {
+        if (count === 0) return 'Recruta';
+        if (count <= 4) return 'Agente da AVT';
+        if (count <= 9) return 'Vingador em Treinamento';
+        if (count <= 14) return 'Guardião do Multiverso';
+        return 'Vingador Supremo';
+      }
+
+      function buildPosterSVG(item, isWatched) {
+        const [c1, c2, accent] = item.posterColors;
+        const icons = {
+          shield: `<circle cx="40" cy="42" r="17" stroke="${accent}" stroke-width="2.4" fill="none"/><circle cx="40" cy="42" r="10" stroke="${accent}" stroke-width="1.8" fill="none"/><polygon points="40,34 42.3,39.5 48,40 43.8,43.8 45,49.5 40,46.4 35,49.5 36.2,43.8 32,40 37.7,39.5" fill="${accent}"/>`,
+          timeline: `<path d="M16 54 C28 30, 52 54, 64 26" stroke="${accent}" stroke-width="2.6" fill="none"/><path d="M24 42 C36 24, 48 28, 62 18" stroke="#a7f3d0" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/><circle cx="40" cy="41" r="4" fill="${accent}"/>`,
+          four: `<circle cx="40" cy="42" r="17" stroke="${accent}" stroke-width="2.4" fill="none"/><text x="40" y="49" text-anchor="middle" fill="${accent}" font-family="Orbitron, sans-serif" font-weight="900" font-size="21">4</text>`,
+          eye: `<path d="M18 42 Q40 22 62 42 Q40 62 18 42 Z" stroke="${accent}" stroke-width="2.3" fill="none"/><circle cx="40" cy="42" r="6.5" fill="${accent}"/>`,
+          star: `<polygon points="40,24 44.8,36.5 58,36.5 47.5,45 51.5,58 40,50 28.5,58 32.5,45 22,36.5 35.2,36.5" stroke="${accent}" stroke-width="2.1" fill="none"/>`,
+          claws: `<line x1="28" y1="26" x2="34" y2="56" stroke="${accent}" stroke-width="2.8" stroke-linecap="round"/><line x1="40" y1="24" x2="40" y2="58" stroke="${accent}" stroke-width="2.8" stroke-linecap="round"/><line x1="52" y1="26" x2="46" y2="56" stroke="${accent}" stroke-width="2.8" stroke-linecap="round"/>`,
+          x: `<circle cx="40" cy="42" r="17" stroke="${accent}" stroke-width="2.4" fill="none"/><line x1="29" y1="31" x2="51" y2="53" stroke="${accent}" stroke-width="3.2" stroke-linecap="round"/><line x1="51" y1="31" x2="29" y2="53" stroke="${accent}" stroke-width="3.2" stroke-linecap="round"/>`,
+          avengers: `<circle cx="40" cy="42" r="17" stroke="${accent}" stroke-width="2.2" fill="none"/><path d="M31 54 L40 28 L49 54 M34 45 L47 45" stroke="${accent}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+          stones: `<circle cx="40" cy="29" r="3.3" fill="#a855f7"/><circle cx="51" cy="36" r="3.3" fill="#3b82f6"/><circle cx="51" cy="48" r="3.3" fill="#ef4444"/><circle cx="40" cy="55" r="3.3" fill="#f97316"/><circle cx="29" cy="48" r="3.3" fill="#22c55e"/><circle cx="29" cy="36" r="3.3" fill="#eab308"/>`,
+          rings: `<circle cx="33" cy="37" r="7.5" stroke="${accent}" stroke-width="2.1" fill="none"/><circle cx="47" cy="37" r="7.5" stroke="${accent}" stroke-width="2.1" fill="none"/><circle cx="40" cy="48" r="7.5" stroke="${accent}" stroke-width="2.1" fill="none"/>`,
+          web: `<circle cx="40" cy="42" r="16" stroke="${accent}" stroke-width="1.5" fill="none"/><circle cx="40" cy="42" r="9.5" stroke="${accent}" stroke-width="1.5" fill="none"/><line x1="40" y1="25" x2="40" y2="59" stroke="${accent}" stroke-width="1.4"/><line x1="23" y1="42" x2="57" y2="42" stroke="${accent}" stroke-width="1.4"/><line x1="28" y1="30" x2="52" y2="54" stroke="${accent}" stroke-width="1.4"/><line x1="52" y1="30" x2="28" y2="54" stroke="${accent}" stroke-width="1.4"/>`,
+          claw: `<path d="M27 28 L34 54 L40 32 L46 54 L53 28" stroke="${accent}" stroke-width="2.6" fill="none" stroke-linejoin="round"/>`
+        };
+
+        return `
+          <div
+            data-toggle-watch="${item.id}"
+            title="${watchTitle()}"
+            class="poster-trigger cursor-pointer relative w-16 h-24 sm:w-[70px] sm:h-[100px] rounded-lg overflow-hidden shrink-0 border ${
+              isWatched ? 'border-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.45)]' : 'border-emerald-500/30 hover:border-emerald-400/80'
+            } bg-slate-950 shadow-md transition-all"
+          >
+            <svg viewBox="0 0 80 112" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="posterGrad-${item.id}" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="${c1}" />
+                  <stop offset="55%" stop-color="${c2}" />
+                  <stop offset="100%" stop-color="#040806" />
+                </linearGradient>
+              </defs>
+              <rect width="80" height="112" fill="url(#posterGrad-${item.id})" />
+              <circle cx="40" cy="42" r="26" fill="${accent}" fill-opacity="0.14" />
+              ${icons[item.posterIcon] || icons.shield}
+              <rect x="0" y="72" width="80" height="40" fill="rgba(2, 6, 4, 0.85)" />
+              <line x1="8" y1="72" x2="72" y2="72" stroke="${accent}" stroke-opacity="0.55" stroke-width="1" />
+              <text x="40" y="86" text-anchor="middle" fill="#f8fafc" font-family="Cinzel, serif" font-weight="900" font-size="7.6" letter-spacing="0.4">
+                ${item.posterTag}
+              </text>
+              <text x="40" y="99" text-anchor="middle" fill="${accent}" font-family="Inter, sans-serif" font-weight="700" font-size="6.4" letter-spacing="0.5">
+                ${item.posterSub}
+              </text>
+            </svg>
+          </div>
+        `;
+      }
+
+      function updateProgressUI() {
+        const total = WATCHLIST_DATA.length;
+        const count = watchedIds.size;
+        const pct = Math.round((count / total) * 100);
+
+        const btnLabel = document.getElementById('prep-btn-label');
+        const miniBar = document.getElementById('prep-mini-bar');
+        const pctBadge = document.getElementById('prep-pct-badge');
+        const rankBadge = document.getElementById('prep-rank-badge');
+        const drawerCount = document.getElementById('drawer-count-text');
+        const drawerBar = document.getElementById('drawer-progress-bar');
+        const drawerPct = document.getElementById('drawer-pct-text');
+
+        if (btnLabel) btnLabel.textContent = `Guia de Preparação (${count}/${total})`;
+        if (miniBar) miniBar.style.width = `${pct}%`;
+        if (pctBadge) pctBadge.textContent = `${pct}%`;
+        if (rankBadge) rankBadge.textContent = getRankTitle(count);
+        if (drawerCount) drawerCount.textContent = `${count}/${total}`;
+        if (drawerBar) drawerBar.style.width = `${pct}%`;
+        if (drawerPct) drawerPct.textContent = `${pct}%`;
+      }
+
+      function renderWatchlist() {
+        const grid = document.getElementById('movies-checklist-grid');
+        if (!grid) return;
+
+        const filtered = WATCHLIST_DATA.filter((item) => {
+          if (currentFilter === 'atalho') return item.isAtalho;
+          if (currentFilter === 'indispensavel') return item.isIndispensavel;
+          return true; // 'all' ou 'completa'
+        });
+
+        grid.innerHTML = filtered
+          .map((item) => {
+            const isWatched = watchedIds.has(item.id);
+            const isExpanded = expandedIds.has(item.id);
+            const badgeStyle = item.isAtalho
+              ? 'bg-amber-500/15 text-amber-300 border-amber-400/35'
+              : item.isIndispensavel
+              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35'
+              : 'bg-slate-800/80 text-slate-300 border-slate-600/40';
+
+            return `
+              <div
+                data-movie-card="${item.id}"
+                class="movie-item-card rounded-xl p-2.5 flex items-start gap-3 select-none ${isWatched ? 'watched' : ''}"
+              >
+                <!-- Esquerda: Capa / Pôster (clique marca/desmarca) -->
+                ${buildPosterSVG(item, isWatched)}
+
+                <!-- Centro: Badge, Título/Subtítulo (clique expande/recolhe descrição) -->
+                <div class="flex-1 min-w-0">
+                  <div class="mb-1">
+                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold border ${badgeStyle}">
+                      ${item.badgeText}
+                    </span>
+                  </div>
+
+                  <!-- Área clicável exclusiva do Título + Subtítulo para expandir/recolher descrição -->
+                  <div
+                    role="button"
+                    tabindex="0"
+                    aria-expanded="${isExpanded}"
+                    data-toggle-desc="${item.id}"
+                    title="Clique no título ou subtítulo para ver a descrição"
+                    class="cursor-pointer group/title focus:outline-none"
+                  >
+                    <h4 class="text-xs sm:text-[13px] font-bold leading-snug ${
+                      isWatched ? 'text-emerald-200 line-through decoration-emerald-400/70' : 'text-slate-100 group-hover/title:text-emerald-300'
+                    } transition-colors">
+                      ${item.order}. ${item.title}
+                    </h4>
+
+                    <p class="text-[11px] font-medium text-slate-400 group-hover/title:text-emerald-400/90 transition-colors mt-0.5">
+                      ${item.year} • ${item.type}
+                    </p>
+                  </div>
+
+                  <!-- Descrição Recolhível abaixo do título e subtítulo -->
+                  <div class="desc-accordion ${isExpanded ? 'expanded' : ''}">
+                    <div class="desc-accordion-inner">
+                      <p class="text-[11px] text-slate-300 leading-relaxed pt-1.5 mt-1.5 border-t border-emerald-500/15">
+                        ${item.reason}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Direita: Checkbox Quadrado na posição original (clique marca/desmarca) -->
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked="${isWatched}"
+                  data-toggle-watch="${item.id}"
+                  title="${watchTitle()}"
+                  class="mt-0.5 w-5 h-5 rounded-md border shrink-0 flex items-center justify-center cursor-pointer transition-all ${
+                    isWatched
+                      ? 'bg-emerald-500 border-emerald-200 text-slate-950 shadow-[0_0_10px_rgba(16,185,129,0.75)]'
+                      : 'bg-slate-950/85 border-emerald-500/45 text-transparent hover:border-emerald-300'
+                  }"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function toggleMovieWatched(movieId) {
+        if (!movieId || !canEdit) return;
+        if (watchedIds.has(movieId)) {
+          watchedIds.delete(movieId);
+        } else {
+          watchedIds.add(movieId);
+        }
+        if (!hostMode) saveWatchedState();
+        markDirty();
+        updateProgressUI();
+        renderWatchlist();
+      }
+
+      function applyPermissionUI() {
+        document.body.classList.toggle('readonly', !canEdit);
+        const hint = document.getElementById('prep-hint');
+        if (hint) {
+          hint.innerHTML = canEdit
+            ? 'Clique na <strong class="text-emerald-300">capa</strong> ou no <strong class="text-emerald-300">quadrado</strong> para marcar como assistido, <strong class="text-slate-200">salve no perfil</strong> quando terminar, ou clique no <strong class="text-slate-200">título/resumo</strong> para ler os detalhes.'
+            : 'Clique no <strong class="text-slate-200">título/resumo</strong> de cada filme para ler os detalhes.';
+        }
+        updateSaveButton();
+      }
+
+      function setSaveStatus(text, color) {
+        const el = document.getElementById('save-status');
+        if (!el) return;
+        el.textContent = text || '';
+        el.style.color = color || '';
+      }
+
+      function updateSaveButton() {
+        const btn = document.getElementById('save-watched-btn');
+        if (!btn) return;
+        btn.disabled = !canEdit || !dirty || saving;
+        btn.textContent = saving ? 'Salvando…' : 'Salvar no perfil';
+      }
+
+      function markDirty() {
+        dirty = true;
+        setSaveStatus('Alterações não salvas', '#fbbf24');
+        updateSaveButton();
+      }
+
+      function saveToProfile() {
+        if (!canEdit || saving || !dirty) return;
+        if (!hostMode) {
+          saveWatchedState();
+          dirty = false;
+          setSaveStatus('✓ Salvo neste navegador (modo teste)', '#34d399');
+          updateSaveButton();
+          return;
+        }
+        saving = true;
+        setSaveStatus('Salvando…', '#94a3b8');
+        updateSaveButton();
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          if (!saving) return;
+          saving = false;
+          setSaveStatus('Não foi possível salvar. Tente novamente.', '#f87171');
+          updateSaveButton();
+        }, 12000);
+        window.parent.postMessage({ type: 'destino:save', watched: Array.from(watchedIds) }, '*');
+      }
+
+      function handleHostMessage(e) {
+        if (e.source !== window.parent || !e.data || typeof e.data.type !== 'string') return;
+        const d = e.data;
+        if (d.type === 'destino:init') {
+          const valid = VALID_IDS();
+          watchedIds = new Set((Array.isArray(d.watched) ? d.watched : []).filter((id) => valid.has(id)));
+          canEdit = d.canEdit === true;
+          dirty = false;
+          saving = false;
+          setSaveStatus('', '');
+          applyPermissionUI();
+          updateProgressUI();
+          renderWatchlist();
+        } else if (d.type === 'destino:saved') {
+          clearTimeout(saveTimer);
+          saving = false;
+          dirty = false;
+          setSaveStatus('✓ Salvo no seu perfil', '#34d399');
+          updateSaveButton();
+        } else if (d.type === 'destino:error') {
+          clearTimeout(saveTimer);
+          saving = false;
+          setSaveStatus(d.message || 'Não foi possível salvar. Tente novamente.', '#f87171');
+          updateSaveButton();
+        }
+      }
+
+      function reportHeight() {
+        if (!hostMode) return;
+        const el = document.getElementById('banner-container');
+        if (!el) return;
+        window.parent.postMessage({ type: 'destino:resize', height: Math.ceil(el.getBoundingClientRect().height) + 4 }, '*');
+      }
+
+      function toggleMovieDescription(movieId) {
+        if (!movieId) return;
+        if (expandedIds.has(movieId)) {
+          expandedIds.delete(movieId);
+        } else {
+          expandedIds.add(movieId);
+        }
+        renderWatchlist();
+      }
+
+      /**
+       * ==========================================================================
+       * 5. CANVAS HTML5 DE PARTÍCULAS MÍSTICAS VERDES (RESPONSIVO E SEGURO)
+       * ==========================================================================
+       */
+      function setupParticleCanvas() {
+        const canvas = document.getElementById('energy-canvas');
+        const container = document.getElementById('banner-card');
+        if (!canvas || !container) return;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let particles = [];
+
+        function resize() {
+          const rect = container.getBoundingClientRect();
+          canvas.width = Math.max(1, Math.floor(rect.width));
+          canvas.height = Math.max(1, Math.floor(rect.height));
+        }
+
+        function createParticles() {
+          particles = [];
+          const area = canvas.width * canvas.height;
+          const count = Math.min(55, Math.max(18, Math.floor(area / 6500)));
+          for (let i = 0; i < count; i++) {
+            particles.push({
+              x: Math.random() * canvas.width,
+              y: Math.random() * canvas.height,
+              r: Math.random() * 2 + 0.7,
+              vx: (Math.random() - 0.5) * 0.4,
+              vy: -Math.random() * 0.55 - 0.15,
+              alpha: Math.random() * 0.55 + 0.2,
+              phase: Math.random() * Math.PI * 2,
+              speed: Math.random() * 0.03 + 0.015
+            });
+          }
+        }
+
+        function loop() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.phase += p.speed;
+
+            if (p.y < -8) {
+              p.y = canvas.height + 8;
+              p.x = Math.random() * canvas.width;
+            }
+            if (p.x < -8) p.x = canvas.width + 8;
+            if (p.x > canvas.width + 8) p.x = -8;
+
+            const currentAlpha = Math.max(0.1, Math.min(0.95, p.alpha + Math.sin(p.phase) * 0.22));
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(52, 211, 153, ${currentAlpha})`;
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = 'rgba(16, 185, 129, 0.85)';
+            ctx.fill();
+          }
+
+          window.requestAnimationFrame(loop);
+        }
+
+        resize();
+        createParticles();
+        loop();
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => {
+            resize();
+            createParticles();
+          });
+          ro.observe(container);
+        } else {
+          window.addEventListener('resize', () => {
+            resize();
+            createParticles();
+          });
+        }
+      }
+
+      /**
+       * ==========================================================================
+       * 6. INTERAÇÕES DE UI, MODO ?EMBED=1, TROCA DE FUNDO E MODAL
+       * ==========================================================================
+       */
+      function initUIEvents() {
+        // Verifica parâmetro ?embed=1
+        try {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('embed') === '1') {
+            const toolbar = document.getElementById('top-toolbar');
+            const bgUrlBar = document.getElementById('bg-url-bar');
+            const body = document.getElementById('app-body');
+            if (toolbar) toolbar.classList.add('hidden');
+            if (bgUrlBar) bgUrlBar.classList.add('hidden');
+            if (body) {
+              body.classList.remove('p-3', 'sm:p-5', 'min-h-screen');
+              body.classList.add('p-0', 'embed-active');
+            }
+          }
+        } catch (err) {
+          // Ignora se URLSearchParams falhar
+        }
+
+        // Abrir / Fechar Gaveta do Checklist
+        const drawer = document.getElementById('prep-drawer');
+        const toggleBtn = document.getElementById('toggle-prep-btn');
+        const toolbarToggleBtn = document.getElementById('toolbar-toggle-prep-btn');
+        const chevron = document.getElementById('prep-chevron');
+
+        function toggleDrawer() {
+          if (!drawer) return;
+          const isOpen = drawer.classList.toggle('open');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(isOpen));
+          if (chevron) {
+            chevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+          }
+        }
+
+        if (toggleBtn) toggleBtn.addEventListener('click', toggleDrawer);
+        if (toolbarToggleBtn) toolbarToggleBtn.addEventListener('click', toggleDrawer);
+
+        // Clique e teclado nos cards de filmes (Event Delegation separando visto vs descrição)
+        const checklistGrid = document.getElementById('movies-checklist-grid');
+        if (checklistGrid) {
+          checklistGrid.addEventListener('click', (e) => {
+            const watchTrigger = e.target.closest('[data-toggle-watch]');
+            if (watchTrigger) {
+              if (!canEdit) return;
+              toggleMovieWatched(watchTrigger.getAttribute('data-toggle-watch'));
+              return;
+            }
+
+            const descTrigger = e.target.closest('[data-toggle-desc]');
+            if (descTrigger) {
+              toggleMovieDescription(descTrigger.getAttribute('data-toggle-desc'));
+            }
+          });
+
+          checklistGrid.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              const descTrigger = e.target.closest('[data-toggle-desc]');
+              if (descTrigger) {
+                e.preventDefault();
+                toggleMovieDescription(descTrigger.getAttribute('data-toggle-desc'));
+              }
+            }
+          });
+        }
+
+        // Filtros de Categoria
+        const filterContainer = document.getElementById('prep-filters');
+        if (filterContainer) {
+          filterContainer.addEventListener('click', (e) => {
+            const btn = e.target.closest('.prep-filter-btn');
+            if (!btn) return;
+
+            currentFilter = btn.getAttribute('data-filter') || 'all';
+
+            filterContainer.querySelectorAll('.prep-filter-btn').forEach((b) => {
+              b.className = 'prep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition bg-slate-900 hover:bg-emerald-950 text-slate-300 border border-emerald-500/25';
+            });
+            btn.className = 'prep-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold tracking-wide transition bg-emerald-500 text-slate-950 shadow';
+
+            renderWatchlist();
+          });
+        }
+
+        // Botão Limpar Seleção
+        const clearBtn = document.getElementById('clear-watched-btn');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            if (!canEdit) return;
+            watchedIds.clear();
+            if (!hostMode) saveWatchedState();
+            markDirty();
+            updateProgressUI();
+            renderWatchlist();
+          });
+        }
+
+        const saveBtn = document.getElementById('save-watched-btn');
+        if (saveBtn) saveBtn.addEventListener('click', saveToProfile);
+
+        // Trocar / Restaurar Imagem de Fundo (Arquivo ou URL)
+        const bgInput = document.getElementById('bg-upload-input');
+        const bgLayer = document.getElementById('custom-bg-layer');
+        const resetBgBtn = document.getElementById('reset-bg-btn');
+        const openBgUrlBtn = document.getElementById('open-bg-url-btn');
+        const bgUrlBar = document.getElementById('bg-url-bar');
+        const bgUrlForm = document.getElementById('bg-url-form');
+        const bgUrlInput = document.getElementById('bg-url-input');
+        const cancelBgUrlBtn = document.getElementById('cancel-bg-url-btn');
+
+        function applyCustomBackground(imageSource) {
+          if (!bgLayer || !imageSource) return;
+          bgLayer.style.backgroundImage = `url('${imageSource}')`;
+          bgLayer.classList.remove('opacity-0');
+          bgLayer.classList.add('opacity-45');
+          if (resetBgBtn) {
+            resetBgBtn.classList.remove('hidden');
+            resetBgBtn.classList.add('inline-flex');
+          }
+        }
+
+        if (bgInput && bgLayer) {
+          bgInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              applyCustomBackground(ev.target.result);
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        if (openBgUrlBtn && bgUrlBar) {
+          openBgUrlBtn.addEventListener('click', () => {
+            bgUrlBar.classList.toggle('hidden');
+            if (!bgUrlBar.classList.contains('hidden') && bgUrlInput) {
+              bgUrlInput.focus();
+            }
+          });
+        }
+
+        if (cancelBgUrlBtn && bgUrlBar) {
+          cancelBgUrlBtn.addEventListener('click', () => {
+            bgUrlBar.classList.add('hidden');
+          });
+        }
+
+        if (bgUrlForm && bgUrlInput) {
+          bgUrlForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const urlVal = bgUrlInput.value.trim();
+            if (!urlVal) return;
+            applyCustomBackground(urlVal);
+            if (bgUrlBar) bgUrlBar.classList.add('hidden');
+          });
+        }
+
+        if (resetBgBtn && bgLayer) {
+          resetBgBtn.addEventListener('click', () => {
+            bgLayer.style.backgroundImage = '';
+            bgLayer.classList.remove('opacity-45');
+            bgLayer.classList.add('opacity-0');
+            resetBgBtn.classList.add('hidden');
+            resetBgBtn.classList.remove('inline-flex');
+            if (bgInput) bgInput.value = '';
+            if (bgUrlInput) bgUrlInput.value = '';
+          });
+        }
+
+        // Modal de Código para Perfil
+        const embedModal = document.getElementById('embed-modal');
+        const openEmbedBtn = document.getElementById('open-embed-btn');
+        const closeEmbedBtn = document.getElementById('close-embed-btn');
+        const copyEmbedBtn = document.getElementById('copy-embed-btn');
+        const embedCodeBox = document.getElementById('embed-code-box');
+        const copyFeedback = document.getElementById('copy-feedback');
+
+        if (openEmbedBtn && embedModal) {
+          openEmbedBtn.addEventListener('click', () => {
+            embedModal.classList.remove('hidden');
+            embedModal.classList.add('flex');
+          });
+        }
+
+        if (closeEmbedBtn && embedModal) {
+          closeEmbedBtn.addEventListener('click', () => {
+            embedModal.classList.add('hidden');
+            embedModal.classList.remove('flex');
+          });
+        }
+
+        if (embedModal) {
+          embedModal.addEventListener('click', (e) => {
+            if (e.target === embedModal) {
+              embedModal.classList.add('hidden');
+              embedModal.classList.remove('flex');
+            }
+          });
+        }
+
+        if (copyEmbedBtn && embedCodeBox) {
+          copyEmbedBtn.addEventListener('click', () => {
+            embedCodeBox.select();
+            embedCodeBox.setSelectionRange(0, 99999);
+            try {
+              document.execCommand('copy');
+              if (copyFeedback) {
+                copyFeedback.classList.remove('opacity-0');
+                setTimeout(() => copyFeedback.classList.add('opacity-0'), 2800);
+              }
+            } catch (err) {
+              console.warn('Falha ao copiar código:', err);
+            }
+          });
+        }
+      }
+
+      /**
+       * ==========================================================================
+       * 7. INICIALIZAÇÃO IMEDIATA DA APLICAÇÃO
+       * ==========================================================================
+       */
+      function initApp() {
+        if (hostMode) {
+          window.addEventListener('message', handleHostMessage);
+          window.parent.postMessage({ type: 'destino:ready' }, '*');
+          if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(reportHeight).observe(document.getElementById('banner-container'));
+          }
+        } else {
+          loadWatchedState();
+        }
+        applyPermissionUI();
+        initUIEvents();
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+        updateProgressUI();
+        renderWatchlist();
+        setupParticleCanvas();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
