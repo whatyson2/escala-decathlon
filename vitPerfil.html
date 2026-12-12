@@ -240,6 +240,15 @@
       #menuPanel a span:first-child { font-size: 16px; }
       #menuPanel a span:last-child { font-size: 13.5px; margin-top: 4px; }
     }
+    /* Tela de configurações do perfil maior em telas grandes */
+    @media (min-width: 1024px) {
+      #profileSettingsModal { padding: 32px; }
+      #profileSettingsModal > div { max-width: 960px; padding: 40px; max-height: 92vh; border-radius: 36px; }
+      #profileSettingsModal h3 { font-size: 24px; }
+      #profileSettingsModal label { font-size: 14px; }
+      #profileSettingsModal input, #profileSettingsModal select, #profileSettingsModal textarea { font-size: 16px; padding-top: 14px; padding-bottom: 14px; }
+      #profileSettingsModal button { font-size: 15px; }
+    }
 
     /* ===== Banner de despedida (Vitória) ===== */
     .bd{width:100%;container-type:inline-size}
