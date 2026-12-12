@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vingadores: Destino — Contagem Regressiva &amp; Guia de Preparação</title>
+  <title>Vingadores: Destino — Contagem Regressiva &amp; Maratona Multiverso</title>
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -34,7 +34,7 @@
               '100%': { transform: 'rotate(0deg)' },
             },
             pulseGlow: {
-              '0%, 100%': { opacity: '0.8', filter: 'drop-shadow(0 0 10px rgba(16, 185, 129, 0.7))' },
+              '0%, 100%': { opacity: '0.82', filter: 'drop-shadow(0 0 10px rgba(16, 185, 129, 0.7))' },
               '50%': { opacity: '1', filter: 'drop-shadow(0 0 22px rgba(52, 211, 153, 1))' },
             },
             floatMask: {
@@ -127,9 +127,9 @@
       overflow: hidden;
     }
 
-    /* Card de Filme no Checklist */
+    /* Card de Filme/Série no Checklist */
     .movie-item-card {
-      background: linear-gradient(145deg, rgba(11, 20, 16, 0.9), rgba(5, 9, 7, 0.96));
+      background: linear-gradient(145deg, rgba(11, 20, 16, 0.92), rgba(5, 9, 7, 0.97));
       border: 1px solid rgba(52, 211, 153, 0.18);
       transition: all 0.2s ease;
     }
@@ -141,10 +141,10 @@
 
     .movie-item-card.watched {
       border-color: rgba(16, 185, 129, 0.6);
-      background: linear-gradient(145deg, rgba(6, 46, 35, 0.6), rgba(5, 12, 9, 0.95));
+      background: linear-gradient(145deg, rgba(6, 46, 35, 0.62), rgba(5, 12, 9, 0.96));
     }
 
-    /* Acordeão suave para a descrição do filme */
+    /* Acordeão suave para a descrição do título */
     .desc-accordion {
       display: grid;
       grid-template-rows: 0fr;
@@ -158,13 +158,6 @@
     .desc-accordion-inner {
       overflow: hidden;
     }
-
-    /* Modo somente leitura (visitante vendo o perfil de outra pessoa) */
-    body.readonly [data-toggle-watch] { cursor: not-allowed !important; }
-    body.readonly .poster-trigger:hover { border-color: rgba(52, 211, 153, 0.3) !important; }
-    body.readonly #clear-watched-btn,
-    body.readonly #save-watched-btn { display: none; }
-    body:not(.readonly) #readonly-note { display: none; }
 
     /* Scrollbar customizada */
     ::-webkit-scrollbar {
@@ -183,7 +176,7 @@
 <body id="app-body" class="min-h-screen flex flex-col justify-center items-center p-3 sm:p-5 relative">
 
   <!-- Barra Superior de Ferramentas (Oculta automaticamente quando ?embed=1) -->
-  <header id="top-toolbar" class="relative z-20 w-full max-w-5xl mx-auto mb-3 flex flex-wrap items-center justify-between gap-2 bg-[#08110c]/90 border border-emerald-500/25 rounded-xl px-3.5 py-2.5 backdrop-blur-md shadow-lg">
+  <header id="top-toolbar" class="relative z-20 w-full max-w-6xl mx-auto mb-3 flex flex-wrap items-center justify-between gap-2 bg-[#08110c]/90 border border-emerald-500/25 rounded-xl px-3.5 py-2.5 backdrop-blur-md shadow-lg">
     <div class="flex items-center gap-2 text-xs tracking-wider uppercase text-emerald-400 font-semibold">
       <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
       <span>Widget Banner • Perfil de Colaborador</span>
@@ -212,14 +205,6 @@
         <span>Restaurar Fundo</span>
       </button>
 
-      <!-- Botão Abrir/Fechar Checklist -->
-      <button id="toolbar-toggle-prep-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-emerald-950 border border-emerald-500/30 hover:border-emerald-400/70 text-xs font-medium text-emerald-300 transition">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-        </svg>
-        <span>Checklist</span>
-      </button>
-
       <!-- Botão Código para Perfil (Embed Modal) -->
       <button id="open-embed-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-md shadow-emerald-950/60">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -231,7 +216,7 @@
   </header>
 
   <!-- Barra Flutuante para Inserir URL de Imagem de Fundo -->
-  <div id="bg-url-bar" class="hidden relative z-20 w-full max-w-5xl mx-auto mb-3 bg-[#08110c]/95 border border-emerald-500/35 rounded-xl px-3.5 py-2.5 backdrop-blur-md shadow-lg">
+  <div id="bg-url-bar" class="hidden relative z-20 w-full max-w-6xl mx-auto mb-3 bg-[#08110c]/95 border border-emerald-500/35 rounded-xl px-3.5 py-2.5 backdrop-blur-md shadow-lg">
     <form id="bg-url-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
       <label for="bg-url-input" class="text-xs font-semibold text-emerald-300 shrink-0">URL da Imagem:</label>
       <input id="bg-url-input" type="url" placeholder="https://exemplo.com/imagem-fundo.jpg" required class="flex-1 rounded-lg bg-slate-950 border border-emerald-500/30 px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
@@ -247,14 +232,14 @@
   </div>
 
   <!-- BANNER PRINCIPAL HORIZONTAL -->
-  <main id="banner-container" class="relative z-10 w-full max-w-5xl mx-auto">
+  <main id="banner-container" class="relative z-10 w-full max-w-6xl mx-auto">
     <div id="banner-card" class="relative overflow-hidden rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-[#06100b] via-[#091610] to-[#040806] shadow-[0_14px_40px_rgba(0,0,0,0.88),0_0_24px_rgba(16,185,129,0.14)]">
 
       <!-- Camada de Imagem de Fundo Personalizada do Banner -->
       <div id="custom-bg-layer" class="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-0 transition-opacity duration-500 pointer-events-none"></div>
 
       <!-- Gradiente Atmosférico Interno -->
-      <div class="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_18%_50%,rgba(16,185,129,0.18)_0%,rgba(5,9,7,0.82)_62%,rgba(3,6,4,0.95)_100%)]"></div>
+      <div class="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_18%_50%,rgba(16,185,129,0.18)_0%,rgba(5,9,7,0.84)_62%,rgba(3,6,4,0.96)_100%)]"></div>
 
       <!-- Canvas HTML5 Animado de Partículas Místicas Verdes -->
       <canvas id="energy-canvas" class="absolute inset-0 z-0 w-full h-full pointer-events-none"></canvas>
@@ -264,10 +249,10 @@
       <div class="absolute bottom-0 inset-x-0 h-[1px] z-10 bg-gradient-to-r from-transparent via-emerald-600/50 to-transparent"></div>
 
       <!-- Conteúdo Horizontal do Banner -->
-      <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6 px-4 py-4 sm:px-6 sm:py-5">
+      <div class="relative z-10 flex flex-col xl:flex-row items-center justify-between gap-4 sm:gap-5 px-4 py-4 sm:px-6 sm:py-5">
 
         <!-- ESQUERDA: Ilustração SVG Animada do Doutor Destino + Título -->
-        <div class="flex items-center gap-3.5 sm:gap-5 w-full lg:w-auto justify-center lg:justify-start">
+        <div class="flex items-center gap-3.5 sm:gap-5 w-full xl:w-auto justify-center xl:justify-start shrink-0">
 
           <!-- Emblema SVG com Runas Giratórias e Máscara Metálica -->
           <div class="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center select-none">
@@ -367,15 +352,15 @@
               <span>NOS CINEMAS</span>
             </div>
 
-            <h1 class="font-cinzel font-black text-xl sm:text-2xl md:text-[28px] tracking-[0.12em] uppercase metallic-text leading-none">
+            <h1 class="font-cinzel font-black text-xl sm:text-2xl md:text-[26px] tracking-[0.12em] uppercase metallic-text leading-none">
               VINGADORES:
             </h1>
 
             <div class="flex items-center gap-2 mt-0.5">
-              <h2 class="font-cinzel font-black text-xl sm:text-2xl md:text-[28px] tracking-[0.18em] uppercase emerald-metallic-text leading-none">
+              <h2 class="font-cinzel font-black text-xl sm:text-2xl md:text-[26px] tracking-[0.18em] uppercase emerald-metallic-text leading-none">
                 DESTINO
               </h2>
-              <span class="hidden sm:inline-block h-[1px] w-10 bg-gradient-to-r from-emerald-400 to-transparent"></span>
+              <span class="hidden sm:inline-block h-[1px] w-8 bg-gradient-to-r from-emerald-400 to-transparent"></span>
             </div>
 
             <p class="mt-2 text-xs sm:text-[13px] font-semibold tracking-[0.16em] text-slate-300 uppercase flex items-center gap-1.5">
@@ -386,15 +371,15 @@
         </div>
 
         <!-- Divisor Vertical em Desktop -->
-        <div class="hidden lg:block w-[1px] h-24 bg-gradient-to-b from-transparent via-emerald-500/35 to-transparent"></div>
+        <div class="hidden xl:block w-[1px] h-28 bg-gradient-to-b from-transparent via-emerald-500/35 to-transparent"></div>
 
-        <!-- DIREITA: Contador Regressivo + Botão Expansível Guia de Preparação -->
-        <div class="flex flex-col items-center lg:items-end gap-2.5 w-full lg:w-auto shrink-0">
+        <!-- DIREITA: Contador Regressivo + Duas Barras de Progresso Interativas Lado a Lado -->
+        <div class="flex flex-col items-center xl:items-end gap-2.5 w-full xl:flex-1">
 
           <!-- 4 Blocos Digitais do Contador -->
-          <div id="countdown-grid" class="grid grid-cols-4 gap-2 sm:gap-2.5 w-full lg:w-auto">
+          <div id="countdown-grid" class="grid grid-cols-4 gap-2 sm:gap-2.5 w-full xl:w-auto">
             <!-- DIAS -->
-            <div class="doom-card rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 min-w-[68px] sm:min-w-[82px] flex flex-col items-center justify-center">
+            <div class="doom-card rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 min-w-[66px] sm:min-w-[80px] flex flex-col items-center justify-center">
               <span class="text-[9px] sm:text-[10px] font-bold tracking-[0.2em] text-emerald-400 uppercase">DIAS</span>
               <div id="days-val" class="font-orbitron font-black text-xl sm:text-3xl text-slate-50 tracking-wider my-0.5">00</div>
               <div class="w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-0.5">
@@ -403,7 +388,7 @@
             </div>
 
             <!-- HORAS -->
-            <div class="doom-card rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 min-w-[68px] sm:min-w-[82px] flex flex-col items-center justify-center">
+            <div class="doom-card rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 min-w-[66px] sm:min-w-[80px] flex flex-col items-center justify-center">
               <span class="text-[9px] sm:text-[10px] font-bold tracking-[0.2em] text-emerald-400 uppercase">HORAS</span>
               <div id="hours-val" class="font-orbitron font-black text-xl sm:text-3xl text-slate-50 tracking-wider my-0.5">00</div>
               <div class="w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-0.5">
@@ -412,7 +397,7 @@
             </div>
 
             <!-- MIN -->
-            <div class="doom-card rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 min-w-[68px] sm:min-w-[82px] flex flex-col items-center justify-center">
+            <div class="doom-card rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 min-w-[66px] sm:min-w-[80px] flex flex-col items-center justify-center">
               <span class="text-[9px] sm:text-[10px] font-bold tracking-[0.2em] text-emerald-400 uppercase">MIN</span>
               <div id="minutes-val" class="font-orbitron font-black text-xl sm:text-3xl text-slate-50 tracking-wider my-0.5">00</div>
               <div class="w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-0.5">
@@ -421,7 +406,7 @@
             </div>
 
             <!-- SEG -->
-            <div class="doom-card rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 min-w-[68px] sm:min-w-[82px] flex flex-col items-center justify-center">
+            <div class="doom-card rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 min-w-[66px] sm:min-w-[80px] flex flex-col items-center justify-center">
               <span class="text-[9px] sm:text-[10px] font-bold tracking-[0.2em] text-emerald-300 uppercase">SEG</span>
               <div id="seconds-val" class="font-orbitron font-black text-xl sm:text-3xl text-emerald-300 tracking-wider my-0.5">00</div>
               <div class="w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-0.5">
@@ -431,7 +416,7 @@
           </div>
 
           <!-- Banner de Estreia (Aparece automaticamente quando a contagem zera) -->
-          <div id="release-banner" class="hidden doom-card rounded-xl px-5 py-2.5 border-emerald-400/80 text-center lg:text-right animate-pulse-glow w-full">
+          <div id="release-banner" class="hidden doom-card rounded-xl px-5 py-2.5 border-emerald-400/80 text-center xl:text-right animate-pulse-glow w-full">
             <div class="font-cinzel font-black text-lg sm:text-xl emerald-metallic-text tracking-[0.15em] uppercase">
               NOS CINEMAS AGORA!
             </div>
@@ -440,62 +425,100 @@
             </p>
           </div>
 
-          <!-- Botão Expansível Guia de Preparação (X/15) -->
-          <button id="toggle-prep-btn" type="button" aria-expanded="false" class="group w-full flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-500/40 hover:border-emerald-400 transition shadow-md cursor-pointer">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0 group-hover:scale-125 transition-transform"></span>
-              <span id="prep-btn-label" class="text-xs font-bold tracking-wider uppercase text-slate-100 truncate">
-                Guia de Preparação (0/15)
-              </span>
-            </div>
+          <!-- DUAS BARRAS DE PROGRESSO INTERATIVAS LADO A LADO -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
 
-            <div class="flex items-center gap-2.5 shrink-0">
-              <div class="w-16 sm:w-20 h-1.5 bg-slate-950 rounded-full overflow-hidden border border-emerald-500/30">
+            <!-- BARRA 1: Guia de Preparação (15 títulos) -->
+            <button id="toggle-prep-btn" type="button" aria-expanded="false" class="group w-full flex flex-col gap-1.5 px-3 py-2 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/85 border border-emerald-500/40 hover:border-emerald-400 transition shadow-md cursor-pointer text-left">
+              <div class="flex items-center justify-between gap-2 w-full">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0 group-hover:scale-125 transition-transform"></span>
+                  <span id="prep-btn-label" class="text-[11px] font-bold tracking-wider uppercase text-slate-100 truncate">
+                    ⚡ Guia Destino (0/15)
+                  </span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span id="prep-pct-badge" class="font-orbitron text-[11px] font-bold text-emerald-300">0%</span>
+                  <svg id="prep-chevron" class="w-3.5 h-3.5 text-emerald-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+              <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-emerald-500/30">
                 <div id="prep-mini-bar" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-300 rounded-full transition-all duration-300" style="width: 0%"></div>
               </div>
-              <span id="prep-pct-badge" class="font-orbitron text-[11px] font-bold text-emerald-300">0%</span>
-              <svg id="prep-chevron" class="w-4 h-4 text-emerald-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
-          </button>
+            </button>
+
+            <!-- BARRA 2: Multiverso Total (Filmes + Séries de MCU, X-Men e Homem-Aranha) -->
+            <button id="toggle-multiverse-btn" type="button" aria-expanded="false" class="group w-full flex flex-col gap-1.5 px-3 py-2 rounded-xl bg-sky-950/65 hover:bg-sky-900/75 border border-sky-400/35 hover:border-sky-300 transition shadow-md cursor-pointer text-left">
+              <div class="flex items-center justify-between gap-2 w-full">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0 group-hover:scale-125 transition-transform"></span>
+                  <span id="mv-btn-label" class="text-[11px] font-bold tracking-wider uppercase text-slate-100 truncate">
+                    🎬 Multiverso Total (0/87)
+                  </span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span id="mv-pct-badge" class="font-orbitron text-[11px] font-bold text-sky-300">0%</span>
+                  <svg id="mv-chevron" class="w-3.5 h-3.5 text-sky-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+              <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-sky-400/30">
+                <div id="mv-mini-bar" class="h-full bg-gradient-to-r from-sky-600 via-cyan-400 to-emerald-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </button>
+
+          </div>
+
         </div>
 
       </div>
 
-      <!-- GAVETA EXPANSÍVEL: GUIA DE PREPARAÇÃO INTERATIVO -->
+      <!-- GAVETA EXPANSÍVEL UNIFICADA (ALTERNA ENTRE GUIA DESTINO 15 E MULTIVERSO TOTAL) -->
       <section id="prep-drawer" class="prep-drawer relative z-10 border-t border-emerald-500/25 bg-[#040907]/95">
         <div class="prep-drawer-inner">
           <div class="p-4 sm:p-6">
 
-            <!-- Cabeçalho da Gaveta + Patente Dinâmica + Filtros -->
+            <!-- Abas de Navegação Rápida no Topo da Gaveta -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-3.5 border-b border-emerald-500/20">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="tab-prep-btn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition bg-emerald-500 text-slate-950 shadow">
+                  ⚡ Guia de Preparação (15)
+                </button>
+                <button id="tab-mv-btn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition bg-slate-900 hover:bg-sky-950 text-sky-300 border border-sky-400/30">
+                  🎬 Multiverso Total: Filmes + Séries (87)
+                </button>
+              </div>
+
+              <button id="close-drawer-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs text-slate-400 hover:text-slate-100 border border-slate-700 transition">
+                <span>Fechar Lista</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Cabeçalho Dinâmico + Patente + Filtros -->
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-emerald-500/20">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="font-cinzel font-bold text-sm sm:text-base tracking-wider uppercase text-emerald-300">
+                  <h3 id="drawer-mode-title" class="font-cinzel font-bold text-sm sm:text-base tracking-wider uppercase text-emerald-300">
                     Guia de Preparação • Maratona Destino
                   </h3>
                   <span id="prep-rank-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-950/90 border border-emerald-400/40 text-emerald-200">
                     Recruta
                   </span>
                 </div>
-                <p id="prep-hint" class="text-xs text-slate-400 mt-1"></p>
+                <p class="text-xs text-slate-400 mt-1">
+                  Clique na <strong class="text-emerald-300">capa</strong> ou no <strong class="text-emerald-300">quadrado</strong> para marcar como assistido, ou no <strong class="text-slate-200">título/subtítulo</strong> para ler os detalhes. As listas são sincronizadas automaticamente.
+                </p>
               </div>
 
-              <!-- Botões de Filtro -->
+              <!-- Botões de Filtro (Atualizados dinamicamente conforme a aba ativa) -->
               <div id="prep-filters" class="flex flex-wrap items-center gap-1.5">
-                <button type="button" data-filter="all" class="prep-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold tracking-wide transition bg-emerald-500 text-slate-950 shadow">
-                  Todos (15)
-                </button>
-                <button type="button" data-filter="atalho" class="prep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition bg-slate-900 hover:bg-emerald-950 text-slate-300 border border-emerald-500/25">
-                  ⚡ Atalho Rápido (3)
-                </button>
-                <button type="button" data-filter="indispensavel" class="prep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition bg-slate-900 hover:bg-emerald-950 text-slate-300 border border-emerald-500/25">
-                  🎯 Indispensáveis (8)
-                </button>
-                <button type="button" data-filter="completa" class="prep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition bg-slate-900 hover:bg-emerald-950 text-slate-300 border border-emerald-500/25">
-                  📋 Lista Completa (15)
-                </button>
+                <!-- Renderizado via JS -->
               </div>
             </div>
 
@@ -511,20 +534,13 @@
                 <span id="drawer-pct-text" class="font-orbitron text-xs font-bold text-emerald-300">0%</span>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2">
-                <span id="save-status" class="text-[11px] font-semibold text-slate-400"></span>
-                <span id="readonly-note" class="text-[11px] font-semibold text-amber-300/90">🔒 Somente o dono do perfil pode marcar os filmes</span>
-                <button id="clear-watched-btn" type="button" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-900 hover:bg-red-950/80 text-slate-300 hover:text-red-300 border border-slate-700 hover:border-red-500/40 transition">
-                  Limpar Seleção
-                </button>
-                <button id="save-watched-btn" type="button" disabled class="text-xs font-bold px-3.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-500">
-                  Salvar no perfil
-                </button>
-              </div>
+              <button id="clear-watched-btn" type="button" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-900 hover:bg-red-950/80 text-slate-300 hover:text-red-300 border border-slate-700 hover:border-red-500/40 transition">
+                Limpar Tudo
+              </button>
             </div>
 
-            <!-- Grid dos 15 Títulos com Pôsteres -->
-            <div id="movies-checklist-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[420px] overflow-y-auto pr-1">
+            <!-- Grid dos Títulos com Pôsteres -->
+            <div id="movies-checklist-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[440px] overflow-y-auto pr-1">
               <!-- Itens renderizados via JavaScript -->
             </div>
 
@@ -553,11 +569,11 @@
       </div>
 
       <p class="text-xs sm:text-sm text-slate-300 mb-3 leading-relaxed">
-        Copie e cole o código <code class="text-emerald-400 bg-emerald-950/70 px-1.5 py-0.5 rounded">&lt;iframe&gt;</code> abaixo no perfil do colaborador. O parâmetro <code class="text-emerald-300">?embed=1</code> oculta a barra superior e mantém o banner compacto (altura sugerida: <code class="text-emerald-300">195px</code> fechado ou <code class="text-emerald-300">680px</code> para acomodar o checklist expandido):
+        Copie e cole o código <code class="text-emerald-400 bg-emerald-950/70 px-1.5 py-0.5 rounded">&lt;iframe&gt;</code> abaixo no perfil do colaborador. O parâmetro <code class="text-emerald-300">?embed=1</code> oculta a barra superior e mantém o banner compacto (altura sugerida: <code class="text-emerald-300">210px</code> fechado ou <code class="text-emerald-300">720px</code> para acomodar os checklists expandidos):
       </p>
 
       <div class="mb-4">
-        <textarea id="embed-code-box" readonly rows="4" class="w-full rounded-xl bg-slate-950 border border-emerald-500/35 p-3 text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-400 resize-none">&lt;iframe src="vingadores-destino-countdown.html?embed=1" width="100%" height="195" style="border:none; border-radius:16px; overflow:hidden; background:transparent;" title="Contagem Regressiva - Vingadores: Destino" loading="lazy"&gt;&lt;/iframe&gt;</textarea>
+        <textarea id="embed-code-box" readonly rows="4" class="w-full rounded-xl bg-slate-950 border border-emerald-500/35 p-3 text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-400 resize-none">&lt;iframe src="vingadores-destino-countdown.html?embed=1" width="100%" height="210" style="border:none; border-radius:16px; overflow:hidden; background:transparent;" title="Contagem Regressiva - Vingadores: Destino" loading="lazy"&gt;&lt;/iframe&gt;</textarea>
       </div>
 
       <div class="flex items-center justify-between gap-3">
@@ -580,94 +596,756 @@
 
       /**
        * ==========================================================================
-       * 1. DADOS OFICIAIS DOS 15 TÍTULOS EM ORDEM CRONOLÓGICA / ESTRATÉGICA
+       * 1. CATÁLOGO UNIFICADO DO MULTIVERSO (87 FILMES E SÉRIES EM ORDEM CRONOLÓGICA)
+       *    - Os 15 títulos do Guia de Preparação possuem prepOrder definido.
+       *    - Todos os 87 títulos pertencem ao Multiverso Total (MCU + X-Men + Aranha).
        * ==========================================================================
        */
-      const WATCHLIST_DATA = [
+      const ALL_TITLES = [
+        {
+          id: 'xmen_tas',
+          prepOrder: null,
+          title: 'X-Men: A Série Animada',
+          year: '1992–1997',
+          type: 'Série',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#172554', '#1d4ed8', '#facc15'],
+          posterTag: 'X-MEN 92',
+          posterSub: '1992–97 • SÉRIE',
+          posterIcon: 'x',
+          reason: 'A clássica série animada dos anos 1990 que estabeleceu a equipe icônica e precede X-Men ’97.'
+        },
+        {
+          id: 'spiderman_tas',
+          prepOrder: null,
+          title: 'Homem-Aranha: A Série Animada',
+          year: '1994–1998',
+          type: 'Série',
+          universe: 'spiderman',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#b91c1c', '#38bdf8'],
+          posterTag: 'ARANHA 94',
+          posterSub: '1994–98 • SÉRIE',
+          posterIcon: 'web',
+          reason: 'Pioneira ao apresentar as Guerras Secretas e o primeiro encontro do Aranhaverso na animação.'
+        },
         {
           id: 'xmen1',
-          order: 1,
+          prepOrder: 1,
           title: 'X-Men: O Filme',
           year: '2000',
           type: 'Filme',
+          universe: 'xmen',
           isAtalho: false,
           isIndispensavel: true,
-          badgeText: '🎯 Indispensável',
           posterColors: ['#0f172a', '#1e3a8a', '#60a5fa'],
           posterTag: 'X-MEN',
-          posterSub: '2000 • FILME',
+          posterSub: '2000 • FOX',
           posterIcon: 'x',
-          reason: 'Apresenta a formação clássica dos mutantes (Xavier, Magneto, Ciclope) que retorna no longa.'
+          reason: 'Apresenta a formação clássica dos mutantes (Xavier, Magneto, Ciclope) que retorna em Vingadores: Destino.'
+        },
+        {
+          id: 'spiderman_raimi1',
+          prepOrder: null,
+          title: 'Homem-Aranha',
+          year: '2002',
+          type: 'Filme',
+          universe: 'spiderman',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#b91c1c', '#60a5fa'],
+          posterTag: 'ARANHA 1',
+          posterSub: '2002 • RAIMI',
+          posterIcon: 'web',
+          reason: 'A origem cinematográfica de Peter Parker (Tobey Maguire) e o Duende Verde de Willem Dafoe.'
         },
         {
           id: 'xmen2',
-          order: 2,
+          prepOrder: 2,
           title: 'X-Men 2',
           year: '2003',
           type: 'Filme',
+          universe: 'xmen',
           isAtalho: false,
           isIndispensavel: true,
-          badgeText: '🎯 Indispensável',
           posterColors: ['#090d16', '#1e40af', '#93c5fd'],
           posterTag: 'X-MEN 2',
-          posterSub: '2003 • FILME',
+          posterSub: '2003 • FOX',
           posterIcon: 'x',
           reason: 'Aprofunda os laços dos X-Men originais e a aliança diante de uma ameaça em escala global.'
         },
         {
+          id: 'spiderman_raimi2',
+          prepOrder: null,
+          title: 'Homem-Aranha 2',
+          year: '2004',
+          type: 'Filme',
+          universe: 'spiderman',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#991b1b', '#fb923c'],
+          posterTag: 'ARANHA 2',
+          posterSub: '2004 • RAIMI',
+          posterIcon: 'web',
+          reason: 'Introduz o Doutor Octopus (Alfred Molina), figura-chave nas rupturas multiversais.'
+        },
+        {
+          id: 'xmen3',
+          prepOrder: null,
+          title: 'X-Men: O Confronto Final',
+          year: '2006',
+          type: 'Filme',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#18181b', '#7f1d1d', '#f87171'],
+          posterTag: 'X-MEN 3',
+          posterSub: '2006 • FOX',
+          posterIcon: 'x',
+          reason: 'Encerra a trilogia original dos mutantes com a ascensão da Fênix e a cura mutante.'
+        },
+        {
+          id: 'spiderman_raimi3',
+          prepOrder: null,
+          title: 'Homem-Aranha 3',
+          year: '2007',
+          type: 'Filme',
+          universe: 'spiderman',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#09090b', '#27272a', '#e2e8f0'],
+          posterTag: 'ARANHA 3',
+          posterSub: '2007 • RAIMI',
+          posterIcon: 'web',
+          reason: 'Apresenta o simbionte Venom e o Homem-Areia na conclusão da trilogia de Sam Raimi.'
+        },
+        {
+          id: 'spectacular_spiderman',
+          prepOrder: null,
+          title: 'O Espetacular Homem-Aranha',
+          year: '2008–2009',
+          type: 'Série',
+          universe: 'spiderman',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#1d4ed8', '#facc15'],
+          posterTag: 'ESPETAC. SÉRIE',
+          posterSub: '2008–09 • SÉRIE',
+          posterIcon: 'web',
+          reason: 'Aclamada série animada que acompanha o jovem Peter Parker contra o Sexteto Sinistro.'
+        },
+        {
+          id: 'ironman1',
+          prepOrder: null,
+          title: 'Homem de Ferro',
+          year: '2008',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#b91c1c', '#facc15'],
+          posterTag: 'IRON MAN',
+          posterSub: '2008 • FASE 1',
+          posterIcon: 'arc',
+          reason: 'O início oficial do Universo Cinematográfico da Marvel e a origem de Tony Stark.'
+        },
+        {
+          id: 'hulk2008',
+          prepOrder: null,
+          title: 'O Incrível Hulk',
+          year: '2008',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#022c22', '#15803d', '#86efac'],
+          posterTag: 'HULK',
+          posterSub: '2008 • FASE 1',
+          posterIcon: 'gamma',
+          reason: 'Apresenta Bruce Banner, o General Thaddeus Ross e o Líder no MCU.'
+        },
+        {
+          id: 'xmen_origins',
+          prepOrder: null,
+          title: 'X-Men Origens: Wolverine',
+          year: '2009',
+          type: 'Filme',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#18181b', '#52525b', '#facc15'],
+          posterTag: 'ORIGENS',
+          posterSub: '2009 • FOX',
+          posterIcon: 'claws',
+          reason: 'Explora o passado de Logan, o projeto Arma X e Dentes-de-Sabre.'
+        },
+        {
+          id: 'ironman2',
+          prepOrder: null,
+          title: 'Homem de Ferro 2',
+          year: '2010',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#991b1b', '#38bdf8'],
+          posterTag: 'IRON MAN 2',
+          posterSub: '2010 • FASE 1',
+          posterIcon: 'arc',
+          reason: 'Introduz Natasha Romanoff (Viúva Negra), Máquina de Combate e a expansão da S.H.I.E.L.D.'
+        },
+        {
+          id: 'thor1',
+          prepOrder: null,
+          title: 'Thor',
+          year: '2011',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#0c4a6e', '#1d4ed8', '#bae6fd'],
+          posterTag: 'THOR',
+          posterSub: '2011 • FASE 1',
+          posterIcon: 'hammer',
+          reason: 'Apresenta Asgard, o Deus do Trovão e a primeira aparição de Loki no MCU.'
+        },
+        {
+          id: 'xmen_firstclass',
+          prepOrder: null,
+          title: 'X-Men: Primeira Classe',
+          year: '2011',
+          type: 'Filme',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#172554', '#1e40af', '#facc15'],
+          posterTag: '1ª CLASSE',
+          posterSub: '2011 • FOX',
+          posterIcon: 'x',
+          reason: 'Mostra a juventude e amizade entre Charles Xavier e Erik Lehnsherr nos anos 1960.'
+        },
+        {
           id: 'cap1',
-          order: 3,
+          prepOrder: 3,
           title: 'Capitão América: O Primeiro Vingador',
           year: '2011',
           type: 'Filme',
+          universe: 'mcu',
           isAtalho: false,
           isIndispensavel: false,
-          badgeText: '📋 Lista Completa',
           posterColors: ['#1e293b', '#1e40af', '#f87171'],
           posterTag: 'CAP. AMÉRICA',
-          posterSub: '2011 • FILME',
+          posterSub: '2011 • FASE 1',
           posterIcon: 'shield',
           reason: 'Contexto essencial sobre Steve Rogers, o Tesseract e sua conexão histórica com Peggy Carter.'
         },
         {
           id: 'vingadores1',
-          order: 4,
+          prepOrder: 4,
           title: 'Os Vingadores',
           year: '2012',
           type: 'Filme',
+          universe: 'mcu',
           isAtalho: false,
           isIndispensavel: false,
-          badgeText: '📋 Lista Completa',
           posterColors: ['#0c4a6e', '#0284c7', '#bae6fd'],
           posterTag: 'VINGADORES',
-          posterSub: '2012 • FILME',
+          posterSub: '2012 • FASE 1',
           posterIcon: 'avengers',
           reason: 'A primeira reunião dos heróis mais poderosos da Terra contra uma invasão interdimensional.'
         },
         {
+          id: 'tasm1',
+          prepOrder: null,
+          title: 'O Espetacular Homem-Aranha',
+          year: '2012',
+          type: 'Filme',
+          universe: 'spiderman',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#1e1b4b', '#1d4ed8', '#ef4444'],
+          posterTag: 'ESPETACULAR',
+          posterSub: '2012 • WEBB',
+          posterIcon: 'web',
+          reason: 'Apresenta a versão de Peter Parker interpretada por Andrew Garfield e o Lagarto.'
+        },
+        {
+          id: 'ironman3',
+          prepOrder: null,
+          title: 'Homem de Ferro 3',
+          year: '2013',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#b45309', '#fde047'],
+          posterTag: 'IRON MAN 3',
+          posterSub: '2013 • FASE 2',
+          posterIcon: 'arc',
+          reason: 'Explora as consequências psicológicas da Batalha de Nova York em Tony Stark.'
+        },
+        {
+          id: 'wolverine_imortal',
+          prepOrder: null,
+          title: 'Wolverine: Imortal',
+          year: '2013',
+          type: 'Filme',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#18181b', '#7f1d1d', '#e2e8f0'],
+          posterTag: 'IMORTAL',
+          posterSub: '2013 • FOX',
+          posterIcon: 'claws',
+          reason: 'A jornada de Logan no Japão e a cena pós-créditos que prepara Dias de um Futuro Esquecido.'
+        },
+        {
+          id: 'thor2',
+          prepOrder: null,
+          title: 'Thor: O Mundo Sombrio',
+          year: '2013',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#1e1b4b', '#4c1d95', '#f87171'],
+          posterTag: 'THOR 2',
+          posterSub: '2013 • FASE 2',
+          posterIcon: 'hammer',
+          reason: 'Introduz o Éter (Joia da Realidade) e a convergência entre os Nove Reinos.'
+        },
+        {
+          id: 'cap2',
+          prepOrder: null,
+          title: 'Capitão América 2: O Soldado Invernal',
+          year: '2014',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#0f172a', '#334155', '#94a3b8'],
+          posterTag: 'SOLD. INVERNAL',
+          posterSub: '2014 • FASE 2',
+          posterIcon: 'shield',
+          reason: 'Apresenta Sam Wilson (Falcão), o retorno de Bucky Barnes e a queda da S.H.I.E.L.D.'
+        },
+        {
+          id: 'tasm2',
+          prepOrder: null,
+          title: 'O Espetacular Homem-Aranha 2: A Ameaça de Electro',
+          year: '2014',
+          type: 'Filme',
+          universe: 'spiderman',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#082f49', '#0284c7', '#38bdf8'],
+          posterTag: 'ESPETACULAR 2',
+          posterSub: '2014 • WEBB',
+          posterIcon: 'web',
+          reason: 'Traz Electro (Jamie Foxx) e o evento trágico com Gwen Stacy que marca o herói.'
+        },
+        {
+          id: 'xmen_dofp',
+          prepOrder: null,
+          title: 'X-Men: Dias de um Futuro Esquecido',
+          year: '2014',
+          type: 'Filme',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#1e1b4b', '#3730a3', '#a5b4fc'],
+          posterTag: 'FUT. ESQUECIDO',
+          posterSub: '2014 • FOX',
+          posterIcon: 'x',
+          reason: 'Une o elenco clássico e o elenco jovem dos X-Men em uma missão de viagem no tempo.'
+        },
+        {
+          id: 'guardians1',
+          prepOrder: null,
+          title: 'Guardiões da Galáxia',
+          year: '2014',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#2e1065', '#7e22ce', '#f472b6'],
+          posterTag: 'GUARDIÕES',
+          posterSub: '2014 • FASE 2',
+          posterIcon: 'stones',
+          reason: 'Expande o lado cósmico do MCU, apresenta Thanos e a Joia do Poder.'
+        },
+        {
+          id: 'daredevil_s1_3',
+          prepOrder: null,
+          title: 'Demolidor — Temporadas 1 a 3',
+          year: '2015–2018',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#991b1b', '#f87171'],
+          posterTag: 'DEMOLIDOR',
+          posterSub: '2015–18 • SÉRIE',
+          posterIcon: 'radar',
+          reason: 'Introduz Matt Murdock (Charlie Cox) e Wilson Fisk (Rei do Crime), integrados oficialmente ao MCU.'
+        },
+        {
+          id: 'avengers2',
+          prepOrder: null,
+          title: 'Vingadores: Era de Ultron',
+          year: '2015',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#18181b', '#991b1b', '#f87171'],
+          posterTag: 'ERA DE ULTRON',
+          posterSub: '2015 • FASE 2',
+          posterIcon: 'avengers',
+          reason: 'Introduz Wanda Maximoff, Visão e o metal Vibranium de Wakanda.'
+        },
+        {
+          id: 'antman1',
+          prepOrder: null,
+          title: 'Homem-Formiga',
+          year: '2015',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#7f1d1d', '#e2e8f0'],
+          posterTag: 'HOMEM-FORMIGA',
+          posterSub: '2015 • FASE 2',
+          posterIcon: 'arc',
+          reason: 'Apresenta Scott Lang e o Reino Quântico, peça fundamental para a viagem no tempo.'
+        },
+        {
+          id: 'jessica_jones',
+          prepOrder: null,
+          title: 'Jessica Jones — Temporadas 1 a 3',
+          year: '2015–2019',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#1e1b4b', '#581c87', '#c084fc'],
+          posterTag: 'JESSICA JONES',
+          posterSub: '2015–19 • SÉRIE',
+          posterIcon: 'radar',
+          reason: 'Apresenta a investigadora superpoderosa de Nova York e Luke Cage na cronologia urbana.'
+        },
+        {
+          id: 'deadpool1',
+          prepOrder: null,
+          title: 'Deadpool',
+          year: '2016',
+          type: 'Filme',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#dc2626', '#fca5a5'],
+          posterTag: 'DEADPOOL',
+          posterSub: '2016 • FOX',
+          posterIcon: 'claws',
+          reason: 'A estreia irreverente de Wade Wilson (Ryan Reynolds) no universo mutante.'
+        },
+        {
+          id: 'cap3',
+          prepOrder: null,
+          title: 'Capitão América: Guerra Civil',
+          year: '2016',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#172554', '#991b1b', '#cbd5e1'],
+          posterTag: 'GUERRA CIVIL',
+          posterSub: '2016 • FASE 3',
+          posterIcon: 'shield',
+          reason: 'Divide os Vingadores e introduz Pantera Negra (T’Challa) e o Homem-Aranha de Tom Holland.'
+        },
+        {
+          id: 'xmen_apocalypse',
+          prepOrder: null,
+          title: 'X-Men: Apocalipse',
+          year: '2016',
+          type: 'Filme',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#0f172a', '#1d4ed8', '#38bdf8'],
+          posterTag: 'APOCALIPSE',
+          posterSub: '2016 • FOX',
+          posterIcon: 'x',
+          reason: 'Os mutantes enfrentam En Sabah Nur nos anos 1980.'
+        },
+        {
+          id: 'luke_cage',
+          prepOrder: null,
+          title: 'Luke Cage — Temporadas 1 e 2',
+          year: '2016–2018',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#27272a', '#854d0e', '#facc15'],
+          posterTag: 'LUKE CAGE',
+          posterSub: '2016–18 • SÉRIE',
+          posterIcon: 'radar',
+          reason: 'A jornada do protetor do Harlem com pele impenetrável.'
+        },
+        {
+          id: 'strange1',
+          prepOrder: null,
+          title: 'Doutor Estranho',
+          year: '2016',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#431407', '#c2410c', '#fbbf24'],
+          posterTag: 'DR. ESTRANHO',
+          posterSub: '2016 • FASE 3',
+          posterIcon: 'eye',
+          reason: 'Introduz Stephen Strange, as artes místicas, o Olho de Agamotto e o conceito de Multiverso.'
+        },
+        {
+          id: 'legion',
+          prepOrder: null,
+          title: 'Legion — Temporadas 1 a 3',
+          year: '2017–2019',
+          type: 'Série',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#2e1065', '#9d174d', '#f472b6'],
+          posterTag: 'LEGION',
+          posterSub: '2017–19 • SÉRIE',
+          posterIcon: 'x',
+          reason: 'Explora David Haller, o poderoso mutante telepata filho de Charles Xavier.'
+        },
+        {
+          id: 'logan',
+          prepOrder: null,
+          title: 'Logan',
+          year: '2017',
+          type: 'Filme',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#27272a', '#78350f', '#fbbf24'],
+          posterTag: 'LOGAN',
+          posterSub: '2017 • FOX',
+          posterIcon: 'claws',
+          reason: 'O emocionante capítulo final do Wolverine original e a introdução de X-23 (Laura).'
+        },
+        {
+          id: 'iron_fist',
+          prepOrder: null,
+          title: 'Punho de Ferro — Temporadas 1 e 2',
+          year: '2017–2018',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#022c22', '#15803d', '#fde047'],
+          posterTag: 'PUNHO DE FERRO',
+          posterSub: '2017–18 • SÉRIE',
+          posterIcon: 'radar',
+          reason: 'Apresenta Danny Rand, o protetor místico de K’un-Lun.'
+        },
+        {
+          id: 'guardians2',
+          prepOrder: null,
+          title: 'Guardiões da Galáxia Vol. 2',
+          year: '2017',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#1e1b4b', '#6d28d9', '#38bdf8'],
+          posterTag: 'GUARDIÕES 2',
+          posterSub: '2017 • FASE 3',
+          posterIcon: 'stones',
+          reason: 'Aprofunda a família dos Guardiões e apresenta Mantis e Nebulosa como aliadas.'
+        },
+        {
+          id: 'spiderman_hc',
+          prepOrder: null,
+          title: 'Homem-Aranha: De Volta ao Lar',
+          year: '2017',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#1d4ed8', '#facc15'],
+          posterTag: 'VOLTA AO LAR',
+          posterSub: '2017 • FASE 3',
+          posterIcon: 'web',
+          reason: 'A primeira aventura solo de Peter Parker no MCU sob a mentoria de Tony Stark.'
+        },
+        {
+          id: 'defenders',
+          prepOrder: null,
+          title: 'Os Defensores',
+          year: '2017',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#18181b', '#7f1d1d', '#e2e8f0'],
+          posterTag: 'DEFENSORES',
+          posterSub: '2017 • SÉRIE',
+          posterIcon: 'radar',
+          reason: 'Reúne Demolidor, Jessica Jones, Luke Cage e Punho de Ferro para salvar Nova York.'
+        },
+        {
+          id: 'the_gifted',
+          prepOrder: null,
+          title: 'The Gifted — Temporadas 1 e 2',
+          year: '2017–2019',
+          type: 'Série',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#0f172a', '#1e40af', '#38bdf8'],
+          posterTag: 'THE GIFTED',
+          posterSub: '2017–19 • SÉRIE',
+          posterIcon: 'x',
+          reason: 'Mostra a resistência subterrânea dos mutantes após o desaparecimento dos X-Men.'
+        },
+        {
+          id: 'thor3',
+          prepOrder: null,
+          title: 'Thor: Ragnarok',
+          year: '2017',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#431407', '#b91c1c', '#34d399'],
+          posterTag: 'RAGNAROK',
+          posterSub: '2017 • FASE 3',
+          posterIcon: 'hammer',
+          reason: 'A destruição de Asgard, o reencontro com Hulk e o gancho direto para Guerra Infinita.'
+        },
+        {
+          id: 'punisher',
+          prepOrder: null,
+          title: 'O Justiceiro — Temporadas 1 e 2',
+          year: '2017–2019',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#09090b', '#3f3f46', '#f8fafc'],
+          posterTag: 'JUSTICEIRO',
+          posterSub: '2017–19 • SÉRIE',
+          posterIcon: 'radar',
+          reason: 'A trajetória de Frank Castle (Jon Bernthal), que retorna em Demolidor: Renascido.'
+        },
+        {
+          id: 'blackpanther1',
+          prepOrder: null,
+          title: 'Pantera Negra',
+          year: '2018',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#090d16', '#4c1d95', '#c084fc'],
+          posterTag: 'PANTERA NEGRA',
+          posterSub: '2018 • FASE 3',
+          posterIcon: 'claw',
+          reason: 'Apresenta a nação tecnológica de Wakanda, Shuri, Okoye e M’Baku.'
+        },
+        {
           id: 'guerra_infinita',
-          order: 5,
+          prepOrder: 5,
           title: 'Vingadores: Guerra Infinita',
           year: '2018',
           type: 'Filme',
+          universe: 'mcu',
           isAtalho: false,
           isIndispensavel: false,
-          badgeText: '📋 Lista Completa',
           posterColors: ['#2e1065', '#6b21a8', '#f59e0b'],
           posterTag: 'GUERRA INF.',
-          posterSub: '2018 • FILME',
+          posterSub: '2018 • FASE 3',
           posterIcon: 'stones',
           reason: 'Estabelece o padrão de ameaça cósmica total antes da chegada do Doutor Destino.'
         },
         {
+          id: 'deadpool2',
+          prepOrder: null,
+          title: 'Deadpool 2',
+          year: '2018',
+          type: 'Filme',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#991b1b', '#facc15'],
+          posterTag: 'DEADPOOL 2',
+          posterSub: '2018 • FOX',
+          posterIcon: 'claws',
+          reason: 'Introduz Cable, a X-Force e o dispositivo de viagem no tempo usado por Wade Wilson.'
+        },
+        {
+          id: 'antman2',
+          prepOrder: null,
+          title: 'Homem-Formiga e a Vespa',
+          year: '2018',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#1e1b4b', '#991b1b', '#facc15'],
+          posterTag: 'FORMIGA & VESPA',
+          posterSub: '2018 • FASE 3',
+          posterIcon: 'arc',
+          reason: 'Apresenta Fantasma (Ava Starr) e deixa Scott Lang preso no Reino Quântico durante o Estalo.'
+        },
+        {
+          id: 'spiderverse1',
+          prepOrder: null,
+          title: 'Homem-Aranha no Aranhaverso',
+          year: '2018',
+          type: 'Filme',
+          universe: 'spiderman',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#1e1b4b', '#be123c', '#38bdf8'],
+          posterTag: 'ARANHAVERSO',
+          posterSub: '2018 • SONY',
+          posterIcon: 'web',
+          reason: 'A premiada estreia de Miles Morales e as regras visuais do Multiverso Aranha.'
+        },
+        {
+          id: 'captainmarvel',
+          prepOrder: null,
+          title: 'Capitã Marvel',
+          year: '2019',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#172554', '#b91c1c', '#facc15'],
+          posterTag: 'CAPITÃ MARVEL',
+          posterSub: '2019 • FASE 3',
+          posterIcon: 'star',
+          reason: 'A origem de Carol Danvers nos anos 1990 e o passado de Nick Fury com os Skrulls.'
+        },
+        {
           id: 'ultimato',
-          order: 6,
+          prepOrder: 6,
           title: 'Vingadores: Ultimato / Encore',
           year: '2019 / 2026',
           type: 'Filme',
+          universe: 'mcu',
           isAtalho: true,
           isIndispensavel: true,
-          badgeText: '⚡ Atalho & Indispensável',
           posterColors: ['#1e1b4b', '#581c87', '#c084fc'],
           posterTag: 'ULTIMATO',
           posterSub: '2019 • ENCORE',
@@ -675,14 +1353,89 @@
           reason: 'Explica a viagem no tempo, o sacrifício de Tony Stark e as ramificações que atraem Destino.'
         },
         {
+          id: 'xmen_darkphoenix',
+          prepOrder: null,
+          title: 'X-Men: Fênix Negra',
+          year: '2019',
+          type: 'Filme',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#431407', '#b91c1c', '#fb923c'],
+          posterTag: 'FÊNIX NEGRA',
+          posterSub: '2019 • FOX',
+          posterIcon: 'x',
+          reason: 'O último capítulo da linha temporal principal dos X-Men da Fox.'
+        },
+        {
+          id: 'spiderman_ffh',
+          prepOrder: null,
+          title: 'Homem-Aranha: Longe de Casa',
+          year: '2019',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#0f172a', '#b91c1c', '#38bdf8'],
+          posterTag: 'LONGE DE CASA',
+          posterSub: '2019 • FASE 3',
+          posterIcon: 'web',
+          reason: 'O mundo pós-Ultimato, Mystério e a revelação da identidade secreta de Peter Parker.'
+        },
+        {
+          id: 'new_mutants',
+          prepOrder: null,
+          title: 'Os Novos Mutantes',
+          year: '2020',
+          type: 'Filme',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#090d16', '#1e293b', '#94a3b8'],
+          posterTag: 'NOVOS MUTANTES',
+          posterSub: '2020 • FOX',
+          posterIcon: 'x',
+          reason: 'Apresenta uma nova geração de jovens mutantes (Magia, Lupina, Mancha Solar).'
+        },
+        {
+          id: 'wandavision',
+          prepOrder: null,
+          title: 'WandaVision',
+          year: '2021',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#991b1b', '#f472b6'],
+          posterTag: 'WANDAVISION',
+          posterSub: '2021 • SÉRIE',
+          posterIcon: 'eye',
+          reason: 'A transformação de Wanda na Feiticeira Escarlate, a introdução do Darkhold e de Monica Rambeau.'
+        },
+        {
+          id: 'tfatws',
+          prepOrder: null,
+          title: 'Falcão e o Soldado Invernal',
+          year: '2021',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#172554', '#1d4ed8', '#f87171'],
+          posterTag: 'FALCÃO & SOLD.',
+          posterSub: '2021 • SÉRIE',
+          posterIcon: 'shield',
+          reason: 'Mostra Sam Wilson assumindo o escudo do Capitão América e introduz o Agente Americano.'
+        },
+        {
           id: 'loki',
-          order: 7,
+          prepOrder: 7,
           title: 'Loki — Temporadas 1 e 2',
           year: '2021–2023',
           type: 'Série',
+          universe: 'mcu',
           isAtalho: true,
           isIndispensavel: true,
-          badgeText: '⚡ Atalho & Indispensável',
           posterColors: ['#022c22', '#065f46', '#34d399'],
           posterTag: 'LOKI • AVT',
           posterSub: '2021–23 • SÉRIE',
@@ -690,124 +1443,484 @@
           reason: 'Fundamental para entender a AVT, o colapso das linhas do tempo e o trono do Multiverso.'
         },
         {
+          id: 'blackwidow',
+          prepOrder: null,
+          title: 'Viúva Negra',
+          year: '2021',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#18181b', '#7f1d1d', '#f87171'],
+          posterTag: 'VIÚVA NEGRA',
+          posterSub: '2021 • FASE 4',
+          posterIcon: 'star',
+          reason: 'Introduz Yelena Belova, o Guardião Vermelho e a Treinadora, futuros integrantes dos Thunderbolts*.'
+        },
+        {
+          id: 'whatif',
+          prepOrder: null,
+          title: 'What If...? — Temporadas 1 a 3',
+          year: '2021–2024',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#1e1b4b', '#4338ca', '#38bdf8'],
+          posterTag: 'WHAT IF...?',
+          posterSub: '2021–24 • SÉRIE',
+          posterIcon: 'timeline',
+          reason: 'Explora realidades alternativas do Multiverso sob a narração do Vigia (Uatu).'
+        },
+        {
           id: 'shang_chi',
-          order: 8,
+          prepOrder: 8,
           title: 'Shang-Chi e a Lenda dos Dez Anéis',
           year: '2021',
           type: 'Filme',
+          universe: 'mcu',
           isAtalho: false,
           isIndispensavel: false,
-          badgeText: '📋 Lista Completa',
           posterColors: ['#431407', '#b45309', '#fbbf24'],
           posterTag: 'SHANG-CHI',
-          posterSub: '2021 • FILME',
+          posterSub: '2021 • FASE 4',
           posterIcon: 'rings',
           reason: 'Revela o misterioso sinal cósmico emitido pelos Dez Anéis para além deste universo.'
         },
         {
+          id: 'eternals',
+          prepOrder: null,
+          title: 'Eternos',
+          year: '2021',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#172554', '#b45309', '#fde047'],
+          posterTag: 'ETERNOS',
+          posterSub: '2021 • FASE 4',
+          posterIcon: 'stones',
+          reason: 'Explica a origem dos Celestiais e deixa a ilha de Tiamut (fonte de Adamantium) no oceano.'
+        },
+        {
+          id: 'hawkeye',
+          prepOrder: null,
+          title: 'Gavião Arqueiro',
+          year: '2021',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#2e1065', '#6b21a8', '#e879f9'],
+          posterTag: 'GAVIÃO ARQ.',
+          posterSub: '2021 • SÉRIE',
+          posterIcon: 'star',
+          reason: 'Introduz Kate Bishop, Eco e marca o retorno oficial de Wilson Fisk ao MCU.'
+        },
+        {
           id: 'aranha3',
-          order: 9,
+          prepOrder: 9,
           title: 'Homem-Aranha: Sem Volta Para Casa',
           year: '2021',
           type: 'Filme',
+          universe: 'mcu',
           isAtalho: false,
           isIndispensavel: false,
-          badgeText: '📋 Lista Completa',
           posterColors: ['#450a0a', '#1d4ed8', '#f87171'],
-          posterTag: 'ARANHA 3',
-          posterSub: '2021 • FILME',
+          posterTag: 'SEM VOLTA',
+          posterSub: '2021 • FASE 4',
           posterIcon: 'web',
-          reason: 'Mostra a ruptura das barreiras multiversais diretamente nos céus da Terra.'
+          reason: 'Une os três Homens-Aranha e mostra a ruptura das barreiras multiversais nos céus da Terra.'
+        },
+        {
+          id: 'moonknight',
+          prepOrder: null,
+          title: 'Cavaleiro da Lua',
+          year: '2022',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#0f172a', '#334155', '#f8fafc'],
+          posterTag: 'CAV. DA LUA',
+          posterSub: '2022 • SÉRIE',
+          posterIcon: 'eye',
+          reason: 'Apresenta Marc Spector/Steven Grant e o panteão dos deuses egípcios no MCU.'
         },
         {
           id: 'estranho2',
-          order: 10,
+          prepOrder: 10,
           title: 'Doutor Estranho no Multiverso da Loucura',
           year: '2022',
           type: 'Filme',
+          universe: 'mcu',
           isAtalho: false,
           isIndispensavel: true,
-          badgeText: '🎯 Indispensável',
           posterColors: ['#450a0a', '#991b1b', '#f87171'],
           posterTag: 'ESTRANHO 2',
-          posterSub: '2022 • FILME',
+          posterSub: '2022 • FASE 4',
           posterIcon: 'eye',
           reason: 'Introduz o conceito de Incursões (colisão entre universos), base central da trama.'
         },
         {
+          id: 'msmarvel',
+          prepOrder: null,
+          title: 'Ms. Marvel',
+          year: '2022',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#1e1b4b', '#be185d', '#facc15'],
+          posterTag: 'MS. MARVEL',
+          posterSub: '2022 • SÉRIE',
+          posterIcon: 'star',
+          reason: 'Introduz Kamala Khan, os braceletes quânticos e confirma a primeira mutante da Terra-616.'
+        },
+        {
+          id: 'thor4',
+          prepOrder: null,
+          title: 'Thor: Amor e Trovão',
+          year: '2022',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#1e1b4b', '#be185d', '#38bdf8'],
+          posterTag: 'AMOR E TROVÃO',
+          posterSub: '2022 • FASE 4',
+          posterIcon: 'hammer',
+          reason: 'Mostra Thor protegendo Amor e apresenta a cidade dos deuses (Onipotência).'
+        },
+        {
+          id: 'shehulk',
+          prepOrder: null,
+          title: 'Mulher-Hulk: Defensora de Heróis',
+          year: '2022',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#022c22', '#15803d', '#a3e635'],
+          posterTag: 'MULHER-HULK',
+          posterSub: '2022 • SÉRIE',
+          posterIcon: 'gamma',
+          reason: 'Apresenta Jennifer Walters, Skaar (filho do Hulk) e o retorno de Matt Murdock.'
+        },
+        {
+          id: 'werewolf',
+          prepOrder: null,
+          title: 'Lobisomem na Noite',
+          year: '2022',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#09090b', '#27272a', '#ef4444'],
+          posterTag: 'LOBISOMEM',
+          posterSub: '2022 • ESPECIAL',
+          posterIcon: 'claw',
+          reason: 'Especial que apresenta Jack Russell, Elsa Bloodstone e o Homem-Coisa no lado sobrenatural.'
+        },
+        {
           id: 'wakanda2',
-          order: 11,
+          prepOrder: 11,
           title: 'Pantera Negra: Wakanda Para Sempre',
           year: '2022',
           type: 'Filme',
+          universe: 'mcu',
           isAtalho: false,
           isIndispensavel: false,
-          badgeText: '📋 Lista Completa',
           posterColors: ['#090d16', '#4c1d95', '#a78bfa'],
           posterTag: 'WAKANDA 2',
-          posterSub: '2022 • FILME',
+          posterSub: '2022 • FASE 4',
           posterIcon: 'claw',
           reason: 'Apresenta Shuri como a nova Pantera Negra e o reino submarino de Talokan (Namor).'
         },
         {
+          id: 'gotg_holiday',
+          prepOrder: null,
+          title: 'Guardiões da Galáxia: Especial de Festas',
+          year: '2022',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#022c22', '#991b1b', '#34d399'],
+          posterTag: 'GUARD. FESTAS',
+          posterSub: '2022 • ESPECIAL',
+          posterIcon: 'stones',
+          reason: 'Revela o parentesco entre Peter Quill e Mantis antes de Guardiões Vol. 3.'
+        },
+        {
+          id: 'antman3',
+          prepOrder: null,
+          title: 'Homem-Formiga e a Vespa: Quantumania',
+          year: '2023',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#2e1065', '#991b1b', '#e879f9'],
+          posterTag: 'QUANTUMANIA',
+          posterSub: '2023 • FASE 5',
+          posterIcon: 'arc',
+          reason: 'Explora as profundezas do Reino Quântico e o Conselho das variantes.'
+        },
+        {
+          id: 'guardians3',
+          prepOrder: null,
+          title: 'Guardiões da Galáxia Vol. 3',
+          year: '2023',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#1e1b4b', '#1d4ed8', '#f472b6'],
+          posterTag: 'GUARDIÕES 3',
+          posterSub: '2023 • FASE 5',
+          posterIcon: 'stones',
+          reason: 'A despedida da formação clássica dos Guardiões e a origem de Rocket.'
+        },
+        {
+          id: 'spiderverse2',
+          prepOrder: null,
+          title: 'Homem-Aranha: Através do Aranhaverso',
+          year: '2023',
+          type: 'Filme',
+          universe: 'spiderman',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#7e22ce', '#f43f5e'],
+          posterTag: 'ATRAVÉS ARANHA',
+          posterSub: '2023 • SONY',
+          posterIcon: 'web',
+          reason: 'Apresenta a Sociedade Aranha de Miguel O’Hara e os Eventos Canônicos do Multiverso.'
+        },
+        {
+          id: 'secretinvasion',
+          prepOrder: null,
+          title: 'Invasão Secreta',
+          year: '2023',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#022c22', '#065f46', '#a3e635'],
+          posterTag: 'INVASÃO SEC.',
+          posterSub: '2023 • SÉRIE',
+          posterIcon: 'shield',
+          reason: 'Acompanhe Nick Fury lidando com a infiltração Skrull na Terra.'
+        },
+        {
+          id: 'themarvels',
+          prepOrder: null,
+          title: 'As Marvels',
+          year: '2023',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#172554', '#6d28d9', '#facc15'],
+          posterTag: 'AS MARVELS',
+          posterSub: '2023 • FASE 5',
+          posterIcon: 'star',
+          reason: 'Sua cena pós-créditos leva Monica Rambeau diretamente para um universo habitado pelos X-Men.'
+        },
+        {
+          id: 'echo',
+          prepOrder: null,
+          title: 'Eco',
+          year: '2024',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#18181b', '#7f1d1d', '#fb923c'],
+          posterTag: 'ECO',
+          posterSub: '2024 • SÉRIE',
+          posterIcon: 'radar',
+          reason: 'A jornada de Maya Lopez e o início da campanha política de Wilson Fisk em Nova York.'
+        },
+        {
+          id: 'xmen97',
+          prepOrder: null,
+          title: 'X-Men ’97 — Temporada 1',
+          year: '2024',
+          type: 'Série',
+          universe: 'xmen',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#172554', '#1d4ed8', '#facc15'],
+          posterTag: 'X-MEN ’97',
+          posterSub: '2024 • SÉRIE',
+          posterIcon: 'x',
+          reason: 'A aclamada continuação da série clássica dos X-Men produzida pela Marvel Studios.'
+        },
+        {
           id: 'deadpool3',
-          order: 12,
+          prepOrder: 12,
           title: 'Deadpool & Wolverine',
           year: '2024',
           type: 'Filme',
+          universe: 'mcu',
           isAtalho: false,
           isIndispensavel: true,
-          badgeText: '🎯 Indispensável',
           posterColors: ['#450a0a', '#b91c1c', '#eab308'],
           posterTag: 'DP & WOLV',
-          posterSub: '2024 • FILME',
+          posterSub: '2024 • FASE 5',
           posterIcon: 'claws',
           reason: 'Conecta definitivamente o universo mutante clássico da Fox e o Vazio da AVT ao MCU.'
         },
         {
+          id: 'agatha',
+          prepOrder: null,
+          title: 'Agatha Desde Sempre',
+          year: '2024',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#2e1065', '#6b21a8', '#c084fc'],
+          posterTag: 'AGATHA',
+          posterSub: '2024 • SÉRIE',
+          posterIcon: 'eye',
+          reason: 'Apresenta Billy Maximoff (Wiccano) e a Morte no lado místico do MCU.'
+        },
+        {
+          id: 'friendly_spiderman',
+          prepOrder: null,
+          title: 'Seu Amigão da Vizinhança Homem-Aranha',
+          year: '2025',
+          type: 'Série',
+          universe: 'spiderman',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#172554', '#dc2626', '#facc15'],
+          posterTag: 'AMIGÃO ARANHA',
+          posterSub: '2025 • SÉRIE',
+          posterIcon: 'web',
+          reason: 'Série animada da Marvel Studios em uma linha do tempo alternativa onde Norman Osborn mentora Peter.'
+        },
+        {
           id: 'cap4',
-          order: 13,
+          prepOrder: 13,
           title: 'Capitão América: Admirável Mundo Novo',
           year: '2025',
           type: 'Filme',
+          universe: 'mcu',
           isAtalho: false,
           isIndispensavel: true,
-          badgeText: '🎯 Indispensável',
           posterColors: ['#172554', '#1d4ed8', '#ef4444'],
           posterTag: 'CAPITÃO 4',
-          posterSub: '2025 • FILME',
+          posterSub: '2025 • FASE 5',
           posterIcon: 'shield',
           reason: 'Estabelece Sam Wilson como o novo Capitão América tentando reorganizar os Vingadores.'
         },
         {
+          id: 'daredevil_bornagain',
+          prepOrder: null,
+          title: 'Demolidor: Renascido',
+          year: '2025–2026',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#991b1b', '#f8fafc'],
+          posterTag: 'RENASCIDO',
+          posterSub: '2025–26 • SÉRIE',
+          posterIcon: 'radar',
+          reason: 'O retorno completo de Matt Murdock enfrentando o prefeito Wilson Fisk em Nova York.'
+        },
+        {
           id: 'thunderbolts',
-          order: 14,
+          prepOrder: 14,
           title: 'Thunderbolts*',
           year: '2025',
           type: 'Filme',
+          universe: 'mcu',
           isAtalho: false,
           isIndispensavel: true,
-          badgeText: '🎯 Indispensável',
           posterColors: ['#18181b', '#3f3f46', '#facc15'],
           posterTag: 'THUNDERBOLTS*',
-          posterSub: '2025 • FILME',
+          posterSub: '2025 • FASE 5',
           posterIcon: 'star',
-          reason: 'Apresenta a nova equipe de anti-heróis e a divisão entre os grupos antes da crise.'
+          reason: 'Apresenta a nova equipe de anti-heróis (Os Novos Vingadores) e a divisão antes da crise.'
+        },
+        {
+          id: 'ironheart',
+          prepOrder: null,
+          title: 'Coração de Ferro',
+          year: '2025',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#b91c1c', '#38bdf8'],
+          posterTag: 'COR. DE FERRO',
+          posterSub: '2025 • SÉRIE',
+          posterIcon: 'arc',
+          reason: 'Acompanha Riri Williams confrontando tecnologia avançada e magia negra.'
         },
         {
           id: 'quarteto',
-          order: 15,
+          prepOrder: 15,
           title: 'Quarteto Fantástico: Primeiros Passos',
           year: '2025',
           type: 'Filme',
+          universe: 'mcu',
           isAtalho: true,
           isIndispensavel: true,
-          badgeText: '⚡ Atalho & Indispensável',
           posterColors: ['#082f49', '#0369a1', '#38bdf8'],
           posterTag: 'QUARTETO',
-          posterSub: '2025 • FILME',
+          posterSub: '2025 • FASE 6',
           posterIcon: 'four',
           reason: 'Apresenta a equipe ligada historicamente ao Doutor Destino e introduz o vilão.'
+        },
+        {
+          id: 'wonderman',
+          prepOrder: null,
+          title: 'Magnum (Wonder Man)',
+          year: '2026',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#991b1b', '#facc15'],
+          posterTag: 'MAGNUM',
+          posterSub: '2026 • SÉRIE',
+          posterIcon: 'star',
+          reason: 'Apresenta Simon Williams em Hollywood ao lado de Trevor Slattery.'
+        },
+        {
+          id: 'vision_quest',
+          prepOrder: null,
+          title: 'Visão (Vision Quest)',
+          year: '2026',
+          type: 'Série',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#0f172a', '#475569', '#e2e8f0'],
+          posterTag: 'VISÃO',
+          posterSub: '2026 • SÉRIE',
+          posterIcon: 'stones',
+          reason: 'A jornada do Visão Branco em busca de suas memórias e propósito antes de Vingadores: Destino.'
+        },
+        {
+          id: 'spiderman_brandnewday',
+          prepOrder: null,
+          title: 'Homem-Aranha: Um Novo Dia',
+          year: '2026',
+          type: 'Filme',
+          universe: 'mcu',
+          isAtalho: false,
+          isIndispensavel: false,
+          posterColors: ['#450a0a', '#1d4ed8', '#38bdf8'],
+          posterTag: 'UM NOVO DIA',
+          posterSub: '2026 • FASE 6',
+          posterIcon: 'web',
+          reason: 'O novo capítulo de Peter Parker (Tom Holland) imediatamente antes de Vingadores: Destino.'
         }
       ];
 
@@ -818,17 +1931,6 @@
        */
       const STORAGE_KEY = 'vingadores_destino_checklist_v2';
       let watchedIds = new Set();
-
-      // Contexto: dentro do iframe do perfil (hostMode) quem manda é o site principal.
-      const hostMode = window.parent !== window;
-      let canEdit = !hostMode;      // standalone = modo teste (localStorage); no perfil começa bloqueado
-      let dirty = false;
-      let saving = false;
-      let saveTimer = null;
-      const VALID_IDS = () => new Set(WATCHLIST_DATA.map((m) => m.id));
-      function watchTitle() {
-        return canEdit ? 'Marcar/desmarcar como assistido' : 'Somente o dono do perfil pode marcar';
-      }
 
       function loadWatchedState() {
         try {
@@ -912,18 +2014,33 @@
 
       /**
        * ==========================================================================
-       * 4. RENDERIZAÇÃO DO CHECKLIST COM MINIATURAS DE PÔSTERES E PATENTES
+       * 4. RENDERIZAÇÃO DAS DUAS LISTAS SINCRONIZADAS (GUIA 15 & MULTIVERSO 87)
        * ==========================================================================
        */
+      let activeMode = 'prep'; // 'prep' (15 títulos) ou 'multiverse' (87 títulos: filmes + séries)
       let currentFilter = 'all';
       const expandedIds = new Set();
 
-      function getRankTitle(count) {
+      const PREP_LIST = ALL_TITLES
+        .filter((t) => t.prepOrder !== null)
+        .sort((a, b) => a.prepOrder - b.prepOrder);
+
+      function getPrepRankTitle(count) {
         if (count === 0) return 'Recruta';
         if (count <= 4) return 'Agente da AVT';
         if (count <= 9) return 'Vingador em Treinamento';
         if (count <= 14) return 'Guardião do Multiverso';
         return 'Vingador Supremo';
+      }
+
+      function getMultiverseRankTitle(count) {
+        const total = ALL_TITLES.length;
+        if (count === 0) return 'Observador Iniciante';
+        if (count <= 20) return 'Viajante Dimensional';
+        if (count <= 45) return 'Veterano das Fases';
+        if (count <= 68) return 'Mestre das Realidades';
+        if (count < total) return 'Arquiteto do Multiverso';
+        return 'O Vigia Supremo (100%)';
       }
 
       function buildPosterSVG(item, isWatched) {
@@ -940,13 +2057,17 @@
           stones: `<circle cx="40" cy="29" r="3.3" fill="#a855f7"/><circle cx="51" cy="36" r="3.3" fill="#3b82f6"/><circle cx="51" cy="48" r="3.3" fill="#ef4444"/><circle cx="40" cy="55" r="3.3" fill="#f97316"/><circle cx="29" cy="48" r="3.3" fill="#22c55e"/><circle cx="29" cy="36" r="3.3" fill="#eab308"/>`,
           rings: `<circle cx="33" cy="37" r="7.5" stroke="${accent}" stroke-width="2.1" fill="none"/><circle cx="47" cy="37" r="7.5" stroke="${accent}" stroke-width="2.1" fill="none"/><circle cx="40" cy="48" r="7.5" stroke="${accent}" stroke-width="2.1" fill="none"/>`,
           web: `<circle cx="40" cy="42" r="16" stroke="${accent}" stroke-width="1.5" fill="none"/><circle cx="40" cy="42" r="9.5" stroke="${accent}" stroke-width="1.5" fill="none"/><line x1="40" y1="25" x2="40" y2="59" stroke="${accent}" stroke-width="1.4"/><line x1="23" y1="42" x2="57" y2="42" stroke="${accent}" stroke-width="1.4"/><line x1="28" y1="30" x2="52" y2="54" stroke="${accent}" stroke-width="1.4"/><line x1="52" y1="30" x2="28" y2="54" stroke="${accent}" stroke-width="1.4"/>`,
-          claw: `<path d="M27 28 L34 54 L40 32 L46 54 L53 28" stroke="${accent}" stroke-width="2.6" fill="none" stroke-linejoin="round"/>`
+          claw: `<path d="M27 28 L34 54 L40 32 L46 54 L53 28" stroke="${accent}" stroke-width="2.6" fill="none" stroke-linejoin="round"/>`,
+          arc: `<polygon points="27,31 53,31 40,56" stroke="${accent}" stroke-width="2.4" fill="none"/><circle cx="40" cy="40" r="4.5" fill="${accent}"/>`,
+          hammer: `<rect x="29" y="29" width="22" height="13" rx="2" stroke="${accent}" stroke-width="2.3" fill="none"/><line x1="40" y1="42" x2="40" y2="57" stroke="${accent}" stroke-width="2.8" stroke-linecap="round"/>`,
+          gamma: `<circle cx="40" cy="42" r="16" stroke="${accent}" stroke-width="2.2" fill="none"/><path d="M33 33 L40 43 L47 33 M40 43 L40 55" stroke="${accent}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+          radar: `<circle cx="40" cy="42" r="16" stroke="${accent}" stroke-width="2.1" fill="none"/><path d="M26 42 Q40 28 54 42" stroke="${accent}" stroke-width="2" fill="none"/><path d="M30 47 Q40 36 50 47" stroke="${accent}" stroke-width="2" fill="none"/><circle cx="40" cy="51" r="2.8" fill="${accent}"/>`
         };
 
         return `
           <div
             data-toggle-watch="${item.id}"
-            title="${watchTitle()}"
+            title="Marcar/desmarcar como assistido"
             class="poster-trigger cursor-pointer relative w-16 h-24 sm:w-[70px] sm:h-[100px] rounded-lg overflow-hidden shrink-0 border ${
               isWatched ? 'border-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.45)]' : 'border-emerald-500/30 hover:border-emerald-400/80'
             } bg-slate-950 shadow-md transition-all"
@@ -962,12 +2083,12 @@
               <rect width="80" height="112" fill="url(#posterGrad-${item.id})" />
               <circle cx="40" cy="42" r="26" fill="${accent}" fill-opacity="0.14" />
               ${icons[item.posterIcon] || icons.shield}
-              <rect x="0" y="72" width="80" height="40" fill="rgba(2, 6, 4, 0.85)" />
+              <rect x="0" y="72" width="80" height="40" fill="rgba(2, 6, 4, 0.86)" />
               <line x1="8" y1="72" x2="72" y2="72" stroke="${accent}" stroke-opacity="0.55" stroke-width="1" />
-              <text x="40" y="86" text-anchor="middle" fill="#f8fafc" font-family="Cinzel, serif" font-weight="900" font-size="7.6" letter-spacing="0.4">
+              <text x="40" y="86" text-anchor="middle" fill="#f8fafc" font-family="Cinzel, serif" font-weight="900" font-size="7.2" letter-spacing="0.3">
                 ${item.posterTag}
               </text>
-              <text x="40" y="99" text-anchor="middle" fill="${accent}" font-family="Inter, sans-serif" font-weight="700" font-size="6.4" letter-spacing="0.5">
+              <text x="40" y="99" text-anchor="middle" fill="${accent}" font-family="Inter, sans-serif" font-weight="700" font-size="6.1" letter-spacing="0.4">
                 ${item.posterSub}
               </text>
             </svg>
@@ -976,46 +2097,158 @@
       }
 
       function updateProgressUI() {
-        const total = WATCHLIST_DATA.length;
-        const count = watchedIds.size;
-        const pct = Math.round((count / total) * 100);
+        // 1) Progresso Guia de Preparação (15 títulos)
+        const prepTotal = PREP_LIST.length;
+        const prepCount = PREP_LIST.filter((item) => watchedIds.has(item.id)).length;
+        const prepPct = Math.round((prepCount / prepTotal) * 100);
 
-        const btnLabel = document.getElementById('prep-btn-label');
-        const miniBar = document.getElementById('prep-mini-bar');
-        const pctBadge = document.getElementById('prep-pct-badge');
+        const prepBtnLabel = document.getElementById('prep-btn-label');
+        const prepMiniBar = document.getElementById('prep-mini-bar');
+        const prepPctBadge = document.getElementById('prep-pct-badge');
+
+        if (prepBtnLabel) prepBtnLabel.textContent = `⚡ Guia Destino (${prepCount}/${prepTotal})`;
+        if (prepMiniBar) prepMiniBar.style.width = `${prepPct}%`;
+        if (prepPctBadge) prepPctBadge.textContent = `${prepPct}%`;
+
+        // 2) Progresso Multiverso Total (87 títulos: filmes + séries)
+        const mvTotal = ALL_TITLES.length;
+        const mvCount = ALL_TITLES.filter((item) => watchedIds.has(item.id)).length;
+        const mvPct = Math.round((mvCount / mvTotal) * 100);
+
+        const mvBtnLabel = document.getElementById('mv-btn-label');
+        const mvMiniBar = document.getElementById('mv-mini-bar');
+        const mvPctBadge = document.getElementById('mv-pct-badge');
+        const tabMvBtn = document.getElementById('tab-mv-btn');
+
+        if (mvBtnLabel) mvBtnLabel.textContent = `🎬 Multiverso Total (${mvCount}/${mvTotal})`;
+        if (mvMiniBar) mvMiniBar.style.width = `${mvPct}%`;
+        if (mvPctBadge) mvPctBadge.textContent = `${mvPct}%`;
+        if (tabMvBtn) tabMvBtn.textContent = `🎬 Multiverso Total: Filmes + Séries (${mvTotal})`;
+
+        // 3) Barra Detalhada e Patente dentro da Gaveta conforme a aba ativa
         const rankBadge = document.getElementById('prep-rank-badge');
         const drawerCount = document.getElementById('drawer-count-text');
         const drawerBar = document.getElementById('drawer-progress-bar');
         const drawerPct = document.getElementById('drawer-pct-text');
 
-        if (btnLabel) btnLabel.textContent = `Guia de Preparação (${count}/${total})`;
-        if (miniBar) miniBar.style.width = `${pct}%`;
-        if (pctBadge) pctBadge.textContent = `${pct}%`;
-        if (rankBadge) rankBadge.textContent = getRankTitle(count);
-        if (drawerCount) drawerCount.textContent = `${count}/${total}`;
-        if (drawerBar) drawerBar.style.width = `${pct}%`;
-        if (drawerPct) drawerPct.textContent = `${pct}%`;
+        if (activeMode === 'prep') {
+          if (rankBadge) rankBadge.textContent = getPrepRankTitle(prepCount);
+          if (drawerCount) drawerCount.textContent = `${prepCount}/${prepTotal}`;
+          if (drawerBar) drawerBar.style.width = `${prepPct}%`;
+          if (drawerPct) drawerPct.textContent = `${prepPct}%`;
+        } else {
+          if (rankBadge) rankBadge.textContent = getMultiverseRankTitle(mvCount);
+          if (drawerCount) drawerCount.textContent = `${mvCount}/${mvTotal}`;
+          if (drawerBar) drawerBar.style.width = `${mvPct}%`;
+          if (drawerPct) drawerPct.textContent = `${mvPct}%`;
+        }
+      }
+
+      function renderFilterButtons() {
+        const filterContainer = document.getElementById('prep-filters');
+        if (!filterContainer) return;
+
+        const mcuCount = ALL_TITLES.filter((t) => t.universe === 'mcu').length;
+        const xmenCount = ALL_TITLES.filter((t) => t.universe === 'xmen').length;
+        const spiderCount = ALL_TITLES.filter((t) => t.universe === 'spiderman').length;
+        const seriesCount = ALL_TITLES.filter((t) => t.type === 'Série').length;
+
+        const filters = activeMode === 'prep'
+          ? [
+              { id: 'all', label: 'Todos (15)' },
+              { id: 'atalho', label: '⚡ Atalho Rápido (3)' },
+              { id: 'indispensavel', label: '🎯 Indispensáveis (8)' },
+              { id: 'completa', label: '📋 Lista Completa (15)' }
+            ]
+          : [
+              { id: 'all', label: `Todos (${ALL_TITLES.length})` },
+              { id: 'mcu', label: `🛡️ MCU (${mcuCount})` },
+              { id: 'xmen', label: `❌ X-Men (${xmenCount})` },
+              { id: 'spiderman', label: `🕷️ Homem-Aranha (${spiderCount})` },
+              { id: 'series', label: `📺 Séries (${seriesCount})` }
+            ];
+
+        filterContainer.innerHTML = filters
+          .map((f) => {
+            const isActive = currentFilter === f.id;
+            const cls = isActive
+              ? 'prep-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold tracking-wide transition bg-emerald-500 text-slate-950 shadow'
+              : 'prep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition bg-slate-900 hover:bg-emerald-950 text-slate-300 border border-emerald-500/25';
+            return `<button type="button" data-filter="${f.id}" class="${cls}">${f.label}</button>`;
+          })
+          .join('');
+      }
+
+      function getBadgeMeta(item) {
+        if (activeMode === 'prep') {
+          if (item.isAtalho) {
+            return {
+              text: '⚡ Atalho & Indispensável',
+              style: 'bg-amber-500/15 text-amber-300 border-amber-400/35'
+            };
+          }
+          if (item.isIndispensavel) {
+            return {
+              text: '🎯 Indispensável',
+              style: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35'
+            };
+          }
+          return {
+            text: '📋 Lista Oficial',
+            style: 'bg-slate-800/80 text-slate-300 border-slate-600/40'
+          };
+        }
+
+        // Modo Multiverso Total
+        const formatTag = item.type === 'Série' ? ' • Série' : '';
+        if (item.universe === 'xmen') {
+          return {
+            text: item.prepOrder ? `❌ X-Men • Essencial Destino` : `❌ X-Men${formatTag}`,
+            style: 'bg-blue-500/15 text-blue-300 border-blue-400/35'
+          };
+        }
+        if (item.universe === 'spiderman') {
+          return {
+            text: `🕷️ Homem-Aranha${formatTag}`,
+            style: 'bg-rose-500/15 text-rose-300 border-rose-400/35'
+          };
+        }
+        return {
+          text: item.prepOrder ? `🛡️ MCU • Essencial Destino` : `🛡️ MCU${formatTag}`,
+          style: item.prepOrder
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35'
+            : item.type === 'Série'
+              ? 'bg-purple-500/15 text-purple-300 border-purple-400/35'
+              : 'bg-sky-500/15 text-sky-300 border-sky-400/35'
+        };
       }
 
       function renderWatchlist() {
         const grid = document.getElementById('movies-checklist-grid');
         if (!grid) return;
 
-        const filtered = WATCHLIST_DATA.filter((item) => {
-          if (currentFilter === 'atalho') return item.isAtalho;
-          if (currentFilter === 'indispensavel') return item.isIndispensavel;
-          return true; // 'all' ou 'completa'
+        const baseList = activeMode === 'prep' ? PREP_LIST : ALL_TITLES;
+
+        const filtered = baseList.filter((item) => {
+          if (activeMode === 'prep') {
+            if (currentFilter === 'atalho') return item.isAtalho;
+            if (currentFilter === 'indispensavel') return item.isIndispensavel;
+            return true;
+          } else {
+            if (currentFilter === 'mcu') return item.universe === 'mcu';
+            if (currentFilter === 'xmen') return item.universe === 'xmen';
+            if (currentFilter === 'spiderman') return item.universe === 'spiderman';
+            if (currentFilter === 'series') return item.type === 'Série';
+            return true;
+          }
         });
 
         grid.innerHTML = filtered
-          .map((item) => {
+          .map((item, idx) => {
+            const displayOrder = activeMode === 'prep' ? item.prepOrder : idx + 1;
             const isWatched = watchedIds.has(item.id);
             const isExpanded = expandedIds.has(item.id);
-            const badgeStyle = item.isAtalho
-              ? 'bg-amber-500/15 text-amber-300 border-amber-400/35'
-              : item.isIndispensavel
-              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35'
-              : 'bg-slate-800/80 text-slate-300 border-slate-600/40';
+            const badge = getBadgeMeta(item);
 
             return `
               <div
@@ -1028,8 +2261,8 @@
                 <!-- Centro: Badge, Título/Subtítulo (clique expande/recolhe descrição) -->
                 <div class="flex-1 min-w-0">
                   <div class="mb-1">
-                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold border ${badgeStyle}">
-                      ${item.badgeText}
+                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold border ${badge.style}">
+                      ${badge.text}
                     </span>
                   </div>
 
@@ -1045,7 +2278,7 @@
                     <h4 class="text-xs sm:text-[13px] font-bold leading-snug ${
                       isWatched ? 'text-emerald-200 line-through decoration-emerald-400/70' : 'text-slate-100 group-hover/title:text-emerald-300'
                     } transition-colors">
-                      ${item.order}. ${item.title}
+                      ${displayOrder}. ${item.title}
                     </h4>
 
                     <p class="text-[11px] font-medium text-slate-400 group-hover/title:text-emerald-400/90 transition-colors mt-0.5">
@@ -1069,7 +2302,7 @@
                   role="checkbox"
                   aria-checked="${isWatched}"
                   data-toggle-watch="${item.id}"
-                  title="${watchTitle()}"
+                  title="Marcar/desmarcar como assistido"
                   class="mt-0.5 w-5 h-5 rounded-md border shrink-0 flex items-center justify-center cursor-pointer transition-all ${
                     isWatched
                       ? 'bg-emerald-500 border-emerald-200 text-slate-950 shadow-[0_0_10px_rgba(16,185,129,0.75)]'
@@ -1086,104 +2319,53 @@
           .join('');
       }
 
+      function switchDrawerMode(mode) {
+        activeMode = mode;
+        currentFilter = 'all';
+
+        const modeTitle = document.getElementById('drawer-mode-title');
+        const tabPrepBtn = document.getElementById('tab-prep-btn');
+        const tabMvBtn = document.getElementById('tab-mv-btn');
+
+        if (mode === 'prep') {
+          if (modeTitle) {
+            modeTitle.textContent = 'Guia de Preparação • Maratona Destino (15 Títulos)';
+            modeTitle.className = 'font-cinzel font-bold text-sm sm:text-base tracking-wider uppercase text-emerald-300';
+          }
+          if (tabPrepBtn) {
+            tabPrepBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition bg-emerald-500 text-slate-950 shadow';
+          }
+          if (tabMvBtn) {
+            tabMvBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition bg-slate-900 hover:bg-sky-950 text-sky-300 border border-sky-400/30';
+          }
+        } else {
+          if (modeTitle) {
+            modeTitle.textContent = `Multiverso Total • Filmes + Séries MCU, X-Men & Aranha (${ALL_TITLES.length} Títulos)`;
+            modeTitle.className = 'font-cinzel font-bold text-sm sm:text-base tracking-wider uppercase text-sky-300';
+          }
+          if (tabPrepBtn) {
+            tabPrepBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition bg-slate-900 hover:bg-emerald-950 text-emerald-300 border border-emerald-500/30';
+          }
+          if (tabMvBtn) {
+            tabMvBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition bg-sky-400 text-slate-950 shadow';
+          }
+        }
+
+        renderFilterButtons();
+        updateProgressUI();
+        renderWatchlist();
+      }
+
       function toggleMovieWatched(movieId) {
-        if (!movieId || !canEdit) return;
+        if (!movieId) return;
         if (watchedIds.has(movieId)) {
           watchedIds.delete(movieId);
         } else {
           watchedIds.add(movieId);
         }
-        if (!hostMode) saveWatchedState();
-        markDirty();
+        saveWatchedState();
         updateProgressUI();
         renderWatchlist();
-      }
-
-      function applyPermissionUI() {
-        document.body.classList.toggle('readonly', !canEdit);
-        const hint = document.getElementById('prep-hint');
-        if (hint) {
-          hint.innerHTML = canEdit
-            ? 'Clique na <strong class="text-emerald-300">capa</strong> ou no <strong class="text-emerald-300">quadrado</strong> para marcar como assistido, <strong class="text-slate-200">salve no perfil</strong> quando terminar, ou clique no <strong class="text-slate-200">título/resumo</strong> para ler os detalhes.'
-            : 'Clique no <strong class="text-slate-200">título/resumo</strong> de cada filme para ler os detalhes.';
-        }
-        updateSaveButton();
-      }
-
-      function setSaveStatus(text, color) {
-        const el = document.getElementById('save-status');
-        if (!el) return;
-        el.textContent = text || '';
-        el.style.color = color || '';
-      }
-
-      function updateSaveButton() {
-        const btn = document.getElementById('save-watched-btn');
-        if (!btn) return;
-        btn.disabled = !canEdit || !dirty || saving;
-        btn.textContent = saving ? 'Salvando…' : 'Salvar no perfil';
-      }
-
-      function markDirty() {
-        dirty = true;
-        setSaveStatus('Alterações não salvas', '#fbbf24');
-        updateSaveButton();
-      }
-
-      function saveToProfile() {
-        if (!canEdit || saving || !dirty) return;
-        if (!hostMode) {
-          saveWatchedState();
-          dirty = false;
-          setSaveStatus('✓ Salvo neste navegador (modo teste)', '#34d399');
-          updateSaveButton();
-          return;
-        }
-        saving = true;
-        setSaveStatus('Salvando…', '#94a3b8');
-        updateSaveButton();
-        clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => {
-          if (!saving) return;
-          saving = false;
-          setSaveStatus('Não foi possível salvar. Tente novamente.', '#f87171');
-          updateSaveButton();
-        }, 12000);
-        window.parent.postMessage({ type: 'destino:save', watched: Array.from(watchedIds) }, '*');
-      }
-
-      function handleHostMessage(e) {
-        if (e.source !== window.parent || !e.data || typeof e.data.type !== 'string') return;
-        const d = e.data;
-        if (d.type === 'destino:init') {
-          const valid = VALID_IDS();
-          watchedIds = new Set((Array.isArray(d.watched) ? d.watched : []).filter((id) => valid.has(id)));
-          canEdit = d.canEdit === true;
-          dirty = false;
-          saving = false;
-          setSaveStatus('', '');
-          applyPermissionUI();
-          updateProgressUI();
-          renderWatchlist();
-        } else if (d.type === 'destino:saved') {
-          clearTimeout(saveTimer);
-          saving = false;
-          dirty = false;
-          setSaveStatus('✓ Salvo no seu perfil', '#34d399');
-          updateSaveButton();
-        } else if (d.type === 'destino:error') {
-          clearTimeout(saveTimer);
-          saving = false;
-          setSaveStatus(d.message || 'Não foi possível salvar. Tente novamente.', '#f87171');
-          updateSaveButton();
-        }
-      }
-
-      function reportHeight() {
-        if (!hostMode) return;
-        const el = document.getElementById('banner-container');
-        if (!el) return;
-        window.parent.postMessage({ type: 'destino:resize', height: Math.ceil(el.getBoundingClientRect().height) + 4 }, '*');
       }
 
       function toggleMovieDescription(movieId) {
@@ -1305,31 +2487,71 @@
           // Ignora se URLSearchParams falhar
         }
 
-        // Abrir / Fechar Gaveta do Checklist
+        // Controle da Gaveta Expansível para as duas barras de progresso
         const drawer = document.getElementById('prep-drawer');
-        const toggleBtn = document.getElementById('toggle-prep-btn');
-        const toolbarToggleBtn = document.getElementById('toolbar-toggle-prep-btn');
-        const chevron = document.getElementById('prep-chevron');
+        const togglePrepBtn = document.getElementById('toggle-prep-btn');
+        const toggleMvBtn = document.getElementById('toggle-multiverse-btn');
+        const prepChevron = document.getElementById('prep-chevron');
+        const mvChevron = document.getElementById('mv-chevron');
+        const tabPrepBtn = document.getElementById('tab-prep-btn');
+        const tabMvBtn = document.getElementById('tab-mv-btn');
+        const closeDrawerBtn = document.getElementById('close-drawer-btn');
 
-        function toggleDrawer() {
-          if (!drawer) return;
-          const isOpen = drawer.classList.toggle('open');
-          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(isOpen));
-          if (chevron) {
-            chevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        function syncDrawerIndicators(isOpen) {
+          if (togglePrepBtn) togglePrepBtn.setAttribute('aria-expanded', String(isOpen && activeMode === 'prep'));
+          if (toggleMvBtn) toggleMvBtn.setAttribute('aria-expanded', String(isOpen && activeMode === 'multiverse'));
+          if (prepChevron) {
+            prepChevron.style.transform = isOpen && activeMode === 'prep' ? 'rotate(180deg)' : 'rotate(0deg)';
+          }
+          if (mvChevron) {
+            mvChevron.style.transform = isOpen && activeMode === 'multiverse' ? 'rotate(180deg)' : 'rotate(0deg)';
           }
         }
 
-        if (toggleBtn) toggleBtn.addEventListener('click', toggleDrawer);
-        if (toolbarToggleBtn) toolbarToggleBtn.addEventListener('click', toggleDrawer);
+        function handleBannerBarClick(targetMode) {
+          if (!drawer) return;
+          const isCurrentlyOpen = drawer.classList.contains('open');
 
-        // Clique e teclado nos cards de filmes (Event Delegation separando visto vs descrição)
+          if (isCurrentlyOpen && activeMode === targetMode) {
+            drawer.classList.remove('open');
+            syncDrawerIndicators(false);
+          } else {
+            switchDrawerMode(targetMode);
+            drawer.classList.add('open');
+            syncDrawerIndicators(true);
+          }
+        }
+
+        if (togglePrepBtn) togglePrepBtn.addEventListener('click', () => handleBannerBarClick('prep'));
+        if (toggleMvBtn) toggleMvBtn.addEventListener('click', () => handleBannerBarClick('multiverse'));
+
+        if (tabPrepBtn) {
+          tabPrepBtn.addEventListener('click', () => {
+            switchDrawerMode('prep');
+            syncDrawerIndicators(true);
+          });
+        }
+
+        if (tabMvBtn) {
+          tabMvBtn.addEventListener('click', () => {
+            switchDrawerMode('multiverse');
+            syncDrawerIndicators(true);
+          });
+        }
+
+        if (closeDrawerBtn && drawer) {
+          closeDrawerBtn.addEventListener('click', () => {
+            drawer.classList.remove('open');
+            syncDrawerIndicators(false);
+          });
+        }
+
+        // Clique e teclado nos cards (Event Delegation separando visto vs descrição)
         const checklistGrid = document.getElementById('movies-checklist-grid');
         if (checklistGrid) {
           checklistGrid.addEventListener('click', (e) => {
             const watchTrigger = e.target.closest('[data-toggle-watch]');
             if (watchTrigger) {
-              if (!canEdit) return;
               toggleMovieWatched(watchTrigger.getAttribute('data-toggle-watch'));
               return;
             }
@@ -1359,12 +2581,7 @@
             if (!btn) return;
 
             currentFilter = btn.getAttribute('data-filter') || 'all';
-
-            filterContainer.querySelectorAll('.prep-filter-btn').forEach((b) => {
-              b.className = 'prep-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition bg-slate-900 hover:bg-emerald-950 text-slate-300 border border-emerald-500/25';
-            });
-            btn.className = 'prep-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold tracking-wide transition bg-emerald-500 text-slate-950 shadow';
-
+            renderFilterButtons();
             renderWatchlist();
           });
         }
@@ -1373,17 +2590,12 @@
         const clearBtn = document.getElementById('clear-watched-btn');
         if (clearBtn) {
           clearBtn.addEventListener('click', () => {
-            if (!canEdit) return;
             watchedIds.clear();
-            if (!hostMode) saveWatchedState();
-            markDirty();
+            saveWatchedState();
             updateProgressUI();
             renderWatchlist();
           });
         }
-
-        const saveBtn = document.getElementById('save-watched-btn');
-        if (saveBtn) saveBtn.addEventListener('click', saveToProfile);
 
         // Trocar / Restaurar Imagem de Fundo (Arquivo ou URL)
         const bgInput = document.getElementById('bg-upload-input');
@@ -1509,21 +2721,11 @@
        * ==========================================================================
        */
       function initApp() {
-        if (hostMode) {
-          window.addEventListener('message', handleHostMessage);
-          window.parent.postMessage({ type: 'destino:ready' }, '*');
-          if (typeof ResizeObserver !== 'undefined') {
-            new ResizeObserver(reportHeight).observe(document.getElementById('banner-container'));
-          }
-        } else {
-          loadWatchedState();
-        }
-        applyPermissionUI();
+        loadWatchedState();
         initUIEvents();
         updateCountdown();
         setInterval(updateCountdown, 1000);
-        updateProgressUI();
-        renderWatchlist();
+        switchDrawerMode('prep');
         setupParticleCanvas();
       }
 
