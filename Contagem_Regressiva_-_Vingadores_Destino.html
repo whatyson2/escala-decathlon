@@ -1041,6 +1041,7 @@
     let watchedSet = new Set();
     let saveTimer = null;
     let pendingSync = false;
+    let loadedUid = "";
     let writeCountSession = 0;
 
     // =========================================================================
@@ -1231,9 +1232,13 @@
       text.textContent = label;
     }
 
+    function localCacheKey() {
+      return currentUid ? LOCAL_STORAGE_KEY + ":" + currentUid : LOCAL_STORAGE_KEY;
+    }
     function loadLocalCache() {
+      watchedSet = new Set();
       try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        const raw = localStorage.getItem(localCacheKey());
         if (raw) {
           const arr = JSON.parse(raw);
           if (Array.isArray(arr)) {
@@ -1247,7 +1252,7 @@
 
     function saveLocalCache() {
       try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify([...watchedSet]));
+        localStorage.setItem(localCacheKey(), JSON.stringify([...watchedSet]));
       } catch (e) {
         console.warn("localStorage write error:", e);
       }
@@ -1265,14 +1270,14 @@
         const snap = await getDoc(ref);
         if (snap.exists()) {
           const data = snap.data();
-          if (Array.isArray(data.watched)) {
-            watchedSet = new Set(data.watched);
-            saveLocalCache();
-          }
-        } else if (watchedSet.size > 0) {
-          // Migrate existing local progress once if remote doc doesn't exist yet
-          scheduleFirebaseWrite();
+          watchedSet = new Set(Array.isArray(data.watched) ? data.watched : []);
+          saveLocalCache();
+        } else {
+          // Usuário sem documento ainda: começa do cache DELE, sem migrar
+          // progresso local de outro usuário/banner.
+          loadLocalCache();
         }
+        loadedUid = currentUid;
         updateSyncStatus("online", `Nuvem • ${currentUid} (1 leitura)`);
         refreshAllUI();
       } catch (err) {
@@ -1286,7 +1291,7 @@
       saveLocalCache();
       notifyParentFrame();
 
-      if (!db || !currentUid) return;
+      if (!db || !currentUid || loadedUid !== currentUid) return;
       pendingSync = true;
       updateSyncStatus("saving", "Salvando em 2,5s...");
       clearTimeout(saveTimer);
@@ -1342,6 +1347,11 @@
       const uid = String(nextUid || "").trim();
       if (uid && uid !== currentUid) {
         currentUid = uid;
+        loadedUid = "";
+        pendingSync = false;
+        clearTimeout(saveTimer);
+        loadLocalCache();
+        refreshAllUI();
         loadFromFirebaseOnce();
       }
     }

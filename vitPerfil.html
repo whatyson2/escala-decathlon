@@ -2414,11 +2414,22 @@
     // `src` = endereço onde você hospedou o HTML da contagem regressiva.
     // Colaborador logado (docId no Firestore), para a contagem salvar o progresso dele
     window.getLoggedCollabDocId = function () {
-        const docs = window.verifiedProfileDocs || {};
-        for (const cid of Object.keys(docs)) {
-            if (docs[cid] && docs[cid].docId) return docs[cid].docId;
-        }
-        return null;
+        const loggedName = window.loggedInProfileName || window.currentAdminUser || '';
+        if (!loggedName) return null;
+        const loggedNorm = normalizeText(loggedName);
+        const firstToken = loggedNorm.split(/\s+/)[0] || '';
+        const list = window.cachedColaboradores || [];
+        const matched = list.find(d => [d.nomeCompleto, d.name, d.username, d.usuario]
+            .filter(Boolean).map(normalizeText).includes(loggedNorm))
+            || list.find(d => [d.nomeCompleto, d.name].filter(Boolean)
+                .some(n => normalizeText(n).split(/\s+/)[0] === firstToken));
+        if (matched) return matched.id;
+        // Sem lista carregada: só usa a sessão verificada do colaborador logado
+        const sheetCollab = (window.collaborators || []).find(c =>
+            normalizeText(c.name || '') === loggedNorm
+            || normalizeText((c.name || '').split(/\s+/)[0]) === firstToken);
+        const info = sheetCollab ? (window.verifiedProfileDocs || {})[sheetCollab.id] : null;
+        return info && info.docId ? info.docId : null;
     };
 
     window.mountDestinoBanner = function (container, collab, src) {
@@ -8976,7 +8987,7 @@
       if (!slot) return;
 
       const editable = typeof window.canEditDestino === 'function' && window.canEditDestino(collab);
-      const key = collab.id + '|' + editable;
+      const key = collab.id + '|' + editable + '|' + (window.getLoggedCollabDocId() || '');
       slot.classList.remove('hidden');
       if (slot.querySelector('iframe') && slot.dataset.key === key) return;
       slot.dataset.key = key;
