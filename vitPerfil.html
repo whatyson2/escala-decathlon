@@ -1799,6 +1799,10 @@
             </div>
           </div>
 
+          <div id="settingsGuestNameSection" class="hidden space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Nome do perfil</label>
+            <input type="text" id="settingsGuestNameInput" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" placeholder="Convidado">
+          </div>
           <!-- Foto do Perfil -->
           <div class="space-y-2">
             <label id="settingsPhotoLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
@@ -5035,6 +5039,10 @@
         draftProfilePassionSport = (targetData.esportePaixao || '').trim();
         draftProfilePassionSport2 = (targetData.esportePaixao2 || '').trim();
         draftProfileBirthday = (targetData.dataAniversario || '').trim();
+        const guestNameSection = document.getElementById('settingsGuestNameSection');
+        const guestNameInput = document.getElementById('settingsGuestNameInput');
+        if (guestNameSection) guestNameSection.classList.toggle('hidden', collab.id !== 'convidado');
+        if (guestNameInput) guestNameInput.value = targetData.nomeCompleto || targetData.name || collab.name || 'Convidado';
 
         draftShowSharedClosingCard = targetData.showSharedClosingCard !== false;
         draftShowSilviaTurnCard = targetData.showSilviaTurnCard !== false;
@@ -5610,6 +5618,13 @@
                 updatePayload.imagemFundoPerfil = bgImageToSave;
             }
 
+            if (activeSettingsDocId === 'convidado') {
+                const guestName = (document.getElementById('settingsGuestNameInput')?.value || '').trim() || 'Convidado';
+                updatePayload.nomeCompleto = guestName;
+                updatePayload.name = guestName;
+                const guestCollab = (window.collaborators || []).find(c => c.id === 'convidado');
+                if (guestCollab) guestCollab.name = guestName;
+            }
             await updateDoc(doc(db, "colaboradores", activeSettingsDocId), updatePayload);
 
             const cachedIdx = (window.cachedColaboradores || []).findIndex(c => c.id === activeSettingsDocId);
@@ -7619,7 +7634,7 @@
         && (c.id !== 'convidado' || (window.isWhatysonLoggedIn && window.isWhatysonLoggedIn())));
       let filtered = activeSector === 'Todos' ? visibleCollabs : visibleCollabs.filter(c => c.sector === activeSector);
       if (window.isGuestMode && window.isGuestMode()) {
-        filtered = visibleCollabs.filter(c => c.id === 'convidado' || __firstNameNorm(c.name) === 'whatyson');
+        filtered = visibleCollabs.filter(c => c.id === 'convidado');
       } else if (!filtered.some(c => c.id === 'convidado')) {
         const guest = visibleCollabs.find(c => c.id === 'convidado');
         if (guest) filtered = [guest, ...filtered];
@@ -7684,9 +7699,7 @@
           }">
             ${avatarBadgeHtml}
             <span>${firstName}</span>
-          </button>${collab.id === 'convidado' && window.isGuestMode && window.isGuestMode()
-            ? `<button onclick="openGuestSettings()" title="Configurações do Convidado (teste)" class="flex-shrink-0 w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center justify-center"><i class="fa-solid fa-gear text-xs"></i></button>`
-            : ''}
+          </button>
         `;
       }).join('');
     }
@@ -7703,9 +7716,9 @@
       if (id === 'convidado') {
         window.guestMode = true;
         const whatyson = collaborators.find(c => __firstNameNorm(c.name) === 'whatyson');
-        if (whatyson) id = whatyson.id;
+        if (whatyson && typeof scheduleData !== 'undefined') scheduleData['convidado'] = scheduleData[whatyson.id] || [];
       } else if (window.isGuestMode && window.isGuestMode()) {
-        if (!__target || __firstNameNorm(__target.name) !== 'whatyson') return;
+        return;
       } else {
         window.guestMode = false;
       }
