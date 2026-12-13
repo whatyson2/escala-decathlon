@@ -2386,7 +2386,6 @@
     // =========================================================================
     // ELEMENTOS DO DOM
     // =========================================================================
-    const brandSubtitle = document.getElementById("brand-subtitle");
     const authHeaderBtn = document.getElementById("auth-header-btn");
     const authHeaderIcon = document.getElementById("auth-header-icon");
     const authHeaderLabel = document.getElementById("auth-header-label");
@@ -2464,7 +2463,6 @@
     const initialGifRunner = document.getElementById("initial-gif-runner");
     const initialLottieRunner = document.getElementById("initial-lottie-runner");
     const initialLoadingLabel = document.getElementById("initial-loading-label");
-    const initialSearchTrackRow = document.getElementById("initial-search-track-row");
     const tabClubeBtn = document.getElementById("tab-clube-btn");
     const tabPlusBtn = document.getElementById("tab-plus-btn");
     const dateFilter = document.getElementById("date-filter");
@@ -5723,9 +5721,7 @@ function handleThemePostRequest_(e) {
       const isPlus = activeTab === "plus";
       const isAnimOnly = animConfig.searchDisplayMode === "anim_only";
       const trackRow =
-        initialSearchTrackRow ||
-        (initialSportBar && initialSportBar.parentElement) ||
-        null;
+        (initialSportBar && initialSportBar.parentElement) || null;
 
       if (initialLoadingLabel) initialLoadingLabel.textContent = labelText;
       if (trackRow) trackRow.classList.toggle("hidden", isAnimOnly);
@@ -7258,7 +7254,6 @@ function handleThemePostRequest_(e) {
         tabClubeBtn.className =
           "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900";
 
-        if (brandSubtitle) brandSubtitle.textContent = "Vendas do Plus";
         datePickerIcon.className = "w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-600 shrink-0 transition-colors";
         metricDayBar.className = "absolute left-0 top-0 bottom-0 w-1.5 bg-rose-600 transition-colors duration-200";
         selectedDayLabel.className =
@@ -7294,7 +7289,6 @@ function handleThemePostRequest_(e) {
         tabPlusBtn.className =
           "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900";
 
-        if (brandSubtitle) brandSubtitle.textContent = "Cadastros do Clube";
         datePickerIcon.className = "w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 shrink-0 transition-colors";
         metricDayBar.className = "absolute left-0 top-0 bottom-0 w-1.5 bg-blue-600 transition-colors duration-200";
         selectedDayLabel.className =
