@@ -3112,6 +3112,8 @@
                 if (window.verifiedProfileCollabIds) window.verifiedProfileCollabIds.clear();
                 window.verifiedProfileDocs = {};
                 window.clearAuthSession();
+                window.guestMode = false;
+                document.body.classList.remove('guest-viewing-other');
                 updateAuthUI();
                 if (typeof window.renderExclusiveProfileBlocks === 'function') window.renderExclusiveProfileBlocks();
                 if (typeof window.updateLoggedUserHeaderBadge === 'function') window.updateLoggedUserHeaderBadge();
@@ -4979,7 +4981,12 @@
                 updateAuthUI();
                 if (typeof window.renderExclusiveProfileBlocks === 'function') window.renderExclusiveProfileBlocks();
                 if (typeof window.updateLoggedUserHeaderBadge === 'function') window.updateLoggedUserHeaderBadge();
-                showModal("Sessão Encerrada", "Você saiu deste perfil com sucesso.");
+                if (!window.loggedInProfileName && !window.currentAdminUser) {
+                    window.guestMode = false;
+                    document.body.classList.remove('guest-viewing-other');
+                    window.clearAuthSession();
+                    if (typeof window.showLoginGate === 'function') window.showLoginGate();
+                }
             });
             return;
         }
