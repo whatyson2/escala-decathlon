@@ -7715,8 +7715,8 @@
       }
       if (id === 'convidado') {
         window.guestMode = true;
-        const whatyson = collaborators.find(c => __firstNameNorm(c.name) === 'whatyson');
-        if (whatyson && typeof scheduleData !== 'undefined') scheduleData['convidado'] = scheduleData[whatyson.id] || [];
+        const viviane = collaborators.find(c => __firstNameNorm(c.name) === 'viviane');
+        if (viviane && typeof scheduleData !== 'undefined') scheduleData['convidado'] = scheduleData[viviane.id] || [];
       } else if (window.isGuestMode && window.isGuestMode()) {
         return;
       } else {
