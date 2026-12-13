@@ -2793,7 +2793,6 @@
             const cand = normalizeText(d.nomeCompleto || d.name || d.username || d.usuario || d.id || '');
             return cand === loggedName || (firstToken && cand.split(/\s+/)[0] === firstToken);
         });
-      if (typeof window.updateClubePlusHomeCardsFromSheet === 'function') window.updateClubePlusHomeCardsFromSheet(customizedList.map(i => i.collab));
     };
 
     /* ------------------------------------------------------------------------- */
@@ -9353,6 +9352,7 @@
           </div>
         </div>
       `;
+      if (typeof window.updateClubePlusHomeCardsFromSheet === 'function') window.updateClubePlusHomeCardsFromSheet(customizedList.map(i => i.collab));
     };
 
     window.renderMonthlyBirthdaysBlock = function() {
