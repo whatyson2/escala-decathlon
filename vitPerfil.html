@@ -10183,7 +10183,7 @@
       bodyEl.innerHTML = `
         <div id="captainHoursBlock" class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-3 space-y-2">
           <span class="font-extrabold text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-clipboard-user text-indigo-600"></i><span>Capitão por horário</span></span>
-          <p class="text-[11px] text-slate-500 italic">Carregando da aba Capitão Diário...</p>
+          <p class="text-[11px] text-slate-500 italic">Sorteando capitães do dia...</p>
         </div>
         ${renderCaptainBlock('Permanentes do Dia (PA / PF)', 'fa-solid fa-key text-orange-500', 'bg-orange-100 text-orange-800', permanents, 'Sem permanente registrado')}
         ${renderCaptainBlock('Abertura (A, PA)', 'fa-solid fa-sun text-amber-500', 'bg-amber-100 text-amber-800', [...buckets.PA, ...buckets.A])}
@@ -10196,53 +10196,92 @@
       loadCaptainHours(targetDay, monthIndex);
     };
 
-    // Horários do Capitão: lê a aba "Capitão Diário" (gerada pela automação da Escala Capitão)
-    async function loadCaptainHours(targetDay, monthIndex) {
+    // Capitão por horário: mesma lógica do espaço Escala Capitão.
+    // Pega os escalados do dia na planilha (Backup Atualizado) e aplica as regras:
+    // horários 11h e 14h-19h; fim de semana capitão o dia todo; PA/PF, folga,
+    // viagem e Higor (gerente) nunca são capitão; Sabrinna/Cássio/Leticia só
+    // juntos e só entre 14h e 16h; abertura só faz 11h e sai às 18h; fechamento
+    // entra às 13h e não faz 16h/17h (intervalo). Sorteio com semente pela data,
+    // igual para todo mundo no mesmo dia, sem repetir até todos passarem.
+    function loadCaptainHours(targetDay, monthIndex) {
       const block = document.getElementById('captainHoursBlock');
       if (!block) return;
       const dd = String(targetDay).padStart(2, '0');
       const mm = String(monthIndex + 1).padStart(2, '0');
-      try {
-        const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent('Capitão Diário')}&t=${Date.now()}`;
-        const text = await (await fetch(url)).text();
-        const rows = text.split(/\r?\n/).map(line => {
-          const cells = []; let cur = ''; let quoted = false;
-          for (const ch of line) {
-            if (ch === '"') quoted = !quoted;
-            else if (ch === ',' && !quoted) { cells.push(cur.trim()); cur = ''; }
-            else cur += ch;
-          }
-          cells.push(cur.trim());
-          return cells;
-        });
-        // Blocos: hoje em A-C, amanhã em F-H. Procura o bloco da data pedida.
-        let found = null;
-        for (const startCol of [0, 5]) {
-          const title = (rows[0] || [])[startCol] || '';
-          if (!title.includes(dd + '/' + mm)) continue;
-          const items = [];
-          for (let i = 2; i < rows.length; i++) {
-            const hora = (rows[i] || [])[startCol] || '';
-            const nome = (rows[i] || [])[startCol + 1] || '';
-            if (/escalados/i.test(hora) || /escalados/i.test(nome)) break;
-            if (hora && nome) items.push({ hora, nome });
-          }
-          if (items.length) found = items;
+      const year = new Date().getFullYear();
+      const dateObj = new Date(year, monthIndex, targetDay);
+      const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
+
+      const people = [];
+      collaborators.forEach(c => {
+        if (window.isHiringPlaceholderName(c.name)) return;
+        const shift = (scheduleData[c.id] || [])[targetDay - 1] || '-';
+        people.push({ name: window.formatFirstTwoNames(c.name), first: __firstNameNorm(c.name), shift });
+      });
+      const trioNames = ['sabrinna', 'cassio', 'leticia'];
+      const present = p => ['A','A1','A2','I','F'].includes(p.shift);
+      const trioAllPresent = trioNames.every(n => people.some(p => p.first === n && present(p)));
+      const eligible = (p, hour) => {
+        if (!present(p)) return false;               // PA, PF, folga, viagem fora
+        if (p.first === 'higor') return false;        // gerente nunca é capitão
+        if (trioNames.includes(p.first)) {
+          if (!trioAllPresent || isWeekend) return false;
+          if (hour < 14 || hour > 16) return false;
         }
-        if (!found) {
-          block.innerHTML = `<span class="font-extrabold text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-clipboard-user text-indigo-600"></i><span>Capitão por horário</span></span>
-            <p class="text-[11px] text-slate-500 italic">Sem horários de capitão para ${dd}/${mm} na aba Capitão Diário (a automação cobre hoje e amanhã).</p>`;
-          return;
+        if (hour === 11 && !['A','A1','A2'].includes(p.shift)) return false;
+        if (['A','A1','A2'].includes(p.shift) && hour >= 18) return false;
+        if (p.shift === 'F' && (hour === 16 || hour === 17)) return false;
+        return true;
+      };
+
+      // Sorteio determinístico pela data
+      let seed = 0;
+      const seedStr = year + '-' + mm + '-' + dd;
+      for (const ch of seedStr) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      const shuffled = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+      let items = [];
+      if (isWeekend) {
+        items = shuffled(people.filter(p => eligible(p, 14))).map(p => ({ hora: 'Dia todo', nome: p.name }));
+      } else {
+        const hours = [11, 14, 15, 16, 17, 18, 19];
+        const order = shuffled(people);
+        const used = new Set();
+        const chosen = {};
+        // Backtracking: um por horário, sem repetir
+        const solve = idx => {
+          if (idx >= hours.length) return true;
+          const hour = hours[idx];
+          for (const p of order) {
+            if (used.has(p.name) || !eligible(p, hour)) continue;
+            used.add(p.name); chosen[hour] = p.name;
+            if (solve(idx + 1)) return true;
+            used.delete(p.name); delete chosen[hour];
+          }
+          return false;
+        };
+        if (!solve(0)) {
+          // Sem gente suficiente para não repetir: completa repetindo o ciclo
+          hours.forEach(hour => {
+            if (chosen[hour]) return;
+            const cand = order.find(p => eligible(p, hour));
+            if (cand) chosen[hour] = cand.name;
+          });
         }
-        block.innerHTML = `<span class="font-extrabold text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-clipboard-user text-indigo-600"></i><span>Capitão por horário</span></span>
-          <div class="flex flex-wrap gap-1.5">${found.map(it => `
-            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white border border-indigo-200 text-slate-800 font-semibold shadow-2xs">
-              <span class="text-indigo-600 font-extrabold">${it.hora}</span><span>${it.nome}</span>
-            </span>`).join('')}</div>`;
-      } catch (err) {
-        block.innerHTML = `<span class="font-extrabold text-slate-800">Capitão por horário</span>
-          <p class="text-[11px] text-slate-500 italic">Não consegui carregar a aba Capitão Diário agora.</p>`;
+        items = hours.filter(h => chosen[h]).map(h => ({ hora: h + 'h', nome: chosen[h] }));
       }
+
+      if (!items.length) {
+        block.innerHTML = `<span class="font-extrabold text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-clipboard-user text-indigo-600"></i><span>Capitão por horário</span></span>
+          <p class="text-[11px] text-slate-500 italic">Nenhum escalado elegível a capitão em ${dd}/${mm}.</p>`;
+        return;
+      }
+      block.innerHTML = `<span class="font-extrabold text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-clipboard-user text-indigo-600"></i><span>Capitão por horário</span></span>
+        <div class="flex flex-wrap gap-1.5">${items.map(it => `
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white border border-indigo-200 text-slate-800 font-semibold shadow-2xs">
+            <span class="text-indigo-600 font-extrabold">${it.hora}</span><span>${it.nome}</span>
+          </span>`).join('')}</div>`;
     }
 
     window.closeCaptainScaleModal = function() {
