@@ -11255,6 +11255,14 @@
       if (isMaintenanceMode && view !== 'custom_html') return;
 
       currentView = view;
+      (function () {
+        const header = document.getElementById('mainHeader');
+        if (!header) return;
+        const force = view === 'avisos' || view === 'custom_html';
+        const compact = force || window.scrollY > 140;
+        header.classList.toggle('header-compact', compact);
+        document.body.classList.toggle('header-is-compact', compact);
+      })();
       if (view === 'list' || view === 'calendar') {
         lastScheduleView = view;
       }
@@ -11442,7 +11450,7 @@
             const y = window.scrollY;
             if (!header.classList.contains('header-compact') && y > 140) {
                 header.classList.add('header-compact'); document.body.classList.add('header-is-compact');
-            } else if (header.classList.contains('header-compact') && y < 40) {
+            } else if (header.classList.contains('header-compact') && y < 40 && currentView !== 'avisos' && currentView !== 'custom_html') {
                 header.classList.remove('header-compact'); document.body.classList.remove('header-is-compact');
             }
             ticking = false;
