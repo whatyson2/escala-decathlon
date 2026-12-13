@@ -10778,13 +10778,13 @@
       }
 
       if (headerBar) {
-        headerBar.classList.toggle('hidden', !isWhatysonVerified);
+        headerBar.classList.toggle('hidden', !isWhatysonVerified || isWorkloadSlot);
       }
       const btnDownload = document.getElementById('btnDownloadCustomHtml');
-      if (btnDownload) btnDownload.classList.toggle('hidden', !(isWhatysonVerified && (hasUrl || hasCode)));
+      if (btnDownload) btnDownload.classList.toggle('hidden', isWorkloadSlot || !(isWhatysonVerified && (hasUrl || hasCode)));
       window.__customHtmlDownloadCtx = { url: activeUrl, code: activeCode, title: activeTitle };
       if (btnEdit) {
-        btnEdit.classList.toggle('hidden', !isWhatysonVerified);
+        btnEdit.classList.toggle('hidden', !isWhatysonVerified || isWorkloadSlot);
       }
       if (btnOpenExternal) {
         if (hasUrl) {
