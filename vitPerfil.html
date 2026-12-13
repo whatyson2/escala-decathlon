@@ -314,6 +314,7 @@
     /* mainHeader compacto ao rolar: só ícone, nome e ícones de ação */
     #mainHeader .app-header-inner { transition: padding .25s ease; }
     #mainHeader img[alt="Decathlon Logo"] { transition: width .25s ease, height .25s ease; }
+    @media (max-width: 767px) {
     #mainHeader.header-compact .app-header-inner { padding-top: 6px; padding-bottom: 6px; }
     #mainHeader.header-compact img[alt="Decathlon Logo"] { width: 34px; height: 34px; }
     #mainHeader.header-compact #christmasLogoHat,
@@ -332,6 +333,7 @@
     body.header-is-compact #menuPanelTitle { visibility: hidden; }
     #mainHeader.header-compact #headerViewControls button span { display: none; }
     #mainHeader.header-compact #headerViewControls button { padding: 6px 8px; }
+    }
   </style>
   <header id="mainHeader" class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-800 text-white shadow-lg sticky top-0 z-30 transition-colors duration-300">
     <div class="app-header-inner max-w-4xl lg:max-w-[1680px] mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
@@ -10986,7 +10988,7 @@
         const header = document.getElementById('mainHeader');
         if (!header) return;
         const force = view === 'avisos' || view === 'custom_html';
-        const compact = force || window.scrollY > 140;
+        const compact = window.innerWidth < 768 && (force || window.scrollY > 140);
         header.classList.toggle('header-compact', compact);
         document.body.classList.toggle('header-is-compact', compact);
       })();
@@ -11175,7 +11177,7 @@
             // Histerese: compacta só depois de 140px e expande só perto do topo,
             // pra mudança de altura não ficar ligando/desligando e tremendo.
             const y = window.scrollY;
-            if (!header.classList.contains('header-compact') && y > 140) {
+            if (window.innerWidth >= 768) { header.classList.remove('header-compact'); document.body.classList.remove('header-is-compact'); } else if (!header.classList.contains('header-compact') && y > 140) {
                 header.classList.add('header-compact'); document.body.classList.add('header-is-compact');
             } else if (header.classList.contains('header-compact') && y < 40 && currentView !== 'avisos' && currentView !== 'custom_html') {
                 header.classList.remove('header-compact'); document.body.classList.remove('header-is-compact');
