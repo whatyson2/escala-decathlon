@@ -3244,6 +3244,9 @@
                 window.saveAuthSession();
                 window.logProfileAccess(foundDocId, foundUserName, 'senha');
                 closeAuthModal();
+                if (foundDocId === 'convidado' && typeof selectCollaborator === 'function') {
+                    setTimeout(() => selectCollaborator('convidado'), 50);
+                }
                 updateAuthUI();
                 if (typeof window.renderExclusiveProfileBlocks === 'function') {
                     window.renderExclusiveProfileBlocks();
@@ -7631,7 +7634,9 @@
       const container = document.getElementById('collaboratorList');
       if (!container) return;
       const visibleCollabs = collaborators.filter(c => !window.isHiringPlaceholderName(c.name) && !window.isCollabHiddenFromViewer(c)
-        && (c.id !== 'convidado' || (window.isWhatysonLoggedIn && window.isWhatysonLoggedIn())));
+        && (c.id !== 'convidado' || (window.isWhatysonLoggedIn && window.isWhatysonLoggedIn())
+          || (window.isGuestMode && window.isGuestMode())
+          || normalizeText(window.loggedInProfileName || '') === 'convidado'));
       let filtered = activeSector === 'Todos' ? visibleCollabs : visibleCollabs.filter(c => c.sector === activeSector);
       if (window.isGuestMode && window.isGuestMode()) {
         filtered = visibleCollabs.filter(c => c.id === 'convidado');
