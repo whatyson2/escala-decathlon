@@ -3276,6 +3276,9 @@
                     }
                 }
                 updateAuthUI();
+                if (foundDocId !== 'convidado' && matchedCollab && typeof selectCollaborator === 'function') {
+                    selectCollaborator(matchedCollab.id);
+                }
                 if (typeof window.renderExclusiveProfileBlocks === 'function') {
                     window.renderExclusiveProfileBlocks();
                 }
