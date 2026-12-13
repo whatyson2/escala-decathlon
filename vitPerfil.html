@@ -2499,9 +2499,10 @@
         if (!container || !collab) return;
         container.innerHTML = '';
         const frame = document.createElement('iframe');
-        const loggedUid = window.getLoggedCollabDocId();
+        const ownerUid = resolveDestinoDocId(collab);
         frame.src = src + (src.includes('?') ? '&' : '?') + 'embed=1'
-            + (loggedUid ? '&uid=' + encodeURIComponent(loggedUid) : '');
+            + (ownerUid ? '&uid=' + encodeURIComponent(ownerUid) : '')
+            + '&canEdit=' + (canEditDestino(collab) ? '1' : '0');
         frame.setAttribute('data-destino-frame', '1');
         frame.dataset.collabId = collab.id;
         frame.loading = 'lazy';
@@ -2534,7 +2535,7 @@
         }
 
         if (d.type === 'REQUEST_MARVEL_USER') {
-            reply({ type: 'SET_MARVEL_USER', uid: window.getLoggedCollabDocId() });
+            reply({ type: 'SET_MARVEL_USER', uid: docId, canEdit: canEditDestino(collab) });
             return;
         }
 
@@ -2547,7 +2548,7 @@
                     watched = Array.isArray(arr) ? arr : [];
                 }
             } catch (err) { console.warn('Destino: falha ao ler perfil', err); }
-            reply({ type: 'destino:init', canEdit: canEditDestino(collab), watched, uid: window.getLoggedCollabDocId() });
+            reply({ type: 'destino:init', canEdit: canEditDestino(collab), watched, uid: docId });
             return;
         }
 

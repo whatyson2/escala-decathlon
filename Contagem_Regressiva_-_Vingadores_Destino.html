@@ -1039,6 +1039,7 @@
     }
 
     let currentUid = (params.get("uid") || "").trim();
+    let canEditProgress = params.get("canEdit") !== "0";
     let watchedSet = new Set();
     let saveTimer = null;
     let pendingSync = false;
@@ -1292,7 +1293,7 @@
       saveLocalCache();
       notifyParentFrame();
 
-      if (!db || !currentUid || loadedUid !== currentUid) return;
+      if (!canEditProgress || !db || !currentUid || loadedUid !== currentUid) return;
       pendingSync = true;
       updateSyncStatus("saving", "Salvando em 2,5s...");
       clearTimeout(saveTimer);
@@ -1359,8 +1360,8 @@
     window.addEventListener("message", (event) => {
       const msg = event.data;
       if (!msg || typeof msg.type !== "string") return;
-      if (msg.type === "SET_MARVEL_USER") setMarvelUser(msg.uid);
-      if (msg.type === "destino:init") setMarvelUser(msg.uid || msg.docId);
+      if (msg.type === "SET_MARVEL_USER") { if (typeof msg.canEdit === "boolean") canEditProgress = msg.canEdit; setMarvelUser(msg.uid); }
+      if (msg.type === "destino:init") { if (typeof msg.canEdit === "boolean") canEditProgress = msg.canEdit; setMarvelUser(msg.uid || msg.docId); }
     });
     function reportHeightToParent() {
       try {
@@ -1487,6 +1488,7 @@
     }
 
     function toggleWatched(id) {
+      if (!canEditProgress) return;
       if (watchedSet.has(id)) {
         watchedSet.delete(id);
       } else {
