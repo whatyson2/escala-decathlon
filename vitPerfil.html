@@ -10487,14 +10487,13 @@
       if (profileCard) profileCard.classList.add('hidden');
       if (typeof closeMenu === 'function') closeMenu();
       switchView('list');
-      ['viewList', 'viewCalendar', 'monthSelectorContainer', 'shiftLegend'].forEach(id => {
+      ['viewCalendar', 'monthSelectorContainer', 'shiftLegend'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
       renderSectors();
       renderCollaboratorChips();
-      if (typeof window.renderCustomizedProfilesBlock === 'function') window.renderCustomizedProfilesBlock();
-      if (typeof window.renderMonthlyBirthdaysBlock === 'function') window.renderMonthlyBirthdaysBlock();
+      displayScheduleFor(null);
       if (typeof window.renderExclusiveProfileBlocks === 'function') window.renderExclusiveProfileBlocks();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
