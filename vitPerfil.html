@@ -2708,6 +2708,7 @@
     }
 
     window.canUserPostNotices = function(docData = {}, fallbackName = '') {
+        if (window.isGuestMode && window.isGuestMode()) return false;
         const namesToCheck = [
             docData.nomeCompleto,
             docData.name,
@@ -2757,7 +2758,11 @@
         return loggedName.includes('sabrinna') || loggedName.includes('sabrina');
     };
 
+    window.guestMode = false;
+    window.isGuestMode = function() { return window.guestMode === true; };
+
     window.canManageClubePlusList = function() {
+        if (window.isGuestMode()) return false;
         return window.isWhatysonLoggedIn() || window.isSabrinnaLoggedIn();
     };
 
@@ -7288,6 +7293,14 @@
       if (typeof window.ensureVitoriaCollaborator === 'function' && window.ensureVitoriaCollaborator()) {
         changed = true;
       }
+      if (!collaborators.some(c => c.id === 'convidado')) {
+        collaborators.unshift({
+          id: 'convidado', name: 'Convidado', matricula: '-',
+          section: 'Convidado', sector: collaborators[0] ? collaborators[0].sector : 'Convidado',
+          sheetSector: collaborators[0] ? collaborators[0].sector : 'Convidado', role: 'Convidado'
+        });
+        changed = true;
+      }
 
       collaborators.forEach(collab => {
         const found = findDbRecordForCollab(collab);
@@ -7599,7 +7612,13 @@
       const container = document.getElementById('collaboratorList');
       if (!container) return;
       const visibleCollabs = collaborators.filter(c => !window.isHiringPlaceholderName(c.name) && !window.isCollabHiddenFromViewer(c));
-      const filtered = activeSector === 'Todos' ? visibleCollabs : visibleCollabs.filter(c => c.sector === activeSector);
+      let filtered = activeSector === 'Todos' ? visibleCollabs : visibleCollabs.filter(c => c.sector === activeSector);
+      if (window.isGuestMode && window.isGuestMode()) {
+        filtered = visibleCollabs.filter(c => c.id === 'convidado' || __firstNameNorm(c.name) === 'whatyson');
+      } else if (!filtered.some(c => c.id === 'convidado')) {
+        const guest = visibleCollabs.find(c => c.id === 'convidado');
+        if (guest) filtered = [guest, ...filtered];
+      }
 
       const badge = document.getElementById('collabCountBadge');
       if (badge) badge.textContent = `${filtered.length} pessoa${filtered.length !== 1 ? 's' : ''}`;
@@ -7610,7 +7629,9 @@
       }
 
       container.innerHTML = filtered.map((collab, idx) => {
-        const isSelected = collab.id === currentCollaboratorId;
+        const isSelected = (window.isGuestMode && window.isGuestMode())
+          ? collab.id === 'convidado'
+          : collab.id === currentCollaboratorId;
         const firstName = collab.name.split(' ')[0];
         const initial = firstName.charAt(0).toUpperCase();
         const isXmas = Boolean(window.christmasThemeEnabled);
@@ -7664,6 +7685,20 @@
     function selectCollaborator(id) {
       const __target = collaborators.find(c => c.id === id);
       if (__target && window.isCollabHiddenFromViewer(__target)) return;
+      if (id === 'convidado' && window.isGuestMode && window.isGuestMode()) {
+        window.guestMode = false;
+        renderSectors(); renderCollaboratorChips();
+        return;
+      }
+      if (id === 'convidado') {
+        window.guestMode = true;
+        const whatyson = collaborators.find(c => __firstNameNorm(c.name) === 'whatyson');
+        if (whatyson) id = whatyson.id;
+      } else if (window.isGuestMode && window.isGuestMode()) {
+        if (!__target || __firstNameNorm(__target.name) !== 'whatyson') return;
+      } else {
+        window.guestMode = false;
+      }
       if (typeof window.stopBirthdayTune === 'function') {
         window.stopBirthdayTune(true);
       }
