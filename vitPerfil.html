@@ -10185,11 +10185,6 @@
           <span class="font-extrabold text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-clipboard-user text-indigo-600"></i><span>Capitão por horário</span></span>
           <p class="text-[11px] text-slate-500 italic">Sorteando capitães do dia...</p>
         </div>
-        ${renderCaptainBlock('Permanentes do Dia (PA / PF)', 'fa-solid fa-key text-orange-500', 'bg-orange-100 text-orange-800', permanents, 'Sem permanente registrado')}
-        ${renderCaptainBlock('Abertura (A, PA)', 'fa-solid fa-sun text-amber-500', 'bg-amber-100 text-amber-800', [...buckets.PA, ...buckets.A])}
-        ${renderCaptainBlock('Intermediário (I)', 'fa-regular fa-clock text-purple-600', 'bg-purple-100 text-purple-800', buckets.I)}
-        ${renderCaptainBlock('Fechamento (F, PF)', 'fa-solid fa-moon text-sky-600', 'bg-sky-100 text-sky-800', [...buckets.PF, ...buckets.F])}
-        ${renderCaptainBlock('Folgas / Ausências', 'fa-solid fa-couch text-emerald-600', 'bg-emerald-100 text-emerald-800', buckets.OFF)}
       `;
 
       modal.classList.remove('hidden');
