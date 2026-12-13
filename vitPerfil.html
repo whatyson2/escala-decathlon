@@ -327,6 +327,9 @@
     #mainHeader.header-compact #headerViewControls { display: none !important; }
     #menuCompactActions { display: none; }
     body.header-is-compact #menuCompactActions { display: block; }
+    #menuLinksTitleCompact { display: none; }
+    body.header-is-compact #menuLinksTitleCompact { display: flex; }
+    body.header-is-compact #menuPanelTitle { visibility: hidden; }
     #mainHeader.header-compact #headerViewControls button span { display: none; }
     #mainHeader.header-compact #headerViewControls button { padding: 6px 8px; }
   </style>
@@ -446,7 +449,7 @@
   <!-- Menu Flutuante (Cartões com Ícone, Título e Descrição) -->
   <div id="menuPanel" class="hidden fixed right-3 z-40 w-80 max-w-[calc(100vw-1.5rem)] max-h-[82vh] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-slate-200/90 p-4 text-sm" style="top: calc(env(safe-area-inset-top, 0px) + 4.1rem);">
     <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
-      <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+      <p id="menuPanelTitle" class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
         <i class="fa-solid fa-compass text-blue-600"></i>
         <span>Links Úteis</span>
       </p>
@@ -455,13 +458,14 @@
     
     <div id="menuCompactActions" class="mb-3 pb-3 border-b border-slate-100">
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="closeMenu(); switchView(currentCollaboratorId ? lastScheduleView : 'list')" class="px-3 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-users"></i><span>Equipe</span></button>
-        <button type="button" onclick="closeMenu(); switchView('avisos')" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-bullhorn"></i><span>Avisos</span></button>
-        <button type="button" onclick="closeMenu(); openCustomHtmlShortcut()" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-store"></i><span>Clube e Plus</span></button>
-        <button type="button" onclick="closeMenu(); openWorkloadShortcut()" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-regular fa-clock"></i><span>Carga Horária</span></button>
+        <button type="button" data-menu-page="equipe" onclick="closeMenu(); switchView(currentCollaboratorId ? lastScheduleView : 'list')" class="px-3 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-users"></i><span>Equipe</span></button>
+        <button type="button" data-menu-page="avisos" onclick="closeMenu(); switchView('avisos')" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-bullhorn"></i><span>Avisos</span></button>
+        <button type="button" data-menu-page="clube" onclick="closeMenu(); openCustomHtmlShortcut()" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-store"></i><span>Clube e Plus</span></button>
+        <button type="button" data-menu-page="carga" onclick="closeMenu(); openWorkloadShortcut()" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-regular fa-clock"></i><span>Carga Horária</span></button>
       </div>
     </div>
 
+    <p id="menuLinksTitleCompact" class="text-xs font-extrabold uppercase tracking-wider text-slate-600 items-center gap-1.5 mb-2.5"><i class="fa-solid fa-compass text-blue-600"></i><span>Links Úteis</span></p>
     <!-- Bloco 1: Links Diretos (Topo) -->
     <div id="menuLinksGroup2" class="space-y-2"></div>
 
@@ -11189,7 +11193,16 @@
       const p = document.getElementById('menuPanel');
       p.classList.toggle('hidden');
       document.body.classList.toggle('menu-links-open', !p.classList.contains('hidden'));
-      if (!p.classList.contains('hidden')) renderLinks();
+      if (!p.classList.contains('hidden')) {
+        renderLinks();
+        const page = currentView === 'avisos' ? 'avisos'
+          : currentView === 'custom_html' ? (window.activeCustomHtmlSlot === 'workload' ? 'carga' : 'clube')
+          : 'equipe';
+        p.querySelectorAll('[data-menu-page]').forEach(btn => {
+          const active = btn.dataset.menuPage === page;
+          btn.className = 'px-3 py-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 ' + (active ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm ring-2 ring-blue-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-800');
+        });
+      }
     };
 
     window.closeMenu = function() {
