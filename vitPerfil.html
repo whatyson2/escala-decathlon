@@ -322,6 +322,11 @@
     #mainHeader.header-compact #headerSubtitle,
     #mainHeader.header-compact #christmasHeaderLights { display: none !important; }
     #mainHeader.header-compact #headerLoggedUserBadge { margin-top: 2px; padding: 1px 8px; font-size: 10px; }
+    #mainHeader.header-compact #btnCustomHtmlShortcut,
+    #mainHeader.header-compact #btnWorkloadShortcut,
+    #mainHeader.header-compact #headerViewControls { display: none !important; }
+    #menuCompactActions { display: none; }
+    body.header-is-compact #menuCompactActions { display: block; }
     #mainHeader.header-compact #headerViewControls button span { display: none; }
     #mainHeader.header-compact #headerViewControls button { padding: 6px 8px; }
   </style>
@@ -448,6 +453,15 @@
       <button onclick="closeMenu()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs transition">✕</button>
     </div>
     
+    <div id="menuCompactActions" class="mb-3 pb-3 border-b border-slate-100">
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeMenu(); switchView(currentCollaboratorId ? lastScheduleView : 'list')" class="px-3 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-users"></i><span>Equipe</span></button>
+        <button type="button" onclick="closeMenu(); switchView('avisos')" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-bullhorn"></i><span>Avisos</span></button>
+        <button type="button" onclick="closeMenu(); openCustomHtmlShortcut()" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-store"></i><span>Clube e Plus</span></button>
+        <button type="button" onclick="closeMenu(); openWorkloadShortcut()" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-regular fa-clock"></i><span>Carga Horária</span></button>
+      </div>
+    </div>
+
     <!-- Bloco 1: Links Diretos (Topo) -->
     <div id="menuLinksGroup2" class="space-y-2"></div>
 
@@ -11427,9 +11441,9 @@
             // pra mudança de altura não ficar ligando/desligando e tremendo.
             const y = window.scrollY;
             if (!header.classList.contains('header-compact') && y > 140) {
-                header.classList.add('header-compact');
+                header.classList.add('header-compact'); document.body.classList.add('header-is-compact');
             } else if (header.classList.contains('header-compact') && y < 40) {
-                header.classList.remove('header-compact');
+                header.classList.remove('header-compact'); document.body.classList.remove('header-is-compact');
             }
             ticking = false;
         }
