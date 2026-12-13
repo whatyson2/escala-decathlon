@@ -2773,6 +2773,10 @@
 
     window.guestMode = false;
     window.isGuestMode = function() { return window.guestMode === true; };
+    window.isGuestLoggedIn = function() {
+        if (normalizeText(window.loggedInProfileName || '') === 'convidado') return true;
+        return Object.values(window.verifiedProfileDocs || {}).some(info => info && info.docId === 'convidado');
+    };
 
     window.canManageClubePlusList = function() {
         if (window.isGuestMode()) return false;
@@ -3251,8 +3255,18 @@
                 window.saveAuthSession();
                 window.logProfileAccess(foundDocId, foundUserName, 'senha');
                 closeAuthModal();
-                if (foundDocId === 'convidado' && typeof selectCollaborator === 'function') {
-                    setTimeout(() => selectCollaborator('convidado'), 50);
+                if (foundDocId === 'convidado') {
+                    window.guestMode = true;
+                    window.loggedInProfileName = 'Convidado';
+                    if (window.verifiedProfileCollabIds) window.verifiedProfileCollabIds.add('convidado');
+                    window.verifiedProfileDocs['convidado'] = { docId: 'convidado', data: foundDocData || {} };
+                    window.saveAuthSession();
+                    if (typeof window.syncCollaboratorsSectorsFromDb === 'function') window.syncCollaboratorsSectorsFromDb();
+                    if (typeof renderCollaboratorChips === 'function') renderCollaboratorChips();
+                    if (typeof selectCollaborator === 'function') {
+                        setTimeout(() => selectCollaborator('convidado'), 100);
+                        setTimeout(() => { if (window.currentCollaboratorId !== 'convidado') selectCollaborator('convidado'); }, 800);
+                    }
                 }
                 updateAuthUI();
                 if (typeof window.renderExclusiveProfileBlocks === 'function') {
@@ -7650,7 +7664,7 @@
       const visibleCollabs = collaborators.filter(c => !window.isHiringPlaceholderName(c.name) && !window.isCollabHiddenFromViewer(c)
         && (c.id !== 'convidado' || (window.isWhatysonLoggedIn && window.isWhatysonLoggedIn())
           || (window.isGuestMode && window.isGuestMode())
-          || normalizeText(window.loggedInProfileName || '') === 'convidado'));
+          || (window.isGuestLoggedIn && window.isGuestLoggedIn())));
       let filtered = activeSector === 'Todos' ? visibleCollabs : visibleCollabs.filter(c => c.sector === activeSector);
       filtered = filtered.filter(c => c.id !== 'convidado');
       const guest = visibleCollabs.find(c => c.id === 'convidado');
@@ -7724,7 +7738,7 @@
     function selectCollaborator(id) {
       const __target = collaborators.find(c => c.id === id);
       if (__target && window.isCollabHiddenFromViewer(__target)) return;
-      const __guestLogged = normalizeText(window.loggedInProfileName || '') === 'convidado';
+      const __guestLogged = window.isGuestLoggedIn && window.isGuestLoggedIn();
       if (id === 'convidado' && window.isGuestMode && window.isGuestMode() && !__guestLogged) {
         window.guestMode = false;
         document.body.classList.remove('guest-viewing-other');
