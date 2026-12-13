@@ -8371,135 +8371,53 @@
     function parseSheetRows(table) {
       const rows = table.rows || [];
       if (rows.length < 3) return null;
-
       const parsedMonths = {};
-      MONTH_NAMES.forEach(m => {
-        parsedMonths[m] = { collaborators: [], scheduleData: {}, daysCount: 31 };
-      });
-
-      let activeMonth = null;
-      let dayColumns = {};
-
-      for (let r = 0; r < rows.length; r++) {
-        const row = rows[r];
-        const col0 = cellVal(row, 0).toUpperCase();
-        const col1 = cellVal(row, 1).toUpperCase();
-        const col2 = cellVal(row, 2).toUpperCase();
-
-        let detectedMonth = null;
-        for (const m of MONTH_NAMES) {
-          if (col0 === m || col1 === m || col2 === m || col0.includes(m) || col1.includes(m)) {
-            detectedMonth = m;
-            break;
-          }
-        }
-
-        if (detectedMonth) {
-          activeMonth = detectedMonth;
-          dayColumns = {};
-          const maxCols = row.c ? row.c.length : 0;
-          for (let c = 0; c < maxCols; c++) {
-            const val = cellVal(row, c);
-            const num = parseInt(val, 10);
-            if (!isNaN(num) && num >= 1 && num <= 31 && String(num) === val.trim()) {
-              dayColumns[c] = num;
-            }
-          }
-          const daysFound = Object.values(dayColumns);
-          if (daysFound.length > 0) {
-            parsedMonths[activeMonth].daysCount = Math.max(...daysFound);
-          } else {
-            const mIdx = MONTH_INDEXES[activeMonth];
-            parsedMonths[activeMonth].daysCount = new Date(new Date().getFullYear(), mIdx + 1, 0).getDate();
-          }
-          continue;
-        }
-
-        if (!activeMonth) continue;
-
-        if (Object.keys(dayColumns).length === 0) {
-          const maxCols = row.c ? row.c.length : 0;
-          for (let c = 0; c < maxCols; c++) {
-            const val = cellVal(row, c);
-            const num = parseInt(val, 10);
-            if (!isNaN(num) && num >= 1 && num <= 31 && String(num) === val.trim()) {
-              dayColumns[c] = num;
-            }
-          }
-          const daysFound = Object.values(dayColumns);
-          if (daysFound.length > 0) {
-            parsedMonths[activeMonth].daysCount = Math.max(...daysFound);
-          }
-          continue;
-        }
-
-        const firstDayCol = Math.min(...Object.keys(dayColumns).map(Number));
-        let name = '';
-        let matricula = '-';
-        let sector = 'Outros';
-
-        if (firstDayCol >= 3) {
-          name = cellVal(row, 2) || cellVal(row, 1) || cellVal(row, 0);
-          matricula = cellVal(row, 1) || '-';
-          sector = cellVal(row, 0) || 'Outros';
-        } else if (firstDayCol === 2) {
-          name = cellVal(row, 1) || cellVal(row, 0);
-          matricula = cellVal(row, 0) || '-';
-          sector = 'Outros';
-        } else if (firstDayCol === 1) {
-          name = cellVal(row, 0);
-        }
-
-        name = name.trim();
-        if (!name) continue;
-        if (window.isHiringPlaceholderName(name)) continue;
-
-        const upperName = name.toUpperCase();
-        if (
-          upperName === 'NOME' || upperName === 'COLABORADOR' || upperName === 'FUNCIONÁRIO' ||
-          upperName === 'FUNCIONARIO' || upperName === 'MATRICULA' || upperName === 'MATRÍCULA' ||
-          upperName === 'SETOR' || upperName === 'TOTAL' || upperName.startsWith('LEGENDA') ||
-          upperName.startsWith('FERIADO') || upperName.startsWith('OBSERVA')
-        ) {
-          continue;
-        }
-
-        const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || `colab_${r}`;
-        const indivSection = typeof window.normalizeIndividualSection === 'function'
-          ? window.normalizeIndividualSection(sector, name)
-          : (typeof window.resolveIndividualSectionByName === 'function' ? window.resolveIndividualSectionByName(name) : '') || sector || 'Geral';
-        const consolidatedSector = typeof window.resolveConsolidatedSector === 'function'
-          ? window.resolveConsolidatedSector(indivSection, name)
-          : sector;
-
-        const existingCollab = parsedMonths[activeMonth].collaborators.find(c => c.id === id);
-        if (!existingCollab) {
-          parsedMonths[activeMonth].collaborators.push({
-            id,
-            name,
-            matricula,
-            sector: consolidatedSector,
-            section: indivSection
-          });
-        }
-
-        if (!parsedMonths[activeMonth].scheduleData[id]) {
-          parsedMonths[activeMonth].scheduleData[id] = {};
-        }
-
-        for (const [colIdxStr, dayNum] of Object.entries(dayColumns)) {
-          const cIdx = Number(colIdxStr);
-          let shift = cellVal(row, cIdx).toUpperCase();
-          if (!shift) shift = '-';
-          parsedMonths[activeMonth].scheduleData[id][dayNum] = shift;
+      MONTH_NAMES.forEach(m => { parsedMonths[m] = { collaborators: [], scheduleData: {}, daysCount: 31 }; });
+      let monthRow = -1, dayRow = -1;
+      for (let r = 0; r < Math.min(rows.length, 12); r++) {
+        const cells = [];
+        const maxC = rows[r].c ? rows[r].c.length : 0;
+        for (let c = 0; c < maxC; c++) cells.push(cellVal(rows[r], c).toUpperCase());
+        if (monthRow < 0 && cells.some(v => MONTH_NAMES.includes(v))) monthRow = r;
+        if (cells[0] === 'DATA' || cells[1] === 'DATA') dayRow = r;
+      }
+      if (monthRow < 0) return null;
+      if (dayRow < 0) dayRow = monthRow + 3;
+      const maxCols = Math.max(...rows.map(r => r.c ? r.c.length : 0));
+      const colInfo = {};
+      let currentMonth = null;
+      for (let c = 0; c < maxCols; c++) {
+        const mv = cellVal(rows[monthRow], c).toUpperCase();
+        if (MONTH_NAMES.includes(mv)) currentMonth = mv;
+        const day = parseInt(cellVal(rows[dayRow], c), 10);
+        if (currentMonth && !isNaN(day) && day >= 1 && day <= 31) {
+          colInfo[c] = { month: currentMonth, day };
+          if (day > (parsedMonths[currentMonth]._maxDay || 0)) parsedMonths[currentMonth]._maxDay = day;
         }
       }
-
+      if (!Object.keys(colInfo).length) return null;
+      MONTH_NAMES.forEach(m => { if (parsedMonths[m]._maxDay) parsedMonths[m].daysCount = parsedMonths[m]._maxDay; delete parsedMonths[m]._maxDay; });
+      let sector = 'Outros';
+      for (let r = dayRow + 1; r < rows.length; r++) {
+        const name = cellVal(rows[r], 1).trim();
+        if (!name) continue;
+        const hasSchedule = Object.keys(colInfo).some(c => cellVal(rows[r], Number(c)));
+        if (!hasSchedule) { sector = name; continue; }
+        if (window.isHiringPlaceholderName && window.isHiringPlaceholderName(name)) continue;
+        const id = name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+        const indivSection = typeof window.normalizeIndividualSection === 'function' ? window.normalizeIndividualSection(sector, name) : sector;
+        const consolidatedSector = typeof window.resolveConsolidatedSector === 'function' ? window.resolveConsolidatedSector(indivSection, name) : sector;
+        for (const [cStr, info] of Object.entries(colInfo)) {
+          const m = parsedMonths[info.month];
+          if (!m.collaborators.some(x => x.id === id)) m.collaborators.push({ id, name, matricula: '-', sector: consolidatedSector, section: indivSection });
+          if (!m.scheduleData[id]) m.scheduleData[id] = {};
+          m.scheduleData[id][info.day] = (cellVal(rows[r], Number(cStr)).toUpperCase() || '-');
+        }
+      }
       const hasAnyData = MONTH_NAMES.some(m => parsedMonths[m].collaborators.length > 0);
-      if (!hasAnyData) return null;
-
-      return parsedMonths;
+      return hasAnyData ? parsedMonths : null;
     }
+
 
     function applyParsedData(data) {
       allData = data;
