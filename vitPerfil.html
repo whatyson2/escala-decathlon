@@ -7294,8 +7294,10 @@
         changed = true;
       }
       if (!collaborators.some(c => c.id === 'convidado')) {
+        let guestSaved = {};
+        try { guestSaved = JSON.parse(localStorage.getItem('escala_guest_profile_v1') || '{}'); } catch (e) {}
         collaborators.unshift({
-          id: 'convidado', name: 'Convidado', matricula: '-',
+          id: 'convidado', name: guestSaved.name || 'Convidado', matricula: '-',
           section: 'Convidado', sector: collaborators[0] ? collaborators[0].sector : 'Convidado',
           sheetSector: collaborators[0] ? collaborators[0].sector : 'Convidado', role: 'Convidado'
         });
@@ -7611,7 +7613,8 @@
     function renderCollaboratorChips() {
       const container = document.getElementById('collaboratorList');
       if (!container) return;
-      const visibleCollabs = collaborators.filter(c => !window.isHiringPlaceholderName(c.name) && !window.isCollabHiddenFromViewer(c));
+      const visibleCollabs = collaborators.filter(c => !window.isHiringPlaceholderName(c.name) && !window.isCollabHiddenFromViewer(c)
+        && (c.id !== 'convidado' || (window.isWhatysonLoggedIn && window.isWhatysonLoggedIn())));
       let filtered = activeSector === 'Todos' ? visibleCollabs : visibleCollabs.filter(c => c.sector === activeSector);
       if (window.isGuestMode && window.isGuestMode()) {
         filtered = visibleCollabs.filter(c => c.id === 'convidado' || __firstNameNorm(c.name) === 'whatyson');
@@ -7637,9 +7640,12 @@
         const isXmas = Boolean(window.christmasThemeEnabled);
         const isEven = idx % 2 === 0;
         const dbRec = findDbRecordForCollab(collab);
-        const photoUrl = dbRec && (dbRec.fotoPerfil || dbRec.foto || dbRec.photoURL || dbRec.avatar)
+        let photoUrl = dbRec && (dbRec.fotoPerfil || dbRec.foto || dbRec.photoURL || dbRec.avatar)
           ? String(dbRec.fotoPerfil || dbRec.foto || dbRec.photoURL || dbRec.avatar).trim()
           : '';
+        if (collab.id === 'convidado') {
+          try { photoUrl = JSON.parse(localStorage.getItem('escala_guest_profile_v1') || '{}').photo || ''; } catch (e) {}
+        }
 
         const selectedChipClasses = isXmas
           ? (isEven
@@ -7676,7 +7682,9 @@
           }">
             ${avatarBadgeHtml}
             <span>${firstName}</span>
-          </button>
+          </button>${collab.id === 'convidado' && window.isGuestMode && window.isGuestMode()
+            ? `<button onclick="openGuestSettings()" title="Configurações do Convidado (teste)" class="flex-shrink-0 w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center justify-center"><i class="fa-solid fa-gear text-xs"></i></button>`
+            : ''}
         `;
       }).join('');
     }
@@ -11360,6 +11368,65 @@
       setInterval(fetchLiveScheduleData, REFRESH_MS);
       window.updateHeaderSubtitle();
     });
+  </script>
+
+  <div id="guestSettingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Configurações do Convidado</h3>
+        <button onclick="closeGuestSettings()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+      </div>
+      <p class="text-xs text-slate-500">Perfil de teste: as alterações ficam salvas só neste navegador, sem ir pro Firebase.</p>
+      <div class="flex items-center gap-3">
+        <img id="guestSettingsPhotoPreview" class="w-14 h-14 rounded-2xl object-cover bg-slate-100 hidden" alt="Foto do convidado">
+        <div id="guestSettingsPhotoFallback" class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 font-black text-xl flex items-center justify-center">C</div>
+        <label class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">Escolher foto
+          <input type="file" id="guestSettingsPhotoInput" accept="image/*" class="hidden" onchange="previewGuestPhoto(event)">
+        </label>
+      </div>
+      <label class="block text-xs font-bold text-slate-600">Nome
+        <input type="text" id="guestSettingsName" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" placeholder="Convidado">
+      </label>
+      <label class="block text-xs font-bold text-slate-600">Data de aniversário
+        <input type="date" id="guestSettingsBirthday" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+      </label>
+      <button onclick="saveGuestSettings()" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl text-sm">Salvar teste</button>
+    </div>
+  </div>
+  <script>
+    let guestPhotoDraft = '';
+    function guestProfile() { try { return JSON.parse(localStorage.getItem('escala_guest_profile_v1') || '{}'); } catch (e) { return {}; } }
+    window.openGuestSettings = function() {
+      const g = guestProfile();
+      guestPhotoDraft = g.photo || '';
+      document.getElementById('guestSettingsName').value = g.name || 'Convidado';
+      document.getElementById('guestSettingsBirthday').value = g.birthday || '';
+      updateGuestPhotoPreview();
+      document.getElementById('guestSettingsModal').classList.remove('hidden');
+    };
+    window.closeGuestSettings = function() { document.getElementById('guestSettingsModal').classList.add('hidden'); };
+    function updateGuestPhotoPreview() {
+      const img = document.getElementById('guestSettingsPhotoPreview');
+      const fb = document.getElementById('guestSettingsPhotoFallback');
+      if (guestPhotoDraft) { img.src = guestPhotoDraft; img.classList.remove('hidden'); fb.classList.add('hidden'); }
+      else { img.classList.add('hidden'); fb.classList.remove('hidden'); }
+    }
+    window.previewGuestPhoto = function(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { guestPhotoDraft = reader.result; updateGuestPhotoPreview(); };
+      reader.readAsDataURL(file);
+    };
+    window.saveGuestSettings = function() {
+      const name = document.getElementById('guestSettingsName').value.trim() || 'Convidado';
+      const birthday = document.getElementById('guestSettingsBirthday').value || '';
+      localStorage.setItem('escala_guest_profile_v1', JSON.stringify({ name, birthday, photo: guestPhotoDraft }));
+      const guest = (window.collaborators || []).find(c => c.id === 'convidado');
+      if (guest) guest.name = name;
+      closeGuestSettings();
+      if (typeof window.renderCollaboratorChips === 'function') window.renderCollaboratorChips();
+    };
   </script>
 </body>
 </html>
