@@ -7316,12 +7316,19 @@
       if (!collaborators.some(c => c.id === 'convidado')) {
         let guestSaved = {};
         try { guestSaved = JSON.parse(localStorage.getItem('escala_guest_profile_v1') || '{}'); } catch (e) {}
-        collaborators.unshift({
-          id: 'convidado', name: guestSaved.name || 'Convidado', matricula: '-',
+        collaborators.push({
+          id: 'convidado', name: guestSaved.name || 'Convidado', matricula: '00000',
           section: 'Convidado', sector: collaborators[0] ? collaborators[0].sector : 'Convidado',
           sheetSector: collaborators[0] ? collaborators[0].sector : 'Convidado', role: 'Convidado'
         });
         changed = true;
+      }
+
+      const __guestIdx = collaborators.findIndex(c => c.id === 'convidado');
+      if (__guestIdx >= 0) {
+        const [__guest] = collaborators.splice(__guestIdx, 1);
+        __guest.matricula = '00000';
+        collaborators.push(__guest);
       }
 
       collaborators.forEach(collab => {
@@ -7638,12 +7645,9 @@
           || (window.isGuestMode && window.isGuestMode())
           || normalizeText(window.loggedInProfileName || '') === 'convidado'));
       let filtered = activeSector === 'Todos' ? visibleCollabs : visibleCollabs.filter(c => c.sector === activeSector);
-      if (window.isGuestMode && window.isGuestMode()) {
-        filtered = visibleCollabs.filter(c => c.id === 'convidado');
-      } else if (!filtered.some(c => c.id === 'convidado')) {
-        const guest = visibleCollabs.find(c => c.id === 'convidado');
-        if (guest) filtered = [guest, ...filtered];
-      }
+      filtered = filtered.filter(c => c.id !== 'convidado');
+      const guest = visibleCollabs.find(c => c.id === 'convidado');
+      if (guest) filtered = [...filtered, guest];
 
       const badge = document.getElementById('collabCountBadge');
       if (badge) badge.textContent = `${filtered.length} pessoa${filtered.length !== 1 ? 's' : ''}`;
@@ -7723,7 +7727,7 @@
         const viviane = collaborators.find(c => __firstNameNorm(c.name) === 'viviane');
         if (viviane && typeof scheduleData !== 'undefined') scheduleData['convidado'] = scheduleData[viviane.id] || [];
       } else if (window.isGuestMode && window.isGuestMode()) {
-        return;
+        window.guestMode = false;
       } else {
         window.guestMode = false;
       }
