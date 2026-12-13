@@ -6201,7 +6201,7 @@ function handleThemePostRequest_(e) {
         authHeaderIcon.setAttribute("data-lucide", "log-out");
         authHeaderBtn.title = `Logado como ${loggedInUser.name}. Clique para sair.`;
         authHeaderBtn.className =
-          "inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-red-600 text-white text-xs sm:text-sm font-semibold shadow-xs active:scale-95 transition cursor-pointer min-w-0 max-w-full";
+          "hidden items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-red-600 text-white text-xs sm:text-sm font-semibold shadow-xs active:scale-95 transition cursor-pointer min-w-0 max-w-full";
       } else {
         authHeaderLabel.textContent = "Entrar";
         authHeaderIcon.setAttribute("data-lucide", "log-in");
