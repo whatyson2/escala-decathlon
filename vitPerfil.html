@@ -10583,10 +10583,10 @@
         return { mode: 'link', title: 'Carga Horária', url: '', code: '' };
       }
       return {
-        mode: whatysonDoc.workloadShortcutMode === 'html' ? 'html' : 'link',
+        mode: 'link',
         title: String(whatysonDoc.workloadShortcutTitle || '').trim() || 'Carga Horária',
-        url: String(whatysonDoc.workloadShortcutUrl || '').trim(),
-        code: String(whatysonDoc.workloadShortcutHtmlCode || '').trim()
+        url: 'calculadora.html',
+        code: ''
       };
     }
 

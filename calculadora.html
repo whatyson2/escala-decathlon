@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Ponto & Interjornada</title>
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    [data-shift="40"] {
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+    }
+
+    [data-shift="30"] {
+      --accent: #7c3aed;
+      --accent-soft: #f5f3ff;
+      --accent-border: #ddd6fe;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .live-clock {
+      text-align: right;
+    }
+
+    .live-clock .time {
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .live-clock .date {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: capitalize;
+    }
+
+    .main-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      gap: 4px;
+    }
+
+    .main-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .main-tab-btn.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .shift-selector-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .shift-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .shift-btn {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .shift-btn .hours {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .shift-btn .daily {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .shift-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .shift-btn.active .hours,
+    .shift-btn.active .daily {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .sub-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+
+    .sub-tab-btn {
+      background: none;
+      border: none;
+      padding: 8px 2px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .sub-tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input[type="time"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="time"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .custom-break-wrapper {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .result-box {
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+
+    .result-time {
+      font-size: 42px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      margin: 4px 0;
+      letter-spacing: -1px;
+    }
+
+    .result-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .metric-item span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .metric-item strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .progress-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 4px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .info-banner {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .status-badge {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-ok {
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+    }
+
+    .status-warn {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    @media (max-width: 420px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .result-time {
+        font-size: 36px;
+      }
+    }
+  </style>
+</head>
+<body data-shift="42">
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1>Controle de Ponto</h1>
+          <p>Jornada &amp; Interjornada CLT</p>
+        </div>
+      </div>
+      <div class="live-clock">
+        <div class="time" id="clockTime">--:--:--</div>
+        <div class="date" id="clockDate">--</div>
+      </div>
+    </header>
+
+    <nav class="main-tabs">
+      <button class="main-tab-btn active" id="tabShiftBtn" onclick="switchMainTab('shift')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        Calculadora de Saída
+      </button>
+      <button class="main-tab-btn" id="tabInterBtn" onclick="switchMainTab('inter')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        Interjornada (11h)
+      </button>
+    </nav>
+
+    <section id="sectionShift" class="card">
+      <div>
+        <span class="shift-selector-label">Regime de Carga Horária Semanal:</span>
+        <div class="shift-grid">
+          <button class="shift-btn active" data-regime="42" onclick="setRegime(42)">
+            <span class="hours">42h sem</span>
+            <span class="daily">8h24 / dia</span>
+          </button>
+          <button class="shift-btn" data-regime="40" onclick="setRegime(40)">
+            <span class="hours">40h sem</span>
+            <span class="daily">8h00 / dia</span>
+          </button>
+          <button class="shift-btn" data-regime="30" onclick="setRegime(30)">
+            <span class="hours">30h sem</span>
+            <span class="daily">6h00 / dia</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab-btn active" id="modeSimpleBtn" onclick="switchCalcMode('simple')">Entrada + Intervalo</button>
+        <button class="sub-tab-btn" id="mode4PunchBtn" onclick="switchCalcMode('4punch')">4 Batidas de Ponto</button>
+      </div>
+
+      <div id="modeSimple">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputEntry">Horário de Entrada</label>
+            <input type="time" id="inputEntry" value="08:00" oninput="calculateAll()">
+          </div>
+          <div class="form-group">
+            <label for="breakSelect">Tempo de Intervalo</label>
+            <select id="breakSelect" onchange="handleBreakSelectChange()">
+              <option value="60" selected>1 hora (padrão)</option>
+              <option value="custom">Adicionar manualmente...</option>
+            </select>
+          </div>
+        </div>
+        <div id="customBreakContainer" class="custom-break-wrapper hidden">
+          <label for="customBreakTime">Informe o tempo de intervalo (HH:MM):</label>
+          <input type="time" id="customBreakTime" value="01:00" oninput="calculateAll()">
+        </div>
+      </div>
+
+      <div id="mode4Punch" class="hidden">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="punch1">1ª Entrada</label>
+            <input type="time" id="punch1" value="08:00" oninput="calculateAll()">
+          </div>
+          <div class="form-group">
+            <label for="punch2">Saída Intervalo</label>
+            <input type="time" id="punch2" value="12:00" oninput="calculateAll()">
+          </div>
+        </div>
+        <div class="form-row" style="margin-top: 12px;">
+          <div class="form-group">
+            <label for="punch3">Retorno Intervalo</label>
+            <input type="time" id="punch3" value="13:00" oninput="calculateAll()">
+          </div>
+          <div class="form-group">
+            <label>Intervalo Apurado</label>
+            <input type="text" id="computedBreakDisplay" value="01h 00m" disabled style="background:#f1f5f9; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; font-weight:600; color:#475569;">
+          </div>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-label">Horário Exato de Saída</div>
+        <div class="result-time" id="exitTimeOutput">17:24</div>
+        <div class="result-sub" id="exitSubOutput">Jornada líquida de 8h24 + 01h 00m de intervalo</div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-item">
+          <span>Trabalho Líquido</span>
+          <strong id="metricWork">08h 24m</strong>
+        </div>
+        <div class="metric-item">
+          <span>Intervalo</span>
+          <strong id="metricBreak">01h 00m</strong>
+        </div>
+        <div class="metric-item">
+          <span>Permanência</span>
+          <strong id="metricTotal">09h 24m</strong>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-header">
+          <span id="progressStatusText" style="color: var(--text-muted);">Aguardando início</span>
+          <span id="progressPercentText" style="color: var(--accent);">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBarFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sectionInter" class="card hidden">
+      <div class="info-banner">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px; color:var(--accent);"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        <div>
+          <strong>Art. 66 da CLT:</strong> Entre duas jornadas de trabalho haverá um período mínimo de <strong>11 horas consecutivas</strong> para descanso.
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="prevExitInput">Saída do Dia Anterior</label>
+          <input type="time" id="prevExitInput" value="22:00" oninput="calculateInterjornada()">
+        </div>
+        <div class="form-group">
+          <label for="plannedEntryInput">Entrada Pretendida Hoje</label>
+          <input type="time" id="plannedEntryInput" value="09:00" oninput="calculateInterjornada()">
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-label">Entrada Mínima Permitida</div>
+        <div class="result-time" id="minReturnOutput">09:00</div>
+        <div class="result-sub" id="minReturnSub">Após 11h00 de descanso ininterrupto</div>
+      </div>
+
+      <div id="interStatusBadge" class="status-badge status-ok">
+        <span id="interStatusText">Descanso cumprido: 11h 00m entre jornadas.</span>
+      </div>
+
+      <button class="btn-primary" onclick="applyMinReturnToShift()">
+        Usar horário permitido na Calculadora de Saída
+      </button>
+    </section>
+  </div>
+
+  <script>
+    const REGIMES = {
+      42: { workMin: 504, label: '8h24' },
+      40: { workMin: 480, label: '8h00' },
+      30: { workMin: 360, label: '6h00' }
+    };
+
+    let currentRegime = 42;
+    let currentCalcMode = 'simple';
+    let lastValidMinReturn = '09:00';
+
+    function timeToMinutes(timeStr) {
+      if (!timeStr || !timeStr.includes(':')) return 0;
+      const [h, m] = timeStr.split(':').map(Number);
+      return (h * 60) + m;
+    }
+
+    function minutesToTime(totalMin) {
+      const normalized = ((totalMin % 1440) + 1440) % 1440;
+      const h = Math.floor(normalized / 60).toString().padStart(2, '0');
+      const m = (normalized % 60).toString().padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function formatDuration(mins) {
+      const h = Math.floor(mins / 60).toString().padStart(2, '0');
+      const m = (mins % 60).toString().padStart(2, '0');
+      return `${h}h ${m}m`;
+    }
+
+    function switchMainTab(tab) {
+      const isShift = tab === 'shift';
+      document.getElementById('tabShiftBtn').classList.toggle('active', isShift);
+      document.getElementById('tabInterBtn').classList.toggle('active', !isShift);
+      document.getElementById('sectionShift').classList.toggle('hidden', !isShift);
+      document.getElementById('sectionInter').classList.toggle('hidden', isShift);
+    }
+
+    function setRegime(regime) {
+      currentRegime = regime;
+      document.body.setAttribute('data-shift', regime);
+      document.querySelectorAll('.shift-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.regime) === regime);
+      });
+
+      document.getElementById('breakSelect').value = '60';
+      document.getElementById('customBreakContainer').classList.add('hidden');
+      calculateAll();
+    }
+
+    function switchCalcMode(mode) {
+      currentCalcMode = mode;
+      document.getElementById('modeSimpleBtn').classList.toggle('active', mode === 'simple');
+      document.getElementById('mode4PunchBtn').classList.toggle('active', mode === '4punch');
+      document.getElementById('modeSimple').classList.toggle('hidden', mode !== 'simple');
+      document.getElementById('mode4Punch').classList.toggle('hidden', mode !== '4punch');
+      calculateAll();
+    }
+
+    function handleBreakSelectChange() {
+      const selectVal = document.getElementById('breakSelect').value;
+      const customContainer = document.getElementById('customBreakContainer');
+      if (selectVal === 'custom') {
+        customContainer.classList.remove('hidden');
+      } else {
+        customContainer.classList.add('hidden');
+      }
+      calculateAll();
+    }
+
+    function getSelectedBreakMinutes() {
+      const selectVal = document.getElementById('breakSelect').value;
+      if (selectVal === 'custom') {
+        return timeToMinutes(document.getElementById('customBreakTime').value);
+      }
+      return 60;
+    }
+
+    function calculateAll() {
+      const workMin = REGIMES[currentRegime].workMin;
+      let entryMin = 0;
+      let breakMin = 0;
+
+      if (currentCalcMode === 'simple') {
+        entryMin = timeToMinutes(document.getElementById('inputEntry').value);
+        breakMin = getSelectedBreakMinutes();
+      } else {
+        entryMin = timeToMinutes(document.getElementById('punch1').value);
+        const outLunch = timeToMinutes(document.getElementById('punch2').value);
+        const inLunch = timeToMinutes(document.getElementById('punch3').value);
+        breakMin = inLunch >= outLunch ? (inLunch - outLunch) : (1440 - outLunch + inLunch);
+        document.getElementById('computedBreakDisplay').value = formatDuration(breakMin);
+      }
+
+      const totalStayMin = workMin + breakMin;
+      const exitMin = entryMin + totalStayMin;
+      const exitTimeStr = minutesToTime(exitMin);
+      const nextDayTag = exitMin >= 1440 ? ' (+1 dia)' : '';
+
+      document.getElementById('exitTimeOutput').textContent = exitTimeStr + nextDayTag;
+      document.getElementById('exitSubOutput').textContent = `Jornada líquida de ${REGIMES[currentRegime].label} + ${formatDuration(breakMin)} de intervalo`;
+      document.getElementById('metricWork').textContent = formatDuration(workMin);
+      document.getElementById('metricBreak').textContent = formatDuration(breakMin);
+      document.getElementById('metricTotal').textContent = formatDuration(totalStayMin);
+
+      updateLiveProgress(entryMin, exitMin, totalStayMin);
+    }
+
+    function updateLiveProgress(entryMin, exitMin, totalStayMin) {
+      const now = new Date();
+      let nowMin = now.getHours() * 60 + now.getMinutes();
+      if (exitMin >= 1440 && nowMin < entryMin) {
+        nowMin += 1440;
+      }
+
+      const fill = document.getElementById('progressBarFill');
+      const statusText = document.getElementById('progressStatusText');
+      const percentText = document.getElementById('progressPercentText');
+
+      if (nowMin < entryMin) {
+        fill.style.width = '0%';
+        percentText.textContent = '0%';
+        statusText.textContent = `Faltam ${formatDuration(entryMin - nowMin)} para iniciar`;
+      } else if (nowMin >= exitMin) {
+        fill.style.width = '100%';
+        percentText.textContent = '100%';
+        statusText.textContent = 'Jornada diária concluída';
+      } else {
+        const elapsed = nowMin - entryMin;
+        const remaining = exitMin - nowMin;
+        const pct = Math.min(100, Math.round((elapsed / totalStayMin) * 100));
+        fill.style.width = pct + '%';
+        percentText.textContent = pct + '%';
+        statusText.textContent = `Restam ${formatDuration(remaining)} para saída`;
+      }
+    }
+
+    function calculateInterjornada() {
+      const prevExitMin = timeToMinutes(document.getElementById('prevExitInput').value);
+      const plannedEntryMin = timeToMinutes(document.getElementById('plannedEntryInput').value);
+      const minRest = 11 * 60;
+
+      const minAllowedMin = prevExitMin + minRest;
+      lastValidMinReturn = minutesToTime(minAllowedMin);
+      const nextDay = minAllowedMin >= 1440 ? ' (dia seguinte)' : ' (mesmo dia)';
+
+      document.getElementById('minReturnOutput').textContent = lastValidMinReturn;
+      document.getElementById('minReturnSub').textContent = `11h00 de descanso após saída às ${minutesToTime(prevExitMin)}${nextDay}`;
+
+      let actualRest = plannedEntryMin - prevExitMin;
+      if (actualRest < 0) actualRest += 1440;
+
+      const badge = document.getElementById('interStatusBadge');
+      const text = document.getElementById('interStatusText');
+
+      if (actualRest >= minRest) {
+        badge.className = 'status-badge status-ok';
+        text.textContent = `Descanso respeitado: ${formatDuration(actualRest)} de intervalo entre jornadas.`;
+      } else {
+        const missing = minRest - actualRest;
+        badge.className = 'status-badge status-warn';
+        text.textContent = `Infração CLT: apenas ${formatDuration(actualRest)} de descanso. Faltam ${formatDuration(missing)}.`;
+      }
+    }
+
+    function applyMinReturnToShift() {
+      document.getElementById('inputEntry').value = lastValidMinReturn;
+      document.getElementById('punch1').value = lastValidMinReturn;
+      switchMainTab('shift');
+      calculateAll();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clockTime').textContent = now.toLocaleTimeString('pt-BR');
+      document.getElementById('clockDate').textContent = now.toLocaleDateString('pt-BR', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short'
+      });
+      calculateAll();
+    }
+
+    calculateInterjornada();
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
