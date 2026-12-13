@@ -2452,6 +2452,7 @@
 
     // Só o dono (logado naquele perfil) pode editar
     function canEditDestino(collab) {
+        if (window.isGuestMode && window.isGuestMode()) return true;
         return !!(collab && window.verifiedProfileCollabIds
             && window.verifiedProfileCollabIds.has(collab.id)
             && (window.verifiedProfileDocs || {})[collab.id]
@@ -2464,6 +2465,7 @@
     // `src` = endereço onde você hospedou o HTML da contagem regressiva.
     // Colaborador logado (docId no Firestore), para a contagem salvar o progresso dele
     window.getLoggedCollabDocId = function () {
+        if (window.isGuestMode && window.isGuestMode()) return 'convidado';
         const loggedName = window.loggedInProfileName || window.currentAdminUser || '';
         if (!loggedName) return null;
         const loggedNorm = normalizeText(loggedName);
@@ -9078,7 +9080,7 @@
       const isVit = window.isVitoriaCollab(collab);
       if (!isVit) {
         const destinoRec = typeof window.getDestinoRecord === 'function' ? window.getDestinoRecord(collab) : null;
-        if (!destinoRec || destinoRec.mostrarBannerDestino !== true) {
+        if ((!destinoRec || destinoRec.mostrarBannerDestino !== true) && !(window.isGuestMode && window.isGuestMode())) {
           hideSlot(slotAbove);
           hideSlot(slotBelow);
           return;
