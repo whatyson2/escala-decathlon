@@ -298,58 +298,59 @@
   </style>
 
 <style id="teste-design-perfil">
-/* TESTE de design do perfil (imagem de referência) */
 #userProfileCard{
   background:
-    radial-gradient(ellipse 90% 60% at 85% -10%, rgba(0,180,255,.55), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 0% 0%, rgba(0,90,255,.5), transparent 55%),
-    linear-gradient(180deg,#0038c8 0,#0057e7 118px,#eaf3ff 168px,#f4f9ff 100%) !important;
+    radial-gradient(ellipse 90% 55% at 88% -8%, rgba(0,190,255,.55), transparent 60%),
+    radial-gradient(ellipse 75% 45% at -5% 0%, rgba(0,90,255,.55), transparent 55%),
+    linear-gradient(180deg,#0038c8 0,#0057e7 190px,#d9ebff 235px,#f2f8ff 300px,#f7fbff 100%) !important;
   border:none !important;border-radius:34px !important;
   box-shadow:0 18px 40px rgba(0,60,180,.18) !important;
-  padding:22px 18px 26px !important;
+  padding:24px 18px 26px !important;
 }
-#userAvatar{
-  width:78px !important;height:78px !important;border-radius:50% !important;
-  font-size:34px !important;
+#userAvatar{width:80px !important;height:80px !important;border-radius:50% !important;font-size:36px !important;
   background:radial-gradient(circle at 32% 28%,#35c4ff,#0066ff 55%,#0038c8) !important;
-  box-shadow:0 0 0 4px rgba(0,200,255,.55),0 10px 24px rgba(0,60,200,.45) !important;
-  overflow:hidden;
-}
+  box-shadow:0 0 0 4px rgba(0,200,255,.6),0 10px 24px rgba(0,60,200,.45) !important;overflow:hidden}
 #userAvatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-#userName{color:#fff !important;font-size:26px !important;font-weight:800 !important;letter-spacing:-.02em}
-#userMatricula{
-  background:rgba(255,255,255,.08) !important;color:#fff !important;
-  border:1.5px solid rgba(140,200,255,.75) !important;border-radius:999px !important;
-  padding:5px 14px !important;font-size:13px !important;
-}
-#userRole span,#userDetailsRow span{
-  background:rgba(255,255,255,.08) !important;color:#fff !important;
-  border:1.5px solid rgba(140,200,255,.75) !important;border-radius:999px !important;
-  padding:6px 14px !important;font-size:13px !important;
-}
-#userRole span i,#userDetailsRow span i{color:#bfe3ff !important}
-#btnCollabLogin,#btnCollabSettings{
-  background:rgba(255,255,255,.14) !important;color:#fff !important;
-  border:1px solid rgba(255,255,255,.35) !important;border-radius:14px !important;
-}
-#userMetricsWrap{gap:16px !important;margin-top:14px}
-#userMetricsWrap > div{gap:16px !important}
-#userMetricsWrap > div > div{
-  border-radius:28px !important;border:1.5px solid rgba(120,180,255,.45) !important;
-  border-left:1.5px solid rgba(120,180,255,.45) !important;
-  box-shadow:0 10px 26px rgba(30,90,200,.10) !important;
-  padding:20px !important;min-height:118px;
-}
-#statWorkDays,#statOffDays{font-size:42px !important;font-weight:800 !important;line-height:1.05}
-#userMetricsWrap .fa-calendar-check,#userMetricsWrap .fa-clipboard-check{font-size:26px !important}
-#profileCardsGrid > *{
-  border-radius:28px !important;
-  box-shadow:0 10px 26px rgba(30,90,200,.10) !important;
-}
+#userName{color:#fff !important;font-size:27px !important;font-weight:800 !important;letter-spacing:-.02em}
+#userMatricula{background:rgba(255,255,255,.10) !important;color:#fff !important;border:1.5px solid rgba(150,210,255,.8) !important;
+  border-radius:999px !important;padding:6px 16px !important;font-size:14px !important}
+#userRole span,#userDetailsRow span{background:rgba(0,40,140,.28) !important;color:#fff !important;
+  border:1.5px solid rgba(150,210,255,.8) !important;border-radius:999px !important;padding:7px 16px !important;font-size:14px !important}
+#userRole span i,#userDetailsRow span i{color:#cfeaff !important}
+#btnCollabLogin,#btnCollabSettings{background:rgba(255,255,255,.16) !important;color:#fff !important;
+  border:1px solid rgba(255,255,255,.4) !important;border-radius:16px !important;width:46px !important;height:46px !important}
+#userMetricsWrap{gap:16px !important;margin-top:18px}
+#userMetricsWrap > div:first-child{display:grid !important;grid-template-columns:1fr 1fr !important;gap:14px !important}
+#userMetricsWrap > div:first-child > div{border-radius:28px !important;min-height:132px;padding:18px 16px !important;
+  border:1.5px solid rgba(120,180,255,.5) !important;box-shadow:0 12px 28px rgba(30,90,200,.12) !important;align-items:flex-start !important}
+#userMetricsWrap > div:first-child > div > div:last-child{display:none !important}
+#userMetricsWrap > div:first-child > div > div.relative{flex-direction:row;align-items:center;gap:12px}
+#userMetricsWrap > div:first-child .w-11{width:58px !important;height:58px !important;border-radius:50% !important;flex-shrink:0}
+#userMetricsWrap > div:first-child .w-11 i{font-size:26px !important}
+#userMetricsWrap > div:first-child span.block.text-\[11px\]{font-size:14px !important;color:#123a7a !important;font-weight:700 !important;white-space:normal !important}
+#statWorkDays{font-size:40px !important;font-weight:800 !important;color:#0b2f6e !important;line-height:1.05}
+#statOffDays{font-size:40px !important;font-weight:800 !important;color:#0b5a2e !important;line-height:1.05}
+#userMetricsWrap > div:nth-child(2),#userCommerceStatsBlock{border-radius:28px !important;padding:20px !important;
+  border:1.5px solid rgba(150,195,255,.55) !important;box-shadow:0 12px 28px rgba(30,90,200,.10) !important;background:#fff !important}
+#userMetricsWrap > div:nth-child(2) > div:nth-child(2){display:grid !important;grid-template-columns:repeat(3,1fr) !important;gap:8px !important}
+#userMetricsWrap > div:nth-child(2) > div:nth-child(2) > div{flex-direction:column !important;align-items:flex-start !important;
+  background:transparent !important;border:none !important;padding:8px 4px !important}
+#userMetricsWrap > div:nth-child(2) .w-9{width:52px !important;height:52px !important;border-radius:50% !important}
+#userMetricsWrap > div:nth-child(2) .w-9 i{font-size:22px !important}
+#statOpen,#statInt,#statClose{font-size:30px !important;font-weight:800 !important}
+#userCommerceStatsBlock > div:nth-child(2){display:grid !important;grid-template-columns:1fr 1fr !important;gap:14px !important}
+#userCommerceStatsBlock > div:nth-child(2) > div{border-radius:26px !important;min-height:112px;padding:18px 16px !important}
+#userCommerceStatsBlock > div:nth-child(2) > div:nth-child(3){grid-column:1 / -1;min-height:auto}
+#statClubeCount,#statPlusQty{font-size:34px !important;font-weight:800 !important}
+#statPlusTotal{font-size:26px !important;font-weight:800 !important}
+#userProfileFooterBar{border:none !important;background:#fff;border-radius:999px;padding:10px 12px 10px 20px !important;
+  box-shadow:0 12px 28px rgba(30,90,200,.12)}
+#profileCardsGrid > *{border-radius:28px !important;box-shadow:0 10px 26px rgba(30,90,200,.10) !important}
 @media (max-width:640px){
-  #userAvatar{width:68px !important;height:68px !important;font-size:30px !important}
-  #userName{font-size:22px !important}
-  #userMetricsWrap > div{grid-template-columns:1fr 1fr !important}
+  #userAvatar{width:70px !important;height:70px !important;font-size:32px !important}
+  #userName{font-size:23px !important}
+  #userMetricsWrap > div:first-child > div{padding:16px 12px !important;min-height:124px}
+  #userMetricsWrap > div:first-child .w-11{width:48px !important;height:48px !important}
   #statWorkDays,#statOffDays{font-size:34px !important}
 }
 </style>
