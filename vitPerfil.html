@@ -7680,7 +7680,7 @@
       let filtered = activeSector === 'Todos' ? visibleCollabs : visibleCollabs.filter(c => c.sector === activeSector);
       filtered = filtered.filter(c => c.id !== 'convidado');
       const guest = visibleCollabs.find(c => c.id === 'convidado');
-      if (guest) filtered = [...filtered, guest];
+      if (guest && activeSector === 'Todos') filtered = [...filtered, guest];
 
       const badge = document.getElementById('collabCountBadge');
       if (badge) badge.textContent = `${filtered.length} pessoa${filtered.length !== 1 ? 's' : ''}`;
