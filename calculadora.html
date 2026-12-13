@@ -260,7 +260,7 @@
       color: var(--text-muted);
     }
 
-    input[type="time"],
+    input.time-input,
     input[type="number"],
     select {
       width: 100%;
@@ -275,7 +275,7 @@
       transition: border-color 0.2s;
     }
 
-    input[type="time"]:focus,
+    input.time-input:focus,
     input[type="number"]:focus,
     select:focus {
       border-color: var(--accent);
@@ -500,11 +500,11 @@
         <div class="form-row">
           <div class="form-group">
             <label for="inputEntry">Horário de Entrada</label>
-            <input type="time" id="inputEntry" value="08:00" oninput="calculateAll()">
+            <input type="text" class="time-input" id="inputEntry" value="08:00" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" oninput="maskTimeInput(this); calculateAll()">
           </div>
           <div class="form-group">
             <label for="inputBreakTime">Tempo de Intervalo (1h padrão)</label>
-            <input type="time" id="inputBreakTime" value="01:00" oninput="calculateAll()">
+            <input type="text" class="time-input" id="inputBreakTime" value="01:00" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" oninput="maskTimeInput(this); calculateAll()">
           </div>
         </div>
       </div>
@@ -513,17 +513,17 @@
         <div class="form-row">
           <div class="form-group">
             <label for="punch1">1ª Entrada</label>
-            <input type="time" id="punch1" value="08:00" oninput="calculateAll()">
+            <input type="text" class="time-input" id="punch1" value="08:00" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" oninput="maskTimeInput(this); calculateAll()">
           </div>
           <div class="form-group">
             <label for="punch2">Saída Intervalo</label>
-            <input type="time" id="punch2" value="12:00" oninput="calculateAll()">
+            <input type="text" class="time-input" id="punch2" value="12:00" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" oninput="maskTimeInput(this); calculateAll()">
           </div>
         </div>
         <div class="form-row" style="margin-top: 12px;">
           <div class="form-group">
             <label for="punch3">Retorno Intervalo</label>
-            <input type="time" id="punch3" value="13:00" oninput="calculateAll()">
+            <input type="text" class="time-input" id="punch3" value="13:00" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" oninput="maskTimeInput(this); calculateAll()">
           </div>
           <div class="form-group">
             <label>Intervalo Apurado</label>
@@ -576,11 +576,11 @@
       <div class="form-row">
         <div class="form-group">
           <label for="prevExitInput">Saída do Dia Anterior</label>
-          <input type="time" id="prevExitInput" value="22:00" oninput="calculateInterjornada()">
+          <input type="text" class="time-input" id="prevExitInput" value="22:00" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" oninput="maskTimeInput(this); calculateInterjornada()">
         </div>
         <div class="form-group">
           <label for="plannedEntryInput">Entrada Pretendida Hoje</label>
-          <input type="time" id="plannedEntryInput" value="09:00" oninput="calculateInterjornada()">
+          <input type="text" class="time-input" id="plannedEntryInput" value="09:00" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" oninput="maskTimeInput(this); calculateInterjornada()">
         </div>
       </div>
 
@@ -767,5 +767,12 @@
     updateClock();
     setInterval(updateClock, 1000);
   </script>
+<script>
+    function maskTimeInput(el) {
+      let digits = el.value.replace(/\D/g, '').slice(0, 4);
+      if (digits.length > 2) digits = digits.slice(0, 2) + ':' + digits.slice(2);
+      el.value = digits;
+    }
+</script>
 </body>
 </html>
