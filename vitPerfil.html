@@ -10157,32 +10157,6 @@
       const renderCaptainBlock = (title, icon, badgeCls, items, emptyText = 'Nenhum') => `
         <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="font-extrabold text-slate-800 flex items-center gap-1.5">
-              <i class="${icon}"></i>
-              <span>${title}</span>
-            </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${items.length}</span>
-          </div>
-          ${items.length > 0
-            ? `<div class="flex flex-wrap gap-1.5">${items.map(it => `
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white border border-slate-200/80 text-slate-800 font-semibold shadow-2xs">
-                  <span>${it.name}</span>
-                  <span class="text-[10px] text-slate-400">• ${it.section}</span>
-                </span>
-              `).join('')}</div>`
-            : `<p class="text-[11px] text-slate-400 italic">${emptyText}</p>`
-          }
-        </div>
-      `;
-
-      const permanents = [
-        ...buckets.PA.map(p => ({ ...p, name: `${p.name} (Abertura)` })),
-        ...buckets.PF.map(p => ({ ...p, name: `${p.name} (Fechamento)` }))
-      ];
-
-      const renderCaptainBlock = (title, icon, badgeCls, items, emptyText = 'Nenhum') => `
-        <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 space-y-2">
-          <div class="flex items-center justify-between">
             <span class="font-extrabold text-slate-800 flex items-center gap-1.5"><i class="${icon}"></i><span>${title}</span></span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${items.length}</span>
           </div>
