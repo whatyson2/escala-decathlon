@@ -329,7 +329,7 @@
     <div class="app-header-inner max-w-4xl lg:max-w-[1680px] mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center space-x-2.5 min-w-0">
         <!-- Logo com Gorro de Natal opcional -->
-        <div class="relative flex-shrink-0">
+        <button type="button" onclick="goToLoggedUserProfile()" title="Voltar ao meu perfil" class="relative flex-shrink-0 cursor-pointer active:scale-95 transition">
           <svg id="christmasLogoHat" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg" class="hidden pointer-events-none absolute -top-3.5 -left-2.5 w-9 h-7 -rotate-12 z-10 drop-shadow">
             <path d="M12 31C14 14 29 5 48 11C42 15 39 22 41 31H12Z" fill="#dc2626"/>
             <path d="M15 28C18 16 29 9 44 12" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/>
@@ -337,7 +337,7 @@
             <circle cx="51" cy="13" r="5.5" fill="#ffffff"/>
           </svg>
           <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0_ib0U_txAi6Oxbm9RiriJBhjEt9u9HLMzDNHamm7Dur4wT-YvQSgO-Kg&s=10" alt="Decathlon Logo" class="w-[49px] h-[49px] rounded-xl shadow-md border border-white/20 object-cover" />
-        </div>
+        </button>
 
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
