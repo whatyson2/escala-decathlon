@@ -11191,6 +11191,8 @@
     window.toggleMenu = function(e) {
       if (e) e.stopPropagation();
       const p = document.getElementById('menuPanel');
+      const header = document.getElementById('mainHeader');
+      document.body.classList.toggle('header-is-compact', Boolean(header && header.classList.contains('header-compact')));
       p.classList.toggle('hidden');
       document.body.classList.toggle('menu-links-open', !p.classList.contains('hidden'));
       if (!p.classList.contains('hidden')) {
