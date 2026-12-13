@@ -303,6 +303,21 @@
   <div id="christmasSnowOverlay" class="hidden pointer-events-none fixed inset-0 overflow-hidden z-20" aria-hidden="true"></div>
 
   <!-- Header Fixo Responsivo -->
+  <style>
+    /* mainHeader compacto ao rolar: só ícone, nome e ícones de ação */
+    #mainHeader .app-header-inner { transition: padding .25s ease; }
+    #mainHeader img[alt="Decathlon Logo"] { transition: width .25s ease, height .25s ease; }
+    #mainHeader.header-compact .app-header-inner { padding-top: 6px; padding-bottom: 6px; }
+    #mainHeader.header-compact img[alt="Decathlon Logo"] { width: 34px; height: 34px; }
+    #mainHeader.header-compact #christmasLogoHat,
+    #mainHeader.header-compact #christmasHeaderPill,
+    #mainHeader.header-compact #badgeActiveMonth,
+    #mainHeader.header-compact #headerSubtitle,
+    #mainHeader.header-compact #headerLoggedUserBadge,
+    #mainHeader.header-compact #christmasHeaderLights { display: none !important; }
+    #mainHeader.header-compact #headerViewControls button span { display: none; }
+    #mainHeader.header-compact #headerViewControls button { padding: 6px 8px; }
+  </style>
   <header id="mainHeader" class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-800 text-white shadow-lg sticky top-0 z-30 transition-colors duration-300">
     <div class="app-header-inner max-w-4xl lg:max-w-[1680px] mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center space-x-2.5 min-w-0">
@@ -11113,6 +11128,21 @@
       titleColor: 'text-slate-800',
       url: `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/edit#gid=0`
     };
+
+    // Compacta o mainHeader ao rolar a página
+    (function () {
+        const header = document.getElementById('mainHeader');
+        if (!header) return;
+        let ticking = false;
+        function onScroll() {
+            header.classList.toggle('header-compact', window.scrollY > 70);
+            ticking = false;
+        }
+        window.addEventListener('scroll', function () {
+            if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+        }, { passive: true });
+        onScroll();
+    })();
 
     window.toggleMenu = function(e) {
       if (e) e.stopPropagation();
