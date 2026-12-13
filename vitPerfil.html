@@ -2244,6 +2244,41 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    // Log de acesso: cada login de perfil grava dia, hora e dispositivo no Firestore
+    window.logProfileAccess = function (docId, name, method) {
+        try {
+            const ua = navigator.userAgent || '';
+            const device = /Android/i.test(ua) ? 'Android'
+                : /iPhone/i.test(ua) ? 'iPhone'
+                : /iPad/i.test(ua) ? 'iPad'
+                : /Windows/i.test(ua) ? 'Windows'
+                : /Macintosh|Mac OS/i.test(ua) ? 'Mac'
+                : /Linux/i.test(ua) ? 'Linux' : 'Outro';
+            const browser = /Edg\//i.test(ua) ? 'Edge'
+                : /OPR\/|Opera/i.test(ua) ? 'Opera'
+                : /SamsungBrowser/i.test(ua) ? 'Samsung Internet'
+                : /Chrome\//i.test(ua) ? 'Chrome'
+                : /Firefox\//i.test(ua) ? 'Firefox'
+                : /Safari\//i.test(ua) ? 'Safari' : 'Outro';
+            const now = new Date();
+            const fmt = (opts) => new Intl.DateTimeFormat('pt-BR', Object.assign({ timeZone: 'America/Sao_Paulo' }, opts)).format(now);
+            addDoc(collection(db, 'logs_acesso'), {
+                docId: docId || null,
+                nome: name || null,
+                metodo: method || 'senha',
+                dia: fmt({ day: '2-digit', month: '2-digit', year: 'numeric' }),
+                hora: fmt({ hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }),
+                dispositivo: device + ' - ' + browser,
+                userAgent: ua,
+                tela: (window.screen ? window.screen.width + 'x' + window.screen.height : null),
+                idioma: navigator.language || null,
+                criadoEm: serverTimestamp()
+            }).catch(err => console.warn('Log de acesso não gravado:', err));
+        } catch (err) {
+            console.warn('Log de acesso falhou:', err);
+        }
+    };
+
     /* ------------------------------------------------------------------------- */
     /* BLOCO 2.1: Estado Global, Cache e Sessão Local                            */
     /* ------------------------------------------------------------------------- */
@@ -3181,6 +3216,7 @@
                     }
                 }
                 window.saveAuthSession();
+                window.logProfileAccess(foundDocId, foundUserName, 'senha');
                 closeAuthModal();
                 updateAuthUI();
                 if (typeof window.renderExclusiveProfileBlocks === 'function') {
@@ -3374,6 +3410,7 @@
             window.verifiedProfileDocs[matched.id] = { docId: data.id, data };
         }
         window.saveAuthSession();
+        window.logProfileAccess(data.id, sessionName, 'biometria');
         updateAuthUI();
         if (typeof window.renderExclusiveProfileBlocks === 'function') window.renderExclusiveProfileBlocks();
         if (typeof window.updateLoggedUserHeaderBadge === 'function') window.updateLoggedUserHeaderBadge();
@@ -5194,6 +5231,7 @@
             }
 
             window.saveAuthSession();
+            window.logProfileAccess(matchedDocId, matchedData.nomeCompleto || matchedData.name || collab.name, 'senha-perfil');
             updateAuthUI();
             if (typeof window.renderExclusiveProfileBlocks === 'function') {
                 window.renderExclusiveProfileBlocks();
