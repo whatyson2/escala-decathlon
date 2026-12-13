@@ -10181,6 +10181,10 @@
       ];
 
       bodyEl.innerHTML = `
+        <div id="captainHoursBlock" class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-3 space-y-2">
+          <span class="font-extrabold text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-clipboard-user text-indigo-600"></i><span>Capitão por horário</span></span>
+          <p class="text-[11px] text-slate-500 italic">Carregando da aba Capitão Diário...</p>
+        </div>
         ${renderCaptainBlock('Permanentes do Dia (PA / PF)', 'fa-solid fa-key text-orange-500', 'bg-orange-100 text-orange-800', permanents, 'Sem permanente registrado')}
         ${renderCaptainBlock('Abertura (A, PA)', 'fa-solid fa-sun text-amber-500', 'bg-amber-100 text-amber-800', [...buckets.PA, ...buckets.A])}
         ${renderCaptainBlock('Intermediário (I)', 'fa-regular fa-clock text-purple-600', 'bg-purple-100 text-purple-800', buckets.I)}
@@ -10189,7 +10193,57 @@
       `;
 
       modal.classList.remove('hidden');
+      loadCaptainHours(targetDay, monthIndex);
     };
+
+    // Horários do Capitão: lê a aba "Capitão Diário" (gerada pela automação da Escala Capitão)
+    async function loadCaptainHours(targetDay, monthIndex) {
+      const block = document.getElementById('captainHoursBlock');
+      if (!block) return;
+      const dd = String(targetDay).padStart(2, '0');
+      const mm = String(monthIndex + 1).padStart(2, '0');
+      try {
+        const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent('Capitão Diário')}&t=${Date.now()}`;
+        const text = await (await fetch(url)).text();
+        const rows = text.split(/\r?\n/).map(line => {
+          const cells = []; let cur = ''; let quoted = false;
+          for (const ch of line) {
+            if (ch === '"') quoted = !quoted;
+            else if (ch === ',' && !quoted) { cells.push(cur.trim()); cur = ''; }
+            else cur += ch;
+          }
+          cells.push(cur.trim());
+          return cells;
+        });
+        // Blocos: hoje em A-C, amanhã em F-H. Procura o bloco da data pedida.
+        let found = null;
+        for (const startCol of [0, 5]) {
+          const title = (rows[0] || [])[startCol] || '';
+          if (!title.includes(dd + '/' + mm)) continue;
+          const items = [];
+          for (let i = 2; i < rows.length; i++) {
+            const hora = (rows[i] || [])[startCol] || '';
+            const nome = (rows[i] || [])[startCol + 1] || '';
+            if (/escalados/i.test(hora) || /escalados/i.test(nome)) break;
+            if (hora && nome) items.push({ hora, nome });
+          }
+          if (items.length) found = items;
+        }
+        if (!found) {
+          block.innerHTML = `<span class="font-extrabold text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-clipboard-user text-indigo-600"></i><span>Capitão por horário</span></span>
+            <p class="text-[11px] text-slate-500 italic">Sem horários de capitão para ${dd}/${mm} na aba Capitão Diário (a automação cobre hoje e amanhã).</p>`;
+          return;
+        }
+        block.innerHTML = `<span class="font-extrabold text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-clipboard-user text-indigo-600"></i><span>Capitão por horário</span></span>
+          <div class="flex flex-wrap gap-1.5">${found.map(it => `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white border border-indigo-200 text-slate-800 font-semibold shadow-2xs">
+              <span class="text-indigo-600 font-extrabold">${it.hora}</span><span>${it.nome}</span>
+            </span>`).join('')}</div>`;
+      } catch (err) {
+        block.innerHTML = `<span class="font-extrabold text-slate-800">Capitão por horário</span>
+          <p class="text-[11px] text-slate-500 italic">Não consegui carregar a aba Capitão Diário agora.</p>`;
+      }
+    }
 
     window.closeCaptainScaleModal = function() {
       const modal = document.getElementById('captainScaleModal');
