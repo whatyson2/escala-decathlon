@@ -6193,6 +6193,7 @@ function handleThemePostRequest_(e) {
         openAnimSettingsBtn.classList.remove("inline-flex");
       }
 
+      authHeaderBtn.classList.toggle("hidden", Boolean(loggedInUser));
       if (loggedInUser) {
         const firstName =
           (loggedInUser.name || "").split(/\s+/)[0] || loggedInUser.username || "Usuário";
