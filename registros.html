@@ -7257,7 +7257,7 @@ function handleThemePostRequest_(e) {
         tabClubeBtn.className =
           "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900";
 
-        brandSubtitle.textContent = "Vendas do Plus";
+        if (brandSubtitle) brandSubtitle.textContent = "Vendas do Plus";
         datePickerIcon.className = "w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-600 shrink-0 transition-colors";
         metricDayBar.className = "absolute left-0 top-0 bottom-0 w-1.5 bg-rose-600 transition-colors duration-200";
         selectedDayLabel.className =
@@ -7293,7 +7293,7 @@ function handleThemePostRequest_(e) {
         tabPlusBtn.className =
           "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900";
 
-        brandSubtitle.textContent = "Cadastros do Clube";
+        if (brandSubtitle) brandSubtitle.textContent = "Cadastros do Clube";
         datePickerIcon.className = "w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 shrink-0 transition-colors";
         metricDayBar.className = "absolute left-0 top-0 bottom-0 w-1.5 bg-blue-600 transition-colors duration-200";
         selectedDayLabel.className =
