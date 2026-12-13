@@ -295,7 +295,14 @@
     body.vitoria-mode #whatysonVivianeDayOffCard,
     body.vitoria-mode #whatysonVivianeSharedShiftCard,
     body.vitoria-mode #tripleDayOffCard { display: none !important; }
-  </style>
+  
+    body.menu-links-open { overflow: hidden !important; }
+    body.guest-viewing-other #viewList,
+    body.guest-viewing-other #viewCalendar,
+    body.guest-viewing-other #monthSelectorContainer,
+    body.guest-viewing-other #userProfileFooterBar,
+    body.guest-viewing-other #shiftLegend { display: none !important; }
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-16 antialiased select-none">
 
@@ -7717,8 +7724,10 @@
     function selectCollaborator(id) {
       const __target = collaborators.find(c => c.id === id);
       if (__target && window.isCollabHiddenFromViewer(__target)) return;
-      if (id === 'convidado' && window.isGuestMode && window.isGuestMode()) {
+      const __guestLogged = normalizeText(window.loggedInProfileName || '') === 'convidado';
+      if (id === 'convidado' && window.isGuestMode && window.isGuestMode() && !__guestLogged) {
         window.guestMode = false;
+        document.body.classList.remove('guest-viewing-other');
         renderSectors(); renderCollaboratorChips();
         return;
       }
@@ -7726,11 +7735,12 @@
         window.guestMode = true;
         const viviane = collaborators.find(c => __firstNameNorm(c.name) === 'viviane');
         if (viviane && typeof scheduleData !== 'undefined') scheduleData['convidado'] = scheduleData[viviane.id] || [];
-      } else if (window.isGuestMode && window.isGuestMode()) {
-        window.guestMode = false;
+      } else if (__guestLogged) {
+        window.guestMode = true;
       } else {
         window.guestMode = false;
       }
+      document.body.classList.toggle('guest-viewing-other', __guestLogged && id !== 'convidado');
       if (typeof window.stopBirthdayTune === 'function') {
         window.stopBirthdayTune(true);
       }
@@ -11312,12 +11322,14 @@
       if (e) e.stopPropagation();
       const p = document.getElementById('menuPanel');
       p.classList.toggle('hidden');
+      document.body.classList.toggle('menu-links-open', !p.classList.contains('hidden'));
       if (!p.classList.contains('hidden')) renderLinks();
     };
 
     window.closeMenu = function() {
       const p = document.getElementById('menuPanel');
       if (p) p.classList.add('hidden');
+      document.body.classList.remove('menu-links-open');
     };
 
     document.addEventListener('click', (event) => {
@@ -11326,6 +11338,7 @@
       if (menuPanel && !menuPanel.classList.contains('hidden')) {
         if (!menuPanel.contains(event.target) && !btnMenu.contains(event.target)) {
           menuPanel.classList.add('hidden');
+          document.body.classList.remove('menu-links-open');
         }
       }
     });
