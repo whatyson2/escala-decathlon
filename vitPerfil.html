@@ -4385,7 +4385,7 @@
         }
     };
 
-    window.openSiteSettingsModal = function(initialTab = 'html', initialHtmlSlot = 'primary') {
+    window.openSiteSettingsModal = function(initialTab = 'collabBg', initialHtmlSlot = 'primary') {
         const activeCollab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
         const isWhatysonProfileSelected = activeCollab && normalizeText(activeCollab.name).includes('whatyson');
 
@@ -4427,7 +4427,7 @@
 
         renderClubePlusManagerLists();
         window.updateSiteMaintenanceUI();
-        window.switchSiteSettingsTab(initialTab);
+        window.switchSiteSettingsTab(initialTab === 'html' ? 'collabBg' : initialTab);
         document.getElementById('siteSettingsModal').classList.remove('hidden');
     };
 
@@ -4653,7 +4653,7 @@
             if (typeof window.closeCustomHtmlView === 'function' && currentView === 'custom_html') {
                 window.closeCustomHtmlView();
             }
-            window.openSiteSettingsModal('html', targetSlot);
+            window.openSiteSettingsModal('collabBg', targetSlot);
         } else {
             openAuthModal();
         }
