@@ -2220,6 +2220,14 @@
         const dd = String(Number(gvizDateMatch[3])).padStart(2, "0");
         return `${yy}-${mm}-${dd}`;
       }
+      const tsMatch = str.match(/^\d{13}$/);
+      if (tsMatch) return getDateKeyFromTimestamp(Number(str));
+      const brShortMatch = str.match(/^(\d{1,2})\/(\d{1,2})$/);
+      if (brShortMatch) {
+        const dd = brShortMatch[1].padStart(2, "0");
+        const mm = brShortMatch[2].padStart(2, "0");
+        return `${new Date().getFullYear()}-${mm}-${dd}`;
+      }
       const brMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
       if (brMatch) {
         const dd = brMatch[1].padStart(2, "0");
