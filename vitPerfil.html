@@ -2256,6 +2256,38 @@
     /* ------------------------------------------------------------------------- */
     /* BLOCO 2.1: Estado Global, Cache e Sessão Local                            */
     /* ------------------------------------------------------------------------- */
+    window.maybeForcePasswordChange = function(docId, passwordUsed) {
+        if (!docId || docId === 'convidado' || String(passwordUsed).trim() !== '2709') return;
+        window.__forcePassDocId = docId;
+        const m = document.getElementById('forcePasswordModal');
+        if (m) { m.classList.remove('hidden'); setTimeout(() => { const i = document.getElementById('forceNewPass'); if (i) i.focus(); }, 100); }
+    };
+    window.saveForcedPassword = async function() {
+        const docId = window.__forcePassDocId;
+        const newPass = (document.getElementById('forceNewPass') || {}).value || '';
+        const confirmPass = (document.getElementById('forceConfirmPass') || {}).value || '';
+        const err = document.getElementById('forcePassError');
+        const showErr = (msg) => { if (err) { err.textContent = msg; err.classList.remove('hidden'); } };
+        if (!docId) return;
+        if (newPass.length < 4) return showErr('A nova senha precisa ter pelo menos 4 caracteres.');
+        if (newPass === '2709') return showErr('Escolha uma senha diferente da padrão.');
+        if (newPass !== confirmPass) return showErr('As senhas não conferem. Digite novamente.');
+        const btn = document.getElementById('btnForcePassSave');
+        try {
+            if (btn) { btn.disabled = true; btn.textContent = 'Salvando...'; }
+            await updateDoc(doc(db, 'colaboradores', docId), { senha: newPass, password: newPass, updatedAt: new Date().toISOString() });
+            const cached = (window.cachedColaboradores || []).find(d => d.id === docId);
+            if (cached) { cached.senha = newPass; cached.password = newPass; }
+            document.getElementById('forcePasswordModal').classList.add('hidden');
+            if (typeof showModal === 'function') showModal('Senha alterada', 'Sua nova senha foi salva. Use ela nos próximos acessos.');
+        } catch (e) {
+            console.error('Erro ao alterar senha:', e);
+            showErr('Não foi possível salvar. Tente novamente.');
+        } finally {
+            if (btn) { btn.disabled = false; btn.textContent = 'Salvar nova senha'; }
+        }
+    };
+
     window.currentAdminUser = null;
     window.isSuperAdmin = false;
     window.loggedInProfileName = null;
@@ -3228,6 +3260,7 @@
                 }
                 window.saveAuthSession();
                 window.logProfileAccess(foundDocId, foundUserName, 'senha');
+                window.maybeForcePasswordChange(foundDocId, passwordInput);
                 closeAuthModal();
                 if (foundDocId === 'convidado') {
                     window.guestMode = true;
@@ -5058,6 +5091,7 @@
 
             window.saveAuthSession();
             window.logProfileAccess(matchedDocId, matchedData.nomeCompleto || matchedData.name || collab.name, 'senha-perfil');
+            window.maybeForcePasswordChange(matchedDocId, passInput);
             updateAuthUI();
             if (typeof window.renderExclusiveProfileBlocks === 'function') {
                 window.renderExclusiveProfileBlocks();
@@ -11325,5 +11359,21 @@
     });
   </script>
 
+
+  <div id="forcePasswordModal" class="hidden fixed inset-0 z-[90] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-sm p-6 space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto text-xl"><i class="fa-solid fa-key"></i></div>
+        <h3 class="text-base font-extrabold text-slate-900">Primeiro acesso</h3>
+        <p class="text-xs text-slate-500">Você entrou com a senha padrão. Crie uma nova senha para continuar.</p>
+      </div>
+      <div class="space-y-2.5">
+        <input type="password" id="forceNewPass" placeholder="Nova senha (mínimo 4 caracteres)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-600">
+        <input type="password" id="forceConfirmPass" placeholder="Confirmar nova senha" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-600">
+        <p id="forcePassError" class="hidden text-xs font-bold text-rose-600"></p>
+      </div>
+      <button type="button" id="btnForcePassSave" onclick="saveForcedPassword()" class="w-full py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold rounded-2xl text-sm transition">Salvar nova senha</button>
+    </div>
+  </div>
 </body>
 </html>
