@@ -6049,6 +6049,10 @@
     };
 
     window.toggleNoticeLike = async function(docId) {
+        if (window.isGuestLoggedIn && window.isGuestLoggedIn()) {
+            showModal("Convidado", "O perfil convidado não pode curtir nem comentar nos avisos.", true);
+            return;
+        }
         const loggedName = window.getLoggedInUserName();
         if (!loggedName) {
             if (typeof window.closeAvisoModal === 'function') {
@@ -6256,7 +6260,7 @@
 
                     <div class="pt-3 border-t border-slate-100">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <button type="button" onclick="toggleNoticeLike('${item.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-bold transition active:scale-95 ${
+                            ${(window.isGuestLoggedIn && window.isGuestLoggedIn()) ? '' : `<button type="button" onclick="toggleNoticeLike('${item.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-bold transition active:scale-95 ${
                                 isLiked
                                     ? 'bg-rose-50 border-rose-200 text-rose-600'
                                     : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600'
@@ -6264,7 +6268,7 @@
                                 <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
                                 <span>${isLiked ? 'Curtido' : 'Curtir'}</span>
                                 <span class="px-1.5 py-0.5 rounded-full bg-white text-[10px] font-extrabold border ${isLiked ? 'border-rose-200 text-rose-600' : 'border-slate-200 text-slate-600'}">${likes.length}</span>
-                            </button>
+                            </button>`}
 
                             ${likes.length > 0 ? `
                                 <button type="button" onclick="toggleLikesList('${item.id}')" class="text-[11px] font-semibold text-slate-500 hover:text-blue-600 transition flex items-center gap-1">
@@ -10162,6 +10166,7 @@
       const likeCount = document.getElementById('avisoModalLikeCount');
       const likesList = document.getElementById('avisoModalLikesList');
       if (!likeBtn || !aviso) return;
+      likeBtn.classList.toggle('hidden', Boolean(window.isGuestLoggedIn && window.isGuestLoggedIn()));
 
       const latest = (window.latestNoticesList || []).find(n => n.id === aviso.id);
       const likes = Array.isArray(latest && latest.likes) ? latest.likes : (Array.isArray(aviso.likes) ? aviso.likes : []);
