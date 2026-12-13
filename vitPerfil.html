@@ -7514,6 +7514,9 @@
       currentCollaboratorId = id;
       window.currentCollaboratorId = id;
       showPastDaysInList = false;
+      if (currentView === 'avisos' || currentView === 'custom_html') {
+        switchView(lastScheduleView || 'list');
+      }
       renderCollaboratorChips();
       displayScheduleFor(id);
       const collab = collaborators.find(c => c.id === id);
