@@ -11505,5 +11505,22 @@
       if (typeof window.renderCollaboratorChips === 'function') window.renderCollaboratorChips();
     };
   </script>
+
+<script>
+// TESTE: abre direto no perfil do Cassio para ver o design
+(function(){
+  let tries=0;
+  const iv=setInterval(()=>{
+    tries++;
+    try{
+      if(typeof collaborators!=='undefined' && collaborators.length && typeof selectCollaborator==='function'){
+        const c=collaborators.find(x=>String(x.name||'').toLowerCase().includes('cassio'))||collaborators[0];
+        if(c){ selectCollaborator(c.id); clearInterval(iv); setTimeout(()=>{const el=document.getElementById('userProfileCard'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});},600); return; }
+      }
+    }catch(e){}
+    if(tries>40) clearInterval(iv);
+  },500);
+})();
+</script>
 </body>
 </html>
