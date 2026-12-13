@@ -8864,7 +8864,8 @@
 
     window.canViewVitoriaProfile = function() {
       const whatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
-      return whatyson || __firstNameNorm(window.loggedInProfileName || window.currentAdminUser) === 'vitoria';
+      const viewer = __firstNameNorm(window.loggedInProfileName || window.currentAdminUser);
+      return whatyson || ['vitoria', 'sabrinna', 'silvia'].includes(viewer);
     };
     window.isCollabHiddenFromViewer = function(collab) {
       return window.isVitoriaCollab(collab) && !window.canViewVitoriaProfile();
