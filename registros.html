@@ -269,6 +269,7 @@
             <p id="metric-month-revenue" class="hidden text-xs font-bold text-slate-600 bg-slate-100 border border-slate-200/80 px-2.5 py-1 rounded-lg inline-block">
               <span class="inline-block w-14 h-3 bg-slate-200/80 rounded animate-pulse align-middle"></span>
             </p>
+            <p id="metric-month-new" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-lg inline-block"></p>
             <button
               type="button"
               id="open-month-ranking-btn"
@@ -2552,6 +2553,7 @@
 
     const metricMonth = document.getElementById("metric-month");
     const metricMonthRevenue = document.getElementById("metric-month-revenue");
+    const metricMonthNew = document.getElementById("metric-month-new");
     const metricMonthIconBox = document.getElementById("metric-month-icon-box");
     const metricMonthLucideWrap = document.getElementById("metric-month-lucide-wrap");
     const metricMonthCustomImg = document.getElementById("metric-month-custom-img");
@@ -8538,12 +8540,22 @@ function handleThemePostRequest_(e) {
         metricMonthRevenue.textContent =
           monthRecords.length === 1 ? "1 venda no mês" : `${monthRecords.length} vendas no mês`;
         daySumBadge.textContent = `Total: ${formatCurrencyBRL(daySum)}`;
+        if (metricMonthNew) metricMonthNew.classList.add("hidden");
       } else {
         const dayTotalClube = dayRecords.reduce((acc, r) => acc + getRecordQuantity(r), 0);
         const monthTotalClube = monthRecords.reduce((acc, r) => acc + getRecordQuantity(r), 0);
 
         metricDay.textContent = dayTotalClube;
         metricMonth.textContent = monthTotalClube;
+
+        const novosNoMes = monthRecords.filter(
+          (r) => r.photoUrl && String(r.photoUrl).trim().startsWith("http")
+        ).length;
+        if (metricMonthNew) {
+          metricMonthNew.textContent =
+            novosNoMes === 1 ? "1 cadastro novo" : `${novosNoMes} cadastros novos`;
+          metricMonthNew.classList.remove("hidden");
+        }
       }
 
       metricDayTitle.textContent = selectedDateISO === todayISO ? "Feitos Hoje" : "No Dia Selecionado";
