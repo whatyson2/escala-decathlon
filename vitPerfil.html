@@ -11135,7 +11135,14 @@
         if (!header) return;
         let ticking = false;
         function onScroll() {
-            header.classList.toggle('header-compact', window.scrollY > 70);
+            // Histerese: compacta só depois de 140px e expande só perto do topo,
+            // pra mudança de altura não ficar ligando/desligando e tremendo.
+            const y = window.scrollY;
+            if (!header.classList.contains('header-compact') && y > 140) {
+                header.classList.add('header-compact');
+            } else if (header.classList.contains('header-compact') && y < 40) {
+                header.classList.remove('header-compact');
+            }
             ticking = false;
         }
         window.addEventListener('scroll', function () {
