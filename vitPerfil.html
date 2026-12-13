@@ -2837,6 +2837,29 @@
 
             window.cachedColaboradores = list; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
             reconcileSavedSessionWithDb(list);
+            window.__createNewCollabDoc = async function(firstName, fullName, section) {
+                const ref = doc(db, 'colaboradores', firstName);
+                const existing = await getDoc(ref);
+                if (existing.exists()) return false;
+                await setDoc(ref, {
+                    nomeCompleto: fullName,
+                    username: firstName,
+                    senha: '2709',
+                    password: '2709',
+                    matricula: '',
+                    cargo: '',
+                    secao: section || '',
+                    setor: section || '',
+                    admin: false,
+                    clubeCount: 0,
+                    plusCount: 0,
+                    plusTotalValue: 0,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                });
+                return true;
+            };
+            if (typeof window.syncCollaboratorsSectorsFromDb === 'function') window.syncCollaboratorsSectorsFromDb();
 
             if (!hasLoadedColaboradoresOnce) {
                 hasLoadedColaboradoresOnce = true;
@@ -7103,6 +7126,19 @@
         const [__guest] = collaborators.splice(__guestIdx, 1);
         __guest.matricula = '00000';
         collaborators.push(__guest);
+      }
+
+      if ((window.cachedColaboradores || []).length > 0 && typeof window.__createNewCollabDoc === 'function') {
+        window.__creatingCollabDocs = window.__creatingCollabDocs || {};
+        collaborators.forEach(collab => {
+          if (collab.id === 'convidado') return;
+          if (findDbRecordForCollab(collab)) return;
+          const firstName = stripAccents(normName(collab.name || '')).toLowerCase().split(/\s+/)[0];
+          if (!firstName || window.__creatingCollabDocs[firstName]) return;
+          window.__creatingCollabDocs[firstName] = true;
+          window.__createNewCollabDoc(firstName, collab.name, collab.section || collab.sector || '')
+            .catch(err => console.warn('Erro ao criar colaborador no Firebase:', firstName, err));
+        });
       }
 
       collaborators.forEach(collab => {
