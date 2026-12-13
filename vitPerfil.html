@@ -9487,6 +9487,7 @@
     /* ------------------------------------------------------------------------- */
     /* Clube/Plus do perfil: total MENSAL da planilha Registros Clube e Plus (abas Clube e Plus), não do Firebase */
     window.__clubePlusSheetCache = null;
+    window.__cpNorm = function(str) { return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
     window.loadClubePlusFromSheet = async function() {
       if (window.__clubePlusSheetCache) return window.__clubePlusSheetCache;
       const parseCsv = text => {
@@ -9545,14 +9546,14 @@
         if (!collab || window.currentCollaboratorId !== collab.id) return;
         const monthIdx = MONTH_INDEXES[currentMonth];
         const year = new Date().getFullYear();
-        const first = normalizeText((collab.name || '').split(' ')[0]);
+        const first = window.__cpNorm((collab.name || '').split(' ')[0]);
         const mat = String(collab.matricula || '').trim();
         let clube = 0, plusQty = 0, plusTotal = 0;
         records.forEach(rec => {
           if (rec.month !== monthIdx || rec.year !== year) return;
           const sameMat = mat && mat !== '-' && mat !== '00000' && rec.matricula === mat;
-          const sameName = normalizeText(rec.name) === normalizeText(collab.name || '')
-            || normalizeText(rec.name.split(' ')[0]) === first;
+          const sameName = window.__cpNorm(rec.name) === window.__cpNorm(collab.name || '')
+            || window.__cpNorm(rec.name.split(' ')[0]) === first;
           if (!sameMat && !sameName) return;
           if (rec.category === 'clube') clube += rec.qty;
           else { plusQty += 1; plusTotal += rec.value; }
@@ -9574,13 +9575,13 @@
         const monthIdx = MONTH_INDEXES[currentMonth];
         const year = new Date().getFullYear();
         (collabs || []).forEach(collab => {
-          const first = normalizeText((collab.name || '').split(' ')[0]);
+          const first = window.__cpNorm((collab.name || '').split(' ')[0]);
           const mat = String(collab.matricula || '').trim();
           let clube = 0, plusQty = 0, plusTotal = 0;
           records.forEach(rec => {
             if (rec.month !== monthIdx || rec.year !== year) return;
             const sameMat = mat && mat !== '-' && mat !== '00000' && rec.matricula === mat;
-            const sameName = normalizeText(rec.name) === normalizeText(collab.name || '') || normalizeText(rec.name.split(' ')[0]) === first;
+            const sameName = window.__cpNorm(rec.name) === window.__cpNorm(collab.name || '') || window.__cpNorm(rec.name.split(' ')[0]) === first;
             if (!sameMat && !sameName) return;
             if (rec.category === 'clube') clube += rec.qty; else { plusQty += 1; plusTotal += rec.value; }
           });
