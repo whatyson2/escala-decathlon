@@ -9499,6 +9499,61 @@
     /* ------------------------------------------------------------------------- */
     /* BLOCO 3.6: Exibição da Escala (Equipe, Lista Diária, Calendário e Avisos) */
     /* ------------------------------------------------------------------------- */
+    /* Clube/Plus do perfil: vem da planilha Registros Clube e Plus (aba Contadores), não do Firebase */
+    window.__clubePlusSheetCache = null;
+    window.loadClubePlusFromSheet = async function() {
+      if (window.__clubePlusSheetCache) return window.__clubePlusSheetCache;
+      const url = 'https://docs.google.com/spreadsheets/d/1CzkA80BZI_lOQ3M09kID32egReJS4q9gH5aldXfNHow/gviz/tq?tqx=out:csv&sheet=Contadores&_ts=' + Date.now();
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+          if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else inQuotes = false; }
+          else cell += ch;
+        } else if (ch === '"') inQuotes = true;
+        else if (ch === ',') { row.push(cell); cell = ''; }
+        else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+        else if (ch !== '\r') cell += ch;
+      }
+      if (cell || row.length) { row.push(cell); rows.push(row); }
+      const num = v => {
+        const n = Number(String(v || 0).replace(/[R$\s]/g, '').replace(/\.(?=\d{3}(?:,|$))/g, '').replace(',', '.'));
+        return Number.isFinite(n) ? n : 0;
+      };
+      const list = rows.slice(1).filter(r => r[0]).map(r => ({
+        name: String(r[0]).trim(),
+        clube: Math.round(num(r[1])),
+        plusQty: Math.round(num(r[2])),
+        plusTotal: num(r[3]),
+        matricula: String(r[6] || '').trim()
+      }));
+      window.__clubePlusSheetCache = list;
+      return list;
+    };
+    window.updateClubePlusStatsFromSheet = async function(collab) {
+      try {
+        const list = await window.loadClubePlusFromSheet();
+        if (!collab || window.currentCollaboratorId !== collab.id) return;
+        const first = normalizeText((collab.name || '').split(' ')[0]);
+        const mat = String(collab.matricula || '').trim();
+        const found = list.find(x => mat && mat !== '-' && mat !== '00000' && x.matricula === mat)
+          || list.find(x => normalizeText(x.name) === normalizeText(collab.name || ''))
+          || list.find(x => normalizeText(x.name.split(' ')[0]) === first);
+        const clubeEl = document.getElementById('statClubeCount');
+        const plusQtyEl = document.getElementById('statPlusQty');
+        const plusTotalEl = document.getElementById('statPlusTotal');
+        if (clubeEl) clubeEl.textContent = String(found ? found.clube : 0);
+        if (plusQtyEl) plusQtyEl.textContent = String(found ? found.plusQty : 0);
+        if (plusTotalEl) plusTotalEl.textContent = (found ? found.plusTotal : 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      } catch (e) {
+        console.warn('Falha ao ler Clube/Plus da planilha:', e);
+      }
+    };
+
     function displayScheduleFor(id) {
       if (id) {
         const __c = collaborators.find(c => c.id === id);
@@ -9748,32 +9803,13 @@
       const vgBox = document.getElementById('statVGBox');
       if (vgBox) vgBox.classList.toggle('hidden', vgCount === 0);
 
-      const dbRecord = findDbRecordForCollab(collab);
-      const rawClube = dbRecord ? dbRecord.clubeCount : 0;
-      const rawPlusQty = dbRecord ? dbRecord.plusCount : 0;
-      const rawPlusTotal = dbRecord ? dbRecord.plusTotalValue : 0;
-
-      const clubeNum = Number(String(rawClube ?? 0).replace(',', '.'));
-      const plusQtyNum = Number(String(rawPlusQty ?? 0).replace(',', '.'));
-      const plusTotalNum = Number(
-        String(rawPlusTotal ?? 0)
-          .replace(/[R$\s]/g, '')
-          .replace(/\.(?=\d{3}(?:,|$))/g, '')
-          .replace(',', '.')
-      );
-
-      const clubeDisplay = Number.isFinite(clubeNum) ? Math.round(clubeNum) : 0;
-      const plusQtyDisplay = Number.isFinite(plusQtyNum) ? Math.round(plusQtyNum) : 0;
-      const plusTotalDisplay = Number.isFinite(plusTotalNum)
-        ? plusTotalNum.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-        : 'R$ 0,00';
-
       const statClubeEl = document.getElementById('statClubeCount');
       const statPlusTotalEl = document.getElementById('statPlusTotal');
       const statPlusQtyEl = document.getElementById('statPlusQty');
-      if (statClubeEl) statClubeEl.textContent = String(clubeDisplay);
-      if (statPlusTotalEl) statPlusTotalEl.textContent = plusTotalDisplay;
-      if (statPlusQtyEl) statPlusQtyEl.textContent = String(plusQtyDisplay);
+      if (statClubeEl) statClubeEl.textContent = '…';
+      if (statPlusTotalEl) statPlusTotalEl.textContent = '…';
+      if (statPlusQtyEl) statPlusQtyEl.textContent = '…';
+      if (typeof window.updateClubePlusStatsFromSheet === 'function') window.updateClubePlusStatsFromSheet(collab);
 
       const turnMonthTag = document.getElementById('profileTurnMonthTag');
       if (turnMonthTag) {
