@@ -10487,6 +10487,10 @@
       if (profileCard) profileCard.classList.add('hidden');
       if (typeof closeMenu === 'function') closeMenu();
       switchView('list');
+      ['viewList', 'viewCalendar', 'monthSelectorContainer', 'shiftLegend'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
       renderSectors();
       renderCollaboratorChips();
       if (typeof window.renderCustomizedProfilesBlock === 'function') window.renderCustomizedProfilesBlock();
