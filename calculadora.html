@@ -282,13 +282,6 @@
       background: #ffffff;
     }
 
-    .custom-break-wrapper {
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
     .result-box {
       background: var(--accent-soft);
       border: 1.5px solid var(--accent-border);
@@ -446,6 +439,7 @@
 <body data-shift="42">
 
   <div class="container">
+    <!-- Cabeçalho -->
     <header>
       <div class="brand">
         <div class="brand-icon">
@@ -465,6 +459,7 @@
       </div>
     </header>
 
+    <!-- Navegação entre Calculadora e Interjornada -->
     <nav class="main-tabs">
       <button class="main-tab-btn active" id="tabShiftBtn" onclick="switchMainTab('shift')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
@@ -476,6 +471,7 @@
       </button>
     </nav>
 
+    <!-- SEÇÃO 1: CALCULADORA DE SAÍDA -->
     <section id="sectionShift" class="card">
       <div>
         <span class="shift-selector-label">Regime de Carga Horária Semanal:</span>
@@ -507,16 +503,9 @@
             <input type="time" id="inputEntry" value="08:00" oninput="calculateAll()">
           </div>
           <div class="form-group">
-            <label for="breakSelect">Tempo de Intervalo</label>
-            <select id="breakSelect" onchange="handleBreakSelectChange()">
-              <option value="60" selected>1 hora (padrão)</option>
-              <option value="custom">Adicionar manualmente...</option>
-            </select>
+            <label for="inputBreakTime">Tempo de Intervalo (1h padrão)</label>
+            <input type="time" id="inputBreakTime" value="01:00" oninput="calculateAll()">
           </div>
-        </div>
-        <div id="customBreakContainer" class="custom-break-wrapper hidden">
-          <label for="customBreakTime">Informe o tempo de intervalo (HH:MM):</label>
-          <input type="time" id="customBreakTime" value="01:00" oninput="calculateAll()">
         </div>
       </div>
 
@@ -575,6 +564,7 @@
       </div>
     </section>
 
+    <!-- SEÇÃO 2: INTERJORNADA (ART. 66 CLT) -->
     <section id="sectionInter" class="card hidden">
       <div class="info-banner">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px; color:var(--accent);"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
@@ -655,8 +645,7 @@
         btn.classList.toggle('active', Number(btn.dataset.regime) === regime);
       });
 
-      document.getElementById('breakSelect').value = '60';
-      document.getElementById('customBreakContainer').classList.add('hidden');
+      document.getElementById('inputBreakTime').value = '01:00';
       calculateAll();
     }
 
@@ -669,25 +658,6 @@
       calculateAll();
     }
 
-    function handleBreakSelectChange() {
-      const selectVal = document.getElementById('breakSelect').value;
-      const customContainer = document.getElementById('customBreakContainer');
-      if (selectVal === 'custom') {
-        customContainer.classList.remove('hidden');
-      } else {
-        customContainer.classList.add('hidden');
-      }
-      calculateAll();
-    }
-
-    function getSelectedBreakMinutes() {
-      const selectVal = document.getElementById('breakSelect').value;
-      if (selectVal === 'custom') {
-        return timeToMinutes(document.getElementById('customBreakTime').value);
-      }
-      return 60;
-    }
-
     function calculateAll() {
       const workMin = REGIMES[currentRegime].workMin;
       let entryMin = 0;
@@ -695,7 +665,7 @@
 
       if (currentCalcMode === 'simple') {
         entryMin = timeToMinutes(document.getElementById('inputEntry').value);
-        breakMin = getSelectedBreakMinutes();
+        breakMin = timeToMinutes(document.getElementById('inputBreakTime').value);
       } else {
         entryMin = timeToMinutes(document.getElementById('punch1').value);
         const outLunch = timeToMinutes(document.getElementById('punch2').value);
