@@ -9288,11 +9288,19 @@
       const records = [];
       clubeRows.slice(1).forEach(r => {
         const when = monthOf(r); if (!when || !r[6]) return;
-        records.push({ category: 'clube', name: String(r[6]).trim(), matricula: String(r[10] || '').trim(), qty: num(r[8]) || 1, value: 0, ...when });
+        const nomeLinha = String(r[6]).trim();
+        if (window.__cpNorm(nomeLinha) === 'lancamento em lote') {
+          String(r[4] || '').split('•').forEach(parte => {
+            const m = parte.match(/^\s*(.+):\s*([+-]?\d+)\s*$/);
+            if (m) records.push({ category: 'clube', name: m[1].trim(), matricula: '', qty: Number(m[2]) || 0, value: 0, ...when });
+          });
+          return;
+        }
+        records.push({ category: 'clube', name: nomeLinha, matricula: String(r[9] || '').trim(), qty: num(r[8]) || 1, value: 0, ...when });
       });
       plusRows.slice(1).forEach(r => {
         const when = monthOf(r); if (!when || !r[7]) return;
-        records.push({ category: 'plus', name: String(r[7]).trim(), matricula: String(r[11] || '').trim(), qty: 1, value: num(r[4]), ...when });
+        records.push({ category: 'plus', name: String(r[7]).trim(), matricula: String(r[10] || '').trim(), qty: 1, value: num(r[4]), ...when });
       });
       window.__clubePlusSheetCache = records;
       return records;
