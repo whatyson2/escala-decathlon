@@ -329,7 +329,7 @@
     <div class="app-header-inner max-w-4xl lg:max-w-[1680px] mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center space-x-2.5 min-w-0">
         <!-- Logo com Gorro de Natal opcional -->
-        <button type="button" onclick="goToLoggedUserProfile()" title="Voltar ao meu perfil" class="relative flex-shrink-0 cursor-pointer active:scale-95 transition">
+        <button type="button" onclick="goToHomeScreen()" title="Voltar à tela inicial" class="relative flex-shrink-0 cursor-pointer active:scale-95 transition">
           <svg id="christmasLogoHat" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg" class="hidden pointer-events-none absolute -top-3.5 -left-2.5 w-9 h-7 -rotate-12 z-10 drop-shadow">
             <path d="M12 31C14 14 29 5 48 11C42 15 39 22 41 31H12Z" fill="#dc2626"/>
             <path d="M15 28C18 16 29 9 44 12" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/>
@@ -10470,6 +10470,23 @@
         nameEl.textContent = '-';
         badge.classList.add('hidden');
       }
+    };
+
+    window.goToHomeScreen = function() {
+      if (isMaintenanceMode) return;
+      currentCollaboratorId = null;
+      window.currentCollaboratorId = null;
+      document.body.classList.remove('guest-viewing-other');
+      const profileCard = document.getElementById('userProfileCard');
+      if (profileCard) profileCard.classList.add('hidden');
+      if (typeof closeMenu === 'function') closeMenu();
+      switchView('list');
+      renderSectors();
+      renderCollaboratorChips();
+      if (typeof window.renderCustomizedProfilesBlock === 'function') window.renderCustomizedProfilesBlock();
+      if (typeof window.renderMonthlyBirthdaysBlock === 'function') window.renderMonthlyBirthdaysBlock();
+      if (typeof window.renderExclusiveProfileBlocks === 'function') window.renderExclusiveProfileBlocks();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     window.goToLoggedUserProfile = function() {
