@@ -2793,6 +2793,7 @@
             const cand = normalizeText(d.nomeCompleto || d.name || d.username || d.usuario || d.id || '');
             return cand === loggedName || (firstToken && cand.split(/\s+/)[0] === firstToken);
         });
+      if (typeof window.updateClubePlusHomeCardsFromSheet === 'function') window.updateClubePlusHomeCardsFromSheet(customizedList.map(i => i.collab));
     };
 
     /* ------------------------------------------------------------------------- */
@@ -9191,24 +9192,9 @@
         const hasCustomBgImage = imagemFundo !== '';
         const hasPassionSport = esportePaixao !== '' || esportePaixao2 !== '';
 
-        const rawClube = found.clubeCount ?? 0;
-        const rawPlusQty = found.plusCount ?? 0;
-        const rawPlusTotal = found.plusTotalValue ?? 0;
-
-        const clubeNum = Number(String(rawClube).replace(',', '.'));
-        const plusQtyNum = Number(String(rawPlusQty).replace(',', '.'));
-        const plusTotalNum = Number(
-          String(rawPlusTotal)
-            .replace(/[R$\s]/g, '')
-            .replace(/\.(?=\d{3}(?:,|$))/g, '')
-            .replace(',', '.')
-        );
-
-        const clubeDisplay = Number.isFinite(clubeNum) ? Math.round(clubeNum) : 0;
-        const plusQtyDisplay = Number.isFinite(plusQtyNum) ? Math.round(plusQtyNum) : 0;
-        const plusTotalDisplay = Number.isFinite(plusTotalNum)
-          ? plusTotalNum.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-          : 'R$ 0,00';
+        const clubeDisplay = '…';
+        const plusQtyDisplay = '…';
+        const plusTotalDisplay = '…';
 
         if (hasCustomPhoto || hasCustomColor || hasCustomBgImage || hasPassionSport) {
           customizedList.push({
@@ -9328,7 +9314,7 @@
                   <i class="fa-solid fa-award text-blue-600 flex-shrink-0"></i>
                   <span class="truncate">Clube</span>
                 </span>
-                <span class="block text-xs font-extrabold text-blue-700 leading-tight mt-0.5 truncate">${item.clubeDisplay}</span>
+                <span data-cp="clube" data-collab="${item.collab.id}" class="block text-xs font-extrabold text-blue-700 leading-tight mt-0.5 truncate">${item.clubeDisplay}</span>
               </div>
 
               <div class="rounded-xl px-2 py-1.5 flex flex-col justify-between ${metricChipClass} hover:bg-emerald-100 hover:border-emerald-300 min-w-0">
@@ -9336,7 +9322,7 @@
                   <i class="fa-solid fa-circle-dollar-to-slot text-emerald-600 flex-shrink-0"></i>
                   <span class="truncate">Plus</span>
                 </span>
-                <span class="block text-xs font-extrabold text-emerald-700 leading-tight mt-0.5 truncate">${item.plusTotalDisplay}</span>
+                <span data-cp="plusTotal" data-collab="${item.collab.id}" class="block text-xs font-extrabold text-emerald-700 leading-tight mt-0.5 truncate">${item.plusTotalDisplay}</span>
               </div>
 
               <div class="rounded-xl px-2 py-1.5 flex flex-col justify-between ${metricChipClass} hover:bg-purple-100 hover:border-purple-300 min-w-0">
@@ -9344,7 +9330,7 @@
                   <i class="fa-solid fa-hashtag text-purple-600 flex-shrink-0"></i>
                   <span class="truncate">Qtd. plus</span>
                 </span>
-                <span class="block text-xs font-extrabold text-purple-700 leading-tight mt-0.5 truncate">${item.plusQtyDisplay}</span>
+                <span data-cp="plusQty" data-collab="${item.collab.id}" class="block text-xs font-extrabold text-purple-700 leading-tight mt-0.5 truncate">${item.plusQtyDisplay}</span>
               </div>
             </div>
           </button>
@@ -9582,6 +9568,29 @@
       }
     };
 
+    window.updateClubePlusHomeCardsFromSheet = async function(collabs) {
+      try {
+        const records = await window.loadClubePlusFromSheet();
+        const monthIdx = MONTH_INDEXES[currentMonth];
+        const year = new Date().getFullYear();
+        (collabs || []).forEach(collab => {
+          const first = normalizeText((collab.name || '').split(' ')[0]);
+          const mat = String(collab.matricula || '').trim();
+          let clube = 0, plusQty = 0, plusTotal = 0;
+          records.forEach(rec => {
+            if (rec.month !== monthIdx || rec.year !== year) return;
+            const sameMat = mat && mat !== '-' && mat !== '00000' && rec.matricula === mat;
+            const sameName = normalizeText(rec.name) === normalizeText(collab.name || '') || normalizeText(rec.name.split(' ')[0]) === first;
+            if (!sameMat && !sameName) return;
+            if (rec.category === 'clube') clube += rec.qty; else { plusQty += 1; plusTotal += rec.value; }
+          });
+          const set = (kind, val) => { const el = document.querySelector('[data-cp="' + kind + '"][data-collab="' + collab.id + '"]'); if (el) el.textContent = val; };
+          set('clube', String(Math.round(clube)));
+          set('plusQty', String(plusQty));
+          set('plusTotal', plusTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
+        });
+      } catch (e) { console.warn('Falha ao ler Clube/Plus dos cards da planilha:', e); }
+    };
     function displayScheduleFor(id) {
       if (id) {
         const __c = collaborators.find(c => c.id === id);
