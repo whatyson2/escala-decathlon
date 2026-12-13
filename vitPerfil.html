@@ -1358,18 +1358,6 @@
 
       <!-- Aba 1: HTML Injetável -->
       <div id="siteTabHtml" class="space-y-3">
-        <!-- Seletor de Atalho da Barra Principal -->
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200/80 text-xs font-bold">
-          <button type="button" id="btnSiteHtmlSlotPrimary" onclick="switchSiteHtmlSlot('primary')" class="py-2 px-2.5 rounded-xl bg-white text-indigo-600 shadow-xs transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-store text-[11px]"></i>
-            <span>Registro</span>
-          </button>
-          <button type="button" id="btnSiteHtmlSlotWorkload" onclick="switchSiteHtmlSlot('workload')" class="py-2 px-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
-            <i class="fa-regular fa-clock text-[11px]"></i>
-            <span>Carga Horária</span>
-          </button>
-        </div>
-
         <!-- Painel Atalho 1: Registro (Link ou HTML) -->
         <div id="siteHtmlPrimaryPanel" class="space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -1429,64 +1417,6 @@
           </button>
         </div>
 
-        <!-- Painel Atalho 2: Carga Horária (HTML ou Link) -->
-        <div id="siteHtmlWorkloadPanel" class="hidden space-y-3">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
-              <i class="fa-regular fa-clock text-indigo-600 mr-1"></i> Atalho Carga Horária
-            </label>
-            <button type="button" id="btnClearWorkloadShortcut" onclick="clearDraftWorkloadShortcut()" class="hidden text-[11px] font-bold text-rose-600 hover:underline">
-              Remover atalho
-            </button>
-          </div>
-
-          <!-- Tipo do Atalho: Link ou HTML -->
-          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs font-bold">
-            <button type="button" id="btnWorkloadModeLink" onclick="switchWorkloadMode('link')" class="py-2 px-2.5 rounded-lg bg-white text-indigo-600 shadow-xs transition flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-link text-[11px]"></i>
-              <span>Link Externo</span>
-            </button>
-            <button type="button" id="btnWorkloadModeHtml" onclick="switchWorkloadMode('html')" class="py-2 px-2.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-code text-[11px]"></i>
-              <span>HTML Personalizado</span>
-            </button>
-          </div>
-
-          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 space-y-2.5">
-            <input type="text" id="settingsWorkloadTitleInput" oninput="handleWorkloadTitleChange(this.value)" placeholder="Título do botão/página (ex: Carga Horária)"
-                   class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-600 text-xs bg-white font-medium text-slate-800 transition">
-
-            <!-- Campo de Link -->
-            <div id="workloadLinkInputGroup" class="space-y-1.5">
-              <input type="url" id="settingsWorkloadUrlInput" oninput="handleWorkloadUrlChange(this.value)" placeholder="https://... (link de carga horária / gestão de ponto)"
-                     class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-600 text-xs bg-white font-medium text-slate-800 transition">
-              <p class="text-[11px] text-slate-500">Ao clicar no ícone de relógio no topo, este link abrirá dentro da página, abaixo do cabeçalho.</p>
-            </div>
-
-            <!-- Campos de HTML -->
-            <div id="workloadHtmlInputGroup" class="hidden space-y-2.5">
-              <div class="flex items-center gap-2">
-                <label for="settingsWorkloadHtmlFileInput" class="flex-1 cursor-pointer px-3.5 py-2.5 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/60 hover:bg-indigo-50 text-indigo-700 text-xs font-bold text-center transition flex items-center justify-center gap-2">
-                  <i class="fa-solid fa-upload"></i>
-                  <span>Carregar arquivo .html</span>
-                </label>
-                <input type="file" id="settingsWorkloadHtmlFileInput" accept=".html,.htm,text/html" onchange="handleWorkloadHtmlFileSelect(event)" class="hidden">
-                <button type="button" id="btnPreviewWorkloadHtmlFromSettings" onclick="previewDraftWorkloadHtml()" class="hidden px-3 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200 transition" title="Visualizar agora">
-                  <i class="fa-solid fa-eye"></i>
-                </button>
-              </div>
-              <textarea id="settingsWorkloadHtmlCodeInput" rows="6" oninput="handleWorkloadHtmlCodeChange(this.value)" placeholder="Ou cole aqui o código HTML completo (<!DOCTYPE html>...)..."
-                        class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-600 text-[11px] font-mono bg-white text-slate-800 resize-y transition"></textarea>
-            </div>
-
-            <p id="settingsWorkloadStatus" class="text-[11px] text-slate-500 font-medium">Nenhum atalho de Carga Horária configurado.</p>
-          </div>
-
-          <button type="button" id="btnSaveSiteWorkload" onclick="saveSiteWorkloadSettings()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold rounded-2xl text-sm transition shadow-md shadow-indigo-500/20 flex items-center justify-center gap-2">
-            <i class="fa-solid fa-floppy-disk"></i>
-            <span>Salvar Atalho Carga Horária</span>
-          </button>
-        </div>
       </div>
 
       <!-- Aba 2: Fundo do Perfil de Qualquer Colaborador por Imagem, GIF ou Vídeo -->
@@ -3646,10 +3576,6 @@
     let draftCustomHtmlTitle = '';
     let draftCustomHtmlUrl = '';
     let draftCustomHtmlCode = '';
-    let draftWorkloadMode = 'link';
-    let draftWorkloadTitle = '';
-    let draftWorkloadUrl = '';
-    let draftWorkloadHtmlCode = '';
     let siteBgSelectedDocId = '';
     let siteBgDraftImage = '';
 
@@ -4055,188 +3981,6 @@
         closeSiteSettingsModal();
         if (typeof window.openCustomHtmlWithData === 'function') {
             window.openCustomHtmlWithData(code, title, 'primary');
-        }
-    };
-
-    window.switchSiteHtmlSlot = function(slot) {
-        const isWorkload = slot === 'workload';
-        const primaryPanel = document.getElementById('siteHtmlPrimaryPanel');
-        const workloadPanel = document.getElementById('siteHtmlWorkloadPanel');
-        const btnPrimary = document.getElementById('btnSiteHtmlSlotPrimary');
-        const btnWorkload = document.getElementById('btnSiteHtmlSlotWorkload');
-
-        const activeCls = 'py-2 px-2.5 rounded-xl bg-white text-indigo-600 shadow-xs transition flex items-center justify-center gap-1.5';
-        const inactiveCls = 'py-2 px-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
-
-        if (primaryPanel) primaryPanel.classList.toggle('hidden', isWorkload);
-        if (workloadPanel) workloadPanel.classList.toggle('hidden', !isWorkload);
-        if (btnPrimary) btnPrimary.className = isWorkload ? inactiveCls : activeCls;
-        if (btnWorkload) btnWorkload.className = isWorkload ? activeCls : inactiveCls;
-    };
-
-    window.switchWorkloadMode = function(mode) {
-        draftWorkloadMode = mode === 'html' ? 'html' : 'link';
-        const isHtml = draftWorkloadMode === 'html';
-        const linkGroup = document.getElementById('workloadLinkInputGroup');
-        const htmlGroup = document.getElementById('workloadHtmlInputGroup');
-        const btnLink = document.getElementById('btnWorkloadModeLink');
-        const btnHtml = document.getElementById('btnWorkloadModeHtml');
-
-        const activeCls = 'py-2 px-2.5 rounded-lg bg-white text-indigo-600 shadow-xs transition flex items-center justify-center gap-1.5';
-        const inactiveCls = 'py-2 px-2.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
-
-        if (linkGroup) linkGroup.classList.toggle('hidden', isHtml);
-        if (htmlGroup) htmlGroup.classList.toggle('hidden', !isHtml);
-        if (btnLink) btnLink.className = isHtml ? inactiveCls : activeCls;
-        if (btnHtml) btnHtml.className = isHtml ? activeCls : inactiveCls;
-        updateDraftWorkloadUI();
-    };
-
-    function updateDraftWorkloadUI() {
-        const statusEl = document.getElementById('settingsWorkloadStatus');
-        const clearBtn = document.getElementById('btnClearWorkloadShortcut');
-        const previewBtn = document.getElementById('btnPreviewWorkloadHtmlFromSettings');
-        const hasUrl = Boolean((draftWorkloadUrl || '').trim());
-        const hasCode = Boolean((draftWorkloadHtmlCode || '').trim());
-        const isHtml = draftWorkloadMode === 'html';
-        const hasActiveContent = isHtml ? hasCode : hasUrl;
-
-        if (statusEl) {
-            if (isHtml && hasCode) {
-                const kb = (new Blob([draftWorkloadHtmlCode]).size / 1024).toFixed(1);
-                statusEl.textContent = `HTML de Carga Horária carregado (${kb} KB). Clique em "Salvar Atalho Carga Horária" para gravar.`;
-                statusEl.className = 'text-[11px] text-emerald-700 font-semibold';
-            } else if (!isHtml && hasUrl) {
-                statusEl.textContent = 'Link configurado. Clique em "Salvar Atalho Carga Horária" para gravar.';
-                statusEl.className = 'text-[11px] text-emerald-700 font-semibold';
-            } else {
-                statusEl.textContent = isHtml
-                    ? 'Nenhum HTML de Carga Horária configurado.'
-                    : 'Nenhum link de Carga Horária configurado.';
-                statusEl.className = 'text-[11px] text-slate-500 font-medium';
-            }
-        }
-        if (clearBtn) clearBtn.classList.toggle('hidden', !hasActiveContent && !hasUrl && !hasCode);
-        if (previewBtn) previewBtn.classList.toggle('hidden', !(isHtml && hasCode));
-    }
-
-    window.handleWorkloadHtmlFileSelect = function(event) {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
-
-        if (file.size > 900000) {
-            showModal("Arquivo muito grande", "Escolha um arquivo HTML menor que 900KB para salvar no banco de dados.", true);
-            event.target.value = '';
-            return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const content = String(e.target.result || '');
-            draftWorkloadHtmlCode = content;
-            const codeInput = document.getElementById('settingsWorkloadHtmlCodeInput');
-            if (codeInput) codeInput.value = content;
-
-            const titleInput = document.getElementById('settingsWorkloadTitleInput');
-            if (!draftWorkloadTitle.trim()) {
-                const cleanTitle = file.name.replace(/\.(html?|txt)$/i, '').replace(/[_-]+/g, ' ').trim();
-                draftWorkloadTitle = cleanTitle || 'Carga Horária';
-                if (titleInput) titleInput.value = draftWorkloadTitle;
-            }
-            updateDraftWorkloadUI();
-        };
-        reader.readAsText(file, 'UTF-8');
-        event.target.value = '';
-    };
-
-    window.handleWorkloadTitleChange = function(val) {
-        draftWorkloadTitle = val || '';
-    };
-
-    window.handleWorkloadUrlChange = function(val) {
-        draftWorkloadUrl = val || '';
-        updateDraftWorkloadUI();
-    };
-
-    window.handleWorkloadHtmlCodeChange = function(val) {
-        draftWorkloadHtmlCode = val || '';
-        updateDraftWorkloadUI();
-    };
-
-    window.clearDraftWorkloadShortcut = function() {
-        draftWorkloadTitle = '';
-        draftWorkloadUrl = '';
-        draftWorkloadHtmlCode = '';
-        const titleInput = document.getElementById('settingsWorkloadTitleInput');
-        const urlInput = document.getElementById('settingsWorkloadUrlInput');
-        const codeInput = document.getElementById('settingsWorkloadHtmlCodeInput');
-        if (titleInput) titleInput.value = '';
-        if (urlInput) urlInput.value = '';
-        if (codeInput) codeInput.value = '';
-        updateDraftWorkloadUI();
-    };
-
-    window.previewDraftWorkloadHtml = function() {
-        const code = (draftWorkloadHtmlCode || '').trim();
-        if (!code) return;
-        const title = (draftWorkloadTitle || '').trim() || 'Carga Horária';
-        closeSiteSettingsModal();
-        if (typeof window.openCustomHtmlWithData === 'function') {
-            window.openCustomHtmlWithData(code, title, 'workload');
-        }
-    };
-
-    window.saveSiteWorkloadSettings = async function() {
-        if (!window.isWhatysonLoggedIn()) {
-            showModal("Acesso Restrito", "Somente Whatyson pode configurar o atalho de Carga Horária.", true);
-            return;
-        }
-
-        const activeCollab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
-        const whatysonDoc = (activeCollab && findCachedColaboradorDoc(activeCollab)) ||
-            (window.cachedColaboradores || []).find(d => normalizeText(d.nomeCompleto || d.name || d.id).includes('whatyson'));
-
-        if (!whatysonDoc) {
-            showModal("Perfil não encontrado", "Registro de Whatyson não encontrado no banco de dados.", true);
-            return;
-        }
-
-        const modeToSave = draftWorkloadMode === 'html' ? 'html' : 'link';
-        const urlToSave = (draftWorkloadUrl || '').trim();
-        const htmlToSave = (draftWorkloadHtmlCode || '').trim();
-        const hasAnyContent = (modeToSave === 'link' && Boolean(urlToSave)) || (modeToSave === 'html' && Boolean(htmlToSave));
-        const titleToSave = hasAnyContent ? ((draftWorkloadTitle || '').trim() || 'Carga Horária') : '';
-
-        const btn = document.getElementById('btnSaveSiteWorkload');
-        try {
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
-
-            await updateDoc(doc(db, "colaboradores", whatysonDoc.id), {
-                workloadShortcutMode: modeToSave,
-                workloadShortcutTitle: titleToSave,
-                workloadShortcutUrl: urlToSave,
-                workloadShortcutHtmlCode: htmlToSave,
-                updatedAt: new Date().toISOString()
-            });
-
-            whatysonDoc.workloadShortcutMode = modeToSave;
-            whatysonDoc.workloadShortcutTitle = titleToSave;
-            whatysonDoc.workloadShortcutUrl = urlToSave;
-            whatysonDoc.workloadShortcutHtmlCode = htmlToSave;
-
-            if (typeof window.syncCustomHtmlViewerContent === 'function') {
-                window.syncCustomHtmlViewerContent();
-            }
-
-            closeSiteSettingsModal();
-            showModal("Atalho Atualizado", "O atalho de Carga Horária foi salvo com sucesso!");
-        } catch (err) {
-            console.error("Erro ao salvar atalho de Carga Horária:", err);
-            showModal("Erro", "Não foi possível salvar o atalho de Carga Horária no banco de dados.", true);
-        } finally {
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Salvar Atalho Carga Horária</span>';
         }
     };
 
@@ -4661,27 +4405,6 @@
         draftCustomHtmlTitle = whatysonDoc ? (whatysonDoc.customHtmlTitle || '').trim() : '';
         draftCustomHtmlUrl = whatysonDoc ? (whatysonDoc.customHtmlUrl || '').trim() : '';
         draftCustomHtmlCode = whatysonDoc ? (whatysonDoc.customHtmlCode || '').trim() : '';
-        draftWorkloadMode = whatysonDoc && whatysonDoc.workloadShortcutMode === 'html' ? 'html' : 'link';
-        draftWorkloadTitle = whatysonDoc ? (whatysonDoc.workloadShortcutTitle || '').trim() : '';
-        draftWorkloadUrl = whatysonDoc ? (whatysonDoc.workloadShortcutUrl || '').trim() : '';
-        draftWorkloadHtmlCode = whatysonDoc ? (whatysonDoc.workloadShortcutHtmlCode || '').trim() : '';
-
-        const htmlTitleInput = document.getElementById('settingsCustomHtmlTitleInput');
-        const htmlUrlInput = document.getElementById('settingsCustomHtmlUrlInput');
-        const htmlCodeInput = document.getElementById('settingsCustomHtmlCodeInput');
-        if (htmlTitleInput) htmlTitleInput.value = draftCustomHtmlTitle;
-        if (htmlUrlInput) htmlUrlInput.value = draftCustomHtmlUrl;
-        if (htmlCodeInput) htmlCodeInput.value = draftCustomHtmlCode;
-        window.switchPrimaryMode(draftCustomHtmlMode);
-
-        const workloadTitleInput = document.getElementById('settingsWorkloadTitleInput');
-        const workloadUrlInput = document.getElementById('settingsWorkloadUrlInput');
-        const workloadCodeInput = document.getElementById('settingsWorkloadHtmlCodeInput');
-        if (workloadTitleInput) workloadTitleInput.value = draftWorkloadTitle;
-        if (workloadUrlInput) workloadUrlInput.value = draftWorkloadUrl;
-        if (workloadCodeInput) workloadCodeInput.value = draftWorkloadHtmlCode;
-        window.switchWorkloadMode(draftWorkloadMode);
-        window.switchSiteHtmlSlot(initialHtmlSlot === 'workload' ? 'workload' : 'primary');
 
         const collabSelect = document.getElementById('siteBgCollabSelect');
         if (collabSelect) {
@@ -10584,7 +10307,7 @@
       }
       return {
         mode: 'link',
-        title: String(whatysonDoc.workloadShortcutTitle || '').trim() || 'Carga Horária',
+        title: 'Carga Horária e Interjornada',
         url: 'calculadora.html',
         code: ''
       };
