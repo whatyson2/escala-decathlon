@@ -448,7 +448,8 @@
       .pf-shifts[data-count="4"] { grid-template-columns: repeat(2, 1fr) !important; }
       .pf-shifts[data-count="5"] { grid-template-columns: repeat(6, 1fr) !important; }
       .pf-shifts[data-count="5"] .pf-shift:not(.hidden) { grid-column: span 2; }
-      .pf-shifts[data-count="5"] .pf-shift:not(.hidden):nth-child(-n+2 of .pf-shift:not(.hidden)) { grid-column: span 3; }
+      .pf-shifts[data-count="5"] .pf-shift:not(.hidden):nth-child(1 of .pf-shift:not(.hidden)) { grid-column: 2 / span 2; }
+      .pf-shifts[data-count="5"] .pf-shift:not(.hidden):nth-child(2 of .pf-shift:not(.hidden)) { grid-column: 4 / span 2; }
     }
     .pf-shift {
       display: grid; grid-template-columns: auto minmax(0,1fr); grid-template-areas: "ico lbl" "ico num";
