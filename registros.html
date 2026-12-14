@@ -728,7 +728,7 @@
         </div>
 
         <!-- Grade de Cards dos Registros do Dia -->
-        <div id="records-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        <div id="records-grid" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
 
       </section>
     </div>
@@ -8662,7 +8662,7 @@ function handleThemePostRequest_(e) {
             <article class="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col justify-between group">
               <div>
                 <!-- Topo do Card: Colaborador + Hora -->
-                <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-slate-100">
+                <div class="px-3 pt-3 pb-2 flex items-center justify-between gap-2 border-b border-slate-100">
                   <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-8 h-8 rounded-xl ${avatarThemeClasses} font-bold text-xs flex items-center justify-center shrink-0">
                       ${escapeHTML(initial)}
@@ -8692,7 +8692,7 @@ function handleThemePostRequest_(e) {
                 <!-- Corpo do Card: Imagem ou Banner -->
                 ${
                   hasPhoto
-                    ? `<div class="relative bg-slate-100 aspect-video overflow-hidden cursor-pointer" data-preview-id="${escapeHTML(rec.id)}">
+                    ? `<div class="relative bg-slate-100 h-28 overflow-hidden cursor-pointer" data-preview-id="${escapeHTML(rec.id)}">
                         <img
                           src="${escapeHTML(displayPhotoSrc)}"
                           alt="Registro de ${escapeHTML(displayCollab)}"
@@ -8706,8 +8706,8 @@ function handleThemePostRequest_(e) {
                           </span>
                         </div>
                       </div>`
-                    : `<div class="bg-gradient-to-br from-slate-50 to-slate-100/80 px-4 py-5 flex items-center gap-3 border-b border-slate-100">
-                        <div class="w-10 h-10 rounded-xl ${themeBadgeClasses} border flex items-center justify-center shrink-0">
+                    : `<div class="bg-gradient-to-br from-slate-50 to-slate-100/80 px-3 py-3 flex items-center gap-2.5 border-b border-slate-100">
+                        <div class="w-8 h-8 rounded-lg ${themeBadgeClasses} border flex items-center justify-center shrink-0">
                           <i data-lucide="${isBatchRec ? "users" : isPlus ? "badge-dollar-sign" : "hash"}" class="w-5 h-5"></i>
                         </div>
                         <div class="min-w-0">
@@ -8722,7 +8722,7 @@ function handleThemePostRequest_(e) {
                 }
 
                 <!-- Detalhes: ID, Lote e Observação -->
-                <div class="p-4 space-y-2">
+                <div class="px-3 py-2 space-y-1.5">
                   ${
                     hasId && hasPhoto
                       ? `<div class="flex items-center gap-2">
@@ -8746,7 +8746,7 @@ function handleThemePostRequest_(e) {
               </div>
 
               <!-- Rodapé de Ações -->
-              <div class="px-4 py-2.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="px-3 py-1.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   ${
                     hasPhoto
