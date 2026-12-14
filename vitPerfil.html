@@ -2155,6 +2155,8 @@
 
     // Log de acesso: cada login de perfil grava dia, hora e dispositivo no Firestore
     window.logProfileAccess = function (docId, name, method) {
+        // Log para todos, menos o Whatyson
+        if (String(docId || '') === '50374' || /^whatyson/i.test(String(name || '').trim())) return;
         try {
             const ua = navigator.userAgent || '';
             const device = /Android/i.test(ua) ? 'Android'
