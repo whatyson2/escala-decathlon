@@ -11605,7 +11605,7 @@
         if (!document.body.classList.contains('christmas-snow-on')) { reset(); return; }
         idleSeconds += 1;
         if (idleSeconds > (window.snowIdleSeconds || 5)) {
-          const pct = Math.min(100, (idleSeconds - (window.snowIdleSeconds || 5)) * 2);
+          const pct = Math.min(100, (idleSeconds - (window.snowIdleSeconds || 5)) * 0.5);
           el.style.height = pct + 'vh';
         }
       }, 1000);
