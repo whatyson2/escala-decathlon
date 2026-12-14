@@ -154,6 +154,31 @@
       animation: snowAccumulate 90s ease-out forwards;
     }
 
+
+    /* Neve acumulando nos modais */
+    body.christmas-snow-on [id$="Modal"] > div:first-child,
+    body.christmas-snow-on [id$="modal"] > div:first-child { position: relative; }
+    body.christmas-snow-on [id$="Modal"] > div:first-child::before,
+    body.christmas-snow-on [id$="modal"] > div:first-child::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 8px; right: 8px;
+      height: 10px;
+      background: radial-gradient(ellipse at 20% 100%, #fff 55%, transparent 56%),
+                  radial-gradient(ellipse at 50% 100%, #fff 60%, transparent 61%),
+                  radial-gradient(ellipse at 80% 100%, #fff 55%, transparent 56%),
+                  linear-gradient(#ffffff, #e0f2fe);
+      border-radius: 0 0 999px 999px;
+      box-shadow: 0 2px 4px rgba(125, 211, 252, 0.55);
+      pointer-events: none;
+      z-index: 60;
+      animation: snowAccumulate 90s ease-out forwards;
+    }
+
+    #snowFillOverlay { position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 40; pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,255,255,.92), #e0f2fe);
+      border-top: 6px solid #fff; border-radius: 50% 50% 0 0 / 24px 24px 0 0;
+      box-shadow: 0 -6px 18px rgba(125,211,252,.55); transition: height 1s linear; }
     /* Animações do Modo Aniversário no Perfil */
     @keyframes birthdayFloatUp {
       0% {
@@ -544,7 +569,7 @@
     #userProfileCard.pf-has-bg-media .pf-header { background: transparent; }
     #userProfileCard.pf-has-bg-media .pf-bottom-wave, #userProfileCard.pf-has-bg-media .pf-wave { display: none; }
 
-    .pf-wave path:nth-child(1) { fill: rgba(255,255,255,.08); }
+    .pf-wave path:nth-child(1) { fill: rgba(255,255,255,.55); }
     .pf-wave path:nth-child(2) { fill: color-mix(in srgb, var(--pf-user-color, #3882ff) 45%, transparent); }
     .pf-wave path:nth-child(3) { fill: color-mix(in srgb, var(--pf-user-color, #50a0ff) 40%, transparent); }
     #userProfileCard.pf-card { container-type: inline-size; }
@@ -1646,6 +1671,26 @@
               <span class="block text-[11px] text-slate-500">Exibe visual natalino em todo o sistema</span>
             </div>
             <input type="checkbox" id="chkSiteChristmasTheme" onchange="handleSiteChristmasThemeToggle(this.checked)" class="sr-only peer">
+          </label>
+          <div class="pt-3 border-t border-rose-200/60">
+            <div class="flex items-center justify-between gap-3">
+              <span class="block text-xs font-bold text-slate-800">Tempo da neve enchendo a tela</span>
+              <span id="snowIdleLabel" class="text-xs font-extrabold text-rose-700">5s</span>
+            </div>
+            <span class="block text-[11px] text-slate-500">Segundos sem mexer até a neve começar a encher</span>
+            <input type="range" id="snowIdleRange" min="1" max="120" step="1" value="5" class="w-full mt-2 accent-rose-600"
+              oninput="document.getElementById('snowIdleLabel').textContent = this.value + 's'; window.snowIdleSeconds = Number(this.value);"
+              onchange="handleSnowIdleChange(this.value)">
+            <div class="flex items-center justify-between gap-3 mt-3">
+              <span class="block text-xs font-bold text-slate-800">Tempo pra cobrir a tela</span>
+              <span id="snowFillLabel" class="text-xs font-extrabold text-rose-700">200s</span>
+            </div>
+            <span class="block text-[11px] text-slate-500">Segundos até a neve cobrir a tela toda</span>
+            <input type="range" id="snowFillRange" min="10" max="600" step="10" value="200" class="w-full mt-2 accent-rose-600"
+              oninput="document.getElementById('snowFillLabel').textContent = this.value + 's'; window.snowFillSeconds = Number(this.value);"
+              onchange="handleSnowFillChange(this.value)">
+          </div>
+          <label class="hidden">
             <div class="relative w-12 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-rose-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600 flex-shrink-0"></div>
           </label>
         </div>
@@ -2967,7 +3012,7 @@
                 });
             });
 
-            window.cachedColaboradores = list; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
+            window.cachedColaboradores = list; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner(); if (typeof window.syncClubePlusPermissionsToIframe === 'function') window.syncClubePlusPermissionsToIframe();
             reconcileSavedSessionWithDb(list);
             window.__createNewCollabDoc = async function(firstName, fullName, section) {
                 const ref = doc(db, 'colaboradores', firstName);
@@ -3008,6 +3053,20 @@
                 }
             }
             const dbChristmasTheme = Boolean(whatysonDoc && whatysonDoc.christmasThemeEnabled === true);
+            if (whatysonDoc && Number(whatysonDoc.snowIdleSeconds) > 0) {
+                window.snowIdleSeconds = Number(whatysonDoc.snowIdleSeconds);
+                const range = document.getElementById('snowIdleRange');
+                const label = document.getElementById('snowIdleLabel');
+                if (range) range.value = window.snowIdleSeconds;
+                if (label) label.textContent = window.snowIdleSeconds + 's';
+            }
+            if (whatysonDoc && Number(whatysonDoc.snowFillSeconds) > 0) {
+                window.snowFillSeconds = Number(whatysonDoc.snowFillSeconds);
+                const frange = document.getElementById('snowFillRange');
+                const flabel = document.getElementById('snowFillLabel');
+                if (frange) frange.value = window.snowFillSeconds;
+                if (flabel) flabel.textContent = window.snowFillSeconds + 's';
+            }
             if (window.christmasThemeEnabled !== dbChristmasTheme) {
                 window.christmasThemeEnabled = dbChristmasTheme;
                 if (typeof window.applyChristmasTheme === 'function') {
@@ -3080,6 +3139,12 @@
             });
     };
 
+    window.__saveSnowIdle = async function(id, seconds) {
+        await updateDoc(doc(db, "colaboradores", id), {
+            snowIdleSeconds: Number(seconds) || 5, snowFillSeconds: Number(window.snowFillSeconds) || 200,
+            updatedAt: new Date().toISOString()
+        });
+    };
     window.handleSiteChristmasThemeToggle = async function(enabled) {
         if (!window.isWhatysonLoggedIn()) {
             showModal("Acesso Restrito", "Somente Whatyson pode ativar ou desativar o tema de Natal.", true);
@@ -3110,6 +3175,7 @@
         try {
             await updateDoc(doc(db, "colaboradores", whatysonDoc.id), {
                 christmasThemeEnabled: Boolean(enabled),
+                snowIdleSeconds: Number(window.snowIdleSeconds) || 5, snowFillSeconds: Number(window.snowFillSeconds) || 200,
                 updatedAt: new Date().toISOString()
             });
             whatysonDoc.christmasThemeEnabled = Boolean(enabled);
@@ -3302,7 +3368,7 @@
                 const collabsSnap = await getDocs(collection(db, "colaboradores"));
                 sourceDocs = [];
                 collabsSnap.forEach(docSnap => sourceDocs.push({ id: docSnap.id, ...docSnap.data() }));
-                window.cachedColaboradores = sourceDocs; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
+                window.cachedColaboradores = sourceDocs; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner(); if (typeof window.syncClubePlusPermissionsToIframe === 'function') window.syncClubePlusPermissionsToIframe();
             }
 
             let foundUserName = null;
@@ -3503,7 +3569,7 @@
         const snap = await getDocs(collection(db, "colaboradores"));
         const list = [];
         snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-        window.cachedColaboradores = list; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
+        window.cachedColaboradores = list; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner(); if (typeof window.syncClubePlusPermissionsToIframe === 'function') window.syncClubePlusPermissionsToIframe();
         return list;
     }
 
@@ -5145,7 +5211,7 @@
                 const collabsSnap = await getDocs(collection(db, "colaboradores"));
                 sourceDocs = [];
                 collabsSnap.forEach(docSnap => sourceDocs.push({ id: docSnap.id, ...docSnap.data() }));
-                window.cachedColaboradores = sourceDocs; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
+                window.cachedColaboradores = sourceDocs; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner(); if (typeof window.syncClubePlusPermissionsToIframe === 'function') window.syncClubePlusPermissionsToIframe();
             }
 
             let matchedDocId = null;
@@ -10614,6 +10680,26 @@
             authorizedOperators: members
           }, '*');
 
+          const collabPhotos = {};
+          const normFotoKey = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+          (window.cachedColaboradores || []).forEach(c => {
+            const foto = (c.fotoPerfil || c.foto || c.photoURL || c.avatar || '').trim();
+            if (!foto) return;
+            const nome = (c.nomeCompleto || c.name || '').trim();
+            if (nome) {
+              collabPhotos[normFotoKey(nome)] = foto;
+              const partes = nome.split(/\s+/);
+              for (let i = 1; i < partes.length; i++) {
+                collabPhotos[normFotoKey(partes[0] + ' ' + partes[i])] = foto;
+              }
+              collabPhotos[normFotoKey(partes[0])] = foto;
+            }
+            if (c.username) collabPhotos[normFotoKey(c.username)] = foto;
+            if (c.matricula) collabPhotos[String(c.matricula).trim()] = foto;
+            if (c.id) collabPhotos[String(c.id).trim()] = foto;
+          });
+          iframe.contentWindow.postMessage({ type: 'COLLAB_PHOTOS', photos: collabPhotos }, '*');
+
           iframe.contentWindow.postMessage({
             type: 'ESCALA_AUTH_SYNC',
             loggedIn: authPayload.loggedIn,
@@ -11510,6 +11596,59 @@
       new MutationObserver(update).observe(box, { attributes: true, subtree: true, attributeFilter: ['class'] });
       update();
     })();
+  </script>
+
+  <script>
+    window.addEventListener('message', function (event) {
+      if (event.data && event.data.type === 'COLLAB_PHOTOS_REQUEST' &&
+          typeof window.syncClubePlusPermissionsToIframe === 'function') {
+        window.syncClubePlusPermissionsToIframe();
+      }
+    });
+  </script>
+
+  <script>
+    (function () {
+      const el = document.createElement('div');
+      el.id = 'snowFillOverlay';
+      document.body.appendChild(el);
+      let idleSeconds = 0;
+      const reset = () => { idleSeconds = 0; el.style.height = '0'; };
+      ['pointerdown','pointermove','touchstart','touchmove','keydown','scroll','wheel'].forEach(ev =>
+        window.addEventListener(ev, reset, { passive: true }));
+      setInterval(() => {
+        if (!document.body.classList.contains('christmas-snow-on')) { reset(); return; }
+        idleSeconds += 1;
+        if (idleSeconds > (window.snowIdleSeconds || 5)) {
+          const pct = Math.min(100, ((idleSeconds - (window.snowIdleSeconds || 5)) / (window.snowFillSeconds || 200)) * 100);
+          el.style.height = pct + 'vh';
+        }
+      }, 1000);
+    })();
+  </script>
+
+  <script>
+    window.snowIdleSeconds = window.snowIdleSeconds || 5;
+    window.handleSnowIdleChange = async function (value) {
+      window.snowIdleSeconds = Number(value) || 5;
+      try {
+        const whatysonDoc = (window.cachedColaboradores || []).find(d =>
+          String(d.nomeCompleto || d.name || d.id || '').toLowerCase().includes('whatyson'));
+        if (whatysonDoc && window.__saveSnowIdle) await window.__saveSnowIdle(whatysonDoc.id, window.snowIdleSeconds);
+      } catch (e) {}
+    };
+  </script>
+
+  <script>
+    window.snowFillSeconds = window.snowFillSeconds || 200;
+    window.handleSnowFillChange = async function (value) {
+      window.snowFillSeconds = Number(value) || 200;
+      try {
+        const whatysonDoc = (window.cachedColaboradores || []).find(d =>
+          String(d.nomeCompleto || d.name || d.id || '').toLowerCase().includes('whatyson'));
+        if (whatysonDoc && window.__saveSnowIdle) await window.__saveSnowIdle(whatysonDoc.id, window.snowIdleSeconds || 5);
+      } catch (e) {}
+    };
   </script>
 </body>
 </html>
