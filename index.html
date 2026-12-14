@@ -129,6 +129,31 @@
       animation-iteration-count: infinite;
     }
 
+
+    /* Neve acumulando no topo dos blocos */
+    @keyframes snowAccumulate {
+      from { height: 0; opacity: 0; }
+      to { height: 10px; opacity: 1; }
+    }
+    body.christmas-snow-on .bg-white.rounded-2xl,
+    body.christmas-snow-on .bg-white.rounded-xl { position: relative; }
+    body.christmas-snow-on .bg-white.rounded-2xl::before,
+    body.christmas-snow-on .bg-white.rounded-xl::before {
+      content: '';
+      position: absolute;
+      top: -3px; left: 6px; right: 6px;
+      height: 10px;
+      background: radial-gradient(ellipse at 20% 100%, #fff 55%, transparent 56%),
+                  radial-gradient(ellipse at 50% 100%, #fff 60%, transparent 61%),
+                  radial-gradient(ellipse at 80% 100%, #fff 55%, transparent 56%),
+                  linear-gradient(#ffffff, #e0f2fe);
+      border-radius: 999px 999px 6px 6px;
+      box-shadow: 0 1px 3px rgba(125, 211, 252, 0.55);
+      pointer-events: none;
+      z-index: 5;
+      animation: snowAccumulate 90s ease-out forwards;
+    }
+
     /* Animações do Modo Aniversário no Perfil */
     @keyframes birthdayFloatUp {
       0% {
@@ -206,8 +231,8 @@
     /* Perfil individual responsivo em telas grandes */
     @media (min-width: 1024px) {
       #collaboratorList, #sectorFilterContainer { flex-wrap: wrap; overflow-x: visible; }
-      #userProfileCard { padding: 28px; }
-      #userAvatar { width: 80px; height: 80px; font-size: 32px; border-radius: 24px; }
+      #userProfileCard { padding: 0; }
+      #userAvatar { width: 88px; height: 88px; font-size: 40px; border-radius: 9999px; }
       #userName { font-size: 28px; }
       #userMetricsWrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
       #userMetricsWrap > * { margin: 0 !important; min-width: 0; }
@@ -302,6 +327,232 @@
     body.guest-viewing-other #monthSelectorContainer,
     body.guest-viewing-other #userProfileFooterBar,
     body.guest-viewing-other #shiftLegend { display: none !important; }
+
+    /* ===== Novo design do perfil ===== */
+    #userProfileCard.pf-card {
+      background: linear-gradient(180deg, #e9f0ff 0%, #f3f7ff 50%, #eef3ff 100%);
+      border: 1px solid rgba(147, 179, 255, .45);
+      border-radius: 32px;
+      padding: 0;
+      position: relative;
+      box-shadow: 0 18px 40px -18px rgba(10, 42, 143, .45);
+    }
+    .pf-bottom-wave { position: absolute; left: 0; bottom: 0; width: 100%; height: 110px; z-index: 0; pointer-events: none; }
+    #userProfileBgOverlay:not(.hidden) ~ .pf-bottom-wave { display: none; }
+
+
+    .pf-bottom-wave path:nth-child(1) { fill: color-mix(in srgb, var(--pf-user-color, #2f6cf0) 35%, #fff); }
+    .pf-bottom-wave path:nth-child(2) { fill: color-mix(in srgb, var(--pf-user-color, #2f6cf0) 80%, #fff); }
+    .pf-bottom-wave path:nth-child(3) { fill: var(--pf-user-color, #0a3bc4); }
+    .pf-header {
+      position: relative; z-index: 10; overflow: hidden; color: #fff;
+      padding: 18px 18px 44px;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--pf-user-color, #0a3bc4) 55%, #000) 0%, var(--pf-user-color, #0a3bc4) 52%, color-mix(in srgb, var(--pf-user-color, #0a3bc4) 75%, #fff) 100%);
+      border-radius: 0 0 50% 50% / 0 0 28px 28px;
+    }
+    .pf-header .pf-wave { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .pf-header-inner { position: relative; z-index: 2; display: flex; align-items: center; gap: 16px; min-width: 0; }
+    .pf-ident { min-width: 0; flex: 1; }
+
+    .pf-actions { position: relative; z-index: 3; display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
+    .pf-actions:not(:has(> :not(.hidden))) { display: none; }
+    .pf-actions button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 36px; min-width: 36px; padding: 0 10px; border-radius: 9999px; font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,.16) !important; color: #fff !important;
+      border: 1px solid rgba(255,255,255,.38) !important; transition: transform .15s;
+    }
+    .pf-actions button:active { transform: scale(.95); }
+    .pf-actions button.hidden { display: none; }
+
+    #userProfileCard #userAvatar {
+      width: 76px; height: 76px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      border-radius: 9999px !important; overflow: hidden;
+      font-size: 38px; font-weight: 800; color: #fff;
+      background: radial-gradient(circle at 30% 25%, #3b82ff 0%, #0b43e0 60%, #0a2fa8 100%);
+      box-shadow: 0 0 0 3px #19b4ff, 0 0 0 6px rgba(255,255,255,.18), 0 10px 24px -6px rgba(0,0,0,.45);
+    }
+    #userProfileCard #userAvatar img, #userProfileCard #userAvatar video {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 9999px !important;
+    }
+    #userProfileCard #userName {
+      color: #fff !important; font-size: 24px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em;
+      margin: 0 0 8px; word-break: break-word;
+    }
+    .pf-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    #userProfileCard .pf-header #userMatricula,
+    #userProfileCard .pf-header #userCargoText,
+    #userProfileCard .pf-header #userSectorText {
+      display: inline-flex !important; align-items: center; gap: 6px; max-width: 100%;
+      background: rgba(255,255,255,.08) !important; color: #fff !important;
+      border: 1.5px solid rgba(147,197,253,.65) !important; border-radius: 9999px !important;
+      padding: 5px 12px !important; font-size: 12.5px !important; font-weight: 600 !important;
+      line-height: 1.2; box-shadow: none !important; white-space: nowrap;
+    }
+    #userProfileCard .pf-header #userCargoText.hidden,
+    #userProfileCard .pf-header #userSectorText.hidden { display: none !important; }
+    #userProfileCard .pf-header #userMatricula::before {
+      font-family: "Font Awesome 6 Free"; font-weight: 900; content: "\f2bb"; font-size: 12px;
+    }
+    #userProfileCard .pf-header #userPassionSportBadge,
+    #userProfileCard .pf-header #userBirthdayBadge {
+      background: rgba(255,255,255,.14) !important; color: #fff !important;
+      border: 1px solid rgba(255,255,255,.28) !important; border-radius: 9999px !important; box-shadow: none !important;
+    }
+    #userProfileCard .pf-header #userPassionSportIcon,
+    #userProfileCard .pf-header #userBirthdayIcon { color: #bfe0ff !important; }
+
+    .pf-body { position: relative; z-index: 10; padding: 14px 14px 56px; display: flex; flex-direction: column; gap: 14px; }
+    .pf-metrics { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+    .pf-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pf-stat {
+      position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; min-width: 0;
+      padding: 14px 12px; border-radius: 28px; border: 1.5px solid rgba(129,170,255,.55);
+      box-shadow: 0 10px 24px -16px rgba(30,64,175,.5);
+    }
+    .pf-stat.blue { background: linear-gradient(135deg, #eaf1ff 0%, #d9e6ff 100%); }
+    .pf-stat.green { background: linear-gradient(135deg, #eafbef 0%, #d0f5db 100%); border-color: rgba(120,220,150,.65); }
+    .pf-stat .wv { position: absolute; right: 0; bottom: 0; width: 72%; height: 60%; pointer-events: none; }
+    .pf-stat .ico {
+      position: relative; width: clamp(40px, 12vw, 54px); height: clamp(40px, 12vw, 54px); flex-shrink: 0;
+      border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-size: clamp(18px, 5vw, 24px);
+    }
+    .pf-stat.blue .ico { background: #cfdefb; color: #1a56e0; }
+    .pf-stat.green .ico { background: #c4efd1; color: #0f8a3b; }
+    .pf-stat .txt { position: relative; display: flex; flex-direction: column; min-width: 0; }
+    .pf-stat .lbl { font-size: 13px; font-weight: 700; color: #0b2a6b; line-height: 1.15; }
+    .pf-stat .num { font-size: 38px; font-weight: 800; line-height: 1.05; color: #0b1f5c; }
+    .pf-stat.green .lbl, .pf-stat.green .num { color: #0b2a6b; }
+    .pf-stat .sub { font-size: 12px; font-weight: 500; color: #1e3a8a; }
+
+    .pf-panel {
+      background: rgba(255,255,255,.93); border: 1.5px solid rgba(147,179,255,.5); border-radius: 28px;
+      padding: 14px 16px 16px; box-shadow: 0 10px 24px -18px rgba(30,64,175,.45);
+    }
+    .pf-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pf-panel-title { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; color: #0b2a6b; }
+    .pf-panel-title i { font-size: 18px; color: #0b2a6b; }
+    .pf-month-tag { padding: 7px 14px; border-radius: 9999px; background: #e3ecfb; color: #1d3a8a; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .pf-shifts {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px 0;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid #dde7fb;
+    }
+
+    @media (max-width: 640px) {
+      .pf-shifts { grid-template-columns: repeat(3, 1fr) !important; }
+    }
+
+    @media (max-width: 640px) {
+      .pf-shifts[data-count="2"] { grid-template-columns: repeat(2, 1fr) !important; max-width: 72%; margin-left: auto; margin-right: auto; }
+      .pf-shifts[data-count="4"] { grid-template-columns: repeat(2, 1fr) !important; }
+      .pf-shifts[data-count="5"] { grid-template-columns: repeat(6, 1fr) !important; }
+      .pf-shifts[data-count="5"] .pf-shift:not(.hidden) { grid-column: span 2; }
+      .pf-shifts[data-count="5"] .pf-shift:not(.hidden):nth-child(1 of .pf-shift:not(.hidden)) { grid-column: 2 / span 2; }
+      .pf-shifts[data-count="5"] .pf-shift:not(.hidden):nth-child(2 of .pf-shift:not(.hidden)) { grid-column: 4 / span 2; }
+    }
+    .pf-shift {
+      display: grid; grid-template-columns: auto minmax(0,1fr); grid-template-areas: "ico lbl" "ico num";
+      column-gap: 8px; align-items: center; padding: 0 8px; min-width: 0;
+    }
+    .pf-shift.hidden { display: none; }
+    .pf-shift:not(.hidden) ~ .pf-shift:not(.hidden) { border-left: 1px solid #d5e0f7; }
+    .pf-shift .ico { grid-area: ico; width: clamp(34px, 10vw, 44px); height: clamp(34px, 10vw, 44px); border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+    .pf-shift .lbl { grid-area: lbl; font-size: 12.5px; font-weight: 700; color: #0b2a6b; line-height: 1.1; white-space: nowrap; }
+    .pf-shift .num { grid-area: num; font-size: 30px; font-weight: 800; line-height: 1.05; }
+    @media (max-width: 440px) {
+      .pf-shift { grid-template-areas: "lbl lbl" "ico num"; row-gap: 4px; padding: 0 6px; }
+      .pf-shift .lbl { font-size: 11.5px; }
+      .pf-shift .ico { width: 30px; height: 30px; font-size: 14px; }
+      .pf-shift .num { font-size: 26px; }
+    }
+
+    .pf-commerce { display: flex; flex-direction: column; gap: 8px; }
+    .pf-manage-row { display: flex; justify-content: flex-end; }
+    .pf-manage-row:not(:has(> :not(.hidden))) { display: none; }
+    .pf-duo { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: 10px; }
+    .pf-club, .pf-plus {
+      position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; min-width: 0;
+      padding: 12px 10px; border-radius: 28px; box-shadow: 0 10px 24px -18px rgba(30,64,175,.5);
+    }
+    .pf-club { background: linear-gradient(135deg, #eaf1ff 0%, #d9e6ff 100%); border: 1.5px solid rgba(129,170,255,.55); }
+    .pf-plus { background: linear-gradient(135deg, #fff1f5 0%, #ffd6e1 100%); border: 1.5px solid rgba(255,140,170,.55); }
+    .pf-club .ico, .pf-plus .ico {
+      width: clamp(34px, 10vw, 46px); height: clamp(34px, 10vw, 46px); flex-shrink: 0; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center; font-size: clamp(16px, 4.6vw, 22px);
+    }
+    .pf-club .ico { background: #cfdefb; color: #1a56e0; }
+    .pf-plus .ico { background: radial-gradient(circle at 30% 25%, #ff5a78 0%, #d4143a 70%); color: #fff; box-shadow: 0 6px 14px -6px rgba(212,20,58,.7); }
+    .pf-club .txt, .pf-plus .main, .pf-plus .qty { display: flex; flex-direction: column; min-width: 0; }
+    .pf-club .txt { flex: 1; }
+    .pf-plus .main { flex: 1; }
+    .pf-club .lbl { font-size: 14px; font-weight: 800; color: #0b2a6b; line-height: 1.1; }
+    .pf-club .num { font-size: 30px; font-weight: 800; color: #0b1f5c; line-height: 1.05; }
+    .pf-club .sub { font-size: 10.5px; font-weight: 500; color: #1e3a8a; line-height: 1.2; }
+    .pf-plus .lbl { font-size: 14px; font-weight: 800; color: #c8102e; line-height: 1.1; }
+    .pf-plus .val { font-size: clamp(14px, 4.2vw, 19px); font-weight: 800; color: #d0122f; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pf-plus .sep { width: 1px; align-self: stretch; margin: 4px 0; background: rgba(208,18,47,.25); flex-shrink: 0; }
+    .pf-plus .qty { align-items: flex-start; flex-shrink: 0; }
+    .pf-plus .qty .lbl { color: #0b2a6b; font-size: 12.5px; }
+    .pf-plus .qty .num { font-size: 24px; font-weight: 800; color: #c8102e; line-height: 1.05; }
+    .pf-plus .qty .sub { font-size: 11px; font-weight: 500; color: #0b2a6b; }
+    .pf-club .chev, .pf-plus .chev { font-size: 14px; color: #0b2a6b; flex-shrink: 0; }
+    @media (max-width: 520px) { .pf-plus .chev { display: none; } .pf-plus { padding: 12px 9px; gap: 6px; } .pf-plus .ico { width: 34px; height: 34px; font-size: 15px; } .pf-plus .val { font-size: clamp(13px, 3.9vw, 17px); } }
+    @media (max-width: 400px) { .pf-club .chev { display: none; } }
+
+    #userProfileFooterBar.pf-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
+      margin: 0 !important; padding: 10px 12px 10px 18px !important;
+      background: rgba(255,255,255,.94); border: 1.5px solid rgba(147,179,255,.5) !important; border-radius: 9999px;
+      box-shadow: 0 10px 24px -18px rgba(30,64,175,.45);
+    }
+    #userProfileCard #userVisualLabel { display: inline-flex; align-items: center; gap: 10px; color: #0b2a6b !important; font-size: 17px; font-weight: 800; }
+    #userVisualLabel i { color: #1456ee; font-size: 20px; }
+    .pf-seg { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 9999px; background: #eef3ff; }
+    #userProfileFooterBar .pf-seg button { border-radius: 9999px !important; padding: 9px 18px !important; font-size: 14px !important; font-weight: 700 !important; }
+    #userProfileFooterBar .pf-seg button.bg-blue-600 {
+      background: linear-gradient(90deg, #1456ee, #0a3fd0) !important; color: #fff !important;
+      box-shadow: 0 8px 16px -8px rgba(10,63,208,.75);
+    }
+    @media (max-width: 400px) {
+      #userProfileFooterBar.pf-footer { padding-left: 14px !important; }
+      #userProfileCard #userVisualLabel { font-size: 15px; gap: 6px; }
+      #userProfileFooterBar .pf-seg button { padding: 8px 12px !important; }
+    }
+    @media (min-width: 1024px) {
+      .pf-header { padding: 24px 28px 52px; }
+      #userProfileCard #userAvatar { width: 88px; height: 88px; font-size: 40px; }
+      #userProfileCard #userName { font-size: 30px; }
+      .pf-body { padding: 18px 24px 64px; gap: 16px; }
+    }
+
+    @media (min-width: 1024px) {
+      .pf-header-inner { min-width: 0; }
+      .pf-ident { min-width: 0; overflow: hidden; }
+      #userProfileCard #userName { overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
+      .pf-pills { max-width: 100%; }
+      #userProfileCard .pf-header #userMatricula,
+      #userProfileCard .pf-header #userCargoText,
+      #userProfileCard .pf-header #userSectorText { white-space: normal; overflow-wrap: anywhere; }
+    }
+
+    @media (min-width: 1024px) {
+      .pf-shift { min-width: 0; }
+      .pf-shift .lbl { white-space: normal; overflow-wrap: anywhere; }
+    }
+
+    #userProfileCard.pf-has-bg-media .pf-header { background: transparent; }
+    #userProfileCard.pf-has-bg-media .pf-bottom-wave, #userProfileCard.pf-has-bg-media .pf-wave { display: none; }
+
+    .pf-wave path:nth-child(1) { fill: rgba(255,255,255,.08); }
+    .pf-wave path:nth-child(2) { fill: color-mix(in srgb, var(--pf-user-color, #3882ff) 45%, transparent); }
+    .pf-wave path:nth-child(3) { fill: color-mix(in srgb, var(--pf-user-color, #50a0ff) 40%, transparent); }
+    #userProfileCard.pf-card { container-type: inline-size; }
+    @container (min-width: 760px) {
+      .pf-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+      .pf-metrics > *:first-child { grid-column: 1 / -1; }
+      .pf-commerce { justify-content: center; }
+    }
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-16 antialiased select-none">
@@ -735,12 +986,63 @@
     <div id="destinoBannerSlot" class="hidden mb-3"></div>
 
     <!-- Perfil do Colaborador Selecionado -->
-    <div id="userProfileCard" class="hidden relative bg-white rounded-3xl shadow-md border border-slate-200/80 p-3.5 sm:p-5 transition-all overflow-hidden">
+    <div id="userProfileCard" class="hidden relative pf-card transition-all overflow-hidden">
       <video id="userProfileBgVideo" autoplay loop muted playsinline class="hidden pointer-events-none absolute inset-0 w-full h-full object-cover z-0"></video>
       <div id="userProfileBgOverlay" class="hidden pointer-events-none absolute inset-0 bg-slate-950/55 backdrop-blur-[1px] z-[1]"></div>
+      <!-- Onda decorativa inferior -->
+      <svg class="pf-bottom-wave" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,40 C90,10 170,60 260,38 S360,0 400,20 L400,120 L0,120 Z" fill="#a9c8fb" fill-opacity=".55"></path>
+        <path d="M0,78 C100,52 190,100 280,72 S370,48 400,58 L400,120 L0,120 Z" fill="#2f6cf0" fill-opacity=".85"></path>
+        <path d="M0,104 C110,86 210,118 300,98 S380,86 400,92 L400,120 L0,120 Z" fill="#0a3bc4"></path>
+      </svg>
       <!-- Camada de Animação de Aniversário (Exibida no dia do aniversário do colaborador) -->
       <div id="userProfileBirthdayFx" class="hidden pointer-events-none absolute inset-0 overflow-hidden z-[5]" aria-hidden="true"></div>
-      <div class="relative z-10 flex flex-col gap-4">
+
+      <!-- Cabeçalho azul -->
+      <div class="pf-header">
+        <svg class="pf-wave" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,120 C90,60 160,150 250,90 S360,20 400,50 L400,0 L0,0 Z" fill="rgba(255,255,255,.05)"></path>
+          <path d="M0,40 C80,90 190,10 280,60 S370,110 400,70 L400,160 L0,160 Z" fill="rgba(56,130,255,.28)"></path>
+          <path d="M120,160 C200,110 300,150 400,90 L400,160 Z" fill="rgba(80,160,255,.25)"></path>
+        </svg>
+        <!-- Botões de Ação Únicos do Perfil -->
+        <div class="pf-actions">
+          <button id="btnCollabLogin" onclick="handleProfileLoginButtonClick()" title="Fazer login neste perfil" class="hidden">
+            <i id="iconCollabLogin" class="fa-solid fa-right-to-bracket"></i>
+          </button>
+          <button id="btnSiteSettings" onclick="openSiteSettingsModal()" title="Configurações do Site" class="hidden">
+            <i class="fa-solid fa-sliders"></i>
+            <span class="hidden sm:inline">Configurações do Site</span>
+          </button>
+          <button id="btnCollabSettings" onclick="openProfileSettingsModal()" title="Configurações do perfil" class="hidden">
+            <i class="fa-solid fa-gear"></i>
+          </button>
+        </div>
+        <div class="pf-header-inner">
+          <div id="userAvatar" onclick="handleAvatarZoomClick()">-</div>
+          <div class="pf-ident">
+            <h2 id="userName">Carregando...</h2>
+            <div id="userRole" class="pf-pills">
+              <span id="userMatricula">Mat: -</span>
+              <span id="userCargoText" class="hidden"></span>
+              <span id="userSectorText">-</span>
+            </div>
+            <div id="userDetailsRow" class="hidden flex flex-wrap items-center gap-1.5 w-full mt-2">
+              <span id="userPassionSportBadge" class="hidden inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-xl max-w-full leading-snug">
+                <i id="userPassionSportIcon" class="fa-solid fa-heart text-[11px] flex-shrink-0"></i>
+                <span class="text-[10px] uppercase tracking-wider opacity-75 flex-shrink-0">Paixão:</span>
+                <span id="userPassionSportText" class="break-words">-</span>
+              </span>
+              <span id="userBirthdayBadge" class="hidden inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-xl max-w-full leading-snug">
+                <i id="userBirthdayIcon" class="fa-solid fa-cake-candles text-[11px] flex-shrink-0"></i>
+                <span id="userBirthdayText" class="break-words">-</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pf-body">
         <!-- Banner Comemorativo de Aniversário no Perfil (Clique para tocar/pausar/continuar parabéns) -->
         <div id="userProfileBirthdayBanner" onclick="toggleBirthdayTune()" role="button" tabindex="0" title="Clique para tocar ou pausar Parabéns" class="hidden cursor-pointer select-none rounded-2xl bg-gradient-to-r from-amber-400 via-pink-500 to-indigo-600 birthday-profile-glow p-3 sm:p-3.5 text-white shadow-md border border-white/30 flex items-center justify-between gap-3 active:scale-[0.99] transition">
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -763,278 +1065,139 @@
           </span>
         </div>
 
-        <div class="flex flex-col gap-2.5 min-w-0">
-          <div class="flex items-start justify-between gap-2.5 sm:gap-3.5 min-w-0">
-            <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
-              <div id="userAvatar" onclick="handleAvatarZoomClick()" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-xl sm:text-2xl flex items-center justify-center shadow-lg shadow-blue-500/25 ring-2 ring-white/80 flex-shrink-0">
-                -
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <h2 id="userName" class="text-sm sm:text-lg font-extrabold text-slate-900 leading-tight break-words">Carregando...</h2>
-                  <span id="userMatricula" class="inline-block text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100/90 text-slate-600 border border-slate-200/70 whitespace-nowrap">Mat: -</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Botões de Ação Únicos do Perfil -->
-            <div class="flex items-center gap-1.5 flex-shrink-0">
-              <button id="btnCollabLogin" onclick="handleProfileLoginButtonClick()" title="Fazer login neste perfil" class="hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition flex items-center justify-center active:scale-95 border border-blue-200/80 shadow-2xs">
-                <i id="iconCollabLogin" class="fa-solid fa-right-to-bracket text-sm sm:text-base"></i>
-              </button>
-              <button id="btnSiteSettings" onclick="openSiteSettingsModal()" title="Configurações do Site" class="hidden h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center justify-center gap-1.5 active:scale-95 border border-indigo-500/80 shadow-sm text-xs font-bold">
-                <i class="fa-solid fa-sliders text-xs sm:text-sm"></i>
-                <span class="hidden sm:inline">Configurações do Site</span>
-              </button>
-              <button id="btnCollabSettings" onclick="openProfileSettingsModal()" title="Configurações do perfil" class="hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-600 text-slate-500 transition flex items-center justify-center active:scale-95 border border-slate-200/80 shadow-2xs">
-                <i class="fa-solid fa-gear text-base sm:text-lg"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- Balões de Cargo, Seção, Esportes Paixão e Aniversário -->
-          <div class="w-full min-w-0 space-y-1.5">
-            <div id="userRole" class="text-xs font-medium text-slate-500 flex flex-wrap items-center gap-1.5 w-full">
-              <span id="userCargoText" class="hidden inline-flex items-center gap-1.5 font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-1 rounded-xl max-w-full leading-snug shadow-2xs"></span>
-              <span id="userSectorText" class="inline-flex items-center gap-1.5 font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-xl max-w-full leading-snug shadow-2xs">-</span>
-            </div>
-
-            <div id="userDetailsRow" class="hidden flex flex-wrap items-center gap-1.5 w-full">
-              <span id="userPassionSportBadge" class="hidden inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/90 px-2.5 py-1 rounded-xl shadow-2xs max-w-full leading-snug">
-                <i id="userPassionSportIcon" class="fa-solid fa-heart text-[11px] text-emerald-600 flex-shrink-0"></i>
-                <span class="text-[10px] uppercase tracking-wider opacity-75 flex-shrink-0">Paixão:</span>
-                <span id="userPassionSportText" class="break-words">-</span>
-              </span>
-              <span id="userBirthdayBadge" class="hidden inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 bg-slate-100/90 border border-slate-200/80 px-2.5 py-1 rounded-xl max-w-full leading-snug shadow-2xs">
-                <i id="userBirthdayIcon" class="fa-solid fa-cake-candles text-[11px] text-blue-600 flex-shrink-0"></i>
-                <span id="userBirthdayText" class="break-words">-</span>
-              </span>
-            </div>
-          </div>
-        </div>
 
         <!-- Blocos de Métricas -->
-        <div id="userMetricsWrap" class="flex flex-col gap-3 w-full min-w-0">
+        <div id="userMetricsWrap" class="pf-metrics">
           <!-- Linha Superior: Dias de Trabalho e Folgas -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-            <div class="relative overflow-hidden w-full min-w-0 bg-gradient-to-br from-blue-50/90 via-white to-blue-100/50 rounded-2xl px-3.5 py-3 border border-blue-200/80 border-l-4 border-l-blue-600 shadow-2xs flex items-center justify-between gap-3">
-              <svg viewBox="0 0 240 80" preserveAspectRatio="none" class="pointer-events-none absolute inset-x-0 bottom-0 w-full h-11 opacity-60" aria-hidden="true">
-                <path d="M0,45 C60,72 135,18 240,48 L240,80 L0,80 Z" fill="#dbeafe"></path>
+          <div class="pf-stats">
+            <div class="pf-stat blue">
+              <svg class="wv" viewBox="0 0 240 80" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,60 C70,70 130,40 170,30 C200,22 225,8 240,0 L240,80 L0,80 Z" fill="#6aa0ff" fill-opacity=".55"></path>
+                <path d="M60,80 C120,70 190,60 240,28 L240,80 Z" fill="#2f6cf0" fill-opacity=".7"></path>
               </svg>
-              <div class="relative flex items-center gap-3 min-w-0">
-                <div class="w-11 h-11 rounded-2xl bg-blue-100/90 text-blue-600 flex items-center justify-center flex-shrink-0 shadow-2xs">
-                  <i class="fa-regular fa-calendar-check text-lg"></i>
-                </div>
-                <div class="min-w-0">
-                  <span class="block text-[11px] font-semibold text-slate-600 truncate">Dias de trabalho</span>
-                  <span id="statWorkDays" class="text-2xl font-extrabold text-blue-700 leading-tight block">0</span>
-                </div>
-              </div>
-              <div class="relative flex items-center gap-2.5 flex-shrink-0">
-                <span class="h-8 w-px bg-blue-200/80"></span>
-                <div class="text-center pr-1">
-                  <i class="fa-solid fa-arrow-trend-up text-blue-600 text-xs block mb-0.5"></i>
-                  <span class="block text-[10px] font-semibold text-slate-500 whitespace-nowrap">Este mês</span>
-                </div>
+              <span class="ico"><i class="fa-regular fa-calendar-days"></i></span>
+              <div class="txt">
+                <span class="lbl">Dias de trabalho</span>
+                <span id="statWorkDays" class="num">0</span>
+                <span class="sub">Este mês</span>
               </div>
             </div>
-
-            <div class="relative overflow-hidden w-full min-w-0 bg-gradient-to-br from-emerald-50/90 via-white to-emerald-100/50 rounded-2xl px-3.5 py-3 border border-emerald-200/80 border-l-4 border-l-emerald-600 shadow-2xs flex items-center justify-between gap-3">
-              <svg viewBox="0 0 240 80" preserveAspectRatio="none" class="pointer-events-none absolute inset-x-0 bottom-0 w-full h-11 opacity-60" aria-hidden="true">
-                <path d="M0,50 C75,20 150,70 240,42 L240,80 L0,80 Z" fill="#d1fae5"></path>
+            <div class="pf-stat green">
+              <svg class="wv" viewBox="0 0 240 80" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,60 C70,70 130,40 170,30 C200,22 225,8 240,0 L240,80 L0,80 Z" fill="#7be59d" fill-opacity=".55"></path>
+                <path d="M60,80 C120,70 190,60 240,28 L240,80 Z" fill="#22c55e" fill-opacity=".7"></path>
               </svg>
-              <div class="relative flex items-center gap-3 min-w-0">
-                <div class="w-11 h-11 rounded-2xl bg-emerald-100/90 text-emerald-600 flex items-center justify-center flex-shrink-0 shadow-2xs">
-                  <i class="fa-solid fa-clipboard-check text-lg"></i>
-                </div>
-                <div class="min-w-0">
-                  <span class="block text-[11px] font-semibold text-slate-600 truncate">Folgas</span>
-                  <span id="statOffDays" class="text-2xl font-extrabold text-emerald-700 leading-tight block">0</span>
-                </div>
-              </div>
-              <div class="relative flex items-center gap-2.5 flex-shrink-0">
-                <span class="h-8 w-px bg-emerald-200/80"></span>
-                <div class="text-center pr-1">
-                  <i class="fa-regular fa-calendar text-emerald-600 text-xs block mb-0.5"></i>
-                  <span class="block text-[10px] font-semibold text-slate-500 whitespace-nowrap">Disponíveis</span>
-                </div>
+              <span class="ico"><i class="fa-solid fa-bed"></i></span>
+              <div class="txt">
+                <span class="lbl">Folgas</span>
+                <span id="statOffDays" class="num">0</span>
+                <span class="sub">Disponíveis</span>
               </div>
             </div>
           </div>
 
           <!-- Bloco: Turnos do mês -->
-          <div class="bg-white/95 border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 text-xs w-full shadow-2xs space-y-3">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-2 min-w-0">
-                <i class="fa-solid fa-rotate text-slate-700 text-sm flex-shrink-0"></i>
-                <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">Turnos do mês</span>
+          <div class="pf-panel">
+            <div class="pf-panel-head">
+              <div class="pf-panel-title">
+                <i class="fa-solid fa-rotate"></i>
+                <span>Turnos do mês</span>
               </div>
-              <span id="profileTurnMonthTag" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 border border-slate-200/80 text-[11px] font-bold whitespace-nowrap">-</span>
+              <span id="profileTurnMonthTag" class="pf-month-tag">-</span>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-5 items-stretch gap-2.5 w-full">
-              <div class="w-full min-w-0 bg-slate-50/70 rounded-xl py-2 px-3 border border-slate-200/70 flex items-center gap-2.5 sm:border-0 sm:bg-transparent sm:p-0 sm:pr-2 sm:border-r sm:border-slate-200/80 sm:rounded-none">
-                <div class="w-9 h-9 rounded-xl bg-amber-100/80 text-amber-600 flex items-center justify-center flex-shrink-0">
-                  <i class="fa-solid fa-door-open text-sm"></i>
-                </div>
-                <div class="min-w-0">
-                  <span class="block text-[11px] font-semibold text-slate-500 truncate">Abertura</span>
-                  <span id="statOpen" class="text-lg sm:text-xl font-extrabold text-amber-600 leading-tight block">0</span>
-                </div>
+            <div class="pf-shifts">
+              <div class="pf-shift">
+                <span class="ico" style="background:#fdecc8;color:#f59e0b"><i class="fa-solid fa-sun"></i></span>
+                <span class="lbl">Abertura</span>
+                <span id="statOpen" class="num" style="color:#f08a00">0</span>
               </div>
-
-              <div id="statIntBox" class="hidden w-full min-w-0 bg-slate-50/70 rounded-xl py-2 px-3 border border-slate-200/70 flex items-center gap-2.5 sm:border-0 sm:bg-transparent sm:p-0 sm:pr-2 sm:border-r sm:border-slate-200/80 sm:rounded-none">
-                <div class="w-9 h-9 rounded-xl bg-purple-100/80 text-purple-600 flex items-center justify-center flex-shrink-0">
-                  <i class="fa-regular fa-clock text-sm"></i>
-                </div>
-                <div class="min-w-0">
-                  <span class="block text-[11px] font-semibold text-slate-500 truncate">Intermed.</span>
-                  <span id="statInt" class="text-lg sm:text-xl font-extrabold text-purple-600 leading-tight block">0</span>
-                </div>
+              <div id="statIntBox" class="pf-shift hidden">
+                <span class="ico" style="background:#e4e0fb;color:#5b3fe0"><i class="fa-regular fa-clock"></i></span>
+                <span class="lbl">Intermed.</span>
+                <span id="statInt" class="num" style="color:#4c2fd6">0</span>
               </div>
-
-              <div class="w-full min-w-0 bg-slate-50/70 rounded-xl py-2 px-3 border border-slate-200/70 flex items-center gap-2.5 sm:border-0 sm:bg-transparent sm:p-0 sm:pr-2 sm:border-r sm:border-slate-200/80 sm:rounded-none">
-                <div class="w-9 h-9 rounded-xl bg-blue-100/80 text-blue-600 flex items-center justify-center flex-shrink-0">
-                  <i class="fa-solid fa-circle-check text-sm"></i>
-                </div>
-                <div class="min-w-0">
-                  <span class="block text-[11px] font-semibold text-slate-500 truncate">Fechamento</span>
-                  <span id="statClose" class="text-lg sm:text-xl font-extrabold text-blue-600 leading-tight block">0</span>
-                </div>
+              <div class="pf-shift">
+                <span class="ico" style="background:#dbe7ff;color:#1d5ee8"><i class="fa-solid fa-check"></i></span>
+                <span class="lbl">Fechamento</span>
+                <span id="statClose" class="num" style="color:#1553e0">0</span>
               </div>
-
-              <div id="statPABox" class="hidden w-full min-w-0 bg-slate-50/70 rounded-xl py-2 px-3 border border-slate-200/70 flex items-center gap-2.5 sm:border-0 sm:bg-transparent sm:p-0 sm:pr-2 sm:border-r sm:border-slate-200/80 sm:rounded-none">
-                <div class="w-9 h-9 rounded-xl bg-orange-100/80 text-orange-600 flex items-center justify-center flex-shrink-0">
-                  <i class="fa-solid fa-key text-sm"></i>
-                </div>
-                <div class="min-w-0">
-                  <span class="block text-[11px] font-semibold text-slate-500 truncate">Perma ab.</span>
-                  <span id="statPA" class="text-lg sm:text-xl font-extrabold text-orange-600 leading-tight block">0</span>
-                </div>
+              <div id="statPABox" class="pf-shift hidden">
+                <span class="ico" style="background:#ffe3cf;color:#ea580c"><i class="fa-solid fa-key"></i></span>
+                <span class="lbl">Perma ab.</span>
+                <span id="statPA" class="num" style="color:#ea580c">0</span>
               </div>
-
-              <div id="statPFBox" class="hidden w-full min-w-0 bg-slate-50/70 rounded-xl py-2 px-3 border border-slate-200/70 flex items-center gap-2.5 sm:border-0 sm:bg-transparent sm:p-0 sm:pr-2 sm:border-r sm:border-slate-200/80 sm:rounded-none">
-                <div class="w-9 h-9 rounded-xl bg-indigo-100/80 text-indigo-600 flex items-center justify-center flex-shrink-0">
-                  <i class="fa-solid fa-lock text-sm"></i>
-                </div>
-                <div class="min-w-0">
-                  <span class="block text-[11px] font-semibold text-slate-500 truncate">Perma fech.</span>
-                  <span id="statPF" class="text-lg sm:text-xl font-extrabold text-indigo-600 leading-tight block">0</span>
-                </div>
+              <div id="statPFBox" class="pf-shift hidden">
+                <span class="ico" style="background:#e0e7ff;color:#4f46e5"><i class="fa-solid fa-lock"></i></span>
+                <span class="lbl">Perma fech.</span>
+                <span id="statPF" class="num" style="color:#4f46e5">0</span>
               </div>
-
-              <div id="statVacBox" class="hidden w-full min-w-0 bg-slate-50/70 rounded-xl py-2 px-3 border border-slate-200/70 flex items-center gap-2.5 sm:border-0 sm:bg-transparent sm:p-0 sm:pr-2 sm:border-r sm:border-slate-200/80 sm:rounded-none">
-                <div class="w-9 h-9 rounded-xl bg-teal-100/80 text-teal-600 flex items-center justify-center flex-shrink-0">
-                  <i class="fa-solid fa-umbrella-beach text-sm"></i>
-                </div>
-                <div class="min-w-0">
-                  <span class="block text-[11px] font-semibold text-slate-500 truncate">Férias</span>
-                  <span id="statVacDays" class="text-lg sm:text-xl font-extrabold text-teal-600 leading-tight block">0</span>
-                </div>
+              <div id="statVacBox" class="pf-shift hidden">
+                <span class="ico" style="background:#ccfbf1;color:#0d9488"><i class="fa-solid fa-umbrella-beach"></i></span>
+                <span class="lbl">Férias</span>
+                <span id="statVacDays" class="num" style="color:#0d9488">0</span>
               </div>
-
-              <div id="statVGBox" class="hidden w-full min-w-0 bg-slate-50/70 rounded-xl py-2 px-3 border border-slate-200/70 flex items-center gap-2.5 sm:border-0 sm:bg-transparent sm:p-0 sm:rounded-none">
-                <div class="w-9 h-9 rounded-xl bg-cyan-100/80 text-cyan-600 flex items-center justify-center flex-shrink-0">
-                  <i class="fa-solid fa-plane text-sm"></i>
-                </div>
-                <div class="min-w-0">
-                  <span class="block text-[11px] font-semibold text-slate-500 truncate">VG / Livre</span>
-                  <span id="statVG" class="text-lg sm:text-xl font-extrabold text-cyan-600 leading-tight block">0</span>
-                </div>
+              <div id="statVGBox" class="pf-shift hidden">
+                <span class="ico" style="background:#cffafe;color:#0891b2"><i class="fa-solid fa-plane"></i></span>
+                <span class="lbl">VG / Livre</span>
+                <span id="statVG" class="num" style="color:#0891b2">0</span>
               </div>
             </div>
           </div>
 
           <!-- Bloco: Clube e plus -->
-          <div id="userCommerceStatsBlock" class="bg-white/95 border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 text-xs w-full shadow-2xs space-y-3">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-2">
-                <i class="fa-solid fa-star text-amber-400 text-sm flex-shrink-0"></i>
-                <span class="text-xs sm:text-sm font-extrabold text-slate-900">Clube e plus</span>
-              </div>
+          <div id="userCommerceStatsBlock" class="pf-commerce">
+            <div class="pf-manage-row">
               <button type="button" id="btnManageClubePlusList" onclick="openClubePlusListManager()" class="hidden px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-bold transition inline-flex items-center gap-1.5 active:scale-95">
                 <i class="fa-solid fa-user-shield text-[10px]"></i>
                 <span>Permissões Lote/Exclusão</span>
               </button>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 items-stretch gap-2.5 w-full">
+            <div class="pf-duo">
               <!-- Card Clube -->
-              <div class="relative overflow-hidden w-full min-w-0 bg-gradient-to-br from-blue-50/90 via-white to-blue-100/50 hover:from-blue-100 hover:via-blue-50 hover:to-blue-200/70 hover:border-blue-400 hover:shadow-sm transition-all duration-200 rounded-2xl px-3 py-2.5 border border-blue-200/80 flex items-center justify-between gap-2 group">
-                <svg viewBox="0 0 180 60" preserveAspectRatio="none" class="pointer-events-none absolute inset-x-0 bottom-0 w-full h-8 opacity-60 group-hover:opacity-90 transition-opacity" aria-hidden="true">
-                  <path d="M0,35 C55,55 115,15 180,38 L180,60 L0,60 Z" fill="#dbeafe"></path>
-                </svg>
-                <div class="relative flex items-center gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-xl bg-blue-100/90 group-hover:bg-blue-600 text-blue-600 group-hover:text-white transition-colors flex items-center justify-center flex-shrink-0">
-                    <i class="fa-solid fa-award text-base"></i>
-                  </div>
-                  <div class="min-w-0">
-                    <span class="block text-[11px] font-semibold text-slate-600 group-hover:text-blue-900 transition-colors truncate">Clube</span>
-                    <span id="statClubeCount" class="text-lg sm:text-xl font-extrabold text-blue-700 leading-tight block truncate">0</span>
-                  </div>
+              <div class="pf-club">
+                <span class="ico"><i class="fa-solid fa-award"></i></span>
+                <div class="txt">
+                  <span class="lbl">Clube</span>
+                  <span id="statClubeCount" class="num">0</span>
+                  <span class="sub">Seus cadastros do clube</span>
                 </div>
-                <span class="relative w-6 h-6 rounded-full bg-blue-100/80 group-hover:bg-blue-600 text-blue-600 group-hover:text-white transition-colors flex items-center justify-center flex-shrink-0">
-                  <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                </span>
+                <i class="fa-solid fa-chevron-right chev"></i>
               </div>
-
               <!-- Card Plus -->
-              <div class="relative overflow-hidden w-full min-w-0 bg-gradient-to-br from-emerald-50/90 via-white to-emerald-100/50 hover:from-emerald-100 hover:via-emerald-50 hover:to-emerald-200/70 hover:border-emerald-400 hover:shadow-sm transition-all duration-200 rounded-2xl px-3 py-2.5 border border-emerald-200/80 flex items-center justify-between gap-2 group">
-                <svg viewBox="0 0 180 60" preserveAspectRatio="none" class="pointer-events-none absolute inset-x-0 bottom-0 w-full h-8 opacity-60 group-hover:opacity-90 transition-opacity" aria-hidden="true">
-                  <path d="M0,38 C60,18 120,52 180,32 L180,60 L0,60 Z" fill="#d1fae5"></path>
-                </svg>
-                <div class="relative flex items-center gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-xl bg-emerald-100/90 group-hover:bg-emerald-600 text-emerald-600 group-hover:text-white transition-colors flex items-center justify-center flex-shrink-0">
-                    <i class="fa-solid fa-circle-dollar-to-slot text-base"></i>
-                  </div>
-                  <div class="min-w-0">
-                    <span class="block text-[11px] font-semibold text-slate-600 group-hover:text-emerald-900 transition-colors truncate">Plus</span>
-                    <span id="statPlusTotal" class="text-base sm:text-lg font-extrabold text-emerald-700 leading-tight block truncate">R$ 0,00</span>
-                  </div>
+              <div class="pf-plus">
+                <span class="ico"><i class="fa-solid fa-star"></i></span>
+                <div class="main">
+                  <span class="lbl">Plus</span>
+                  <span id="statPlusTotal" class="val">R$ 0,00</span>
                 </div>
-                <span class="relative w-6 h-6 rounded-full bg-emerald-100/80 group-hover:bg-emerald-600 text-emerald-600 group-hover:text-white transition-colors flex items-center justify-center flex-shrink-0">
-                  <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                </span>
-              </div>
-
-              <!-- Card Qtd. plus -->
-              <div class="relative overflow-hidden w-full min-w-0 bg-gradient-to-br from-purple-50/90 via-white to-purple-100/50 hover:from-purple-100 hover:via-purple-50 hover:to-purple-200/70 hover:border-purple-400 hover:shadow-sm transition-all duration-200 rounded-2xl px-3 py-2.5 border border-purple-200/80 flex items-center justify-between gap-2 group">
-                <svg viewBox="0 0 180 60" preserveAspectRatio="none" class="pointer-events-none absolute inset-x-0 bottom-0 w-full h-8 opacity-60 group-hover:opacity-90 transition-opacity" aria-hidden="true">
-                  <path d="M0,34 C50,52 125,20 180,40 L180,60 L0,60 Z" fill="#f3e8ff"></path>
-                </svg>
-                <div class="relative flex items-center gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-xl bg-purple-100/90 group-hover:bg-purple-600 text-purple-600 group-hover:text-white transition-colors flex items-center justify-center flex-shrink-0">
-                    <i class="fa-solid fa-hashtag text-base"></i>
-                  </div>
-                  <div class="min-w-0">
-                    <span class="block text-[11px] font-semibold text-slate-600 group-hover:text-purple-900 transition-colors truncate">Qtd. plus</span>
-                    <span id="statPlusQty" class="text-lg sm:text-xl font-extrabold text-purple-700 leading-tight block truncate">0</span>
-                  </div>
+                <span class="sep"></span>
+                <div class="qty">
+                  <span class="lbl">Qtd.</span>
+                  <span id="statPlusQty" class="num">0</span>
+                  <span class="sub">Plus</span>
                 </div>
-                <span class="relative w-6 h-6 rounded-full bg-purple-100/80 group-hover:bg-purple-600 text-purple-600 group-hover:text-white transition-colors flex items-center justify-center flex-shrink-0">
-                  <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                </span>
+                <i class="fa-solid fa-chevron-right chev"></i>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Seletor Lista / Mês dentro do bloco do colaborador -->
-      <div id="userProfileFooterBar" class="relative z-10 mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2 flex-wrap">
-        <span id="userVisualLabel" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700">
-          <i class="fa-solid fa-chart-column text-blue-600 text-xs"></i>
-          <span>Visualização</span>
-        </span>
-        <div class="inline-flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/80 text-xs">
-          <button id="btnViewList" onclick="switchView('list')" class="px-3.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs">
-            <i class="fa-solid fa-list text-[11px]"></i>
-            <span>Lista</span>
-          </button>
-          <button id="btnViewCal" onclick="switchView('calendar')" class="px-3.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
-            <i class="fa-regular fa-calendar-days text-[11px]"></i>
-            <span>Mês</span>
-          </button>
+        <!-- Seletor Lista / Mês dentro do bloco do colaborador -->
+        <div id="userProfileFooterBar" class="pf-footer">
+          <span id="userVisualLabel">
+            <i class="fa-solid fa-chart-simple"></i>
+            <span>Visualização</span>
+          </span>
+          <div class="pf-seg">
+            <button id="btnViewList" onclick="switchView('list')" class="px-3.5 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs">
+              <i class="fa-solid fa-list text-[11px]"></i>
+              <span>Lista</span>
+            </button>
+            <button id="btnViewCal" onclick="switchView('calendar')" class="px-3.5 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+              <i class="fa-regular fa-calendar-days text-[11px]"></i>
+              <span>Mês</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -6563,8 +6726,10 @@
             snowEl.dataset.populated = '1';
           }
           snowEl.classList.remove('hidden');
+          document.body.classList.add('christmas-snow-on');
         } else {
           snowEl.classList.add('hidden');
+          document.body.classList.remove('christmas-snow-on');
         }
       }
 
@@ -7673,6 +7838,9 @@
         const isBgVideo = hasBgImage && typeof window.isVideoMediaUrl === 'function' && window.isVideoMediaUrl(bgImage);
 
         if (profileCard) {
+            if (!hasBgImage && bgColor && bgColor.toLowerCase() !== '#ffffff') profileCard.style.setProperty('--pf-user-color', bgColor);
+            else profileCard.style.removeProperty('--pf-user-color');
+            profileCard.classList.toggle('pf-has-bg-media', hasBgImage);
             if (isBgVideo) {
                 profileCard.style.backgroundImage = '';
                 profileCard.style.backgroundSize = '';
@@ -7773,7 +7941,7 @@
             const isGerente = stripAccents(cargoText.toLowerCase()).includes('gerente') ||
                               stripAccents(resolvedSection.toLowerCase()).includes('gerenc');
             if (cargoText && !isGerente) {
-                userCargoEl.innerHTML = `<i class="fa-solid fa-id-badge text-[10px] flex-shrink-0"></i><span class="break-words">${cargoText}</span>`;
+                userCargoEl.innerHTML = `<i class="fa-solid fa-briefcase text-[11px] flex-shrink-0"></i><span class="break-words">${cargoText}</span>`;
                 userCargoEl.className = isDark
                     ? 'inline-flex items-center gap-1.5 font-semibold text-indigo-100 bg-indigo-500/35 border border-indigo-300/30 px-2.5 py-1 rounded-xl max-w-full leading-snug shadow-2xs'
                     : 'inline-flex items-center gap-1.5 font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-1 rounded-xl max-w-full leading-snug shadow-2xs';
@@ -9049,6 +9217,7 @@
                   class="relative overflow-hidden w-full h-full text-left rounded-2xl border ${borderClass} p-3.5 flex flex-col justify-between gap-3 hover:scale-[1.01] hover:shadow-md active:scale-[0.99] transition cursor-pointer group">
             ${bgVideoHtml}
             ${bgOverlayHtml}
+            ${item.hasCustomBgImage ? '' : `<svg class="pf-wave" style="--pf-user-color:${item.hasCustomColor ? item.cor : '#0a3bc4'};position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0,120 C90,60 160,150 250,90 S360,20 400,50 L400,0 L0,0 Z"></path><path d="M0,40 C80,90 190,10 280,60 S370,110 400,70 L400,160 L0,160 Z"></path><path d="M120,160 C200,110 300,150 400,90 L400,160 Z"></path></svg><svg class="pf-bottom-wave" style="--pf-user-color:${item.hasCustomColor ? item.cor : '#0a3bc4'};height:56px;z-index:1" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C90,10 170,60 260,38 S360,0 400,20 L400,120 L0,120 Z" fill-opacity=".55"></path><path d="M0,78 C100,52 190,100 280,72 S370,48 400,58 L400,120 L0,120 Z" fill-opacity=".85"></path><path d="M0,104 C110,86 210,118 300,98 S380,86 400,92 L400,120 L0,120 Z"></path></svg>`}
             <div class="relative z-10 flex items-center gap-3.5 w-full min-w-0">
               <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-base flex items-center justify-center overflow-hidden shadow-md ring-2 ring-white/60 flex-shrink-0">
                 ${avatarHtml}
@@ -10814,6 +10983,19 @@
         if (!isWorkloadSlot) {
           window.syncClubePlusPermissionsToIframe();
         }
+        // Cabeçalho retraído nas páginas de iframe (Clube e Plus / Carga Horária):
+        // a rolagem acontece dentro do iframe, então escuta ela também.
+        try {
+          const header = document.getElementById('mainHeader');
+          const applyCompact = (y) => {
+            if (!header || window.innerWidth >= 768) return;
+            if (y > 40) { header.classList.add('header-compact'); document.body.classList.add('header-is-compact'); }
+          };
+          const win = iframe.contentWindow;
+          if (win) win.addEventListener('scroll', () => applyCompact(win.scrollY || 0), { passive: true });
+          if (frameWrapper) frameWrapper.addEventListener('scroll', () => applyCompact(frameWrapper.scrollTop || 0), { passive: true });
+          applyCompact(999);
+        } catch (e) {}
       };
 
       if (hasUrl) {
@@ -11316,5 +11498,18 @@
       <button type="button" id="btnForcePassSave" onclick="saveForcedPassword()" class="w-full py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold rounded-2xl text-sm transition">Salvar nova senha</button>
     </div>
   </div>
+
+  <script>
+    (function () {
+      const box = document.querySelector('.pf-shifts');
+      if (!box) return;
+      const update = () => {
+        const n = box.querySelectorAll('.pf-shift:not(.hidden)').length;
+        box.dataset.count = String(n);
+      };
+      new MutationObserver(update).observe(box, { attributes: true, subtree: true, attributeFilter: ['class'] });
+      update();
+    })();
+  </script>
 </body>
 </html>
