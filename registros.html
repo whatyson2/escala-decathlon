@@ -6267,7 +6267,11 @@ function handleThemePostRequest_(e) {
       if (!data || typeof data !== "object") return;
       if (data.type === "COLLAB_PHOTOS" && data.photos) {
         window.__collabPhotos = data.photos;
+        window.__collabPhotosReady = true;
         if (typeof renderDashboard === "function") renderDashboard();
+        const rankingModal = document.getElementById("month-ranking-modal");
+        if (rankingModal && !rankingModal.classList.contains("hidden") &&
+            typeof openMonthRankingModal === "function") openMonthRankingModal();
         return;
       }
       const candidate = data.user || (data.type === "DECATHLON_AUTH_USER" ? data.payload : null);
