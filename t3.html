@@ -442,6 +442,14 @@
     @media (max-width: 640px) {
       .pf-shifts { grid-template-columns: repeat(3, 1fr) !important; }
     }
+
+    @media (max-width: 640px) {
+      .pf-shifts[data-count="2"] { grid-template-columns: repeat(2, 1fr) !important; max-width: 72%; margin-left: auto; margin-right: auto; }
+      .pf-shifts[data-count="4"] { grid-template-columns: repeat(2, 1fr) !important; }
+      .pf-shifts[data-count="5"] { grid-template-columns: repeat(6, 1fr) !important; }
+      .pf-shifts[data-count="5"] .pf-shift:not(.hidden) { grid-column: span 2; }
+      .pf-shifts[data-count="5"] .pf-shift:not(.hidden):nth-child(-n+2 of .pf-shift:not(.hidden)) { grid-column: span 3; }
+    }
     .pf-shift {
       display: grid; grid-template-columns: auto minmax(0,1fr); grid-template-areas: "ico lbl" "ico num";
       column-gap: 8px; align-items: center; padding: 0 8px; min-width: 0;
@@ -11465,5 +11473,18 @@
       <button type="button" id="btnForcePassSave" onclick="saveForcedPassword()" class="w-full py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold rounded-2xl text-sm transition">Salvar nova senha</button>
     </div>
   </div>
+
+  <script>
+    (function () {
+      const box = document.querySelector('.pf-shifts');
+      if (!box) return;
+      const update = () => {
+        const n = box.querySelectorAll('.pf-shift:not(.hidden)').length;
+        box.dataset.count = String(n);
+      };
+      new MutationObserver(update).observe(box, { attributes: true, subtree: true, attributeFilter: ['class'] });
+      update();
+    })();
+  </script>
 </body>
 </html>
