@@ -6252,7 +6252,8 @@ function handleThemePostRequest_(e) {
     try { window.parent.postMessage({ type: "COLLAB_PHOTOS_REQUEST" }, "*"); } catch (e) {}
     window.collabPhotoImg = function (name, matricula, size) {
       const map = window.__collabPhotos || {};
-      const f = map[String(matricula || "").trim()] || map[String(name || "").trim().toLowerCase()];
+      const norm = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+      const f = map[String(matricula || "").trim()] || map[norm(name)] || map[norm(String(name || "").split(/\s+/)[0])];
       if (!f) return "";
       const px = size || 24;
       return `<img src="${f}" alt="" style="width:${px}px;height:${px}px" class="rounded-full object-cover shrink-0" onerror="this.remove()">`;
@@ -8681,7 +8682,7 @@ function handleThemePostRequest_(e) {
                 <div class="px-3 pt-3 pb-2 flex items-center justify-between gap-2 border-b border-slate-100">
                   <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-8 h-8 rounded-xl ${avatarThemeClasses} font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
-                      ${(() => { const f = (window.__collabPhotos || {})[String(rec.matricula || "").trim()] || (window.__collabPhotos || {})[String(rec.collaboratorName || "").trim().toLowerCase()] || (window.__collabPhotos || {})[displayCollab.toLowerCase()]; return f ? `<img src="${escapeHTML(f)}" alt="" class="w-full h-full object-cover" onerror="this.remove()">` : escapeHTML(initial); })()}
+                      ${(() => { const _norm = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); const f = (window.__collabPhotos || {})[String(rec.matricula || "").trim()] || (window.__collabPhotos || {})[_norm(rec.collaboratorName)] || (window.__collabPhotos || {})[_norm(displayCollab)] || (window.__collabPhotos || {})[_norm(String(displayCollab).split(/\s+/)[0])]; return f ? `<img src="${escapeHTML(f)}" alt="" class="w-full h-full object-cover" onerror="this.remove()">` : escapeHTML(initial); })()}
                     </div>
                     <div class="min-w-0">
                       <p class="text-sm font-bold text-slate-900 truncate">${escapeHTML(displayCollab)}</p>

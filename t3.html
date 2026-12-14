@@ -10635,17 +10635,22 @@
           }, '*');
 
           const collabPhotos = {};
+          const normFotoKey = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
           (window.cachedColaboradores || []).forEach(c => {
-            const foto = (c.fotoPerfil || '').trim();
+            const foto = (c.fotoPerfil || c.foto || c.photoURL || c.avatar || '').trim();
             if (!foto) return;
             const nome = (c.nomeCompleto || c.name || '').trim();
             if (nome) {
-              collabPhotos[nome.toLowerCase()] = foto;
+              collabPhotos[normFotoKey(nome)] = foto;
               const partes = nome.split(/\s+/);
-              if (partes.length > 1) collabPhotos[(partes[0] + ' ' + partes[partes.length - 1]).toLowerCase()] = foto;
-              collabPhotos[partes[0].toLowerCase()] = foto;
+              for (let i = 1; i < partes.length; i++) {
+                collabPhotos[normFotoKey(partes[0] + ' ' + partes[i])] = foto;
+              }
+              collabPhotos[normFotoKey(partes[0])] = foto;
             }
+            if (c.username) collabPhotos[normFotoKey(c.username)] = foto;
             if (c.matricula) collabPhotos[String(c.matricula).trim()] = foto;
+            if (c.id) collabPhotos[String(c.id).trim()] = foto;
           });
           iframe.contentWindow.postMessage({ type: 'COLLAB_PHOTOS', photos: collabPhotos }, '*');
 
