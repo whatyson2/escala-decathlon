@@ -539,6 +539,9 @@
       .pf-shift { min-width: 0; }
       .pf-shift .lbl { white-space: normal; overflow-wrap: anywhere; }
     }
+
+    #userProfileCard.pf-has-bg-media .pf-header { background: transparent; }
+    #userProfileCard.pf-has-bg-media .pf-bottom-wave { display: none; }
     #userProfileCard.pf-card { container-type: inline-size; }
     @container (min-width: 760px) {
       .pf-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
@@ -7832,6 +7835,7 @@
         if (profileCard) {
             if (!hasBgImage && bgColor && bgColor.toLowerCase() !== '#ffffff') profileCard.style.setProperty('--pf-user-color', bgColor);
             else profileCard.style.removeProperty('--pf-user-color');
+            profileCard.classList.toggle('pf-has-bg-media', hasBgImage);
             if (isBgVideo) {
                 profileCard.style.backgroundImage = '';
                 profileCard.style.backgroundSize = '';
