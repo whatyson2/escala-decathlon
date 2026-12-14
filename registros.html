@@ -6204,13 +6204,8 @@ function handleThemePostRequest_(e) {
         const inner = document.getElementById("tab-bar-inner");
         const slot = document.getElementById("header-auth-slot");
         if (!nav || !bar || !inner || !slot) return;
-        if (loggedInUser) {
-          if (nav.parentElement !== slot) slot.appendChild(nav);
-          bar.classList.add("hidden");
-        } else {
-          if (nav.parentElement !== inner) inner.appendChild(nav);
-          bar.classList.remove("hidden");
-        }
+        if (nav.parentElement !== slot) slot.appendChild(nav);
+        bar.classList.add("hidden");
       })();
       if (loggedInUser) {
         const firstName =
