@@ -154,6 +154,26 @@
       animation: snowAccumulate 90s ease-out forwards;
     }
 
+
+    /* Neve acumulando nos modais */
+    body.christmas-snow-on [id$="Modal"] > div:first-child,
+    body.christmas-snow-on [id$="modal"] > div:first-child { position: relative; }
+    body.christmas-snow-on [id$="Modal"] > div:first-child::before,
+    body.christmas-snow-on [id$="modal"] > div:first-child::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 8px; right: 8px;
+      height: 10px;
+      background: radial-gradient(ellipse at 20% 100%, #fff 55%, transparent 56%),
+                  radial-gradient(ellipse at 50% 100%, #fff 60%, transparent 61%),
+                  radial-gradient(ellipse at 80% 100%, #fff 55%, transparent 56%),
+                  linear-gradient(#ffffff, #e0f2fe);
+      border-radius: 0 0 999px 999px;
+      box-shadow: 0 2px 4px rgba(125, 211, 252, 0.55);
+      pointer-events: none;
+      z-index: 60;
+      animation: snowAccumulate 90s ease-out forwards;
+    }
     /* Animações do Modo Aniversário no Perfil */
     @keyframes birthdayFloatUp {
       0% {
