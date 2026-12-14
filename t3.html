@@ -11546,5 +11546,14 @@
       update();
     })();
   </script>
+
+  <script>
+    window.addEventListener('message', function (event) {
+      if (event.data && event.data.type === 'COLLAB_PHOTOS_REQUEST' &&
+          typeof window.syncClubePlusPermissionsToIframe === 'function') {
+        window.syncClubePlusPermissionsToIframe();
+      }
+    });
+  </script>
 </body>
 </html>

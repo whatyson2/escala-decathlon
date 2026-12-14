@@ -6249,6 +6249,7 @@ function handleThemePostRequest_(e) {
     }
 
     window.__collabPhotos = {};
+    try { window.parent.postMessage({ type: "COLLAB_PHOTOS_REQUEST" }, "*"); } catch (e) {}
     window.collabPhotoImg = function (name, matricula, size) {
       const map = window.__collabPhotos || {};
       const f = map[String(matricula || "").trim()] || map[String(name || "").trim().toLowerCase()];
