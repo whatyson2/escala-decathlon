@@ -2987,7 +2987,7 @@
                 });
             });
 
-            window.cachedColaboradores = list; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
+            window.cachedColaboradores = list; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner(); if (typeof window.syncClubePlusPermissionsToIframe === 'function') window.syncClubePlusPermissionsToIframe();
             reconcileSavedSessionWithDb(list);
             window.__createNewCollabDoc = async function(firstName, fullName, section) {
                 const ref = doc(db, 'colaboradores', firstName);
@@ -3322,7 +3322,7 @@
                 const collabsSnap = await getDocs(collection(db, "colaboradores"));
                 sourceDocs = [];
                 collabsSnap.forEach(docSnap => sourceDocs.push({ id: docSnap.id, ...docSnap.data() }));
-                window.cachedColaboradores = sourceDocs; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
+                window.cachedColaboradores = sourceDocs; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner(); if (typeof window.syncClubePlusPermissionsToIframe === 'function') window.syncClubePlusPermissionsToIframe();
             }
 
             let foundUserName = null;
@@ -3523,7 +3523,7 @@
         const snap = await getDocs(collection(db, "colaboradores"));
         const list = [];
         snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-        window.cachedColaboradores = list; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
+        window.cachedColaboradores = list; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner(); if (typeof window.syncClubePlusPermissionsToIframe === 'function') window.syncClubePlusPermissionsToIframe();
         return list;
     }
 
@@ -5165,7 +5165,7 @@
                 const collabsSnap = await getDocs(collection(db, "colaboradores"));
                 sourceDocs = [];
                 collabsSnap.forEach(docSnap => sourceDocs.push({ id: docSnap.id, ...docSnap.data() }));
-                window.cachedColaboradores = sourceDocs; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner();
+                window.cachedColaboradores = sourceDocs; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner(); if (typeof window.syncClubePlusPermissionsToIframe === 'function') window.syncClubePlusPermissionsToIframe();
             }
 
             let matchedDocId = null;
@@ -10639,7 +10639,12 @@
             const foto = (c.fotoPerfil || '').trim();
             if (!foto) return;
             const nome = (c.nomeCompleto || c.name || '').trim();
-            if (nome) collabPhotos[nome.toLowerCase()] = foto;
+            if (nome) {
+              collabPhotos[nome.toLowerCase()] = foto;
+              const partes = nome.split(/\s+/);
+              if (partes.length > 1) collabPhotos[(partes[0] + ' ' + partes[partes.length - 1]).toLowerCase()] = foto;
+              collabPhotos[partes[0].toLowerCase()] = foto;
+            }
             if (c.matricula) collabPhotos[String(c.matricula).trim()] = foto;
           });
           iframe.contentWindow.postMessage({ type: 'COLLAB_PHOTOS', photos: collabPhotos }, '*');
