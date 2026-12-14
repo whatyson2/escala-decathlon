@@ -10814,6 +10814,19 @@
         if (!isWorkloadSlot) {
           window.syncClubePlusPermissionsToIframe();
         }
+        // Cabeçalho retraído nas páginas de iframe (Clube e Plus / Carga Horária):
+        // a rolagem acontece dentro do iframe, então escuta ela também.
+        try {
+          const header = document.getElementById('mainHeader');
+          const applyCompact = (y) => {
+            if (!header || window.innerWidth >= 768) return;
+            if (y > 40) { header.classList.add('header-compact'); document.body.classList.add('header-is-compact'); }
+          };
+          const win = iframe.contentWindow;
+          if (win) win.addEventListener('scroll', () => applyCompact(win.scrollY || 0), { passive: true });
+          if (frameWrapper) frameWrapper.addEventListener('scroll', () => applyCompact(frameWrapper.scrollTop || 0), { passive: true });
+          applyCompact(999);
+        } catch (e) {}
       };
 
       if (hasUrl) {
