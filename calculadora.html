@@ -503,8 +503,13 @@
             <input type="text" class="time-input" id="inputEntry" value="08:00" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" oninput="maskTimeInput(this); calculateAll()">
           </div>
           <div class="form-group">
-            <label for="inputBreakTime">Tempo de Intervalo (1h padrão)</label>
-            <input type="text" class="time-input" id="inputBreakTime" value="01:00" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" oninput="maskTimeInput(this); calculateAll()">
+            <label>Tempo de Intervalo (1h padrão)</label>
+            <div style="display:flex;align-items:center;gap:6px">
+              <input type="text" class="time-input" id="inputBreakHours" value="01" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="2" placeholder="HH" aria-label="Horas de intervalo" oninput="syncBreakTime(); calculateAll()" style="text-align:center">
+              <span style="font-weight:800">:</span>
+              <input type="text" class="time-input" id="inputBreakMinutes" value="00" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="2" placeholder="MM" aria-label="Minutos de intervalo" oninput="syncBreakTime(); calculateAll()" style="text-align:center">
+            </div>
+            <input type="hidden" id="inputBreakTime" value="01:00">
           </div>
         </div>
       </div>
@@ -645,7 +650,7 @@
         btn.classList.toggle('active', Number(btn.dataset.regime) === regime);
       });
 
-      document.getElementById('inputBreakTime').value = '01:00';
+      document.getElementById('inputBreakTime').value = '01:00'; document.getElementById('inputBreakHours').value = '01'; document.getElementById('inputBreakMinutes').value = '00';
       calculateAll();
     }
 
@@ -656,6 +661,18 @@
       document.getElementById('modeSimple').classList.toggle('hidden', mode !== 'simple');
       document.getElementById('mode4Punch').classList.toggle('hidden', mode !== '4punch');
       calculateAll();
+    }
+
+
+    function syncBreakTime() {
+      const hEl = document.getElementById('inputBreakHours');
+      const mEl = document.getElementById('inputBreakMinutes');
+      hEl.value = hEl.value.replace(/\D/g, '').slice(0, 2);
+      mEl.value = mEl.value.replace(/\D/g, '').slice(0, 2);
+      const h = Math.min(23, parseInt(hEl.value || '0', 10));
+      const m = Math.min(59, parseInt(mEl.value || '0', 10));
+      document.getElementById('inputBreakTime').value =
+        String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
     }
 
     function calculateAll() {
