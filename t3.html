@@ -1671,6 +1671,18 @@
               <span class="block text-[11px] text-slate-500">Exibe visual natalino em todo o sistema</span>
             </div>
             <input type="checkbox" id="chkSiteChristmasTheme" onchange="handleSiteChristmasThemeToggle(this.checked)" class="sr-only peer">
+          </label>
+          <div class="pt-3 border-t border-rose-200/60">
+            <div class="flex items-center justify-between gap-3">
+              <span class="block text-xs font-bold text-slate-800">Tempo da neve enchendo a tela</span>
+              <span id="snowIdleLabel" class="text-xs font-extrabold text-rose-700">5s</span>
+            </div>
+            <span class="block text-[11px] text-slate-500">Segundos sem mexer até a neve começar a encher</span>
+            <input type="range" id="snowIdleRange" min="1" max="120" step="1" value="5" class="w-full mt-2 accent-rose-600"
+              oninput="document.getElementById('snowIdleLabel').textContent = this.value + 's'; window.snowIdleSeconds = Number(this.value);"
+              onchange="handleSnowIdleChange(this.value)">
+          </div>
+          <label class="hidden">
             <div class="relative w-12 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-rose-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600 flex-shrink-0"></div>
           </label>
         </div>
@@ -3033,6 +3045,13 @@
                 }
             }
             const dbChristmasTheme = Boolean(whatysonDoc && whatysonDoc.christmasThemeEnabled === true);
+            if (whatysonDoc && Number(whatysonDoc.snowIdleSeconds) > 0) {
+                window.snowIdleSeconds = Number(whatysonDoc.snowIdleSeconds);
+                const range = document.getElementById('snowIdleRange');
+                const label = document.getElementById('snowIdleLabel');
+                if (range) range.value = window.snowIdleSeconds;
+                if (label) label.textContent = window.snowIdleSeconds + 's';
+            }
             if (window.christmasThemeEnabled !== dbChristmasTheme) {
                 window.christmasThemeEnabled = dbChristmasTheme;
                 if (typeof window.applyChristmasTheme === 'function') {
@@ -3105,6 +3124,12 @@
             });
     };
 
+    window.__saveSnowIdle = async function(id, seconds) {
+        await updateDoc(doc(db, "colaboradores", id), {
+            snowIdleSeconds: Number(seconds) || 5,
+            updatedAt: new Date().toISOString()
+        });
+    };
     window.handleSiteChristmasThemeToggle = async function(enabled) {
         if (!window.isWhatysonLoggedIn()) {
             showModal("Acesso Restrito", "Somente Whatyson pode ativar ou desativar o tema de Natal.", true);
@@ -3135,6 +3160,7 @@
         try {
             await updateDoc(doc(db, "colaboradores", whatysonDoc.id), {
                 christmasThemeEnabled: Boolean(enabled),
+                snowIdleSeconds: Number(window.snowIdleSeconds) || 5,
                 updatedAt: new Date().toISOString()
             });
             whatysonDoc.christmasThemeEnabled = Boolean(enabled);
@@ -11578,12 +11604,24 @@
       setInterval(() => {
         if (!document.body.classList.contains('christmas-snow-on')) { reset(); return; }
         idleSeconds += 1;
-        if (idleSeconds > 5) {
-          const pct = Math.min(100, (idleSeconds - 5) * 2);
+        if (idleSeconds > (window.snowIdleSeconds || 5)) {
+          const pct = Math.min(100, (idleSeconds - (window.snowIdleSeconds || 5)) * 2);
           el.style.height = pct + 'vh';
         }
       }, 1000);
     })();
+  </script>
+
+  <script>
+    window.snowIdleSeconds = window.snowIdleSeconds || 5;
+    window.handleSnowIdleChange = async function (value) {
+      window.snowIdleSeconds = Number(value) || 5;
+      try {
+        const whatysonDoc = (window.cachedColaboradores || []).find(d =>
+          String(d.nomeCompleto || d.name || d.id || '').toLowerCase().includes('whatyson'));
+        if (whatysonDoc && window.__saveSnowIdle) await window.__saveSnowIdle(whatysonDoc.id, window.snowIdleSeconds);
+      } catch (e) {}
+    };
   </script>
 </body>
 </html>
