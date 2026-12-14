@@ -524,6 +524,21 @@
       #userProfileCard #userName { font-size: 30px; }
       .pf-body { padding: 18px 24px 64px; gap: 16px; }
     }
+
+    @media (min-width: 1024px) {
+      .pf-header-inner { min-width: 0; }
+      .pf-ident { min-width: 0; overflow: hidden; }
+      #userProfileCard #userName { overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
+      .pf-pills { max-width: 100%; }
+      #userProfileCard .pf-header #userMatricula,
+      #userProfileCard .pf-header #userCargoText,
+      #userProfileCard .pf-header #userSectorText { white-space: normal; overflow-wrap: anywhere; }
+    }
+
+    @media (min-width: 1024px) {
+      .pf-shift { min-width: 0; }
+      .pf-shift .lbl { white-space: normal; overflow-wrap: anywhere; }
+    }
     #userProfileCard.pf-card { container-type: inline-size; }
     @container (min-width: 760px) {
       .pf-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
