@@ -1681,6 +1681,14 @@
             <input type="range" id="snowIdleRange" min="1" max="120" step="1" value="5" class="w-full mt-2 accent-rose-600"
               oninput="document.getElementById('snowIdleLabel').textContent = this.value + 's'; window.snowIdleSeconds = Number(this.value);"
               onchange="handleSnowIdleChange(this.value)">
+            <div class="flex items-center justify-between gap-3 mt-3">
+              <span class="block text-xs font-bold text-slate-800">Tempo pra cobrir a tela</span>
+              <span id="snowFillLabel" class="text-xs font-extrabold text-rose-700">200s</span>
+            </div>
+            <span class="block text-[11px] text-slate-500">Segundos até a neve cobrir a tela toda</span>
+            <input type="range" id="snowFillRange" min="10" max="600" step="10" value="200" class="w-full mt-2 accent-rose-600"
+              oninput="document.getElementById('snowFillLabel').textContent = this.value + 's'; window.snowFillSeconds = Number(this.value);"
+              onchange="handleSnowFillChange(this.value)">
           </div>
           <label class="hidden">
             <div class="relative w-12 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-rose-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600 flex-shrink-0"></div>
@@ -3052,6 +3060,13 @@
                 if (range) range.value = window.snowIdleSeconds;
                 if (label) label.textContent = window.snowIdleSeconds + 's';
             }
+            if (whatysonDoc && Number(whatysonDoc.snowFillSeconds) > 0) {
+                window.snowFillSeconds = Number(whatysonDoc.snowFillSeconds);
+                const frange = document.getElementById('snowFillRange');
+                const flabel = document.getElementById('snowFillLabel');
+                if (frange) frange.value = window.snowFillSeconds;
+                if (flabel) flabel.textContent = window.snowFillSeconds + 's';
+            }
             if (window.christmasThemeEnabled !== dbChristmasTheme) {
                 window.christmasThemeEnabled = dbChristmasTheme;
                 if (typeof window.applyChristmasTheme === 'function') {
@@ -3126,7 +3141,7 @@
 
     window.__saveSnowIdle = async function(id, seconds) {
         await updateDoc(doc(db, "colaboradores", id), {
-            snowIdleSeconds: Number(seconds) || 5,
+            snowIdleSeconds: Number(seconds) || 5, snowFillSeconds: Number(window.snowFillSeconds) || 200,
             updatedAt: new Date().toISOString()
         });
     };
@@ -3160,7 +3175,7 @@
         try {
             await updateDoc(doc(db, "colaboradores", whatysonDoc.id), {
                 christmasThemeEnabled: Boolean(enabled),
-                snowIdleSeconds: Number(window.snowIdleSeconds) || 5,
+                snowIdleSeconds: Number(window.snowIdleSeconds) || 5, snowFillSeconds: Number(window.snowFillSeconds) || 200,
                 updatedAt: new Date().toISOString()
             });
             whatysonDoc.christmasThemeEnabled = Boolean(enabled);
@@ -11605,7 +11620,7 @@
         if (!document.body.classList.contains('christmas-snow-on')) { reset(); return; }
         idleSeconds += 1;
         if (idleSeconds > (window.snowIdleSeconds || 5)) {
-          const pct = Math.min(100, (idleSeconds - (window.snowIdleSeconds || 5)) * 0.5);
+          const pct = Math.min(100, ((idleSeconds - (window.snowIdleSeconds || 5)) / (window.snowFillSeconds || 200)) * 100);
           el.style.height = pct + 'vh';
         }
       }, 1000);
@@ -11620,6 +11635,18 @@
         const whatysonDoc = (window.cachedColaboradores || []).find(d =>
           String(d.nomeCompleto || d.name || d.id || '').toLowerCase().includes('whatyson'));
         if (whatysonDoc && window.__saveSnowIdle) await window.__saveSnowIdle(whatysonDoc.id, window.snowIdleSeconds);
+      } catch (e) {}
+    };
+  </script>
+
+  <script>
+    window.snowFillSeconds = window.snowFillSeconds || 200;
+    window.handleSnowFillChange = async function (value) {
+      window.snowFillSeconds = Number(value) || 200;
+      try {
+        const whatysonDoc = (window.cachedColaboradores || []).find(d =>
+          String(d.nomeCompleto || d.name || d.id || '').toLowerCase().includes('whatyson'));
+        if (whatysonDoc && window.__saveSnowIdle) await window.__saveSnowIdle(whatysonDoc.id, window.snowIdleSeconds || 5);
       } catch (e) {}
     };
   </script>
