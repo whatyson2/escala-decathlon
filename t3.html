@@ -7803,7 +7803,7 @@
         const isBgVideo = hasBgImage && typeof window.isVideoMediaUrl === 'function' && window.isVideoMediaUrl(bgImage);
 
         if (profileCard) {
-            if (bgColor && bgColor.toLowerCase() !== '#ffffff') profileCard.style.setProperty('--pf-user-color', bgColor);
+            if (!hasBgImage && bgColor && bgColor.toLowerCase() !== '#ffffff') profileCard.style.setProperty('--pf-user-color', bgColor);
             else profileCard.style.removeProperty('--pf-user-color');
             if (isBgVideo) {
                 profileCard.style.backgroundImage = '';
