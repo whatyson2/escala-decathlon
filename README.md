@@ -5,11 +5,11 @@ Aplicação web da equipe, publicada no GitHub Pages:
 
 É um conjunto de páginas HTML independentes (sem build), que leem planilhas do
 Google Sheets e usam o Firebase (Firestore) para login, perfis, avisos e
-progresso de filmes. A página principal é o `vitPerfil.html`.
+progresso de filmes. A página principal é o `index.html`.
 
 ---
 
-## Página principal — `vitPerfil.html`
+## Página principal — `index.html`
 
 É a aplicação em si. O que ela faz:
 
@@ -113,7 +113,7 @@ dados: Projeto Escala e Registros Clube e Plus).
 ## `registros.html` — Cadastros do Clube & Vendas do Plus
 
 Página de registro e histórico de Clube e Plus, usada dentro do
-`vitPerfil.html` (aba Clube e Plus) e também acessível direto.
+`index.html` (aba Clube e Plus) e também acessível direto.
 
 - **Cabeçalho:** botão **Entrar** (só aparece quando ninguém está logado;
   logado, o botão com nome/Sair não aparece) e o seletor **Cadastros do
@@ -164,7 +164,7 @@ digitação direta em HH:MM, com teclado numérico e dois-pontos automáticos.
 Contagem regressiva para a estreia de **Vingadores: Destino (16/12/2026)**,
 com guia de filmes/séries para assistir antes e checklist de progresso.
 
-- Dentro do `vitPerfil.html`, aparece como banner no perfil de cada
+- Dentro do `index.html`, aparece como banner no perfil de cada
   colaborador, mostrando **o progresso do dono daquele perfil**.
 - Só o dono do perfil (logado) pode marcar/desmarcar filmes; nos outros
   perfis é somente leitura.
@@ -175,10 +175,10 @@ com guia de filmes/séries para assistir antes e checklist de progresso.
 
 ## Outras páginas do repositório
 
-- `index.html` — cópia da aplicação (versão do vitPerfil enviada pelo
-  Whatyson); a página oficial em uso é o `vitPerfil.html`.
+- `index.html` — cópia da aplicação (versão do index enviada pelo
+  Whatyson); a página oficial em uso é o `index.html`.
 - `despedidaVit.html` — página de despedida da Vitória ("Até logo, Vitória").
-- `vitPerfilTeste.html` — cópia de teste do vitPerfil (inclui o design de
+- `indexTeste.html` — cópia de teste do index (inclui o design de
   perfil em teste; o oficial não usa esse design ainda).
 - `testeDesign.html` — teste do novo design do perfil, abre direto num
   colaborador para avaliar o visual.
