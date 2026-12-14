@@ -66,7 +66,7 @@ progresso de filmes. A página principal é o `index.html`.
 - Perfil de teste, matrícula `00000`, aparece **somente no filtro Todos**,
   depois de todos os usuários, e só é visível para o Whatyson logado e para
   o próprio Convidado.
-- Usa a escala da Viviane, tem as mesmas configurações de um perfil normal
+- Usa a escala de outro colaborador, tem as mesmas configurações de um perfil normal
   (incluindo trocar o nome) e o banner de Vingadores: Destino liberado, com
   progresso próprio.
 - Logado como Convidado, pode ver o perfil dos outros colaboradores, mas
