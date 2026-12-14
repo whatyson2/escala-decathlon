@@ -340,10 +340,14 @@
     .pf-bottom-wave { position: absolute; left: 0; bottom: 0; width: 100%; height: 110px; z-index: 0; pointer-events: none; }
     #userProfileBgOverlay:not(.hidden) ~ .pf-bottom-wave { display: none; }
 
+
+    .pf-bottom-wave path:nth-child(1) { fill: color-mix(in srgb, var(--pf-user-color, #2f6cf0) 35%, #fff); }
+    .pf-bottom-wave path:nth-child(2) { fill: color-mix(in srgb, var(--pf-user-color, #2f6cf0) 80%, #fff); }
+    .pf-bottom-wave path:nth-child(3) { fill: var(--pf-user-color, #0a3bc4); }
     .pf-header {
       position: relative; z-index: 10; overflow: hidden; color: #fff;
       padding: 18px 18px 44px;
-      background: linear-gradient(135deg, #06236f 0%, #0a3bc4 52%, #1559e8 100%);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--pf-user-color, #0a3bc4) 55%, #000) 0%, var(--pf-user-color, #0a3bc4) 52%, color-mix(in srgb, var(--pf-user-color, #0a3bc4) 75%, #fff) 100%);
       border-radius: 0 0 50% 50% / 0 0 28px 28px;
     }
     .pf-header .pf-wave { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -7799,6 +7803,8 @@
         const isBgVideo = hasBgImage && typeof window.isVideoMediaUrl === 'function' && window.isVideoMediaUrl(bgImage);
 
         if (profileCard) {
+            if (bgColor && bgColor.toLowerCase() !== '#ffffff') profileCard.style.setProperty('--pf-user-color', bgColor);
+            else profileCard.style.removeProperty('--pf-user-color');
             if (isBgVideo) {
                 profileCard.style.backgroundImage = '';
                 profileCard.style.backgroundSize = '';
