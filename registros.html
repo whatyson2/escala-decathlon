@@ -6249,6 +6249,13 @@ function handleThemePostRequest_(e) {
     }
 
     window.__collabPhotos = {};
+    window.collabPhotoImg = function (name, matricula, size) {
+      const map = window.__collabPhotos || {};
+      const f = map[String(matricula || "").trim()] || map[String(name || "").trim().toLowerCase()];
+      if (!f) return "";
+      const px = size || 24;
+      return `<img src="${f}" alt="" style="width:${px}px;height:${px}px" class="rounded-full object-cover shrink-0" onerror="this.remove()">`;
+    };
     window.addEventListener("message", (event) => {
       const data = event.data;
       if (!data || typeof data !== "object") return;
@@ -7489,6 +7496,7 @@ function handleThemePostRequest_(e) {
                   <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center justify-center shrink-0">
                     ${idx + 1}
                   </span>
+                  ${window.collabPhotoImg(item.name, "", 28)}
                   <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHTML(item.name)}</span>
                 </div>
                 ${
@@ -8657,7 +8665,7 @@ function handleThemePostRequest_(e) {
                           : "bg-blue-50 text-blue-800 border-blue-200/80";
                       return `
                         <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md border ${pillCls}">
-                          ${escapeHTML(formatCollaboratorName(item.collaboratorName))}: <strong>${qSign}</strong>
+                          ${window.collabPhotoImg(formatCollaboratorName(item.collaboratorName), "", 16)}${escapeHTML(formatCollaboratorName(item.collaboratorName))}: <strong>${qSign}</strong>
                         </span>
                       `;
                     })
