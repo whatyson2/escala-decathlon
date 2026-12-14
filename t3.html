@@ -10634,6 +10634,16 @@
             authorizedOperators: members
           }, '*');
 
+          const collabPhotos = {};
+          (window.cachedColaboradores || []).forEach(c => {
+            const foto = (c.fotoPerfil || '').trim();
+            if (!foto) return;
+            const nome = (c.nomeCompleto || c.name || '').trim();
+            if (nome) collabPhotos[nome.toLowerCase()] = foto;
+            if (c.matricula) collabPhotos[String(c.matricula).trim()] = foto;
+          });
+          iframe.contentWindow.postMessage({ type: 'COLLAB_PHOTOS', photos: collabPhotos }, '*');
+
           iframe.contentWindow.postMessage({
             type: 'ESCALA_AUTH_SYNC',
             loggedIn: authPayload.loggedIn,

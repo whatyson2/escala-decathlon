@@ -6248,9 +6248,15 @@ function handleThemePostRequest_(e) {
       renderDashboard();
     }
 
+    window.__collabPhotos = {};
     window.addEventListener("message", (event) => {
       const data = event.data;
       if (!data || typeof data !== "object") return;
+      if (data.type === "COLLAB_PHOTOS" && data.photos) {
+        window.__collabPhotos = data.photos;
+        if (typeof renderDashboard === "function") renderDashboard();
+        return;
+      }
       const candidate = data.user || (data.type === "DECATHLON_AUTH_USER" ? data.payload : null);
       if (candidate && (candidate.name || candidate.nomeCompleto || candidate.username)) {
         const fullName = formatCollaboratorName(
@@ -8665,8 +8671,8 @@ function handleThemePostRequest_(e) {
                 <!-- Topo do Card: Colaborador + Hora -->
                 <div class="px-3 pt-3 pb-2 flex items-center justify-between gap-2 border-b border-slate-100">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-8 h-8 rounded-xl ${avatarThemeClasses} font-bold text-xs flex items-center justify-center shrink-0">
-                      ${escapeHTML(initial)}
+                    <div class="w-8 h-8 rounded-xl ${avatarThemeClasses} font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                      ${(() => { const f = (window.__collabPhotos || {})[String(rec.matricula || "").trim()] || (window.__collabPhotos || {})[String(rec.collaboratorName || "").trim().toLowerCase()] || (window.__collabPhotos || {})[displayCollab.toLowerCase()]; return f ? `<img src="${escapeHTML(f)}" alt="" class="w-full h-full object-cover" onerror="this.remove()">` : escapeHTML(initial); })()}
                     </div>
                     <div class="min-w-0">
                       <p class="text-sm font-bold text-slate-900 truncate">${escapeHTML(displayCollab)}</p>
