@@ -11614,8 +11614,24 @@
       document.body.appendChild(el);
       let idleSeconds = 0;
       const reset = () => { idleSeconds = 0; el.style.height = '0'; };
-      ['pointerdown','pointermove','touchstart','touchmove','keydown','scroll','wheel'].forEach(ev =>
-        window.addEventListener(ev, reset, { passive: true }));
+      const events = ['pointerdown','pointermove','touchstart','touchmove','keydown','scroll','wheel'];
+      events.forEach(ev => window.addEventListener(ev, reset, { passive: true }));
+      // Interações dentro dos iframes (calculadora.html, registros.html) não chegam à janela pai:
+      const bindIframe = (frame) => {
+        const attach = () => {
+          try {
+            const doc = frame.contentDocument;
+            if (!doc || doc.__snowResetBound) return;
+            doc.__snowResetBound = true;
+            events.forEach(ev => doc.addEventListener(ev, reset, { passive: true }));
+          } catch (e) {}
+        };
+        frame.addEventListener('load', attach);
+        attach();
+      };
+      document.querySelectorAll('iframe').forEach(bindIframe);
+      new MutationObserver(() => document.querySelectorAll('iframe').forEach(bindIframe))
+        .observe(document.body, { childList: true, subtree: true });
       setInterval(() => {
         if (!document.body.classList.contains('christmas-snow-on')) { reset(); return; }
         idleSeconds += 1;
