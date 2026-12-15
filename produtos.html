@@ -166,7 +166,7 @@ function renderResult(p){
     '<div class="price">'+precoHtml(p)+'</div>'+tamanhosHtml(p)+
     '<p class="desc">'+esc(p.description)+'</p>'+
     '<div class="mut">Código '+esc(p.code)+' · <a href="'+esc(p.url)+'" target="_blank" rel="noopener">Ver na Decathlon</a></div>'+
-    '<div class="row" style="margin-top:10px"><input id="sec" list="secs" placeholder="Seção (ex.: Montanha)" value="'+esc(localStorage.getItem('produtosDecathlonSecao')||'')+'"><datalist id="secs">'+[...new Set(items.map(x=>x.section).filter(Boolean))].map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist><button id="save">Salvar na seção</button></div></div>';
+    '<div class="row" style="margin-top:10px"><input id="sec" list="secs" placeholder="Seção (ex.: Montanha)" value="'+esc(localStorage.getItem('produtosDecathlonSecao')||'')+'"><datalist id="secs">'+[...new Set(['Montanha','Água','Coletivos','Rodas','Raquetes','Fitness','Corrida',...items.map(x=>x.section).filter(Boolean)])].map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist><button id="save">Salvar na seção</button></div></div>';
   $("save").onclick=()=>{
     const sec=$("sec").value.trim()||"Sem seção";
     items=items.filter(x=>x.code!==cur.code);
