@@ -28,7 +28,7 @@ a{color:var(--ac)}
 <main>
 <h1>🏷️ Produtos Decathlon</h1>
 <div class="card">
-  <div class="row"><input id="code" placeholder="Código do produto (ex.: 8738058)" inputmode="numeric"><button id="go">Buscar</button></div>
+  <div class="row"><input id="code" placeholder="Código, código de barras ou link (ex.: 8738058)" inputmode="numeric"><button id="go">Buscar</button></div>
   <div id="msg" class="mut" style="margin-top:8px">Digite o código de referência do produto.</div>
 </div>
 <div id="result"></div>
@@ -41,35 +41,90 @@ const brl=v=>Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})
 let cur=null;
 let items=JSON.parse(localStorage.getItem("produtosDecathlon")||"[]");
 function msg(t){$("msg").textContent=t}
-async function fetchJson(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
-async function buscar(code){
-  const api="https://secure.decathlon.com.br/api/catalog_system/pub/products/search?fq=alternateIds_RefId:"+encodeURIComponent(code);
-  const tentativas=[api,
-    "https://api.allorigins.win/raw?url="+encodeURIComponent(api),
+async function fetchJson(url,ms){
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||8000);
+  try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}
+  finally{clearTimeout(t)}
+}
+function corresponde(p,code){
+  if(String(p.productReference||"")===code)return true;
+  return (p.items||[]).some(i=>String(i.ean||"")===code||String(i.itemId||"")===code);
+}
+async function consultar(api){
+  try{const d=await fetchJson(api,8000);if(Array.isArray(d))return d}catch(e){}
+  const proxies=["https://api.allorigins.win/raw?url="+encodeURIComponent(api),
     "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(api)];
-  for(const u of tentativas){try{const d=await fetchJson(u);if(Array.isArray(d)&&d.length)return d[0]}catch(e){}}
+  try{return await Promise.any(proxies.map(u=>fetchJson(u,12000).then(d=>{if(!Array.isArray(d))throw new Error("formato");return d})))}
+  catch(e){return null}
+}
+async function buscar(code){
+  const base="https://secure.decathlon.com.br/api/catalog_system/pub/products/search?";
+  const consultas=[];
+  if(code.length>=12)consultas.push(base+"fq=alternateIds_Ean:"+encodeURIComponent(code));
+  consultas.push(base+"fq=alternateIds_RefId:"+encodeURIComponent(code));
+  consultas.push(base+"ft="+encodeURIComponent(code)+"&_from=0&_to=9");
+  for(const api of consultas){
+    const d=await consultar(api);
+    if(Array.isArray(d)&&d.length){
+      const exato=d.find(p=>corresponde(p,code));
+      if(exato)return exato;
+      if(api.indexOf("alternateIds_")>-1)return d[0];
+    }
+  }
   return null;
+}
+function melhorOferta(p){
+  let best=null;
+  (p.items||[]).forEach(item=>{(item.sellers||[]).forEach(seller=>{
+    const o=seller.commertialOffer||{};const preco=Number(o.Price||0);
+    if(!(preco>0))return;
+    const disp=Number(o.AvailableQuantity||0)>0;
+    const pix=(o.Installments||[]).filter(i=>/pix/i.test(i.PaymentSystemName||"")&&Number(i.NumberOfInstallments||1)===1&&Number(i.Value)>0)
+      .map(i=>Number(i.Value)).sort((a,b)=>a-b)[0]||0;
+    const cand={item:item,preco:preco,pix:pix,lista:Number(o.ListPrice||0),disp:disp};
+    if(!best||cand.preco<best.preco||(cand.preco===best.preco&&cand.disp&&!best.disp))best=cand;
+  })});
+  return best;
+}
+function montarProduto(p,code){
+  const oferta=melhorOferta(p);
+  const item=(oferta&&oferta.item)||(p.items||[]).find(i=>(i.images||[]).length)||(p.items||[])[0]||{};
+  const img=((item.images||[])[0]||{}).imageUrl||"";
+  let desc=String(p.metaTagDescription||p.description||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+  if(desc.length>500)desc=desc.slice(0,497).trim()+"…";
+  return {
+    code:String(p.productReference||code),
+    name:p.productName||"",
+    description:desc,
+    price:oferta?brl(oferta.preco):"Preço indisponível",
+    pricePix:(oferta&&oferta.pix&&oferta.pix!==oferta.preco)?brl(oferta.pix):"",
+    image:img,
+    url:"https://www.decathlon.com.br/"+(p.linkText||"")+"/p"
+  };
+}
+function precoHtml(p){
+  return p.pricePix?esc(p.pricePix)+' <span class="mut" style="font-size:14px;font-weight:400">no Pix · '+esc(p.price)+'</span>':esc(p.price);
 }
 function renderResult(p){
   cur=p;
   $("result").innerHTML='<div class="card">'+
     (p.image?'<img class="thumb" src="'+esc(p.image)+'" alt="">':"")+
     '<div class="t">'+esc(p.name)+'</div>'+
-    '<div class="price">'+esc(p.price)+'</div>'+
+    '<div class="price">'+precoHtml(p)+'</div>'+
     '<p class="desc">'+esc(p.description)+'</p>'+
     '<div class="mut">Código '+esc(p.code)+' · <a href="'+esc(p.url)+'" target="_blank" rel="noopener">Ver na Decathlon</a></div>'+
-    '<div class="row" style="margin-top:10px"><input id="sec" placeholder="Seção (ex.: Montanha)"><button id="save">Salvar na seção</button></div></div>';
+    '<div class="row" style="margin-top:10px"><input id="sec" list="secs" placeholder="Seção (ex.: Montanha)" value="'+esc(localStorage.getItem('produtosDecathlonSecao')||'')+'"><datalist id="secs">'+[...new Set(items.map(x=>x.section).filter(Boolean))].map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist><button id="save">Salvar na seção</button></div></div>';
   $("save").onclick=()=>{
     const sec=$("sec").value.trim()||"Sem seção";
     items=items.filter(x=>x.code!==cur.code);
     items.push(Object.assign({},cur,{section:sec}));
-    localStorage.setItem("produtosDecathlon",JSON.stringify(items));
+    localStorage.setItem("produtosDecathlon",JSON.stringify(items));localStorage.setItem("produtosDecathlonSecao",sec);
     renderList();msg("Salvo em "+sec+".");
   };
 }
 function renderList(){
   const g={};items.forEach(p=>{(g[p.section]=g[p.section]||[]).push(p)});
-  $("list").innerHTML=Object.keys(g).sort().map(s=>'<h2>'+esc(s)+'</h2>'+g[s].map(p=>
+  $("list").innerHTML=(items.length?'<div class="row" style="margin-top:18px"><button id="refresh" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Atualizar valores dos salvos</button></div>':"")+Object.keys(g).sort().map(s=>'<h2>'+esc(s)+'</h2>'+g[s].map(p=>
     '<div class="card item">'+(p.image?'<img src="'+esc(p.image)+'" alt="">':"")+
     '<div style="flex:1;min-width:0"><div class="t">'+esc(p.name)+'</div><div class="price">'+esc(p.price)+'</div>'+
     '<div class="desc">'+esc(p.description)+'</div>'+
@@ -80,26 +135,32 @@ $("list").addEventListener("click",e=>{
   items=items.filter(x=>x.code!==code);
   localStorage.setItem("produtosDecathlon",JSON.stringify(items));renderList();
 });
+function extrairCodigo(txt){
+  txt=String(txt||"").trim();
+  const link=txt.match(/-(\d{7})(?:\/|\?|#|$)/);if(link)return link[1];
+  const digitos=txt.replace(/\D/g,"");
+  return digitos||txt;
+}
 $("go").onclick=async()=>{
-  const code=$("code").value.trim();if(!code)return;
+  const code=extrairCodigo($("code").value);if(!code)return;
   $("go").disabled=true;msg("Buscando na Decathlon…");$("result").innerHTML="";
   const p=await buscar(code);
   $("go").disabled=false;
   if(!p){msg("Não encontrei esse código, ou a busca foi bloqueada. Confira o código e tente de novo.");return}
-  const item=(p.items&&p.items[0])||{};
-  const seller=(item.sellers&&item.sellers[0])||{};
-  const offer=seller.commertialOffer||{};
-  const img=(item.images&&item.images[0]&&item.images[0].imageUrl)||"";
-  renderResult({
-    code:p.productReference||code,
-    name:p.productName||"",
-    description:(p.description||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(),
-    price:offer.Price?brl(offer.Price):"Preço indisponível",
-    image:img,
-    url:"https://www.decathlon.com.br/"+(p.linkText||"")+"/p"
-  });
+  renderResult(montarProduto(p,code));
   msg("Produto encontrado.");
 };
+document.addEventListener("click",async e=>{
+  if(!e.target||e.target.id!=="refresh")return;
+  e.target.disabled=true;let ok=0;
+  for(let i=0;i<items.length;i++){
+    msg("Atualizando "+(i+1)+" de "+items.length+"…");
+    const p=await buscar(String(items[i].code));
+    if(p){const novo=montarProduto(p,String(items[i].code));items[i]=Object.assign({},items[i],novo);ok++}
+  }
+  localStorage.setItem("produtosDecathlon",JSON.stringify(items));
+  renderList();msg(ok+" de "+items.length+" valores atualizados.");
+});
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
 renderList();
 </script>
