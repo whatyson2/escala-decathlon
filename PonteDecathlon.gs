@@ -29,7 +29,7 @@ function doGet(e) {
       var data = JSON.parse(resp.getContentText());
       if (data && data.length) {
         out.ok = true;
-        out.produtos = data.slice(0, 10).map(montarProduto_);
+        out.produtos = data.slice(0, 10).map(montarProduto_).filter(function (p) { return p.disponivel && p.tamanhos.length; });
         break;
       }
     } catch (err) {}
@@ -70,7 +70,21 @@ function montarProduto_(p) {
     .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   if (descricao.length > 500) descricao = descricao.slice(0, 497).trim() + '…';
 
+  var tamanhos = [];
+  (p.items || []).forEach(function (item) {
+    var qtd = 0;
+    (item.sellers || []).forEach(function (seller) {
+      qtd += Number((seller.commertialOffer || {}).AvailableQuantity || 0);
+    });
+    if (qtd > 0) {
+      var nomeItem = String(item.name || '');
+      var tamanho = nomeItem.indexOf(' - ') > -1 ? nomeItem.split(' - ').pop().trim() : nomeItem;
+      tamanhos.push({ tamanho: tamanho, estoque: qtd });
+    }
+  });
+
   return {
+    tamanhos: tamanhos,
     codigo: String(p.productReference || ''),
     nome: p.productName || '',
     descricao: descricao,
