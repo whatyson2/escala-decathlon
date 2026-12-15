@@ -153,7 +153,7 @@ function montarProduto(p,code){
 }
 function tamanhosHtml(p){
   if(!p.sizes||!p.sizes.length)return '<div class="mut" style="margin-top:6px">Sem estoque no momento.</div>';
-  return '<div style="margin-top:8px"><span class="mut">Tamanhos com estoque (CEP 74905-065):</span><div class="row" style="margin-top:6px">'+p.sizes.map(s=>'<span style="border:1px solid var(--bd);border-radius:999px;padding:4px 10px;font-size:14px">'+esc(s.tamanho)+'</span>').join("")+'</div></div>';
+  return '<div style="margin-top:8px"><span class="mut">Tamanhos com estoque (CEP 74230-010):</span><div class="row" style="margin-top:6px">'+p.sizes.map(s=>'<span style="border:1px solid var(--bd);border-radius:999px;padding:4px 10px;font-size:14px">'+esc(s.tamanho)+'</span>').join("")+'</div></div>';
 }
 function precoHtml(p){
   return p.pricePix?esc(p.pricePix)+' <span class="mut" style="font-size:14px;font-weight:400">no Pix · '+esc(p.price)+'</span>':esc(p.price);
