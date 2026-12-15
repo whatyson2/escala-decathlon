@@ -75,9 +75,10 @@ async function buscarViaPonte(code){
   const ponte=ponteUrl();if(!ponte)return null;
   try{
     const sep=ponte.indexOf("?")>-1?"&":"?";
-    const d=await fetchJson(ponte+sep+"q="+encodeURIComponent(code),20000);
+    const d=await fetchJson(ponte+sep+"q="+encodeURIComponent(code)+"&cep=74230010",25000);
+    if(d&&d.erro==="estoque")return{erroEstoque:true};
     const lista=(d&&d.produtos)||[];
-    if(!lista.length)return null;
+    if(!lista.length)return (d&&d.ok&&d.cep)?{semEstoqueCep:true}:null;
     const comEstoque=lista.filter(x=>x.disponivel!==false&&(!x.tamanhos||x.tamanhos.length));
     if(!comEstoque.length)return null;
     const p=comEstoque.find(x=>String(x.codigo||"")===code)||comEstoque[0];
@@ -89,12 +90,16 @@ async function buscarViaPonte(code){
       pricePix:(p.valorPix!=null&&Number(p.valorPix)>0&&Number(p.valorPix)!==Number(p.valor))?brl(p.valorPix):"",
       image:p.imagem||"",
       sizes:p.tamanhos||[],
+      estoqueCep:("entrega" in p),
+      entrega:p.entrega||"",
+      retirada:p.retirada||[],
       url:p.url||"https://www.decathlon.com.br/"
     };
   }catch(e){return null}
 }
 async function buscarProduto(code){
   const viaPonte=await buscarViaPonte(code);
+  if(viaPonte&&(viaPonte.erroEstoque||viaPonte.semEstoqueCep))return viaPonte;
   if(viaPonte)return viaPonte;
   const p=await buscar(code);
   return p?montarProduto(p,code):null;
@@ -151,9 +156,16 @@ function montarProduto(p,code){
     url:"https://www.decathlon.com.br/"+(p.linkText||"")+"/p"
   };
 }
+function prazoHtml(p){
+  const partes=[];
+  if(p.entrega){const m=String(p.entrega).match(/^(\d+)bd$/);partes.push(m?("Entrega em "+m[1]+(m[1]==="1"?" dia útil":" dias úteis")):("Entrega: "+p.entrega))}
+  if(p.retirada&&p.retirada.length)partes.push("Retirada: "+p.retirada.join(", "));
+  return partes.length?'<div class="mut" style="margin-top:6px">'+esc(partes.join(" · "))+'</div>':"";
+}
 function tamanhosHtml(p){
   if(!p.sizes||!p.sizes.length)return '<div class="mut" style="margin-top:6px">Sem estoque no momento.</div>';
-  return '<div style="margin-top:8px"><span class="mut">Tamanhos com estoque (CEP 74230-010):</span><div class="row" style="margin-top:6px">'+p.sizes.map(s=>'<span style="border:1px solid var(--bd);border-radius:999px;padding:4px 10px;font-size:14px">'+esc(s.tamanho)+'</span>').join("")+'</div></div>';
+  const rotulo=p.estoqueCep?"Tamanhos com estoque (CEP 74230-010):":"Tamanhos com estoque (geral, sem conferência por CEP):";
+  return '<div style="margin-top:8px"><span class="mut">'+rotulo+'</span><div class="row" style="margin-top:6px">'+p.sizes.map(s=>'<span style="border:1px solid var(--bd);border-radius:999px;padding:4px 10px;font-size:14px">'+esc(s.tamanho)+'</span>').join("")+'</div>'+prazoHtml(p)+'</div>';
 }
 function precoHtml(p){
   return p.pricePix?esc(p.pricePix)+' <span class="mut" style="font-size:14px;font-weight:400">no Pix · '+esc(p.price)+'</span>':esc(p.price);
@@ -199,6 +211,8 @@ $("go").onclick=async()=>{
   $("go").disabled=true;msg("Buscando na Decathlon…");$("result").innerHTML="";
   const produto=await buscarProduto(code);
   $("go").disabled=false;
+  if(produto&&produto.erroEstoque){msg("A Decathlon não respondeu a conferência de estoque pro CEP agora. Tenta de novo em instantes.");return}
+  if(produto&&produto.semEstoqueCep){msg("Esse produto não tem tamanho com estoque pra entrega ou retirada no CEP 74230-010.");return}
   if(!produto){msg("Não encontrei esse código, ou a busca foi bloqueada. Confira o código e tente de novo.");return}
   renderResult(produto);
   msg("Produto encontrado.");
@@ -209,7 +223,7 @@ document.addEventListener("click",async e=>{
   for(let i=0;i<items.length;i++){
     msg("Atualizando "+(i+1)+" de "+items.length+"…");
     const novo=await buscarProduto(String(items[i].code));
-    if(novo){items[i]=Object.assign({},items[i],novo);ok++}
+    if(novo&&!novo.erroEstoque&&!novo.semEstoqueCep){items[i]=Object.assign({},items[i],novo);ok++}
   }
   localStorage.setItem("produtosDecathlon",JSON.stringify(items));
   renderList();msg(ok+" de "+items.length+" valores atualizados.");
