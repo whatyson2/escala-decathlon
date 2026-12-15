@@ -30,6 +30,14 @@ a{color:var(--ac)}
 <div class="card">
   <div class="row"><input id="code" placeholder="Código, código de barras ou link (ex.: 8738058)" inputmode="numeric"><button id="go">Buscar</button></div>
   <div id="msg" class="mut" style="margin-top:8px">Digite o código de referência do produto.</div>
+  <details id="ponteBox" style="margin-top:10px">
+    <summary class="mut" style="cursor:pointer">Configurar ponte de busca</summary>
+    <div class="row" style="margin-top:8px">
+      <input id="ponteUrl" placeholder="Cole a URL da ponte (termina com /exec)" inputmode="url">
+      <button id="ponteSave" type="button">Salvar ponte</button>
+    </div>
+    <div class="mut" style="margin-top:6px">Fica salva neste aparelho. Depois de salvar, é só buscar o código.</div>
+  </details>
 </div>
 <div id="result"></div>
 <div id="list"></div>
@@ -38,6 +46,7 @@ a{color:var(--ac)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl=v=>Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const PONTE_EMBUTIDA=""; // URL /exec embutida para a equipe, quando houver
 let cur=null;
 let items=JSON.parse(localStorage.getItem("produtosDecathlon")||"[]");
 function msg(t){$("msg").textContent=t}
@@ -56,6 +65,36 @@ async function consultar(api){
     "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(api)];
   try{return await Promise.any(proxies.map(u=>fetchJson(u,12000).then(d=>{if(!Array.isArray(d))throw new Error("formato");return d})))}
   catch(e){return null}
+}
+function ponteUrl(){
+  const daUrl=new URLSearchParams(location.search).get("ponte")||"";
+  if(/^https:\/\/script\.google\.com\//.test(daUrl))localStorage.setItem("ponteDecathlonUrl",daUrl);
+  return PONTE_EMBUTIDA||localStorage.getItem("ponteDecathlonUrl")||"";
+}
+async function buscarViaPonte(code){
+  const ponte=ponteUrl();if(!ponte)return null;
+  try{
+    const sep=ponte.indexOf("?")>-1?"&":"?";
+    const d=await fetchJson(ponte+sep+"q="+encodeURIComponent(code),20000);
+    const lista=(d&&d.produtos)||[];
+    if(!lista.length)return null;
+    const p=lista.find(x=>String(x.codigo||"")===code)||lista[0];
+    return {
+      code:String(p.codigo||code),
+      name:p.nome||"",
+      description:p.descricao||"",
+      price:(p.valor!=null&&Number(p.valor)>0)?brl(p.valor):"Preço indisponível",
+      pricePix:(p.valorPix!=null&&Number(p.valorPix)>0&&Number(p.valorPix)!==Number(p.valor))?brl(p.valorPix):"",
+      image:p.imagem||"",
+      url:p.url||"https://www.decathlon.com.br/"
+    };
+  }catch(e){return null}
+}
+async function buscarProduto(code){
+  const viaPonte=await buscarViaPonte(code);
+  if(viaPonte)return viaPonte;
+  const p=await buscar(code);
+  return p?montarProduto(p,code):null;
 }
 async function buscar(code){
   const base="https://secure.decathlon.com.br/api/catalog_system/pub/products/search?";
@@ -126,7 +165,7 @@ function renderList(){
   const g={};items.forEach(p=>{(g[p.section]=g[p.section]||[]).push(p)});
   $("list").innerHTML=(items.length?'<div class="row" style="margin-top:18px"><button id="refresh" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Atualizar valores dos salvos</button></div>':"")+Object.keys(g).sort().map(s=>'<h2>'+esc(s)+'</h2>'+g[s].map(p=>
     '<div class="card item">'+(p.image?'<img src="'+esc(p.image)+'" alt="">':"")+
-    '<div style="flex:1;min-width:0"><div class="t">'+esc(p.name)+'</div><div class="price">'+esc(p.price)+'</div>'+
+    '<div style="flex:1;min-width:0"><div class="t">'+esc(p.name)+'</div><div class="price">'+precoHtml(p)+'</div>'+
     '<div class="desc">'+esc(p.description)+'</div>'+
     '<div class="mut">Código '+esc(p.code)+' · <a href="'+esc(p.url)+'" target="_blank" rel="noopener">abrir</a> · <a href="#" data-del="'+esc(p.code)+'">remover</a></div></div></div>').join("")).join("");
 }
@@ -144,10 +183,10 @@ function extrairCodigo(txt){
 $("go").onclick=async()=>{
   const code=extrairCodigo($("code").value);if(!code)return;
   $("go").disabled=true;msg("Buscando na Decathlon…");$("result").innerHTML="";
-  const p=await buscar(code);
+  const produto=await buscarProduto(code);
   $("go").disabled=false;
-  if(!p){msg("Não encontrei esse código, ou a busca foi bloqueada. Confira o código e tente de novo.");return}
-  renderResult(montarProduto(p,code));
+  if(!produto){msg("Não encontrei esse código, ou a busca foi bloqueada. Confira o código e tente de novo.");return}
+  renderResult(produto);
   msg("Produto encontrado.");
 };
 document.addEventListener("click",async e=>{
@@ -155,13 +194,21 @@ document.addEventListener("click",async e=>{
   e.target.disabled=true;let ok=0;
   for(let i=0;i<items.length;i++){
     msg("Atualizando "+(i+1)+" de "+items.length+"…");
-    const p=await buscar(String(items[i].code));
-    if(p){const novo=montarProduto(p,String(items[i].code));items[i]=Object.assign({},items[i],novo);ok++}
+    const novo=await buscarProduto(String(items[i].code));
+    if(novo){items[i]=Object.assign({},items[i],novo);ok++}
   }
   localStorage.setItem("produtosDecathlon",JSON.stringify(items));
   renderList();msg(ok+" de "+items.length+" valores atualizados.");
 });
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
+$("ponteUrl").value=ponteUrl();
+if(PONTE_EMBUTIDA)$("ponteBox").style.display="none";
+$("ponteSave").onclick=()=>{
+  const url=$("ponteUrl").value.trim();
+  if(!/^https:\/\/script\.google\.com\/.*\/exec(\?.*)?$/.test(url)){msg("Essa URL não parece a da ponte: ela precisa terminar com /exec.");return}
+  localStorage.setItem("ponteDecathlonUrl",url);
+  msg("Ponte salva neste aparelho. Agora busca um código pra testar.");
+};
 renderList();
 </script>
 </body>
