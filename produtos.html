@@ -28,7 +28,7 @@ a{color:var(--ac)}
 <main>
 <h1>🏷️ Produtos Decathlon</h1>
 <div class="card">
-  <div class="row"><input id="code" placeholder="Código, código de barras ou link (ex.: 8738058)" inputmode="numeric"><button id="go">Buscar</button></div>
+  <div class="row"><input id="code" placeholder="Código, código de barras ou link (ex.: 8738058)" inputmode="numeric"><button id="go">Buscar</button><button id="scan" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Escanear</button></div><video id="cam" playsinline style="display:none;width:100%;border-radius:10px;margin-top:10px"></video>
   <div id="msg" class="mut" style="margin-top:8px">Digite o código de referência do produto.</div>
   <details id="ponteBox" style="margin-top:10px">
     <summary class="mut" style="cursor:pointer">Configurar ponte de busca</summary>
@@ -178,7 +178,7 @@ function renderResult(p){
     '<div class="price">'+precoHtml(p)+'</div>'+tamanhosHtml(p)+
     '<p class="desc">'+esc(p.description)+'</p>'+
     '<div class="mut">Código '+esc(p.code)+' · <a href="'+esc(p.url)+'" target="_blank" rel="noopener">Ver na Decathlon</a></div>'+
-    '<div class="row" style="margin-top:10px"><input id="sec" list="secs" placeholder="Seção (ex.: Montanha)" value="'+esc(localStorage.getItem('produtosDecathlonSecao')||'')+'"><datalist id="secs">'+[...new Set(['Montanha','Água','Coletivos','Rodas','Raquetes','Fitness','Corrida',...items.map(x=>x.section).filter(Boolean)])].map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist><button id="save">Salvar na seção</button></div></div>';
+    '<div class="row" style="margin-top:10px"><select id="sec" style="flex:1;min-width:0;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit">'+[...new Set(['Montanha','Água','Coletivos','Rodas','Raquetes','Fitness','Corrida',...items.map(x=>x.section).filter(Boolean)])].map(x=>'<option value="'+esc(x)+'"'+(x===(localStorage.getItem('produtosDecathlonSecao')||'Montanha')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><button id="save">Salvar na seção</button></div></div>';
   $("save").onclick=()=>{
     const sec=$("sec").value.trim()||"Sem seção";
     items=items.filter(x=>x.code!==cur.code);
@@ -227,6 +227,42 @@ document.addEventListener("click",async e=>{
   localStorage.setItem("produtosDecathlon",JSON.stringify(items));
   renderList();msg(ok+" de "+items.length+" valores atualizados.");
 });
+
+$("scan").onclick=async()=>{
+  const video=$("cam");
+  if(video.style.display!=="none"){pararCam();return}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+    video.srcObject=stream;video.style.display="block";await video.play();
+    msg("Aponte a câmera para o código de barras ou QR code.");
+    if("BarcodeDetector" in window){
+      const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","qr_code"]});
+      const tick=async()=>{
+        if(video.style.display==="none")return;
+        try{const codes=await det.detect(video);
+          if(codes.length){$("code").value=codes[0].rawValue;pararCam();$("go").click();return}
+        }catch(e){}
+        requestAnimationFrame(tick);
+      };tick();
+    }else{
+      msg("Este navegador não tem leitor embutido. Carregando leitor alternativo…");
+      const s=document.createElement("script");
+      s.src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
+      s.onload=()=>{
+        pararCam();video.style.display="none";
+        const div=document.createElement("div");div.id="reader";div.style.marginTop="10px";
+        video.parentNode.appendChild(div);
+        const qr=new Html5Qrcode("reader");
+        qr.start({facingMode:"environment"},{fps:10,qrbox:250},
+          txt=>{qr.stop();div.remove();$("code").value=txt;$("go").click()},
+          ()=>{}).catch(()=>msg("Não consegui abrir a câmera."));
+      };
+      s.onerror=()=>{pararCam();msg("Não consegui carregar o leitor. Digite o código.")};
+      document.head.appendChild(s);
+    }
+  }catch(e){msg("Não consegui abrir a câmera. Verifique a permissão.")}
+};
+function pararCam(){const v=$("cam");if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}v.style.display="none"}
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
 $("ponteUrl").value=ponteUrl();
 if(PONTE_EMBUTIDA)$("ponteBox").style.display="none";
