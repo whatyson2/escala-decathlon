@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Produtos Decathlon</title>
+<meta name="claude:search" content="Catálogo pessoal de produtos da Decathlon. Digite o código do produto, o Claude busca nome, descrição e preço, e você salva o item em uma seção. Visual simples com cartões agrupados por seção.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#667085;--bd:#e2e5ea;--ac:#0082c3;--ac-tx:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151a;--card:#1b2028;--tx:#eef0f3;--mut:#98a2b3;--bd:#2c333d;--ac:#3aa6e0;--ac-tx:#06121b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151a;--card:#1b2028;--tx:#eef0f3;--mut:#98a2b3;--bd:#2c333d;--ac:#3aa6e0;--ac-tx:#06121b;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 14px}h2{font-size:16px;margin:22px 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{width:100%;min-height:90px;margin-top:8px}
+button{padding:11px 16px;border:0;border-radius:10px;background:var(--ac);color:var(--ac-tx);font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:var(--ac);border:1px solid var(--bd)}
+button:disabled{opacity:.5}
+.mut{color:var(--mut);font-size:14px}.price{font-size:20px;font-weight:700;margin:4px 0}
+.thumb{width:100%;max-height:240px;object-fit:contain;border-radius:10px;background:var(--bg);margin-bottom:8px}
+.item{display:flex;gap:12px}.item img{width:72px;height:72px;object-fit:contain;border-radius:8px;background:var(--bg);flex:none}
+.item .t{font-weight:600}.desc{font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+a{color:var(--ac)}
+</style>
+</head>
+<body>
+<main>
+<h1>🏷️ Produtos Decathlon</h1>
+<div class="card">
+  <div class="row"><input id="code" placeholder="Código do produto (ex.: 8551234)" inputmode="text"><button id="go">Buscar</button></div>
+  <div id="msg" class="mut" style="margin-top:8px"></div>
+</div>
+<div id="form" class="card" hidden>
+  <div id="photo"></div>
+  <input id="name" placeholder="Nome" style="width:100%">
+  <div class="row" style="margin-top:8px"><input id="price" placeholder="Valor"><input id="sec" list="secs" placeholder="Seção (ex.: Corrida)"></div>
+  <datalist id="secs"></datalist>
+  <textarea id="desc" placeholder="Descrição"></textarea>
+  <div id="link" class="mut" style="margin-top:8px"></div>
+  <div class="row" style="margin-top:10px"><button id="up" class="sec" hidden>Adicionar foto</button><button id="save">Salvar na seção</button></div>
+  <input type="file" id="file" accept="image/*" hidden>
+</div>
+<div id="list"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let db,sample,assets,cur={},items=[];
+function msg(t){$("msg").textContent=t}
+function img(id){return id?'<img src="/_blob/'+esc(id)+'" alt="">':""}
+function renderList(){
+  const g={};items.forEach(p=>{(g[p.section||"Sem seção"]=g[p.section||"Sem seção"]||[]).push(p)});
+  $("secs").innerHTML=Object.keys(g).map(s=>'<option value="'+esc(s)+'">').join("");
+  $("list").innerHTML=Object.keys(g).sort().map(s=>'<h2>'+esc(s)+'</h2>'+g[s].map(p=>
+    '<div class="card item">'+img(p.photo)+'<div style="flex:1;min-width:0"><div class="t">'+esc(p.name)+'</div><div class="price">'+esc(p.price)+'</div><div class="desc">'+esc(p.description)+'</div><div class="mut">Código '+esc(p.code)+(p.url&&p.url.startsWith("https://")?' · <a href="'+esc(p.url)+'" target="_blank" rel="noopener">abrir</a>':'')+' · <a href="#" data-del="'+esc(p.id)+'">remover</a></div></div></div>').join("")).join("")||'<p class="mut">Nenhum produto salvo ainda.</p>';
+}
+$("list").addEventListener("click",async e=>{
+  const id=e.target.dataset&&e.target.dataset.del;if(!id)return;e.preventDefault();
+  if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="confirmar?";return}
+  try{await db.doc("products/"+id).delete()}catch(x){msg("Não foi possível remover.")}
+});
+$("go").onclick=async()=>{
+  const code=$("code").value.trim();if(!code)return;
+  if(!sample){msg("A busca não está disponível nesta visualização. Preencha manualmente.");show({code});return}
+  $("go").disabled=true;msg("Buscando na Decathlon…");
+  try{
+    const r=await sample.json("Pesquise na web o produto da Decathlon Brasil (decathlon.com.br) com o código/referência \""+code+"\". Responda SOMENTE um JSON: {\"name\":\"\",\"description\":\"descrição curta em português\",\"price\":\"valor em R$\",\"url\":\"link https da página do produto\"}. Se não achar, use strings vazias.",{webSearch:true});
+    show({code,name:r.name,description:r.description,price:r.price,url:r.url});
+    msg(r.name?"Confira os dados e escolha a seção.":"Não encontrei esse código. Preencha manualmente.");
+  }catch(x){msg("Falha na busca. Preencha manualmente.");show({code})}
+  $("go").disabled=false;
+};
+function show(p){cur={code:p.code,url:p.url||"",photo:""};$("form").hidden=false;$("name").value=p.name||"";$("price").value=p.price||"";$("desc").value=p.description||"";$("photo").innerHTML="";
+  $("link").innerHTML=cur.url.startsWith("https://")?'<a href="'+esc(cur.url)+'" target="_blank" rel="noopener">Ver página na Decathlon</a>':"";}
+$("up").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f||!assets)return;
+  try{const r=await assets.upload(f);cur.photo=r.id;$("photo").innerHTML='<img class="thumb" src="'+esc(r.url)+'" alt="">'}catch(x){msg("Não foi possível enviar a foto.")}};
+$("save").onclick=async()=>{
+  const name=$("name").value.trim(),sec=$("sec").value.trim();
+  if(!name||!sec){msg("Informe nome e seção.");return}
+  const id=(cur.code||String(Date.now())).replace(/[^A-Za-z0-9_-]/g,"_");
+  try{await db.doc("products/"+id).set({code:cur.code||"",name,price:$("price").value.trim(),description:$("desc").value.trim(),section:sec,url:cur.url,photo:cur.photo||""});
+    $("form").hidden=true;$("code").value="";msg("Salvo em "+sec+".")}catch(x){msg("Não foi possível salvar. Você precisa ter permissão de edição.")}
+};
+(async()=>{
+  renderList();
+  try{sample=await claude.use("sample")}catch(e){}
+  try{assets=await claude.use("assets");if(assets)$("up").hidden=false}catch(e){}
+  try{db=await claude.use("db")}catch(e){}
+  if(!db){msg("Salvar não está disponível nesta visualização.");return}
+  db.collection("products").onSnapshot(s=>{items=s.docs.map(d=>Object.assign({id:d.id},d.data()));renderList()},()=>msg("Erro ao carregar os produtos."));
+})();
+</script>
+</body>
+</html>
