@@ -46,7 +46,7 @@ a{color:var(--ac)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl=v=>Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-const PONTE_EMBUTIDA=""; // URL /exec embutida para a equipe, quando houver
+const PONTE_EMBUTIDA="https://script.google.com/macros/s/AKfycbzRtpWTH4-SMwEDpKl5bCcwZSj1scfUXs9JjzU4beQ6Emf87RErl2Kq55LMYZx5JDc65g/exec"; // URL /exec embutida para a equipe, quando houver
 let cur=null;
 let items=JSON.parse(localStorage.getItem("produtosDecathlon")||"[]");
 function msg(t){$("msg").textContent=t}
