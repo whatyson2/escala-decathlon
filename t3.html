@@ -765,6 +765,9 @@
     #headerLoggedUserBadge { display: none !important; }
     /* No celular, sem a pílula do Natal no cabeçalho (tema e neve continuam) */
     #christmasHeaderPill { display: none !important; }
+    /* Pílula do mês em Avisos e Clube e Plus, mesmo com o cabeçalho retraído */
+    body.show-month-pill #mainHeader.header-compact #badgeActiveMonth { display: inline-block !important; }
+    #badgeActiveMonth { white-space: nowrap; flex: 0 0 auto; }
     #mainHeader.header-compact #btnCustomHtmlShortcut,
     #mainHeader.header-compact #btnWorkloadShortcut,
     #mainHeader.header-compact #headerViewControls { display: none !important; }
@@ -825,7 +828,7 @@
               <span>🎄</span>
               <span>Natal</span>
             </span>
-            <span id="badgeActiveMonth" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/20 text-white uppercase tracking-wider">-</span>
+            <span id="badgeActiveMonth" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/20 text-white tracking-wide">-</span>
           </div>
           <p id="headerSubtitle" class="text-[11px] sm:text-xs text-blue-100 flex items-center gap-1.5 font-medium mt-0.5 truncate">
             <span id="syncPulse" class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse flex-shrink-0"></span>
@@ -7078,7 +7081,7 @@
       } else {
         if (maintenanceScreen) maintenanceScreen.classList.add('hidden');
         if (headerViewControls) headerViewControls.classList.remove('hidden');
-        if (badgeActiveMonth && currentView !== 'avisos' && currentView !== 'custom_html') badgeActiveMonth.classList.remove('hidden');
+        if (typeof window.updateMonthPill === 'function') window.updateMonthPill();
         if (allData) {
           applyMonth();
         }
@@ -7626,8 +7629,7 @@
       scheduleData = allData.sched[currentMonth] || {};
       monthDaysCount = (allData.days && allData.days[currentMonth]) || 31;
       
-      const badge = document.getElementById('badgeActiveMonth');
-      if (badge && currentView !== 'avisos' && currentView !== 'custom_html') badge.textContent = currentMonth;
+      if (typeof window.updateMonthPill === 'function') window.updateMonthPill();
 
       const turnMonthTag = document.getElementById('profileTurnMonthTag');
       if (turnMonthTag) {
@@ -10667,6 +10669,32 @@
       el.textContent = pageName;
     };
 
+    /* Pílula do mês no cabeçalho: em Avisos e Clube e Plus mostra o mês atual
+       (ex.: Dezembro/2026); na Equipe, o mês da escala selecionado.
+       Na Carga Horária e em manutenção (fora do Clube) ela fica oculta. */
+    window.updateMonthPill = function() {
+      const badge = document.getElementById('badgeActiveMonth');
+      if (!badge) return;
+      const isClube = currentView === 'custom_html' && window.activeCustomHtmlSlot !== 'workload';
+      const isCarga = currentView === 'custom_html' && window.activeCustomHtmlSlot === 'workload';
+      const showMonthPill = isClube || (currentView === 'avisos' && !isMaintenanceMode);
+      document.body.classList.toggle('show-month-pill', showMonthPill);
+      if (isCarga || (isMaintenanceMode && currentView !== 'custom_html')) {
+        badge.classList.add('hidden');
+        return;
+      }
+      let label;
+      if (currentView === 'avisos' || isClube) {
+        const now = new Date();
+        const monthName = MONTH_NAMES[now.getMonth()];
+        label = monthName.charAt(0) + monthName.slice(1).toLowerCase() + '/' + now.getFullYear();
+      } else {
+        label = currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase();
+      }
+      badge.textContent = label;
+      badge.classList.remove('hidden');
+    };
+
     window.updateHeaderUserPhoto = function() {
       const btn = document.getElementById('headerUserPhotoBtn');
       if (!btn) return;
@@ -11426,7 +11454,6 @@
     window.updateHeaderSubtitle = function() {
       const header = document.getElementById('mainHeader');
       const mainTitle = document.getElementById('headerMainTitle');
-      const monthBadge = document.getElementById('badgeActiveMonth');
       const subtitleText = document.getElementById('syncStatusText');
       const syncPulse = document.getElementById('syncPulse');
       
@@ -11450,7 +11477,7 @@
           : getStoredWhatysonCustomHtml();
         const customTitle = overrideCustomHtmlTitle !== null ? overrideCustomHtmlTitle : stored.title;
         if (mainTitle) mainTitle.textContent = customTitle || 'Escala Decathlon';
-        if (monthBadge) monthBadge.classList.add('hidden');
+        window.updateMonthPill();
         if (syncPulse) syncPulse.classList.add('hidden');
         if (subtitleText) subtitleText.textContent = window.activeCustomHtmlSlot === 'workload' ? 'Carga Horária' : 'Visualização HTML Personalizada';
         window.updateLoggedUserHeaderBadge();
@@ -11459,7 +11486,7 @@
 
       if (isMaintenanceMode) {
         if (mainTitle) mainTitle.textContent = 'Escala Decathlon';
-        if (monthBadge) monthBadge.classList.add('hidden');
+        window.updateMonthPill();
         if (syncPulse) syncPulse.classList.remove('hidden');
         if (subtitleText) subtitleText.textContent = 'Em manutenção';
         window.updateLoggedUserHeaderBadge();
@@ -11468,7 +11495,7 @@
 
       if (currentView === 'avisos') {
         if (mainTitle) mainTitle.textContent = 'Painel de Avisos';
-        if (monthBadge) monthBadge.classList.add('hidden');
+        window.updateMonthPill();
         if (syncPulse) syncPulse.classList.add('hidden');
         
         if (subtitleText) {
@@ -11485,7 +11512,7 @@
         }
       } else {
         if (mainTitle) mainTitle.textContent = 'Escala Decathlon';
-        if (monthBadge) monthBadge.classList.remove('hidden');
+        window.updateMonthPill();
         if (syncPulse) syncPulse.classList.remove('hidden');
         
         if (subtitleText) {
