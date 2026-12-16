@@ -10650,19 +10650,18 @@
     };
 
     /* Pílula do mês no cabeçalho: só o mês, sem o ano, igual à tela inicial.
-       Em Avisos e Clube e Plus mostra o mês atual; na Equipe, o mês da escala
-       selecionado. Na Carga Horária e em manutenção (fora do Clube) fica oculta. */
+       Aparece só nas telas de título curto (Equipe e Avisos). Nas de título
+       grande (Clube e Plus, Carga Horária) e em manutenção fica oculta.
+       Em Avisos mostra o mês atual; na Equipe, o mês da escala selecionado. */
     window.updateMonthPill = function() {
       const badge = document.getElementById('badgeActiveMonth');
       if (!badge) return;
-      const isClube = currentView === 'custom_html' && window.activeCustomHtmlSlot !== 'workload';
-      const isCarga = currentView === 'custom_html' && window.activeCustomHtmlSlot === 'workload';
-      if (isCarga || (isMaintenanceMode && currentView !== 'custom_html')) {
+      if (currentView === 'custom_html' || isMaintenanceMode) {
         badge.classList.add('hidden');
         return;
       }
       let label;
-      if (currentView === 'avisos' || isClube) {
+      if (currentView === 'avisos') {
         const now = new Date();
         const monthName = MONTH_NAMES[now.getMonth()];
         label = monthName.charAt(0) + monthName.slice(1).toLowerCase();
