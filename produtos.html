@@ -21,6 +21,12 @@ button:disabled{opacity:.5}
 .thumb{width:100%;max-height:320px;object-fit:contain;border-radius:10px;background:var(--bg);margin-bottom:8px}
 .item{display:flex;gap:12px}.item img{width:72px;height:72px;object-fit:contain;border-radius:8px;background:var(--bg);flex:none}
 .t{font-weight:600}.desc{font-size:14px;color:var(--mut)}
+.carac-titulo{font-size:20px;font-weight:700;margin:18px 0 10px}
+.carac{background:var(--bg);border-radius:12px;padding:16px;margin-bottom:10px}
+.carac .cab{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:700}
+.carac .cab img{width:34px;height:34px;object-fit:contain}
+.carac .cab .ico{font-size:26px;line-height:1}
+.carac p{margin:8px 0 0;color:var(--mut)}
 a{color:var(--ac)}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin:14px 0 4px}
 .sec-card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 8px 12px;text-align:center;cursor:pointer}
@@ -103,6 +109,7 @@ async function buscarViaPonte(code){
       code:String(p.codigo||code),
       name:p.nome||"",
       description:p.descricao||"",
+      caracteristicas:p.caracteristicas||[],
       price:(p.valor!=null&&Number(p.valor)>0)?brl(p.valor):"Preço indisponível",
       valorNum:(p.valor!=null&&Number(p.valor)>0)?Number(p.valor):null,
       valorPixNum:(p.valorPix!=null&&Number(p.valorPix)>0)?Number(p.valorPix):null,
@@ -164,7 +171,17 @@ function montarProduto(p,code){
     if(qtd>0){const n=String(item.name||"");sizes.push({tamanho:n.indexOf(" - ")>-1?n.split(" - ").pop().trim():n,estoque:qtd})}
   });
   if(!sizes.length)return null;
+  const caracHtml=String((p.beneficiosDoProduto&&p.beneficiosDoProduto[0])||"");
+  const caracteristicas=[];
+  const reCarac=/<img[^>]*src="([^"]*)"[^>]*>[\s\S]*?<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/g;
+  let mCarac;
+  const limparCarac=t=>String(t||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+  while((mCarac=reCarac.exec(caracHtml))!==null){
+    const titulo=limparCarac(mCarac[2]);
+    if(titulo)caracteristicas.push({titulo:titulo,texto:limparCarac(mCarac[3]),icone:mCarac[1]||""});
+  }
   return {
+    caracteristicas:caracteristicas,
     sizes:sizes,
     code:String(p.productReference||code),
     name:p.productName||"",
@@ -226,13 +243,37 @@ async function carregarSalvosPlanilha(){
   if(d&&d.ok&&Array.isArray(d.salvos)){salvosPlanilha=d.salvos;renderList();return true}
   salvosPlanilha=null;renderList();return false;
 }
+function iconeCarac(titulo){
+  const t=String(titulo||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  if(t.indexOf("elastic")>-1||t.indexOf("liberdade")>-1)return "⛶";
+  if(t.indexOf("suav")>-1||t.indexOf("maciez")>-1)return "☁️";
+  if(t.indexOf("aquec")>-1||t.indexOf("calor")>-1||t.indexOf("termic")>-1)return "🌡️";
+  if(t.indexOf("imperme")>-1||t.indexOf("agua")>-1)return "💧";
+  if(t.indexOf("respir")>-1||t.indexOf("ventil")>-1)return "🌬️";
+  if(t.indexOf("leve")>-1)return "🪶";
+  if(t.indexOf("resist")>-1||t.indexOf("durab")>-1||t.indexOf("prote")>-1)return "🛡️";
+  if(t.indexOf("confort")>-1)return "😌";
+  if(t.indexOf("ader")>-1||t.indexOf("trac")>-1)return "🥾";
+  if(t.indexOf("secagem")>-1||t.indexOf("seca")>-1)return "☀️";
+  if(t.indexOf("bolso")>-1)return "👝";
+  return "✔️";
+}
+function caracteristicasHtml(p){
+  const lista=(p.caracteristicas||[]).filter(c=>c&&c.titulo);
+  if(!lista.length)return "";
+  return '<div class="carac-titulo">Características</div>'+lista.map(c=>
+    '<div class="carac"><div class="cab">'+
+    (c.icone?'<img src="'+esc(c.icone)+'" alt="" loading="lazy">':'<span class="ico">'+iconeCarac(c.titulo)+'</span>')+
+    '<span>'+esc(c.titulo)+'</span></div>'+
+    (c.texto?'<p>'+esc(c.texto)+'</p>':"")+'</div>').join("");
+}
 function renderResult(p){
   cur=p;
   $("result").innerHTML='<div class="card">'+
     (p.image?'<img class="thumb" src="'+esc(p.image)+'" alt="">':"")+
     '<div class="t">'+esc(p.name)+'</div>'+
     '<div class="price">'+precoHtml(p)+'</div>'+tamanhosHtml(p)+
-    '<p class="desc">'+esc(p.description)+'</p>'+
+    '<p class="desc">'+esc(p.description)+'</p>'+caracteristicasHtml(p)+
     '<div class="mut">Código '+esc(p.code)+' · <a href="'+esc(p.url)+'" target="_blank" rel="noopener">Ver na Decathlon</a></div>'+
     '<div class="row" style="margin-top:10px"><button id="qrBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Gerar QR Code</button></div>'+
     '<div id="qrBox" style="display:none;text-align:center;margin-top:12px"><div id="qrImg" style="display:inline-block;background:#fff;padding:12px;border-radius:12px"></div><div class="mut" style="margin-top:6px">Aponte a câmera pro QR Code pra abrir no Cube.</div></div>'+

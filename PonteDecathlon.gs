@@ -168,12 +168,42 @@ function montarProduto_(p, estoque) {
     codigo: String(p.productReference || ''),
     nome: p.productName || '',
     descricao: descricao,
+    caracteristicas: caracteristicas_(p),
     valor: melhor ? melhor.preco : null,
     valorPix: (melhor && melhor.pix && melhor.pix !== melhor.preco) ? melhor.pix : null,
     disponivel: tamanhos.length > 0,
     imagem: (item.images && item.images[0] && item.images[0].imageUrl) || '',
     url: 'https://www.decathlon.com.br/' + (p.linkText || '') + '/p'
   };
+}
+
+// Características do produto (cards "Características" do site):
+// o VTEX traz em beneficiosDoProduto um HTML com ícone, título e texto.
+function caracteristicas_(p) {
+  var html = String((p.beneficiosDoProduto && p.beneficiosDoProduto[0]) || '');
+  if (!html) return [];
+  var limpar = function (t) {
+    return String(t || '').replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+      .replace(/\s+/g, ' ').trim();
+  };
+  var lista = [];
+  var re = /<img[^>]*src="([^"]*)"[^>]*>[\s\S]*?<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/g;
+  var m;
+  while ((m = re.exec(html)) !== null) {
+    var titulo = limpar(m[2]);
+    var texto = limpar(m[3]);
+    if (titulo) lista.push({ titulo: titulo, texto: texto, icone: m[1] || '' });
+  }
+  if (!lista.length) {
+    // formato diferente: tenta só título + texto, sem ícone
+    var re2 = /<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/g;
+    while ((m = re2.exec(html)) !== null) {
+      var t2 = limpar(m[1]);
+      if (t2) lista.push({ titulo: t2, texto: limpar(m[2]), icone: '' });
+    }
+  }
+  return lista;
 }
 
 function json_(obj) {
