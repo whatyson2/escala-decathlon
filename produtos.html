@@ -39,6 +39,7 @@ a{color:var(--ac)}
     <div class="mut" style="margin-top:6px">Fica salva neste aparelho. Depois de salvar, é só buscar o código.</div>
   </details>
 </div>
+<div id="quem" class="mut" style="margin-top:10px"></div>
 <div id="result"></div>
 <div id="list"></div>
 </main>
@@ -48,6 +49,8 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const brl=v=>Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const PONTE_EMBUTIDA="https://script.google.com/macros/s/AKfycbzRtpWTH4-SMwEDpKl5bCcwZSj1scfUXs9JjzU4beQ6Emf87RErl2Kq55LMYZx5JDc65g/exec"; // URL /exec embutida para a equipe, quando houver
 let cur=null;
+let nomeLogado="";
+let salvosPlanilha=null; // null = ainda não carregou / ponte antiga; array = lista da planilha
 let items=JSON.parse(localStorage.getItem("produtosDecathlon")||"[]");
 function msg(t){$("msg").textContent=t}
 async function fetchJson(url,ms){
@@ -87,6 +90,8 @@ async function buscarViaPonte(code){
       name:p.nome||"",
       description:p.descricao||"",
       price:(p.valor!=null&&Number(p.valor)>0)?brl(p.valor):"Preço indisponível",
+      valorNum:(p.valor!=null&&Number(p.valor)>0)?Number(p.valor):null,
+      valorPixNum:(p.valorPix!=null&&Number(p.valorPix)>0)?Number(p.valorPix):null,
       pricePix:(p.valorPix!=null&&Number(p.valorPix)>0&&Number(p.valorPix)!==Number(p.valor))?brl(p.valorPix):"",
       image:p.imagem||"",
       sizes:p.tamanhos||[],
@@ -151,6 +156,8 @@ function montarProduto(p,code){
     name:p.productName||"",
     description:desc,
     price:oferta?brl(oferta.preco):"Preço indisponível",
+    valorNum:oferta?oferta.preco:null,
+    valorPixNum:(oferta&&oferta.pix)?oferta.pix:null,
     pricePix:(oferta&&oferta.pix&&oferta.pix!==oferta.preco)?brl(oferta.pix):"",
     image:img,
     url:"https://www.decathlon.com.br/"+(p.linkText||"")+"/p"
@@ -170,6 +177,41 @@ function tamanhosHtml(p){
 function precoHtml(p){
   return p.pricePix?esc(p.pricePix)+' <span class="mut" style="font-size:14px;font-weight:400">no Pix · '+esc(p.price)+'</span>':esc(p.price);
 }
+
+function numeroDoPreco(txt){
+  const n=parseFloat(String(txt||"").replace(/[^\d,]/g,"").replace(",","."));
+  return isFinite(n)&&n>0?n:null;
+}
+function atualizarQuem(){
+  $("quem").textContent=nomeLogado?("Salvando como: "+nomeLogado):"Abra dentro da Escala Decathlon pra salvar com o seu nome na planilha. A busca funciona normalmente.";
+}
+function definirNomeLogado(nome){
+  nome=String(nome||"").trim();
+  if(nome&&nome!==nomeLogado){nomeLogado=nome;atualizarQuem()}
+}
+function nomeDoHash(){
+  try{
+    const m=location.hash.match(/escalaAuth=([^&]+)/);if(!m)return "";
+    const d=JSON.parse(decodeURIComponent(m[1]));
+    return (d&&d.user&&(d.user.name||d.user.fullName))||"";
+  }catch(e){return ""}
+}
+window.addEventListener("message",e=>{
+  const d=e.data||{};
+  if(d.type==="CLUBE_PLUS_PERMISSION_UPDATE")definirNomeLogado(d.loggedUserName||(d.user&&(d.user.name||d.user.fullName)));
+  if(d.type==="ESCALA_AUTH_SYNC"&&d.user)definirNomeLogado(d.user.name||d.user.fullName);
+});
+async function chamarPonte(params,ms){
+  const ponte=ponteUrl();if(!ponte)return null;
+  const sep=ponte.indexOf("?")>-1?"&":"?";
+  try{return await fetchJson(ponte+sep+new URLSearchParams(params).toString(),ms||20000)}
+  catch(e){return null}
+}
+async function carregarSalvosPlanilha(){
+  const d=await chamarPonte({acao:"listar"},20000);
+  if(d&&d.ok&&Array.isArray(d.salvos)){salvosPlanilha=d.salvos;renderList();return true}
+  salvosPlanilha=null;renderList();return false;
+}
 function renderResult(p){
   cur=p;
   $("result").innerHTML='<div class="card">'+
@@ -179,23 +221,71 @@ function renderResult(p){
     '<p class="desc">'+esc(p.description)+'</p>'+
     '<div class="mut">Código '+esc(p.code)+' · <a href="'+esc(p.url)+'" target="_blank" rel="noopener">Ver na Decathlon</a></div>'+
     '<div class="row" style="margin-top:10px"><select id="sec" style="flex:1;min-width:0;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit">'+[...new Set(['Montanha','Água','Coletivos','Rodas','Raquetes','Fitness','Corrida',...items.map(x=>x.section).filter(Boolean)])].map(x=>'<option value="'+esc(x)+'"'+(x===(localStorage.getItem('produtosDecathlonSecao')||'Montanha')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><button id="save">Salvar na seção</button></div></div>';
-  $("save").onclick=()=>{
+  $("save").onclick=async()=>{
     const sec=$("sec").value.trim()||"Sem seção";
-    items=items.filter(x=>x.code!==cur.code);
-    items.push(Object.assign({},cur,{section:sec}));
-    localStorage.setItem("produtosDecathlon",JSON.stringify(items));localStorage.setItem("produtosDecathlonSecao",sec);
-    renderList();msg("Salvo em "+sec+".");
+    localStorage.setItem("produtosDecathlonSecao",sec);
+    if(!nomeLogado){
+      items=items.filter(x=>x.code!==cur.code);
+      items.push(Object.assign({},cur,{section:sec}));
+      localStorage.setItem("produtosDecathlon",JSON.stringify(items));
+      renderList();
+      msg("Salvo só neste aparelho em "+sec+". Abra dentro da Escala Decathlon pra salvar na planilha com o seu nome.");
+      return;
+    }
+    $("save").disabled=true;msg("Salvando na planilha…");
+    const d=await chamarPonte({
+      acao:"salvar",quemSalvou:nomeLogado,secao:sec,codigo:cur.code,produto:cur.name,
+      valor:cur.valorNum!=null?cur.valorNum:(numeroDoPreco(cur.price)||""),
+      valorPix:cur.valorPixNum!=null?cur.valorPixNum:(numeroDoPreco(cur.pricePix)||""),
+      imagem:cur.image||"",link:cur.url||""
+    },25000);
+    $("save").disabled=false;
+    if(d&&d.ok){
+      msg("Salvo na planilha por "+nomeLogado+" em "+sec+".");
+      await carregarSalvosPlanilha();
+    }else{
+      items=items.filter(x=>x.code!==cur.code);
+      items.push(Object.assign({},cur,{section:sec,quemSalvou:nomeLogado}));
+      localStorage.setItem("produtosDecathlon",JSON.stringify(items));
+      renderList();
+      msg("A ponte ainda não tem a versão nova, então salvei só neste aparelho em "+sec+". Atualize o PonteDecathlon.gs no Apps Script (nova versão) pra salvar na planilha.");
+    }
   };
 }
+function precoSalvoHtml(p){
+  const valor=p.valor!=null&&Number(p.valor)>0?brl(p.valor):(p.price||"Preço indisponível");
+  const pix=p.valorPix!=null&&Number(p.valorPix)>0&&Number(p.valorPix)!==Number(p.valor)?brl(p.valorPix):(p.pricePix||"");
+  return pix?esc(pix)+' <span class="mut" style="font-size:14px;font-weight:400">no Pix · '+esc(valor)+'</span>':esc(valor);
+}
 function renderList(){
+  if(Array.isArray(salvosPlanilha)){
+    const g={};salvosPlanilha.forEach(p=>{const sec=p.secao||"Sem seção";(g[sec]=g[sec]||[]).push(p)});
+    $("list").innerHTML=Object.keys(g).sort().map(sec=>'<h2>'+esc(sec)+'</h2>'+g[sec].map(p=>
+      '<div class="card item">'+(p.imagem?'<img src="'+esc(p.imagem)+'" alt="">':"")+
+      '<div style="flex:1;min-width:0"><div class="t">'+esc(p.produto)+'</div><div class="price">'+precoSalvoHtml(p)+'</div>'+
+      '<div class="mut">Salvo por '+esc(p.quemSalvou||"")+(p.dataHora?" · "+esc(p.dataHora):"")+'</div>'+
+      '<div class="mut"><a href="#" data-del-planilha="'+esc(p.codigo)+'" data-sec="'+esc(sec)+'" data-quem="'+esc(p.quemSalvou||"")+'">remover</a></div></div></div>').join("")).join("")
+      ||'<h2>Salvos na planilha</h2><div class="card mut">Nenhum produto salvo na planilha ainda.</div>';
+    return;
+  }
   const g={};items.forEach(p=>{(g[p.section]=g[p.section]||[]).push(p)});
-  $("list").innerHTML=(items.length?'<div class="row" style="margin-top:18px"><button id="refresh" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Atualizar valores dos salvos</button></div>':"")+Object.keys(g).sort().map(s=>'<h2>'+esc(s)+'</h2>'+g[s].map(p=>
+  $("list").innerHTML=(items.length?'<div class="row" style="margin-top:18px"><button id="refresh" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Atualizar valores dos salvos</button></div>':"")+Object.keys(g).sort().map(sec=>'<h2>'+esc(sec)+'</h2>'+g[sec].map(p=>
     '<div class="card item">'+(p.image?'<img src="'+esc(p.image)+'" alt="">':"")+
     '<div style="flex:1;min-width:0"><div class="t">'+esc(p.name)+'</div><div class="price">'+precoHtml(p)+'</div>'+
+    (p.quemSalvou?'<div class="mut">Salvo por '+esc(p.quemSalvou)+'</div>':"")+
     '<div class="mut"><a href="#" data-del="'+esc(p.code)+'">remover</a></div></div></div>').join("")).join("");
 }
-$("list").addEventListener("click",e=>{
-  const code=e.target.dataset&&e.target.dataset.del;if(!code)return;e.preventDefault();
+$("list").addEventListener("click",async e=>{
+  const ds=e.target.dataset||{};
+  if(ds.delPlanilha){
+    e.preventDefault();
+    msg("Removendo da planilha…");
+    const d=await chamarPonte({acao:"remover",codigo:ds.delPlanilha,secao:ds.sec||"",quemSalvou:ds.quem||""},25000);
+    if(d&&d.ok){msg("Removido da planilha.");await carregarSalvosPlanilha()}
+    else msg("Não consegui remover da planilha. A ponte pode estar na versão antiga.");
+    return;
+  }
+  const code=ds.del;if(!code)return;e.preventDefault();
   items=items.filter(x=>x.code!==code);
   localStorage.setItem("produtosDecathlon",JSON.stringify(items));renderList();
 });
@@ -272,7 +362,11 @@ $("ponteSave").onclick=()=>{
   localStorage.setItem("ponteDecathlonUrl",url);
   msg("Ponte salva neste aparelho. Agora busca um código pra testar.");
 };
+definirNomeLogado(nomeDoHash());
+atualizarQuem();
 renderList();
+try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"COLLAB_PHOTOS_REQUEST"},"*")}catch(e){}
+carregarSalvosPlanilha();
 </script>
 </body>
 </html>

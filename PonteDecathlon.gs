@@ -4,9 +4,24 @@
 // Busca o produto e confere o estoque de verdade para o CEP,
 // usando a simulação de entrega da Decathlon: só retorna tamanhos
 // com entrega ou retirada para o CEP informado (padrão 74230-010).
+//
+// Produtos salvos (aba "Produtos Salvos" da planilha Projeto Escala):
+//   ?acao=listar
+//   ?acao=salvar&quemSalvou=Nome&secao=Montanha&codigo=123&produto=...&valor=..&valorPix=..&imagem=..&link=..
+//   ?acao=remover&codigo=123&secao=Montanha&quemSalvou=Nome
+
+var PLANILHA_ID_ = '1iIKhxwRci_G48hLU4idDUJVp7_0ecPD9KjmUe7eqKpw'; // Projeto Escala
+var ABA_SALVOS_ = 'Produtos Salvos';
+var CABECALHO_SALVOS_ = ['Data/Hora', 'Quem salvou', 'Seção', 'Código', 'Produto', 'Valor', 'Valor Pix', 'Imagem', 'Link'];
 
 function doGet(e) {
-  var q = String((e && e.parameter && e.parameter.q) || '').trim();
+  var params = (e && e.parameter) || {};
+  var acao = String(params.acao || '').trim().toLowerCase();
+  if (acao === 'listar') return listarSalvos_();
+  if (acao === 'salvar') return salvarProduto_(params);
+  if (acao === 'remover') return removerProduto_(params);
+
+  var q = String(params.q || '').trim();
   var cep = String((e && e.parameter && e.parameter.cep) || '').replace(/\D/g, '');
   if (cep.length !== 8) cep = '74230010';
   var out = { ok: false, cep: cep, produtos: [] };
@@ -164,4 +179,122 @@ function montarProduto_(p, estoque) {
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---------- Produtos salvos na planilha ----------
+
+function abaSalvos_() {
+  var ss = SpreadsheetApp.openById(PLANILHA_ID_);
+  var aba = ss.getSheetByName(ABA_SALVOS_);
+  if (!aba) {
+    aba = ss.insertSheet(ABA_SALVOS_);
+    aba.getRange(1, 1, 1, CABECALHO_SALVOS_.length).setValues([CABECALHO_SALVOS_]);
+  } else if (aba.getLastRow() === 0) {
+    aba.getRange(1, 1, 1, CABECALHO_SALVOS_.length).setValues([CABECALHO_SALVOS_]);
+  }
+  return aba;
+}
+
+function agoraSP_() {
+  return Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'dd/MM/yyyy HH:mm:ss');
+}
+
+function textoData_(v) {
+  if (v instanceof Date) {
+    return Utilities.formatDate(v, 'America/Sao_Paulo', 'dd/MM/yyyy HH:mm:ss');
+  }
+  return String(v == null ? '' : v);
+}
+
+function listarSalvos_() {
+  try {
+    var aba = abaSalvos_();
+    var valores = aba.getDataRange().getValues();
+    var salvos = [];
+    for (var i = 1; i < valores.length; i++) {
+      var r = valores[i];
+      if (!String(r[3] || '').trim() && !String(r[4] || '').trim()) continue;
+      salvos.push({
+        dataHora: textoData_(r[0]),
+        quemSalvou: String(r[1] || ''),
+        secao: String(r[2] || ''),
+        codigo: String(r[3] || ''),
+        produto: String(r[4] || ''),
+        valor: r[5] === '' || r[5] == null ? null : Number(r[5]),
+        valorPix: r[6] === '' || r[6] == null ? null : Number(r[6]),
+        imagem: String(r[7] || ''),
+        link: String(r[8] || '')
+      });
+    }
+    return json_({ ok: true, salvos: salvos });
+  } catch (err) {
+    return json_({ ok: false, erro: 'listar', detalhe: String(err) });
+  }
+}
+
+function salvarProduto_(params) {
+  var quemSalvou = String(params.quemSalvou || '').trim();
+  var secao = String(params.secao || '').trim() || 'Sem seção';
+  var codigo = String(params.codigo || '').trim();
+  var produto = String(params.produto || '').trim();
+  if (!quemSalvou || !codigo || !produto) {
+    return json_({ ok: false, erro: 'parametros', detalhe: 'quemSalvou, codigo e produto são obrigatórios' });
+  }
+  var valor = params.valor === undefined || params.valor === '' ? '' : Number(params.valor);
+  var valorPix = params.valorPix === undefined || params.valorPix === '' ? '' : Number(params.valorPix);
+  if (valor !== '' && isNaN(valor)) valor = '';
+  if (valorPix !== '' && isNaN(valorPix)) valorPix = '';
+  var linha = [
+    agoraSP_(), quemSalvou, secao, codigo, produto, valor, valorPix,
+    String(params.imagem || '').trim(), String(params.link || '').trim()
+  ];
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    var aba = abaSalvos_();
+    var valores = aba.getDataRange().getValues();
+    for (var i = 1; i < valores.length; i++) {
+      if (String(valores[i][3] || '').trim() === codigo &&
+          String(valores[i][2] || '').trim() === secao &&
+          String(valores[i][1] || '').trim() === quemSalvou) {
+        aba.getRange(i + 1, 1, 1, linha.length).setValues([linha]);
+        return json_({ ok: true, atualizado: true });
+      }
+    }
+    aba.appendRow(linha);
+    return json_({ ok: true, atualizado: false });
+  } catch (err) {
+    return json_({ ok: false, erro: 'salvar', detalhe: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function removerProduto_(params) {
+  var codigo = String(params.codigo || '').trim();
+  var secao = String(params.secao || '').trim();
+  var quemSalvou = String(params.quemSalvou || '').trim();
+  if (!codigo) {
+    return json_({ ok: false, erro: 'parametros', detalhe: 'codigo é obrigatório' });
+  }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    var aba = abaSalvos_();
+    var valores = aba.getDataRange().getValues();
+    var removidos = 0;
+    for (var i = valores.length - 1; i >= 1; i--) {
+      if (String(valores[i][3] || '').trim() !== codigo) continue;
+      if (secao && String(valores[i][2] || '').trim() !== secao) continue;
+      if (quemSalvou && String(valores[i][1] || '').trim() !== quemSalvou) continue;
+      aba.deleteRow(i + 1);
+      removidos++;
+    }
+    return json_({ ok: true, removidos: removidos });
+  } catch (err) {
+    return json_({ ok: false, erro: 'remover', detalhe: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
 }
