@@ -262,7 +262,7 @@ function renderList(){
     const g={};salvosPlanilha.forEach(p=>{const sec=p.secao||"Sem seção";(g[sec]=g[sec]||[]).push(p)});
     $("list").innerHTML=Object.keys(g).sort().map(sec=>'<h2>'+esc(sec)+'</h2>'+g[sec].map(p=>
       '<div class="card item">'+(p.imagem?'<img src="'+esc(p.imagem)+'" alt="">':"")+
-      '<div style="flex:1;min-width:0"><div class="t">'+esc(p.produto)+'</div><div class="price">'+precoSalvoHtml(p)+'</div>'+
+      '<div style="flex:1;min-width:0"><div class="t">'+esc(p.produto)+'</div><div class="mut">Código '+esc(p.codigo)+'</div><div class="price">'+precoSalvoHtml(p)+'</div>'+
       '<div class="mut">Salvo por '+esc(p.quemSalvou||"")+(p.dataHora?" · "+esc(p.dataHora):"")+'</div>'+
       '<div class="mut"><a href="#" data-del-planilha="'+esc(p.codigo)+'" data-sec="'+esc(sec)+'" data-quem="'+esc(p.quemSalvou||"")+'">remover</a></div></div></div>').join("")).join("")
       ||'<h2>Salvos na planilha</h2><div class="card mut">Nenhum produto salvo na planilha ainda.</div>';
@@ -271,7 +271,7 @@ function renderList(){
   const g={};items.forEach(p=>{(g[p.section]=g[p.section]||[]).push(p)});
   $("list").innerHTML=(items.length?'<div class="row" style="margin-top:18px"><button id="refresh" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Atualizar valores dos salvos</button></div>':"")+Object.keys(g).sort().map(sec=>'<h2>'+esc(sec)+'</h2>'+g[sec].map(p=>
     '<div class="card item">'+(p.image?'<img src="'+esc(p.image)+'" alt="">':"")+
-    '<div style="flex:1;min-width:0"><div class="t">'+esc(p.name)+'</div><div class="price">'+precoHtml(p)+'</div>'+
+    '<div style="flex:1;min-width:0"><div class="t">'+esc(p.name)+'</div><div class="mut">Código '+esc(p.code)+'</div><div class="price">'+precoHtml(p)+'</div>'+
     (p.quemSalvou?'<div class="mut">Salvo por '+esc(p.quemSalvou)+'</div>':"")+
     '<div class="mut"><a href="#" data-del="'+esc(p.code)+'">remover</a></div></div></div>').join("")).join("");
 }
