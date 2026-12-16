@@ -185,7 +185,7 @@ function prazoHtml(p){
 }
 function tamanhosHtml(p){
   if(!p.sizes||!p.sizes.length)return '<div class="mut" style="margin-top:6px">Sem estoque no momento.</div>';
-  const rotulo=p.estoqueCep?"Tamanhos com estoque (CEP 74230-010):":"Tamanhos com estoque (geral, sem conferência por CEP):";
+  const rotulo=p.estoqueCep?"Tamanhos com estoque:":"Tamanhos com estoque:";
   return '<div style="margin-top:8px"><span class="mut">'+rotulo+'</span><div class="row" style="margin-top:6px">'+p.sizes.map(s=>'<span style="border:1px solid var(--bd);border-radius:999px;padding:4px 10px;font-size:14px">'+esc(s.tamanho)+'</span>').join("")+'</div>'+prazoHtml(p)+'</div>';
 }
 function precoHtml(p){
@@ -352,7 +352,7 @@ $("go").onclick=async()=>{
   const produto=await buscarProduto(code);
   $("go").disabled=false;
   if(produto&&produto.erroEstoque){msg("A Decathlon não respondeu a conferência de estoque pro CEP agora. Tenta de novo em instantes.");return}
-  if(produto&&produto.semEstoqueCep){msg("Esse produto não tem tamanho com estoque pra entrega ou retirada no CEP 74230-010.");return}
+  if(produto&&produto.semEstoqueCep){msg("Esse produto não tem tamanho com estoque pra entrega ou retirada.");return}
   if(!produto){msg("Não encontrei esse código, ou a busca foi bloqueada. Confira o código e tente de novo.");return}
   renderResult(produto);
   msg("Produto encontrado.");
