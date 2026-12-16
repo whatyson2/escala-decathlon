@@ -579,6 +579,168 @@
       .pf-commerce { justify-content: center; }
     }
 </style>
+
+  <!-- Menu gaveta (drawer) somente em celulares -->
+  <style id="menu-drawer">
+    #menuDrawerOverlay { display: none; }
+    @media (max-width: 767.98px) {
+      @keyframes menuDrawerSlideIn {
+        from { transform: translateX(-105%); }
+        to { transform: translateX(0); }
+      }
+      @keyframes menuDrawerFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      #menuDrawerOverlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 39;
+        background: rgba(2, 6, 23, .58);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s ease;
+      }
+      body.menu-links-open #menuDrawerOverlay {
+        opacity: 1;
+        pointer-events: auto;
+        animation: menuDrawerFadeIn .25s ease;
+      }
+      #menuPanel {
+        left: 0 !important;
+        right: auto !important;
+        top: 0 !important;
+        bottom: 0;
+        width: min(82vw, 340px) !important;
+        max-width: 82vw !important;
+        height: 100dvh;
+        max-height: 100dvh !important;
+        padding: calc(env(safe-area-inset-top, 0px) + 22px) 18px calc(env(safe-area-inset-bottom, 0px) + 28px) !important;
+        border: 0 !important;
+        border-radius: 0 30px 30px 0 !important;
+        box-shadow: 18px 0 45px rgba(2, 6, 23, .28) !important;
+        font-size: 16px;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      #menuPanel:not(.hidden) { animation: menuDrawerSlideIn .28s cubic-bezier(.22,.9,.28,1); }
+      #menuPanel > div:first-child {
+        padding-bottom: 16px !important;
+        margin-bottom: 14px !important;
+        border-bottom-color: #eef2f7 !important;
+      }
+      #menuPanelTitle {
+        visibility: visible !important;
+        font-size: 13px !important;
+        letter-spacing: .08em;
+        color: #475569 !important;
+      }
+      #menuPanelTitle i { color: #0082c3 !important; font-size: 16px; }
+      #menuPanel > div:first-child button {
+        width: 38px !important;
+        height: 38px !important;
+        font-size: 15px !important;
+        background: #f1f5f9 !important;
+      }
+      /* No drawer do celular, as páginas principais ficam sempre no topo. */
+      #menuCompactActions {
+        display: block !important;
+        margin-bottom: 18px !important;
+        padding-bottom: 16px !important;
+        border-bottom-color: #eef2f7 !important;
+      }
+      #menuCompactActions > div {
+        display: flex !important;
+        flex-direction: column;
+        gap: 6px !important;
+      }
+      #menuPanel [data-menu-page] {
+        width: 100%;
+        justify-content: flex-start !important;
+        gap: 16px !important;
+        padding: 16px 18px !important;
+        border-radius: 20px !important;
+        background: transparent !important;
+        color: #111827 !important;
+        box-shadow: none !important;
+        font-size: 17px !important;
+        font-weight: 700 !important;
+        text-align: left;
+      }
+      #menuPanel [data-menu-page] i {
+        width: 28px;
+        flex: 0 0 28px;
+        text-align: center;
+        font-size: 21px;
+        color: #334155;
+      }
+      #menuPanel [data-menu-page].bg-blue-600 {
+        background: #0082c3 !important;
+        color: #fff !important;
+        box-shadow: 0 10px 22px rgba(0, 130, 195, .28) !important;
+      }
+      #menuPanel [data-menu-page].bg-blue-600 i { color: #fff; }
+      #menuPanel [data-menu-page]:active { transform: scale(.985); }
+      #menuLinksTitleCompact {
+        display: flex !important;
+        font-size: 13px !important;
+        letter-spacing: .08em;
+        color: #475569 !important;
+        margin-bottom: 10px !important;
+      }
+      #menuLinksTitleCompact i { color: #0082c3 !important; font-size: 15px; }
+      #menuLinksGroup1, #menuLinksGroup2 { display: flex; flex-direction: column; gap: 4px; }
+      #menuLinksGroup1 > *, #menuLinksGroup2 > * { margin: 0 !important; }
+      #menuPanel a {
+        padding: 13px 12px !important;
+        border: 0 !important;
+        border-radius: 20px !important;
+        background: transparent !important;
+      }
+      #menuPanel a:active { background: #eef6fb !important; }
+      #menuPanel a > div { gap: 16px !important; }
+      #menuPanel a > div > div:first-child {
+        width: 34px !important;
+        height: 40px !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        font-size: 22px !important;
+        color: #334155 !important;
+      }
+      #menuPanel a span:first-child {
+        font-size: 16.5px !important;
+        line-height: 1.25 !important;
+        white-space: normal !important;
+        color: #111827 !important;
+      }
+      #menuPanel a span:last-child {
+        font-size: 13px !important;
+        line-height: 1.35 !important;
+        margin-top: 3px !important;
+        white-space: normal !important;
+        color: #64748b !important;
+      }
+      #menuPanel a > i { color: #cbd5e1 !important; font-size: 13px !important; }
+      #menuPanel > div:nth-of-type(4) {
+        margin-top: 18px !important;
+        padding-top: 16px !important;
+        border-top-color: #eef2f7 !important;
+      }
+      #menuPanel > div:nth-of-type(4) > p {
+        font-size: 12.5px !important;
+        letter-spacing: .08em;
+        color: #475569 !important;
+        margin-bottom: 10px !important;
+      }
+      #menuFooterNote { padding-bottom: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #menuPanel:not(.hidden), body.menu-links-open #menuDrawerOverlay { animation: none !important; }
+      #menuDrawerOverlay { transition: none !important; }
+    }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-16 antialiased select-none">
 
@@ -723,6 +885,9 @@
       </div>
     </div>
   </header>
+
+  <!-- Fundo escurecido do menu gaveta (celular) -->
+  <div id="menuDrawerOverlay" onclick="closeMenu()" aria-hidden="true"></div>
 
   <!-- Menu Flutuante (Cartões com Ícone, Título e Descrição) -->
   <div id="menuPanel" class="hidden fixed right-3 z-40 w-80 max-w-[calc(100vw-1.5rem)] max-h-[82vh] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-slate-200/90 p-4 text-sm" style="top: calc(env(safe-area-inset-top, 0px) + 4.1rem);">
