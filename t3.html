@@ -749,35 +749,17 @@
 
   <!-- Header Fixo Responsivo -->
   <style>
-    /* mainHeader compacto ao rolar: só ícone, nome e ícones de ação */
+    /* Cabeçalho fixo no tamanho normal: não retrai mais ao rolar (menu é lateral) */
     #mainHeader .app-header-inner { transition: padding .25s ease; }
     #headerPageName, #headerUserPhotoBtn { display: none; }
     #mainHeader img[alt="Decathlon Logo"] { transition: width .25s ease, height .25s ease; }
     @media (max-width: 767px) {
-    #mainHeader.header-compact .app-header-inner { padding-top: 6px; padding-bottom: 6px; }
-    #mainHeader.header-compact img[alt="Decathlon Logo"] { width: 34px; height: 34px; }
-    #mainHeader.header-compact #christmasLogoHat,
-    #mainHeader.header-compact #christmasHeaderPill,
-    #mainHeader.header-compact #badgeActiveMonth,
-    #mainHeader.header-compact #headerSubtitle,
-    #mainHeader.header-compact #christmasHeaderLights { display: none !important; }
     /* No celular, quem identifica o logado é a foto à direita; o nome não aparece no cabeçalho */
     #headerLoggedUserBadge { display: none !important; }
     /* No celular, sem a pílula do Natal no cabeçalho (tema e neve continuam) */
     #christmasHeaderPill { display: none !important; }
-    /* Pílula do mês em Avisos e Clube e Plus, mesmo com o cabeçalho retraído */
-    body.show-month-pill #mainHeader.header-compact #badgeActiveMonth { display: inline-block !important; }
     #badgeActiveMonth { white-space: nowrap; flex: 0 0 auto; }
-    #mainHeader.header-compact #btnCustomHtmlShortcut,
-    #mainHeader.header-compact #btnWorkloadShortcut,
-    #mainHeader.header-compact #headerViewControls { display: none !important; }
-    #menuCompactActions { display: none; }
-    body.header-is-compact #menuCompactActions { display: block; }
-    #menuLinksTitleCompact { display: none; }
-    body.header-is-compact #menuLinksTitleCompact { display: flex; }
-    body.header-is-compact #menuPanelTitle { visibility: hidden; }
-    #mainHeader.header-compact #headerViewControls button span { display: none; }
-    #mainHeader.header-compact #headerViewControls button { padding: 6px 8px; }
+    /* As páginas principais ficam sempre no topo do menu gaveta (CSS do drawer) */
     /* Cabeçalho celular: menu à esquerda, logo + página, foto do logado à direita */
     #mainHeader .app-header-inner { flex-wrap: wrap; row-gap: 8px; column-gap: 8px; }
     #headerLeftGroup, #headerRightGroup, #headerActionsRow { display: contents; }
@@ -802,8 +784,6 @@
     #headerUserPhotoBtn.is-logged-out { opacity: .75; }
     /* No celular, Equipe/Avisos ficam só no menu gaveta, fora do cabeçalho */
     #headerViewControls { display: none !important; }
-    #mainHeader.header-compact #headerPageName { font-size: 15px; }
-    #mainHeader.header-compact #btnMenu, #mainHeader.header-compact #headerUserPhotoBtn { width: 36px; height: 36px; flex-basis: 36px; }
     }
   </style>
   <header id="mainHeader" class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-800 text-white shadow-lg sticky top-0 z-30 transition-colors duration-300">
@@ -10669,16 +10649,14 @@
       el.textContent = pageName;
     };
 
-    /* Pílula do mês no cabeçalho: em Avisos e Clube e Plus mostra o mês atual
-       (ex.: Dezembro/2026); na Equipe, o mês da escala selecionado.
-       Na Carga Horária e em manutenção (fora do Clube) ela fica oculta. */
+    /* Pílula do mês no cabeçalho: só o mês, sem o ano, igual à tela inicial.
+       Em Avisos e Clube e Plus mostra o mês atual; na Equipe, o mês da escala
+       selecionado. Na Carga Horária e em manutenção (fora do Clube) fica oculta. */
     window.updateMonthPill = function() {
       const badge = document.getElementById('badgeActiveMonth');
       if (!badge) return;
       const isClube = currentView === 'custom_html' && window.activeCustomHtmlSlot !== 'workload';
       const isCarga = currentView === 'custom_html' && window.activeCustomHtmlSlot === 'workload';
-      const showMonthPill = isClube || (currentView === 'avisos' && !isMaintenanceMode);
-      document.body.classList.toggle('show-month-pill', showMonthPill);
       if (isCarga || (isMaintenanceMode && currentView !== 'custom_html')) {
         badge.classList.add('hidden');
         return;
@@ -10687,7 +10665,7 @@
       if (currentView === 'avisos' || isClube) {
         const now = new Date();
         const monthName = MONTH_NAMES[now.getMonth()];
-        label = monthName.charAt(0) + monthName.slice(1).toLowerCase() + '/' + now.getFullYear();
+        label = monthName.charAt(0) + monthName.slice(1).toLowerCase();
       } else {
         label = currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase();
       }
@@ -11341,19 +11319,6 @@
         if (!isWorkloadSlot) {
           window.syncClubePlusPermissionsToIframe();
         }
-        // Cabeçalho retraído nas páginas de iframe (Clube e Plus / Carga Horária):
-        // a rolagem acontece dentro do iframe, então escuta ela também.
-        try {
-          const header = document.getElementById('mainHeader');
-          const applyCompact = (y) => {
-            if (!header || window.innerWidth >= 768) return;
-            if (y > 40) { header.classList.add('header-compact'); document.body.classList.add('header-is-compact'); }
-          };
-          const win = iframe.contentWindow;
-          if (win) win.addEventListener('scroll', () => applyCompact(win.scrollY || 0), { passive: true });
-          if (frameWrapper) frameWrapper.addEventListener('scroll', () => applyCompact(frameWrapper.scrollTop || 0), { passive: true });
-          applyCompact(999);
-        } catch (e) {}
       };
 
       if (hasUrl) {
@@ -11455,6 +11420,7 @@
       const header = document.getElementById('mainHeader');
       const mainTitle = document.getElementById('headerMainTitle');
       const subtitleText = document.getElementById('syncStatusText');
+      const subtitleEl = document.getElementById('headerSubtitle');
       const syncPulse = document.getElementById('syncPulse');
       
       const adminUser = window.currentAdminUser;
@@ -11479,7 +11445,14 @@
         if (mainTitle) mainTitle.textContent = customTitle || 'Escala Decathlon';
         window.updateMonthPill();
         if (syncPulse) syncPulse.classList.add('hidden');
-        if (subtitleText) subtitleText.textContent = window.activeCustomHtmlSlot === 'workload' ? 'Carga Horária' : 'Visualização HTML Personalizada';
+        if (window.activeCustomHtmlSlot === 'workload') {
+          if (subtitleEl) subtitleEl.style.display = '';
+          if (subtitleText) subtitleText.textContent = 'Carga Horária';
+        } else {
+          // Clube e Plus: sem subtítulo no cabeçalho
+          if (subtitleEl) subtitleEl.style.display = 'none';
+          if (subtitleText) subtitleText.textContent = '';
+        }
         window.updateLoggedUserHeaderBadge();
         return;
       }
@@ -11487,6 +11460,7 @@
       if (isMaintenanceMode) {
         if (mainTitle) mainTitle.textContent = 'Escala Decathlon';
         window.updateMonthPill();
+        if (subtitleEl) subtitleEl.style.display = '';
         if (syncPulse) syncPulse.classList.remove('hidden');
         if (subtitleText) subtitleText.textContent = 'Em manutenção';
         window.updateLoggedUserHeaderBadge();
@@ -11496,14 +11470,12 @@
       if (currentView === 'avisos') {
         if (mainTitle) mainTitle.textContent = 'Painel de Avisos';
         window.updateMonthPill();
+        if (subtitleEl) subtitleEl.style.display = '';
         if (syncPulse) syncPulse.classList.add('hidden');
         
         if (subtitleText) {
           if (adminUser) {
-            const shortAdmin = typeof window.formatFirstTwoNames === 'function'
-              ? window.formatFirstTwoNames(adminUser)
-              : adminUser.trim().split(/\s+/).slice(0, 2).join(' ');
-            subtitleText.textContent = `Publicação liberada: ${shortAdmin}`;
+            subtitleText.textContent = 'Publicação liberada';
           } else if (window.loggedInProfileName) {
             subtitleText.textContent = 'Logado (sem permissão de publicar)';
           } else {
@@ -11513,6 +11485,7 @@
       } else {
         if (mainTitle) mainTitle.textContent = 'Escala Decathlon';
         window.updateMonthPill();
+        if (subtitleEl) subtitleEl.style.display = '';
         if (syncPulse) syncPulse.classList.remove('hidden');
         
         if (subtitleText) {
@@ -11534,14 +11507,8 @@
 
       currentView = view;
       if (typeof window.updateHeaderPageName === 'function') window.updateHeaderPageName();
-      (function () {
-        const header = document.getElementById('mainHeader');
-        if (!header) return;
-        const force = view === 'avisos' || view === 'custom_html';
-        const compact = window.innerWidth < 768 && (force || window.scrollY > 140);
-        header.classList.toggle('header-compact', compact);
-        document.body.classList.toggle('header-is-compact', compact);
-      })();
+      // Cabeçalho não retrai mais em nenhuma tela (menu lateral)
+      document.body.classList.remove('header-is-compact');
       if (view === 'list' || view === 'calendar') {
         lastScheduleView = view;
       }
@@ -11718,33 +11685,10 @@
       url: `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/edit#gid=0`
     };
 
-    // Compacta o mainHeader ao rolar a página
-    (function () {
-        const header = document.getElementById('mainHeader');
-        if (!header) return;
-        let ticking = false;
-        function onScroll() {
-            // Histerese: compacta só depois de 140px e expande só perto do topo,
-            // pra mudança de altura não ficar ligando/desligando e tremendo.
-            const y = window.scrollY;
-            if (window.innerWidth >= 768) { header.classList.remove('header-compact'); document.body.classList.remove('header-is-compact'); } else if (!header.classList.contains('header-compact') && y > 140) {
-                header.classList.add('header-compact'); document.body.classList.add('header-is-compact');
-            } else if (header.classList.contains('header-compact') && y < 40 && currentView !== 'avisos' && currentView !== 'custom_html') {
-                header.classList.remove('header-compact'); document.body.classList.remove('header-is-compact');
-            }
-            ticking = false;
-        }
-        window.addEventListener('scroll', function () {
-            if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
-        }, { passive: true });
-        onScroll();
-    })();
 
     window.toggleMenu = function(e) {
       if (e) e.stopPropagation();
       const p = document.getElementById('menuPanel');
-      const header = document.getElementById('mainHeader');
-      document.body.classList.toggle('header-is-compact', Boolean(header && header.classList.contains('header-compact')));
       p.classList.toggle('hidden');
       document.body.classList.toggle('menu-links-open', !p.classList.contains('hidden'));
       if (!p.classList.contains('hidden')) {
