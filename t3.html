@@ -751,6 +751,7 @@
   <style>
     /* mainHeader compacto ao rolar: só ícone, nome e ícones de ação */
     #mainHeader .app-header-inner { transition: padding .25s ease; }
+    #headerPageName, #headerUserPhotoBtn { display: none; }
     #mainHeader img[alt="Decathlon Logo"] { transition: width .25s ease, height .25s ease; }
     @media (max-width: 767px) {
     #mainHeader.header-compact .app-header-inner { padding-top: 6px; padding-bottom: 6px; }
@@ -771,13 +772,39 @@
     body.header-is-compact #menuPanelTitle { visibility: hidden; }
     #mainHeader.header-compact #headerViewControls button span { display: none; }
     #mainHeader.header-compact #headerViewControls button { padding: 6px 8px; }
+    /* Cabeçalho celular: menu à esquerda, logo + página, foto do logado à direita */
+    #mainHeader .app-header-inner { flex-wrap: wrap; row-gap: 8px; column-gap: 8px; }
+    #headerLeftGroup, #headerRightGroup, #headerActionsRow { display: contents; }
+    #btnMenu { order: 1; width: 40px; height: 40px; flex: 0 0 40px; font-size: 18px; }
+    #headerLogoBtn { order: 2; flex: 0 0 auto; }
+    #mainHeader img[alt="Decathlon Logo"] { width: 42px; height: 42px; }
+    #headerTitleGroup { order: 3; flex: 1 1 auto; min-width: 0; }
+    #headerMainTitle { display: none; }
+    #headerPageName { display: block; font-size: 16px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* Atalhos de Clube/Carga já estão na gaveta; no celular ficam fora do cabeçalho */
+    #btnCustomHtmlShortcut, #btnWorkloadShortcut { display: none !important; }
+    #btnRefresh { order: 6; width: 36px; height: 36px; flex: 0 0 36px; }
+    #headerUserPhotoBtn {
+      order: 7; display: flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; flex: 0 0 40px; border-radius: 999px;
+      overflow: hidden; border: 2px solid rgba(255,255,255,.75);
+      background: rgba(255,255,255,.18); color: #fff; font-weight: 800; font-size: 16px;
+      box-shadow: 0 2px 8px rgba(2,6,23,.25); cursor: pointer; padding: 0;
+    }
+    #headerUserPhotoBtn:active { transform: scale(.95); }
+    #headerUserPhotoBtn img, #headerUserPhotoBtn video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #headerUserPhotoBtn.is-logged-out { opacity: .75; }
+    #headerViewControls { order: 8; flex: 1 1 100%; justify-content: center; }
+    #headerViewControls button { flex: 1 1 0; justify-content: center; }
+    #mainHeader.header-compact #headerPageName { font-size: 15px; }
+    #mainHeader.header-compact #btnMenu, #mainHeader.header-compact #headerUserPhotoBtn { width: 36px; height: 36px; flex-basis: 36px; }
     }
   </style>
   <header id="mainHeader" class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-800 text-white shadow-lg sticky top-0 z-30 transition-colors duration-300">
     <div class="app-header-inner max-w-4xl lg:max-w-[1680px] mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center space-x-2.5 min-w-0">
+      <div id="headerLeftGroup" class="flex items-center space-x-2.5 min-w-0">
         <!-- Logo com Gorro de Natal opcional -->
-        <button type="button" onclick="goToHomeScreen()" title="Voltar à tela inicial" class="relative flex-shrink-0 cursor-pointer active:scale-95 transition">
+        <button type="button" id="headerLogoBtn" onclick="goToHomeScreen()" title="Voltar à tela inicial" class="relative flex-shrink-0 cursor-pointer active:scale-95 transition">
           <svg id="christmasLogoHat" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg" class="hidden pointer-events-none absolute -top-3.5 -left-2.5 w-9 h-7 -rotate-12 z-10 drop-shadow">
             <path d="M12 31C14 14 29 5 48 11C42 15 39 22 41 31H12Z" fill="#dc2626"/>
             <path d="M15 28C18 16 29 9 44 12" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/>
@@ -787,9 +814,10 @@
           <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0_ib0U_txAi6Oxbm9RiriJBhjEt9u9HLMzDNHamm7Dur4wT-YvQSgO-Kg&s=10" alt="Decathlon Logo" class="w-[49px] h-[49px] rounded-xl shadow-md border border-white/20 object-cover" />
         </button>
 
-        <div class="min-w-0">
+        <div id="headerTitleGroup" class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 id="headerMainTitle" class="text-sm sm:text-base font-bold tracking-tight leading-tight truncate">Escala Decathlon</h1>
+            <span id="headerPageName">Equipe</span>
             <span id="christmasHeaderPill" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/20 text-amber-100 border border-amber-300/40 shadow-2xs">
               <span>🎄</span>
               <span>Natal</span>
@@ -808,8 +836,8 @@
       </div>
       
       <!-- Controles de Ação do Header -->
-      <div class="flex flex-col items-end gap-1.5 flex-shrink-0 ml-auto">
-        <div class="flex items-center gap-1.5">
+      <div id="headerRightGroup" class="flex flex-col items-end gap-1.5 flex-shrink-0 ml-auto">
+        <div id="headerActionsRow" class="flex items-center gap-1.5">
           <button id="btnCustomHtmlShortcut" onclick="openCustomHtmlShortcut()" title="Abrir Cadastro de Clube e Vendas PLUS" class="hidden w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white p-1.5 border border-white/15">
             <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-xs">
               <defs>
@@ -841,6 +869,7 @@
           <button id="btnRefresh" onclick="handleManualRefresh()" title="Recarregar dados e voltar ao início" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white text-sm border border-white/15">
             <span id="refreshIcon" class="inline-block">↻</span>
           </button>
+          <button type="button" id="headerUserPhotoBtn" onclick="goToLoggedUserProfile()" title="Meu perfil" aria-label="Abrir meu perfil" class="is-logged-out"><span id="headerUserPhotoInitial"><i class="fa-solid fa-user"></i></span></button>
         </div>
 
         <!-- Grupo com Equipe e Avisos -->
@@ -10625,6 +10654,50 @@
       if (modal) modal.classList.add('hidden');
     };
 
+    window.updateHeaderPageName = function() {
+      const el = document.getElementById('headerPageName');
+      if (!el) return;
+      let pageName = 'Equipe';
+      if (currentView === 'avisos') pageName = 'Avisos';
+      else if (currentView === 'custom_html') pageName = window.activeCustomHtmlSlot === 'workload' ? 'Carga Horária' : 'Clube e Plus';
+      else if (typeof isMaintenanceMode !== 'undefined' && isMaintenanceMode) pageName = 'Escala Decathlon';
+      el.textContent = pageName;
+    };
+
+    window.updateHeaderUserPhoto = function() {
+      const btn = document.getElementById('headerUserPhotoBtn');
+      if (!btn) return;
+      const loggedRaw = window.loggedInProfileName || window.currentAdminUser || '';
+      const loggedName = typeof window.getLoggedInUserName === 'function' ? window.getLoggedInUserName() : '';
+      if (!loggedRaw && !loggedName) {
+        btn.classList.add('is-logged-out');
+        btn.title = 'Meu perfil';
+        btn.innerHTML = '<span id="headerUserPhotoInitial"><i class="fa-solid fa-user"></i></span>';
+        return;
+      }
+      const norm = v => stripAccents(normName(String(v || ''))).toLowerCase();
+      const target = norm(loggedRaw || loggedName);
+      const firstToken = target.split(/\s+/)[0] || '';
+      const matchedDoc = (window.cachedColaboradores || []).find(d => {
+        const cands = [d.nomeCompleto, d.name, d.username, d.usuario, d.id].filter(Boolean).map(norm);
+        return cands.includes(target) || (firstToken && cands.some(c => c.split(/\s+/)[0] === firstToken));
+      }) || null;
+      const displayName = (matchedDoc && (matchedDoc.nomeCompleto || matchedDoc.name)) || loggedRaw || loggedName;
+      const photo = matchedDoc ? String(matchedDoc.fotoPerfil || matchedDoc.foto || matchedDoc.photoURL || matchedDoc.avatar || '').trim() : '';
+      btn.classList.remove('is-logged-out');
+      btn.title = 'Meu perfil: ' + displayName;
+      btn.setAttribute('aria-label', 'Abrir meu perfil: ' + displayName);
+      const safeName = String(displayName).replace(/"/g, '&quot;');
+      if (photo && typeof window.isVideoMediaUrl === 'function' && window.isVideoMediaUrl(photo)) {
+        btn.innerHTML = '<video src="' + photo.replace(/"/g, '&quot;') + '" autoplay loop muted playsinline aria-label="' + safeName + '"></video>';
+      } else if (photo) {
+        btn.innerHTML = '<img src="' + photo.replace(/"/g, '&quot;') + '" alt="' + safeName + '">';
+      } else {
+        const initial = (String(displayName).trim().charAt(0) || '?').toUpperCase();
+        btn.innerHTML = '<span id="headerUserPhotoInitial">' + initial + '</span>';
+      }
+    };
+
     window.updateLoggedUserHeaderBadge = function() {
       const badge = document.getElementById('headerLoggedUserBadge');
       const nameEl = document.getElementById('headerLoggedUserName');
@@ -10638,6 +10711,8 @@
         nameEl.textContent = '-';
         badge.classList.add('hidden');
       }
+      if (typeof window.updateHeaderUserPhoto === 'function') window.updateHeaderUserPhoto();
+      if (typeof window.updateHeaderPageName === 'function') window.updateHeaderPageName();
     };
 
     window.goToHomeScreen = function() {
@@ -10818,6 +10893,7 @@
     };
 
     window.syncClubePlusPermissionsToIframe = function() {
+      if (typeof window.updateHeaderUserPhoto === 'function') window.updateHeaderUserPhoto();
       const iframe = document.getElementById('customHtmlIframe');
       if (!iframe) return;
 
@@ -11427,6 +11503,7 @@
       if (isMaintenanceMode && view !== 'custom_html') return;
 
       currentView = view;
+      if (typeof window.updateHeaderPageName === 'function') window.updateHeaderPageName();
       (function () {
         const header = document.getElementById('mainHeader');
         if (!header) return;
