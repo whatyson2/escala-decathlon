@@ -22,6 +22,12 @@ button:disabled{opacity:.5}
 .item{display:flex;gap:12px}.item img{width:72px;height:72px;object-fit:contain;border-radius:8px;background:var(--bg);flex:none}
 .t{font-weight:600}.desc{font-size:14px;color:var(--mut)}
 a{color:var(--ac)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin:14px 0 4px}
+.sec-card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 8px 12px;text-align:center;cursor:pointer}
+.sec-card .ico{font-size:34px;line-height:1.1}
+.sec-card .nome{font-weight:600;margin-top:6px}
+.sec-card .qtd{color:var(--mut);font-size:13px}
+.sec-card.ativa{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
 </style>
 </head>
 <body>
@@ -52,6 +58,14 @@ let cur=null;
 let nomeLogado="";
 let salvosPlanilha=null; // null = ainda não carregou / ponte antiga; array = lista da planilha
 let items=JSON.parse(localStorage.getItem("produtosDecathlon")||"[]");
+let secaoAberta=null;
+const SECOES=["Montanha","Água","Coletivos","Rodas","Raquetes","Fitness","Corrida"];
+const ICONES={"Montanha":"⛰️","Água":"🌊","Coletivos":"⚽","Rodas":"🚲","Raquetes":"🎾","Fitness":"🏋️","Corrida":"🏃"};
+function gradeHtml(contagem){
+  const extras=Object.keys(contagem).filter(x=>SECOES.indexOf(x)===-1).sort();
+  return '<h2>Seções</h2><div class="grade">'+SECOES.concat(extras).map(sec=>
+    '<div class="sec-card'+(secaoAberta===sec?' ativa':'')+'" data-sec-card="'+esc(sec)+'"><div class="ico">'+(ICONES[sec]||"🏷️")+'</div><div class="nome">'+esc(sec)+'</div><div class="qtd">'+(contagem[sec]||0)+' '+(contagem[sec]===1?'produto':'produtos')+'</div></div>').join("")+'</div>';
+}
 function msg(t){$("msg").textContent=t}
 async function fetchJson(url,ms){
   const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||8000);
@@ -223,7 +237,7 @@ function renderResult(p){
     '<div class="row" style="margin-top:10px"><select id="sec" style="flex:1;min-width:0;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit">'+[...new Set(['Montanha','Água','Coletivos','Rodas','Raquetes','Fitness','Corrida',...items.map(x=>x.section).filter(Boolean)])].map(x=>'<option value="'+esc(x)+'"'+(x===(localStorage.getItem('produtosDecathlonSecao')||'Montanha')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><button id="save">Salvar na seção</button></div></div>';
   $("save").onclick=async()=>{
     const sec=$("sec").value.trim()||"Sem seção";
-    localStorage.setItem("produtosDecathlonSecao",sec);
+    localStorage.setItem("produtosDecathlonSecao",sec);secaoAberta=sec;
     if(!nomeLogado){
       items=items.filter(x=>x.code!==cur.code);
       items.push(Object.assign({},cur,{section:sec}));
@@ -260,22 +274,33 @@ function precoSalvoHtml(p){
 function renderList(){
   if(Array.isArray(salvosPlanilha)){
     const g={};salvosPlanilha.forEach(p=>{const sec=p.secao||"Sem seção";(g[sec]=g[sec]||[]).push(p)});
-    $("list").innerHTML=Object.keys(g).sort().map(sec=>'<h2>'+esc(sec)+'</h2>'+g[sec].map(p=>
+    const cont={};Object.keys(g).forEach(sec=>cont[sec]=g[sec].length);
+    const secsAbertas=secaoAberta&&g[secaoAberta]?[secaoAberta]:[];
+    $("list").innerHTML=gradeHtml(cont)+secsAbertas.map(sec=>'<h2>'+(ICONES[sec]||"🏷️")+' '+esc(sec)+'</h2>'+g[sec].map(p=>
       '<div class="card item" data-open="'+esc(p.codigo)+'" style="cursor:pointer">'+(p.imagem?'<img src="'+esc(p.imagem)+'" alt="">':"")+
       '<div style="flex:1;min-width:0"><div class="t">'+esc(p.produto)+'</div><div class="mut">Código '+esc(p.codigo)+'</div><div class="price">'+precoSalvoHtml(p)+'</div>'+
       '<div class="mut">Salvo por '+esc(p.quemSalvou||"")+(p.dataHora?" · "+esc(p.dataHora):"")+'</div>'+
       '<div class="mut"><a href="#" data-del-planilha="'+esc(p.codigo)+'" data-sec="'+esc(sec)+'" data-quem="'+esc(p.quemSalvou||"")+'">remover</a></div></div></div>').join("")).join("")
-      ||'<h2>Salvos na planilha</h2><div class="card mut">Nenhum produto salvo na planilha ainda.</div>';
+      +(secaoAberta&&!g[secaoAberta]?'<div class="card mut" style="margin-top:10px">Nenhum produto salvo em '+esc(secaoAberta)+' ainda.</div>':"");
     return;
   }
   const g={};items.forEach(p=>{(g[p.section]=g[p.section]||[]).push(p)});
-  $("list").innerHTML=(items.length?'<div class="row" style="margin-top:18px"><button id="refresh" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Atualizar valores dos salvos</button></div>':"")+Object.keys(g).sort().map(sec=>'<h2>'+esc(sec)+'</h2>'+g[sec].map(p=>
+  const cont={};Object.keys(g).forEach(sec=>cont[sec]=g[sec].length);
+  const secsAbertas=secaoAberta&&g[secaoAberta]?[secaoAberta]:[];
+  $("list").innerHTML=gradeHtml(cont)+(items.length?'<div class="row" style="margin-top:10px"><button id="refresh" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Atualizar valores dos salvos</button></div>':"")+secsAbertas.map(sec=>'<h2>'+(ICONES[sec]||"🏷️")+' '+esc(sec)+'</h2>'+g[sec].map(p=>
     '<div class="card item" data-open="'+esc(p.code)+'" style="cursor:pointer">'+(p.image?'<img src="'+esc(p.image)+'" alt="">':"")+
     '<div style="flex:1;min-width:0"><div class="t">'+esc(p.name)+'</div><div class="mut">Código '+esc(p.code)+'</div><div class="price">'+precoHtml(p)+'</div>'+
     (p.quemSalvou?'<div class="mut">Salvo por '+esc(p.quemSalvou)+'</div>':"")+
     '<div class="mut"><a href="#" data-del="'+esc(p.code)+'">remover</a></div></div></div>').join("")).join("");
 }
 $("list").addEventListener("click",async e=>{
+  const secCard=e.target.closest?e.target.closest("[data-sec-card]"):null;
+  if(secCard){
+    const sec=secCard.dataset.secCard;
+    secaoAberta=(secaoAberta===sec)?null:sec;
+    renderList();
+    return;
+  }
   const ds=e.target.dataset||{};
   if(ds.delPlanilha){
     e.preventDefault();
