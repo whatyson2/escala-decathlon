@@ -761,7 +761,8 @@
     #mainHeader.header-compact #badgeActiveMonth,
     #mainHeader.header-compact #headerSubtitle,
     #mainHeader.header-compact #christmasHeaderLights { display: none !important; }
-    #mainHeader.header-compact #headerLoggedUserBadge { margin-top: 2px; padding: 1px 8px; font-size: 10px; }
+    /* No celular, quem identifica o logado é a foto à direita; o nome não aparece no cabeçalho */
+    #headerLoggedUserBadge { display: none !important; }
     #mainHeader.header-compact #btnCustomHtmlShortcut,
     #mainHeader.header-compact #btnWorkloadShortcut,
     #mainHeader.header-compact #headerViewControls { display: none !important; }
@@ -786,7 +787,7 @@
     #btnRefresh { order: 6; width: 36px; height: 36px; flex: 0 0 36px; }
     #headerUserPhotoBtn {
       order: 7; display: flex; align-items: center; justify-content: center;
-      width: 40px; height: 40px; flex: 0 0 40px; border-radius: 999px;
+      width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px;
       overflow: hidden; border: 2px solid rgba(255,255,255,.75);
       background: rgba(255,255,255,.18); color: #fff; font-weight: 800; font-size: 16px;
       box-shadow: 0 2px 8px rgba(2,6,23,.25); cursor: pointer; padding: 0;
