@@ -11443,13 +11443,13 @@
         if (mainTitle) mainTitle.textContent = customTitle || 'Escala Decathlon';
         window.updateMonthPill();
         if (syncPulse) syncPulse.classList.add('hidden');
-        if (window.activeCustomHtmlSlot === 'workload') {
-          if (subtitleEl) subtitleEl.style.display = '';
-          if (subtitleText) subtitleText.textContent = 'Carga Horária';
-        } else {
-          // Clube e Plus: sem subtítulo no cabeçalho
-          if (subtitleEl) subtitleEl.style.display = 'none';
-          if (subtitleText) subtitleText.textContent = '';
+        // Páginas adicionadas: subtítulo é um resumo rápido do que a página faz,
+        // sem repetir o título.
+        if (subtitleEl) subtitleEl.style.display = '';
+        if (subtitleText) {
+          subtitleText.textContent = window.activeCustomHtmlSlot === 'workload'
+            ? 'Calculadora de ponto e interjornada'
+            : 'Cadastros, histórico e totais do mês';
         }
         window.updateLoggedUserHeaderBadge();
         return;
