@@ -1182,7 +1182,7 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <button onclick="openAuthModal()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 transition flex items-center gap-1.5" title="Sair da Conta">
+                    <button id="btnAvisosLogout" onclick="openAuthModal()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 transition items-center gap-1.5" title="Sair da Conta">
                         <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Sair</span>
                     </button>
                 </div>
@@ -3757,14 +3757,8 @@
                 
                 const shortName = window.formatFirstTwoNames(foundUserName);
 
-                if (foundHasPermission) {
-                    showModal("Bem-vindo", `Logado com sucesso como: ${shortName}!`);
-                } else {
-                    showModal("Sem Permissão para Publicar", `Você entrou como ${shortName}, mas sua conta não tem permissão para publicar ou excluir avisos.`, true);
-                }
-                window.maybeOfferBiometricEnrollment(foundDocId, foundUserName, foundHasPermission
-                    ? `Logado como ${shortName}!`
-                    : `Você entrou como ${shortName}, mas sua conta não tem permissão para publicar ou excluir avisos.`);
+                showModal("Bem-vindo", `Logado com sucesso como: ${shortName}!`);
+                window.maybeOfferBiometricEnrollment(foundDocId, foundUserName, `Logado como ${shortName}!`);
             } else {
                 errorMsg.classList.remove('hidden');
             }
@@ -3802,7 +3796,8 @@
                 if (promptTitle) promptTitle.textContent = `Logado como ${shortName}`;
                 if (promptText) promptText.innerHTML = 'Sua conta está conectada, mas <strong>não possui permissão</strong> para publicar ou excluir avisos.';
                 if (promptBtn) {
-                    promptBtn.className = 'mt-4 px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold shadow-md transition';
+                    /* Logado: sem botão "Sair da Conta" na tela de Avisos (o sair fica no menu) */
+                    promptBtn.className = 'hidden';
                     promptBtn.textContent = 'Sair da Conta';
                 }
             } else {
@@ -3991,8 +3986,7 @@
                 showModal("Login Realizado", `Bem-vindo, ${collab.name.split(' ')[0]}! O botão de configurações foi liberado.`);
             } else {
                 closeAuthModal();
-                if (result.hasPerm) showModal("Bem-vindo", `Logado com sucesso como: ${shortName}!`);
-                else showModal("Sem Permissão para Publicar", `Você entrou como ${shortName}, mas sua conta não tem permissão para publicar ou excluir avisos.`, true);
+                showModal("Bem-vindo", `Logado com sucesso como: ${shortName}!`);
             }
         } catch (err) {
             console.warn('Erro no login por biometria:', err);
@@ -5306,9 +5300,30 @@
     }
 
     window.openProfileSettingsModal = function(fromAvatarLongPress) {
-        const collab = typeof window.getProfileActionsTargetCollab === 'function'
-            ? window.getProfileActionsTargetCollab()
-            : (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+        /* Pelo menu: configurações de quem está logado, mesmo com outro perfil
+           aberto ou na tela inicial. Segurando na foto: perfil aberto. */
+        let collab = null;
+        const collabList = window.collaborators || [];
+        if (fromAvatarLongPress) {
+            collab = collabList.find(c => c.id === window.currentCollaboratorId) || null;
+        } else {
+            const loggedNorm = normalizeText(window.loggedInProfileName || window.currentAdminUser || '');
+            const verifiedIds = window.verifiedProfileCollabIds;
+            if (loggedNorm) {
+                collab = collabList.find(c => verifiedIds && verifiedIds.has(c.id)
+                        && normalizeText(c.name || '').split(' ')[0] === loggedNorm.split(' ')[0])
+                    || collabList.find(c => normalizeText(c.name || '') === loggedNorm)
+                    || collabList.find(c => normalizeText(c.name || '').split(' ')[0] === loggedNorm.split(' ')[0])
+                    || null;
+            }
+            if (!collab && verifiedIds && verifiedIds.size > 0) {
+                const verifiedId = Array.from(verifiedIds)[verifiedIds.size - 1];
+                collab = collabList.find(c => c.id === verifiedId) || null;
+            }
+            if (!collab && typeof window.getProfileActionsTargetCollab === 'function') {
+                collab = window.getProfileActionsTargetCollab();
+            }
+        }
         if (!collab) return;
 
         const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(collab.id);
@@ -8121,21 +8136,11 @@
             && window.normalizeText(selectedCollab.name || '').includes('whatyson'));
         if (siteBtn) siteBtn.classList.toggle('hidden', !(canManageAsWhatyson && isWhatysonProfileOpen));
 
-        const collab = window.getProfileActionsTargetCollab();
-        if (!collab) {
-            if (gearBtn) gearBtn.classList.add('hidden');
-            return;
-        }
-
-        const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(collab.id);
-
         if (gearBtn) {
-            /* Engrenagem só no próprio perfil logado. Configuração de outro perfil
-               (Whatyson logado) é clicando e segurando na foto daquele perfil. */
-            const loggedNorm = normalizeText(window.loggedInProfileName || window.currentAdminUser || '');
-            const isOwnProfile = Boolean(isVerified && loggedNorm
-                && normalizeText(collab.name || '').split(' ')[0] === loggedNorm.split(' ')[0]);
-            gearBtn.classList.toggle('hidden', !isOwnProfile);
+            /* Engrenagem sempre no menu pra quem está logado, em qualquer tela:
+               abre as configurações do próprio usuário logado. Configuração de
+               outro perfil (Whatyson logado) é clicando e segurando na foto. */
+            gearBtn.classList.toggle('hidden', !isLoggedIn);
         }
     };
 
@@ -11813,7 +11818,7 @@
           if (adminUser) {
             subtitleText.textContent = 'Publicação liberada';
           } else if (window.loggedInProfileName) {
-            subtitleText.textContent = 'Logado (sem permissão de publicar)';
+            subtitleText.textContent = 'Publicação não permite';
           } else {
             subtitleText.textContent = 'Modo Visitante';
           }
