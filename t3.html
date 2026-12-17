@@ -381,16 +381,19 @@
 
     .pf-name-row { display: flex; align-items: center; gap: 10px; min-width: 0; margin-bottom: 8px; }
     .pf-name-row #userName { flex: 1; min-width: 0; margin: 0; }
-    .pf-actions { position: relative; z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0; }
-    .pf-actions:not(:has(> :not(.hidden))) { display: none; }
-    .pf-actions button {
+    /* Botões logar/configurações/preferências do site: topo do menu, no lugar do título "Menu" */
+    .menu-profile-actions { display: flex; align-items: center; gap: 8px; min-height: 40px; min-width: 0; }
+    .menu-profile-actions button {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      height: 36px; min-width: 36px; padding: 0 10px; border-radius: 9999px; font-size: 12px; font-weight: 700;
-      background: rgba(255,255,255,.16) !important; color: #fff !important;
-      border: 1px solid rgba(255,255,255,.38) !important; transition: transform .15s;
+      width: 40px; height: 40px; border-radius: 12px; font-size: 14px; font-weight: 700;
+      transition: transform .15s, background .15s;
     }
-    .pf-actions button:active { transform: scale(.95); }
-    .pf-actions button.hidden { display: none; }
+    .menu-profile-actions button:active { transform: scale(.95); }
+    .menu-profile-actions button.hidden { display: none; }
+    #btnSiteSettings { background: #eef2ff; color: #4f46e5; border: 1px solid #e0e7ff; }
+    #btnSiteSettings:hover { background: #e0e7ff; }
+    #btnCollabSettings { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+    #btnCollabSettings:hover { background: #e2e8f0; }
 
     #userProfileCard #userAvatar {
       width: 76px; height: 76px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
@@ -632,13 +635,7 @@
         margin-bottom: 14px !important;
         border-bottom-color: #eef2f7 !important;
       }
-      #menuPanelTitle {
-        visibility: visible !important;
-        font-size: 13px !important;
-        letter-spacing: .08em;
-        color: #475569 !important;
-      }
-      #menuPanelTitle i { color: #0082c3 !important; font-size: 16px; }
+      .menu-profile-actions button { width: 42px !important; height: 42px !important; font-size: 16px !important; }
       #menuPanel > div:first-child button {
         width: 38px !important;
         height: 38px !important;
@@ -994,10 +991,18 @@
   <!-- Menu Flutuante (Cartões com Ícone, Título e Descrição) -->
   <div id="menuPanel" class="hidden fixed right-3 z-40 w-80 max-w-[calc(100vw-1.5rem)] max-h-[82vh] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-slate-200/90 p-4 text-sm" style="top: calc(env(safe-area-inset-top, 0px) + 4.1rem);">
     <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
-      <p id="menuPanelTitle" class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-        <i class="fa-solid fa-compass text-blue-600"></i>
-        <span>Menu</span>
-      </p>
+      <!-- Botões do perfil (logar, preferências do site, configurações) no lugar do título "Menu" -->
+      <div class="menu-profile-actions">
+        <button id="btnCollabLogin" onclick="closeMenu(); handleProfileLoginButtonClick()" title="Fazer login neste perfil" aria-label="Fazer login neste perfil" class="hidden">
+          <i id="iconCollabLogin" class="fa-solid fa-right-to-bracket"></i>
+        </button>
+        <button id="btnSiteSettings" onclick="closeMenu(); openSiteSettingsModal()" title="Preferências do Site" aria-label="Preferências do Site" class="hidden">
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+        <button id="btnCollabSettings" onclick="closeMenu(); openProfileSettingsModal()" title="Configurações do perfil" aria-label="Configurações do perfil" class="hidden">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+      </div>
       <button onclick="closeMenu()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs transition">✕</button>
     </div>
     
@@ -1328,19 +1333,6 @@
           <div class="pf-ident">
             <div class="pf-name-row">
               <h2 id="userName">Carregando...</h2>
-              <!-- Botões de Ação Únicos do Perfil -->
-              <div class="pf-actions">
-                <button id="btnCollabLogin" onclick="handleProfileLoginButtonClick()" title="Fazer login neste perfil" class="hidden">
-                  <i id="iconCollabLogin" class="fa-solid fa-right-to-bracket"></i>
-                </button>
-                <button id="btnSiteSettings" onclick="openSiteSettingsModal()" title="Configurações do Site" class="hidden">
-                  <i class="fa-solid fa-sliders"></i>
-                  <span class="hidden sm:inline">Configurações do Site</span>
-                </button>
-                <button id="btnCollabSettings" onclick="openProfileSettingsModal()" title="Configurações do perfil" class="hidden">
-                  <i class="fa-solid fa-gear"></i>
-                </button>
-              </div>
             </div>
             <div id="userRole" class="pf-pills">
               <span id="userMatricula">Mat: -</span>
@@ -4915,10 +4907,9 @@
 
     window.openSiteSettingsModal = function(initialTab = 'collabBg', initialHtmlSlot = 'primary') {
         const activeCollab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
-        const isWhatysonProfileSelected = activeCollab && normalizeText(activeCollab.name).includes('whatyson');
 
-        if (!window.isWhatysonLoggedIn() || !isWhatysonProfileSelected) {
-            showModal("Acesso Restrito", "As Configurações do Site estão disponíveis apenas no perfil Whatyson quando logado.", true);
+        if (!window.isWhatysonLoggedIn()) {
+            showModal("Acesso Restrito", "As Configurações do Site estão disponíveis apenas para o Whatyson quando logado.", true);
             return;
         }
 
@@ -5211,7 +5202,9 @@
     };
 
     window.handleProfileLoginButtonClick = function() {
-        const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+        const collab = typeof window.getProfileActionsTargetCollab === 'function'
+            ? window.getProfileActionsTargetCollab()
+            : (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
         if (!collab) return;
 
         const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(collab.id);
@@ -5297,7 +5290,9 @@
     }
 
     window.openProfileSettingsModal = function() {
-        const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+        const collab = typeof window.getProfileActionsTargetCollab === 'function'
+            ? window.getProfileActionsTargetCollab()
+            : (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
         if (!collab) return;
 
         const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(collab.id);
@@ -8064,6 +8059,19 @@
     /* ------------------------------------------------------------------------- */
     /* BLOCO 3.5: Perfil do Colaborador e Cards Exclusivos de Turnos/Folgas      */
     /* ------------------------------------------------------------------------- */
+    /* Alvo dos botões logar/configurações (agora no topo do menu):
+       perfil selecionado; sem seleção, o perfil de quem está logado. */
+    window.getProfileActionsTargetCollab = function() {
+        const list = window.collaborators || [];
+        const selected = list.find(c => c.id === window.currentCollaboratorId);
+        if (selected) return selected;
+        const logged = normalizeText(window.loggedInProfileName || window.currentAdminUser || '');
+        if (!logged) return null;
+        return list.find(c => normalizeText(c.name || '') === logged)
+            || list.find(c => normalizeText((c.name || '').split(' ')[0]) === logged.split(' ')[0])
+            || null;
+    };
+
     window.updateCollabSettingsGear = function() {
         const gearBtn = document.getElementById('btnCollabSettings');
         const siteBtn = document.getElementById('btnSiteSettings');
@@ -8078,10 +8086,13 @@
 
         if (!gearBtn && !loginBtn && !siteBtn) return;
 
-        const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+        /* Preferências do Site: só pro Whatyson logado (não depende do perfil selecionado) */
+        const canManageAsWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+        if (siteBtn) siteBtn.classList.toggle('hidden', !canManageAsWhatyson);
+
+        const collab = window.getProfileActionsTargetCollab();
         if (!collab) {
             if (gearBtn) gearBtn.classList.add('hidden');
-            if (siteBtn) siteBtn.classList.add('hidden');
             if (loginBtn) loginBtn.classList.add('hidden');
             return;
         }
@@ -8107,12 +8118,6 @@
         });
 
         const hasCredentials = found && (found.admin === true || found.password !== undefined || found.senha !== undefined);
-        const canManageAsWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
-        const isWhatysonProfileSelected = stripAccents((collab.name || '').toLowerCase()).includes('whatyson');
-
-        if (siteBtn) {
-            siteBtn.classList.toggle('hidden', !(canManageAsWhatyson && isWhatysonProfileSelected));
-        }
 
         if (!hasCredentials && !(canManageAsWhatyson && found)) {
             if (gearBtn) gearBtn.classList.add('hidden');
@@ -11993,6 +11998,7 @@
       document.body.classList.toggle('menu-links-open', !p.classList.contains('hidden'));
       if (!p.classList.contains('hidden')) {
         renderLinks();
+        if (typeof window.updateCollabSettingsGear === 'function') window.updateCollabSettingsGear();
         if (typeof window.updateDestinoMenuItem === 'function') window.updateDestinoMenuItem();
         const page = currentView === 'avisos' ? 'avisos'
           : currentView === 'custom_html' ? (window.activeCustomHtmlSlot === 'workload' ? 'carga' : 'clube')
