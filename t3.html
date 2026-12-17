@@ -421,6 +421,11 @@
       border: 2px solid #fff; box-sizing: content-box;
     }
     #btnDeleteRequestsBadge.hidden { display: none; }
+    /* Notificações push (FCM): só o Whatyson logado vê */
+    #btnPushNotifications { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
+    #btnPushNotifications:hover { background: #e0f2fe; }
+    #btnPushNotifications.push-on { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    #btnPushNotifications.push-blocked { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
 
     #userProfileCard #userAvatar {
       width: 76px; height: 76px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
@@ -1093,6 +1098,9 @@
         </button>
         <button id="btnDeleteRequests" onclick="closeMenu(); openDeleteRequestsModal()" title="Pedidos de exclusão (Clube e Plus)" aria-label="Pedidos de exclusão de Clube e Plus" class="hidden">
           <i class="fa-solid fa-bell"></i><span id="btnDeleteRequestsBadge" class="hidden">0</span>
+        </button>
+        <button id="btnPushNotifications" onclick="closeMenu(); enablePushNotifications()" title="Ativar notificações push" aria-label="Ativar notificações push" class="hidden">
+          <i class="fa-solid fa-mobile-screen-button"></i>
         </button>
         <button id="btnMenuLogout" onclick="closeMenu(); openAuthModal()" title="Deslogar" aria-label="Deslogar" class="hidden">
           <i class="fa-solid fa-right-from-bracket"></i><span>Sair</span>
@@ -2761,6 +2769,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
     import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, increment, getDoc, getDocs, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    import { getMessaging, getToken, onMessage, isSupported as isMessagingSupported } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-messaging.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyCyMUs5rD_nmf-nPR6hzMg_KcrZKZIU4A0",
@@ -2868,6 +2877,7 @@
         deleteRequestsUnsub = null;
         deleteRequestsList = [];
       }
+      try { syncPushTokenIfEnabled(); handlePushDeepLink(); } catch (_) {}
       updateDeleteRequestsButton();
     }
     // O login pode mudar a qualquer momento: confere periodicamente quem está logado
@@ -3004,6 +3014,177 @@
         renderDeleteRequestsList();
       }
     };
+
+    /* ------------------------------------------------------------------------- */
+    /* Notificações push (FCM) de pedidos de exclusão — só Whatyson              */
+    /* O botão fica no menu, ao lado do sino. O token deste aparelho é salvo     */
+    /* na coleção fcm_tokens; quem envia o push é a ponte Apps Script            */
+    /* (PushPedidosExclusao.gs), nunca o navegador com chave secreta.            */
+    /* ------------------------------------------------------------------------- */
+    // Chave pública VAPID (Web Push) do Firebase. Gerar em: console do Firebase
+    // > Configurações do projeto > Cloud Messaging > Web configuration >
+    // Generate key pair. É pública e pode ficar no código.
+    const FCM_VAPID_PUBLIC_KEY = '';
+    let pushMessaging = null;
+    let pushForegroundReady = false;
+    let pushTokenSyncTried = false;
+    let pushDeepLinkHandled = false;
+
+    function isPushWhatyson() {
+      return typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+    }
+
+    function updatePushNotificationsButton() {
+      const btn = document.getElementById('btnPushNotifications');
+      if (!btn) return;
+      const isWhatyson = isPushWhatyson();
+      btn.classList.toggle('hidden', !isWhatyson);
+      if (!isWhatyson) return;
+      const permission = ('Notification' in window) ? Notification.permission : 'unsupported';
+      let saved = false;
+      try { saved = localStorage.getItem('escala_push_token_saved') === '1'; } catch (_) {}
+      btn.classList.toggle('push-on', permission === 'granted' && saved);
+      btn.classList.toggle('push-blocked', permission === 'denied');
+      btn.title = !FCM_VAPID_PUBLIC_KEY
+        ? 'Notificações push: falta a chave VAPID do Firebase'
+        : permission === 'denied'
+          ? 'Notificações bloqueadas neste navegador'
+          : (permission === 'granted' && saved)
+            ? 'Notificações push ativadas neste aparelho'
+            : 'Ativar notificações push neste aparelho';
+      btn.setAttribute('aria-label', btn.title);
+    }
+
+    async function registerPushServiceWorker() {
+      // O SW fica na mesma pasta da página (ex.: /escala-decathlon/), então o
+      // escopo dele é essa pasta — é o máximo que o GitHub Pages permite.
+      const swUrl = new URL('firebase-messaging-sw.js', window.location.href);
+      const scope = new URL('./', window.location.href).pathname;
+      return navigator.serviceWorker.register(swUrl.href, { scope });
+    }
+
+    async function getPushMessaging() {
+      if (pushMessaging) return pushMessaging;
+      const supported = await isMessagingSupported().catch(() => false);
+      if (!supported) return null;
+      pushMessaging = getMessaging(app);
+      if (!pushForegroundReady) {
+        pushForegroundReady = true;
+        onMessage(pushMessaging, async (payload) => {
+          const data = (payload && payload.data) || {};
+          const title = data.title || (payload && payload.notification && payload.notification.title) || 'Pedido de exclusão';
+          const body = data.body || (payload && payload.notification && payload.notification.body) || 'Novo pedido de exclusão de Clube ou Plus aguardando aprovação.';
+          updateDeleteRequestsButton();
+          try {
+            const registration = await navigator.serviceWorker.getRegistration(new URL('./', window.location.href).pathname);
+            if (registration && Notification.permission === 'granted') {
+              await registration.showNotification(title, {
+                body,
+                tag: data.tag || 'pedido-exclusao',
+                data: { url: data.url || './index.html?pedidos=exclusao' },
+              });
+              return;
+            }
+          } catch (_) {}
+          if (typeof showModal === 'function') showModal(title, body);
+        });
+      }
+      return pushMessaging;
+    }
+
+    async function savePushToken(token) {
+      let docId;
+      try {
+        const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+        docId = 'whatyson-' + Array.from(new Uint8Array(hash))
+          .map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+      } catch (_) {
+        docId = 'whatyson-' + Date.now();
+      }
+      await setDoc(doc(db, 'fcm_tokens', docId), {
+        token,
+        owner: 'whatyson',
+        enabled: true,
+        userAgent: navigator.userAgent || '',
+        platform: navigator.platform || '',
+        updatedAt: serverTimestamp(),
+      }, { merge: true });
+      try { localStorage.setItem('escala_push_token_saved', '1'); } catch (_) {}
+    }
+
+    async function fetchAndSavePushToken() {
+      const registration = await registerPushServiceWorker();
+      const messaging = await getPushMessaging();
+      if (!messaging) throw new Error('Firebase Messaging não suportado neste navegador.');
+      const token = await getToken(messaging, {
+        vapidKey: FCM_VAPID_PUBLIC_KEY,
+        serviceWorkerRegistration: registration,
+      });
+      if (!token) throw new Error('O Firebase não retornou o token deste aparelho.');
+      await savePushToken(token);
+      updatePushNotificationsButton();
+    }
+
+    window.enablePushNotifications = async function () {
+      if (!isPushWhatyson()) return;
+      if (!window.isSecureContext || !('serviceWorker' in navigator) || !('Notification' in window) || !('PushManager' in window)) {
+        if (typeof showModal === 'function') {
+          showModal('Notificações push', 'Este navegador não suporta notificação push aqui. No Android, use o Chrome. No iPhone, adicione o site à Tela de Início e abra pelo ícone para ativar.', true);
+        }
+        return;
+      }
+      if (!FCM_VAPID_PUBLIC_KEY) {
+        if (typeof showModal === 'function') {
+          showModal('Falta a chave VAPID', 'Para ativar, gere a chave pública VAPID no console do Firebase: Configurações do projeto > Cloud Messaging > Web configuration > Generate key pair. Depois me envie a chave pública gerada para eu colocar no código.');
+        }
+        return;
+      }
+      try {
+        const permission = Notification.permission === 'granted'
+          ? 'granted'
+          : await Notification.requestPermission();
+        if (permission !== 'granted') {
+          updatePushNotificationsButton();
+          if (typeof showModal === 'function') {
+            showModal('Notificações bloqueadas', 'O navegador não permitiu as notificações. Libere nas configurações do site no navegador e tente de novo.', true);
+          }
+          return;
+        }
+        await fetchAndSavePushToken();
+        if (typeof showModal === 'function') {
+          showModal('Notificações ativadas', 'Este aparelho vai receber um aviso quando chegar um pedido de exclusão de Clube ou Plus, mesmo com o app fechado.');
+        }
+      } catch (err) {
+        console.error('Erro ao ativar notificações push:', err);
+        updatePushNotificationsButton();
+        if (typeof showModal === 'function') {
+          showModal('Não foi possível ativar', 'Tente novamente. Se continuar, me avise o erro: ' + (err && err.message ? err.message : err), true);
+        }
+      }
+    };
+
+    // Se já ativou antes, mantém o token deste aparelho atualizado ao logar.
+    function syncPushTokenIfEnabled() {
+      updatePushNotificationsButton();
+      if (pushTokenSyncTried || !isPushWhatyson() || !FCM_VAPID_PUBLIC_KEY) return;
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      pushTokenSyncTried = true;
+      fetchAndSavePushToken().catch((err) => console.warn('Aviso ao atualizar token push:', err));
+    }
+
+    // Toque na notificação abre o app já na lista de pedidos.
+    function handlePushDeepLink() {
+      if (pushDeepLinkHandled || !isPushWhatyson()) return;
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('pedidos') !== 'exclusao') return;
+      pushDeepLinkHandled = true;
+      window.openDeleteRequestsModal();
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('pedidos');
+        window.history.replaceState(null, '', url.href);
+      } catch (_) {}
+    }
 
     /* ------------------------------------------------------------------------- */
     /* BLOCO 2.1: Estado Global, Cache e Sessão Local                            */

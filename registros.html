@@ -6123,6 +6123,17 @@ function handleThemePostRequest_(e) {
       };
       const ref = await addDoc(deleteRequestsColRef, payload);
       pendingDeleteRequests.set(payload.recordId, { ...payload, pedidoId: ref.id });
+      // Avisa a ponte Apps Script para enviar o push (FCM) ao Whatyson.
+      // Fire-and-forget: se a ponte ainda nao tiver o PushPedidosExclusao.gs,
+      // o erro e ignorado e o pedido continua valendo pelo sino no menu.
+      try {
+        fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "notifyDeleteRequest", pedidoId: ref.id }),
+          keepalive: true,
+        }).catch(() => {});
+      } catch (_) {}
       return ref.id;
     }
 
