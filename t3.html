@@ -4329,7 +4329,9 @@
     const bioEntries = () => bioRead(BIO_KEY).filter(e => e && e.credentialId && e.docId);
     const isBiometricEnrolled = (docId) => bioEntries().some(e => e.docId === docId);
     const removeBiometric = (docId) => bioWrite(BIO_KEY, bioEntries().filter(e => e.docId !== docId));
-    const bioCollab = () => (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+    /* Alvo da biometria nas configurações: a pessoa cujas configurações estão
+       abertas (window.activeSettingsCollabId), nunca o perfil aberto na tela. */
+    const bioCollab = () => (window.collaborators || []).find(c => c.id === (window.activeSettingsCollabId || window.currentCollaboratorId));
 
     function bioErrorMessage(err) {
         const n = err && err.name;
@@ -4529,7 +4531,10 @@
         if (!card) return;
         const collab = bioCollab();
         const info = collab && window.verifiedProfileDocs ? window.verifiedProfileDocs[collab.id] : null;
-        const own = !!(biometricPlatformAvailable && info && info.docId && info.docId === activeSettingsDocId && window.verifiedProfileCollabIds.has(collab.id));
+        const loggedNorm = normalizeText(window.loggedInProfileName || window.currentAdminUser || '');
+        const isOwnSettings = !!(collab && loggedNorm
+            && normalizeText(collab.name || '').split(' ')[0] === loggedNorm.split(' ')[0]);
+        const own = !!(biometricPlatformAvailable && isOwnSettings && info && info.docId && info.docId === activeSettingsDocId && window.verifiedProfileCollabIds.has(collab.id));
         card.classList.toggle('hidden', !own);
         if (!own) return;
         const enrolled = isBiometricEnrolled(info.docId);
@@ -4545,7 +4550,9 @@
     window.toggleBiometricFromSettings = function() {
         const collab = bioCollab();
         const info = collab && window.verifiedProfileDocs ? window.verifiedProfileDocs[collab.id] : null;
-        if (!info || !info.docId) return;
+        const loggedNorm = normalizeText(window.loggedInProfileName || window.currentAdminUser || '');
+        if (!collab || !loggedNorm || normalizeText(collab.name || '').split(' ')[0] !== loggedNorm.split(' ')[0]) return;
+        if (!info || !info.docId || info.docId !== activeSettingsDocId) return;
         if (isBiometricEnrolled(info.docId)) {
             showModal("Remover biometria", "Deseja remover a digital / Face ID deste aparelho para esta conta?", false, () => {
                 removeBiometric(info.docId);
@@ -4571,6 +4578,10 @@
     /* BLOCO 2.6: Configurações do Perfil e Recorte de Foto                      */
     /* ------------------------------------------------------------------------- */
     let activeSettingsDocId = null;
+    /* Pessoa cujas configurações estão abertas no modal (logado, pelo menu;
+       perfil aberto, só no segurar-na-foto do Whatyson). A prévia e os
+       demais blocos do modal usam ESTE alvo, nunca o perfil aberto na tela. */
+    window.activeSettingsCollabId = null;
     let draftProfilePhoto = '';
     let draftProfileBgColor = '#ffffff';
     let draftProfileBgImage = '';
@@ -4611,7 +4622,7 @@
     }
 
     function updateSettingsPreview() {
-        const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+        const collab = (window.collaborators || []).find(c => c.id === window.activeSettingsCollabId);
         const previewCard = document.getElementById('settingsPreviewCard');
         const previewBgVideo = document.getElementById('settingsPreviewBgVideo');
         const previewOverlay = document.getElementById('settingsPreviewBgOverlay');
@@ -4634,7 +4645,9 @@
         const btnRemoveSelfBg = document.getElementById('btnRemoveSelfBgImage');
         const picker = document.getElementById('settingsBgColorPicker');
 
-        const found = collab ? findDbRecordForCollab(collab) : null;
+        const found = (activeSettingsDocId
+            ? (window.cachedColaboradores || []).find(d => d.id === activeSettingsDocId)
+            : null) || (collab ? findDbRecordForCollab(collab) : null);
         const bgColor = draftProfileBgColor || '#ffffff';
         const rawBgMedia = (draftProfileBgImage || '').trim();
         const hasBgImg = Boolean(rawBgMedia);
@@ -5748,6 +5761,7 @@
 
     function openProfileLoginStep(collab) {
         activeSettingsDocId = null;
+        window.activeSettingsCollabId = collab ? collab.id : null;
         draftProfilePhoto = '';
         draftProfileBgColor = '#ffffff';
         draftProfileBgImage = '';
@@ -5792,26 +5806,46 @@
         let collab = null;
         const collabList = window.collaborators || [];
         if (fromAvatarLongPress) {
+            /* Configurações de outro perfil: só Whatyson logado, segurando na foto */
+            if (!window.isWhatysonLoggedIn()) return;
             collab = collabList.find(c => c.id === window.currentCollaboratorId) || null;
         } else {
             const loggedNorm = normalizeText(window.loggedInProfileName || window.currentAdminUser || '');
             const verifiedIds = window.verifiedProfileCollabIds;
             if (loggedNorm) {
+                const loggedFirst = loggedNorm.split(' ')[0];
                 collab = collabList.find(c => verifiedIds && verifiedIds.has(c.id)
-                        && normalizeText(c.name || '').split(' ')[0] === loggedNorm.split(' ')[0])
+                        && normalizeText(c.name || '').split(' ')[0] === loggedFirst)
                     || collabList.find(c => normalizeText(c.name || '') === loggedNorm)
-                    || collabList.find(c => normalizeText(c.name || '').split(' ')[0] === loggedNorm.split(' ')[0])
+                    || collabList.find(c => normalizeText(c.name || '').split(' ')[0] === loggedFirst)
                     || null;
-            }
-            if (!collab && verifiedIds && verifiedIds.size > 0) {
-                const verifiedId = Array.from(verifiedIds)[verifiedIds.size - 1];
-                collab = collabList.find(c => c.id === verifiedId) || null;
-            }
-            if (!collab && typeof window.getProfileActionsTargetCollab === 'function') {
-                collab = window.getProfileActionsTargetCollab();
+                if (!collab) {
+                    /* Nome logado pode vir como usuário/matrícula: resolve pelo
+                       documento do Firestore e volta para o colaborador dele.
+                       Nunca cair no perfil aberto na tela. */
+                    const dbList = window.cachedColaboradores || [];
+                    const loggedDoc = dbList.find(d => [d.nomeCompleto, d.name, d.username, d.usuario, d.user, d.matricula, d.mat, d.id]
+                        .filter(Boolean).map(v => normalizeText(v)).includes(loggedNorm))
+                        || dbList.find(d => [d.nomeCompleto, d.name].filter(Boolean)
+                            .some(n => normalizeText(n).split(' ')[0] === loggedFirst));
+                    if (loggedDoc) {
+                        const docMat = normalizeText(loggedDoc.matricula || loggedDoc.mat || '');
+                        const docFirst = normalizeText(loggedDoc.nomeCompleto || loggedDoc.name || '').split(' ')[0];
+                        collab = collabList.find(c => docMat && normalizeText(c.matricula || '') === docMat)
+                            || collabList.find(c => normalizeText(c.id || '') === normalizeText(loggedDoc.id || ''))
+                            || collabList.find(c => docFirst && normalizeText(c.name || '').split(' ')[0] === docFirst)
+                            || null;
+                    }
+                }
             }
         }
-        if (!collab) return;
+        if (!collab) {
+            if (!fromAvatarLongPress && (window.loggedInProfileName || window.currentAdminUser)) {
+                showModal("Configurações do Perfil", "Ainda carregando seus dados. Tente de novo em alguns segundos.", true);
+            }
+            return;
+        }
+        window.activeSettingsCollabId = collab.id;
 
         const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(collab.id);
         const verifiedInfo = window.verifiedProfileDocs ? window.verifiedProfileDocs[collab.id] : null;
@@ -5994,12 +6028,13 @@
 
     window.closeProfileSettingsModal = function() {
         activeSettingsDocId = null;
+        window.activeSettingsCollabId = null;
         document.getElementById('profileSettingsModal').classList.add('hidden');
     };
 
     window.handleSettingsLogin = async function(e) {
         e.preventDefault();
-        const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+        const collab = (window.collaborators || []).find(c => c.id === (window.activeSettingsCollabId || window.currentCollaboratorId));
         if (!collab) return;
 
         const userInput = document.getElementById('settingsLoginUser').value.trim().toLowerCase();
@@ -6460,8 +6495,11 @@
                 window.cachedColaboradores[cachedIdx].showTripleDayOffCard = draftShowTripleDayOffCard;
             }
 
-            if (window.currentCollaboratorId && window.verifiedProfileDocs && window.verifiedProfileDocs[window.currentCollaboratorId]) {
-                const vData = window.verifiedProfileDocs[window.currentCollaboratorId].data || {};
+            const savedVerifiedEntry = window.verifiedProfileDocs
+                ? Object.values(window.verifiedProfileDocs).find(info => info && info.docId === activeSettingsDocId)
+                : null;
+            if (savedVerifiedEntry) {
+                const vData = savedVerifiedEntry.data || {};
                 vData.showSharedClosingCard = draftShowSharedClosingCard;
                 vData.showSilviaTurnCard = draftShowSilviaTurnCard;
                 vData.showSharedDayOffCard = draftShowSharedDayOffCard;
