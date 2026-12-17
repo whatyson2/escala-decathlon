@@ -2811,7 +2811,7 @@
         frame.dataset.collabId = collab.id;
         frame.loading = 'lazy';
         frame.title = 'Vingadores: Destino';
-        frame.style.cssText = 'width:100%;border:0;border-radius:16px;height:300px;display:block;transition:height .25s ease;';
+        frame.style.cssText = 'width:100%;border:0;border-radius:16px;height:300px;display:block;';
         container.appendChild(frame);
     };
 
@@ -2829,12 +2829,12 @@
         const docId = resolveDestinoDocId(collab);
 
         if (d.type === 'destino:resize') {
-            if (Number.isFinite(d.height)) frame.style.height = Math.min(Math.max(d.height, 200), 1400) + 'px';
+            if (Number.isFinite(d.height)) frame.style.height = Math.min(Math.max(d.height, 200), 20000) + 'px';
             return;
         }
 
         if (d.type === 'destino:height' && typeof d.height === 'number') {
-            frame.style.height = Math.min(1600, Math.max(280, d.height)) + 'px';
+            frame.style.height = Math.min(20000, Math.max(280, d.height)) + 'px';
             return;
         }
 

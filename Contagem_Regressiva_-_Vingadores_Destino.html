@@ -42,7 +42,14 @@
       min-height: auto;
     }
 
-    body.embed-mode .watchlist-grid { max-height: 72vh; }
+    /* Embed (iframe no perfil/modal): a grade NÃO rola por dentro.
+       Ela cresce inteira, o iframe acompanha via destino:height e quem
+       rola é só a página/modal do pai — sem rolagem dupla/presa. */
+    body.embed-mode .watchlist-grid {
+      max-height: none;
+      overflow: visible;
+      padding-right: 0;
+    }
     body.embed-mode .top-controls {
       display: none !important;
     }
@@ -557,6 +564,18 @@
       max-height: 440px;
       overflow-y: auto;
       padding-right: 4px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+
+    /* Celular solto no navegador: idem, uma rolagem só (a da página) */
+    @media (max-width: 767.98px) {
+      .watchlist-grid {
+        max-height: none;
+        overflow: visible;
+        padding-right: 0;
+      }
     }
 
     .watchlist-grid::-webkit-scrollbar {
@@ -1363,10 +1382,18 @@
       if (msg.type === "SET_MARVEL_USER") { if (typeof msg.canEdit === "boolean") canEditProgress = msg.canEdit; setMarvelUser(msg.uid); }
       if (msg.type === "destino:init") { if (typeof msg.canEdit === "boolean") canEditProgress = msg.canEdit; setMarvelUser(msg.uid || msg.docId); }
     });
+    let lastReportedHeight = 0;
     function reportHeightToParent() {
       try {
         if (window.parent && window.parent !== window) {
-          const h = Math.ceil(document.documentElement.scrollHeight);
+          const h = Math.ceil(Math.max(
+            document.documentElement.scrollHeight,
+            document.body ? document.body.scrollHeight : 0
+          ));
+          // Só avisa quando a altura muda de verdade: evita o iframe
+          // ficar reajustando (e a página pulando) durante a rolagem.
+          if (Math.abs(h - lastReportedHeight) <= 1) return;
+          lastReportedHeight = h;
           window.parent.postMessage({ type: "destino:height", height: h }, "*");
         }
       } catch (e) {}
