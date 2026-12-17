@@ -9382,17 +9382,17 @@
     /* ===== Banner de despedida da Vitória =====
        Perfil visível só para Vitória, Sabrinna, Sílvia e Whatyson logados.
        As fotos ficam no Supabase Storage (bucket "Escala", pasta "Vit").
-       Para o upload e a listagem dinâmica funcionarem, cole a chave pública
-       (anon/publishable) do projeto em supabaseAnonKey abaixo e crie no
-       Supabase as policies do bucket "Escala" permitindo SELECT e INSERT
-       para o papel anon na pasta Vit. Sem a chave, o carrossel usa a lista
-       fixa de fotos e o botão de upload avisa que falta configurar. */
+       Chave pública (publishable) configurada e policies SELECT/INSERT
+       para o papel anon criadas no bucket "Escala" (17/12/2026): a lista
+       do carrossel vem direto do bucket e o upload está liberado para
+       Vitória, Sabrinna, Sílvia e Whatyson logados. A lista fixa abaixo
+       é só reserva, caso a listagem do bucket falhe. */
     window.DESPEDIDA_VIT = {
       base: 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Vit/',
       supabaseUrl: 'https://gndnhhtpepjfatniboia.supabase.co',
       bucket: 'Escala',
       pasta: 'Vit',
-      supabaseAnonKey: '',
+      supabaseAnonKey: 'sb_publishable_KTuKWR_hz9-F7x6UMaEn4w_keQY82ft',
       fotos: [
         'IMG-20250227-WA0008.jpg','IMG-20250312-WA0016.jpg','IMG-20250413-WA0026.jpg',
         'IMG-20250813-WA0040.jpg','IMG-20250813-WA0047.jpg','IMG-20250913-WA0012.jpg',
