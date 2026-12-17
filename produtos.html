@@ -58,6 +58,10 @@ a{color:var(--ac)}
 @keyframes girar{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s}}
 .del-link{color:#c5221f;font-weight:600}
+.codigo-linha{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:6px}
+.codigo-linha .codigo-txt{white-space:nowrap}
+.codigo-linha #qrBtn{padding:9px 14px;min-height:42px;white-space:nowrap}
+.codigo-linha .ver-deca{display:inline-flex;align-items:center;min-height:42px;white-space:nowrap;font-weight:600}
 .lista-carregando{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;color:var(--mut);font-weight:600;text-align:center}
 .spinner.mini{width:22px;height:22px;margin:0;border-width:3px;flex:none}
 ".lista-erro{margin-top:14px;color:var(--mut)}
@@ -478,8 +482,7 @@ function renderResult(p){
     '</div><div class="produto-info"><div class="t">'+esc(p.name)+'</div>'+
     '<div class="price">'+precoHtml(p)+'</div>'+tamanhosHtml(p)+
     '<p class="desc">'+esc(p.description)+'</p>'+
-    '<div class="mut">Código '+esc(p.code)+' · <a href="'+esc(p.url)+'" target="_blank" rel="noopener">Ver na Decathlon</a></div>'+
-    '<div class="row" style="margin-top:10px"><button id="qrBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Gerar QR Code</button></div>'+
+    '<div class="codigo-linha"><span class="mut codigo-txt">Código '+esc(p.code)+'</span><button id="qrBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Gerar QR Code</button><a class="ver-deca" href="'+esc(p.url)+'" target="_blank" rel="noopener">Ver na Decathlon</a></div>'+
     '<div id="qrBox" style="display:none;text-align:center;margin-top:12px"><div id="qrImg" style="display:inline-block;background:#fff;padding:12px;border-radius:12px"></div><div class="mut" style="margin-top:6px">Aponte a câmera pro QR Code pra abrir no Cube.</div></div>'+
     '<div class="row" style="margin-top:10px"><select id="sec" style="flex:1;min-width:0;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit">'+[...new Set(['Montanha','Água','Coletivos','Rodas','Raquetes','Fitness','Corrida',...items.map(x=>x.section).filter(Boolean)])].map(x=>'<option value="'+esc(x)+'"'+(x===(localStorage.getItem('produtosDecathlonSecao')||'Montanha')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><button id="save">Salvar na seção</button></div></div></div>'+caracteristicasHtml(p)+'</div>';
   ligarCarrossel(p);
