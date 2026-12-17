@@ -6037,7 +6037,7 @@ function handleThemePostRequest_(e) {
 
     function isCurrentUserGuest() {
       if (!loggedInUser) return false;
-      if (String(loggedInUser.id || "") === "convidado") return true;
+      if (String(loggedInUser.id || "") === "00000") return true;
       if (String(loggedInUser.matricula || "").trim() === "00000") return true;
       return getFirstNameNormalized(loggedInUser.name || loggedInUser.username || "") === "convidado";
     }

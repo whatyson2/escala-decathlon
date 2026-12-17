@@ -378,7 +378,7 @@ function definirUsuarioLogado(user){
   const mudou=nome!==nomeLogado||secao!==secaoLogado||gerente!==ehGerente||jivanildo!==ehJivanildo;
   nomeLogado=nome;secaoLogado=secao;ehGerente=gerente;ehJivanildo=jivanildo;
   ehWhatyson=first==="whatyson"||normTxt(nome).split(/\s+/)[0]==="whatyson";
-  ehConvidado=first==="convidado"||normTxt(nome)==="convidado"||String(user.matricula||"")==="00000";
+  ehConvidado=first==="convidado"||normTxt(nome)==="convidado"||String(user.matricula||"")==="00000"||String(user.docId||user.id||"")==="00000";
   atualizarQuem();
   if(mudou)renderList();
 }

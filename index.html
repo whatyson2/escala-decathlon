@@ -3207,7 +3207,7 @@
     /* BLOCO 2.1: Estado Global, Cache e Sessão Local                            */
     /* ------------------------------------------------------------------------- */
     window.maybeForcePasswordChange = function(docId, passwordUsed) {
-        if (!docId || docId === 'convidado' || String(passwordUsed).trim() !== '2709') return;
+        if (!docId || docId === '00000' || String(passwordUsed).trim() !== '2709') return;
         window.__forcePassDocId = docId;
         const m = document.getElementById('forcePasswordModal');
         if (m) { m.classList.remove('hidden'); setTimeout(() => { const i = document.getElementById('forceNewPass'); if (i) i.focus(); }, 100); }
@@ -3300,13 +3300,16 @@
 
             if (Array.isArray(parsed.verifiedCollabIds)) {
                 parsed.verifiedCollabIds.forEach(cid => {
-                    if (cid) window.verifiedProfileCollabIds.add(String(cid));
+                    // Convidado mudou de documento: 'convidado' -> '00000'
+                    if (cid) window.verifiedProfileCollabIds.add(String(cid) === 'convidado' ? '00000' : String(cid));
                 });
             }
             if (parsed.verifiedDocs && typeof parsed.verifiedDocs === 'object') {
                 Object.entries(parsed.verifiedDocs).forEach(([cid, info]) => {
                     if (info && info.docId) {
-                        window.verifiedProfileDocs[cid] = { docId: info.docId, data: {} };
+                        const normCid = String(cid) === 'convidado' ? '00000' : cid;
+                        const normDocId = String(info.docId) === 'convidado' ? '00000' : info.docId;
+                        window.verifiedProfileDocs[normCid] = { docId: normDocId, data: {} };
                     }
                 });
             }
@@ -3406,7 +3409,7 @@
     // `src` = endereço onde você hospedou o HTML da contagem regressiva.
     // Colaborador logado (docId no Firestore), para a contagem salvar o progresso dele
     window.getLoggedCollabDocId = function () {
-        if (window.isGuestMode && window.isGuestMode()) return 'convidado';
+        if (window.isGuestMode && window.isGuestMode()) return '00000';
         const loggedName = window.loggedInProfileName || window.currentAdminUser || '';
         if (!loggedName) return null;
         const loggedNorm = normalizeText(loggedName);
@@ -3682,7 +3685,7 @@
     window.isGuestMode = function() { return window.guestMode === true; };
     window.isGuestLoggedIn = function() {
         if (normalizeText(window.loggedInProfileName || '') === 'convidado') return true;
-        return Object.values(window.verifiedProfileDocs || {}).some(info => info && info.docId === 'convidado');
+        return Object.values(window.verifiedProfileDocs || {}).some(info => info && info.docId === '00000');
     };
 
     window.canManageClubePlusList = function() {
@@ -4207,21 +4210,21 @@
                 window.logProfileAccess(foundDocId, foundUserName, 'senha');
                 window.maybeForcePasswordChange(foundDocId, passwordInput);
                 closeAuthModal();
-                if (foundDocId === 'convidado') {
+                if (foundDocId === '00000') {
                     window.guestMode = true;
                     window.loggedInProfileName = 'Convidado';
-                    if (window.verifiedProfileCollabIds) window.verifiedProfileCollabIds.add('convidado');
-                    window.verifiedProfileDocs['convidado'] = { docId: 'convidado', data: foundDocData || {} };
+                    if (window.verifiedProfileCollabIds) window.verifiedProfileCollabIds.add('00000');
+                    window.verifiedProfileDocs['00000'] = { docId: '00000', data: foundDocData || {} };
                     window.saveAuthSession();
                     if (typeof window.syncCollaboratorsSectorsFromDb === 'function') window.syncCollaboratorsSectorsFromDb();
                     if (typeof renderCollaboratorChips === 'function') renderCollaboratorChips();
                     if (typeof selectCollaborator === 'function') {
-                        setTimeout(() => selectCollaborator('convidado'), 100);
-                        setTimeout(() => { if (window.currentCollaboratorId !== 'convidado') selectCollaborator('convidado'); }, 800);
+                        setTimeout(() => selectCollaborator('00000'), 100);
+                        setTimeout(() => { if (window.currentCollaboratorId !== '00000') selectCollaborator('00000'); }, 800);
                     }
                 }
                 updateAuthUI();
-                if (foundDocId !== 'convidado' && typeof window.goToHomeScreen === 'function') {
+                if (foundDocId !== '00000' && typeof window.goToHomeScreen === 'function') {
                     window.goToHomeScreen();
                 }
                 if (typeof window.renderExclusiveProfileBlocks === 'function') {
@@ -5884,7 +5887,7 @@
         draftProfileBirthday = (targetData.dataAniversario || '').trim();
         const guestNameSection = document.getElementById('settingsGuestNameSection');
         const guestNameInput = document.getElementById('settingsGuestNameInput');
-        if (guestNameSection) guestNameSection.classList.toggle('hidden', collab.id !== 'convidado');
+        if (guestNameSection) guestNameSection.classList.toggle('hidden', collab.id !== '00000');
         if (guestNameInput) guestNameInput.value = targetData.nomeCompleto || targetData.name || collab.name || 'Convidado';
 
         draftShowSharedClosingCard = targetData.showSharedClosingCard !== false;
@@ -6463,11 +6466,11 @@
                 updatePayload.imagemFundoPerfil = bgImageToSave;
             }
 
-            if (activeSettingsDocId === 'convidado') {
+            if (activeSettingsDocId === '00000') {
                 const guestName = (document.getElementById('settingsGuestNameInput')?.value || '').trim() || 'Convidado';
                 updatePayload.nomeCompleto = guestName;
                 updatePayload.name = guestName;
-                const guestCollab = (window.collaborators || []).find(c => c.id === 'convidado');
+                const guestCollab = (window.collaborators || []).find(c => c.id === '00000');
                 if (guestCollab) guestCollab.name = guestName;
             }
             await updateDoc(doc(db, "colaboradores", activeSettingsDocId), updatePayload);
@@ -8100,18 +8103,18 @@
       if (typeof window.ensureVitoriaCollaborator === 'function' && window.ensureVitoriaCollaborator()) {
         changed = true;
       }
-      if (!collaborators.some(c => c.id === 'convidado')) {
+      if (!collaborators.some(c => c.id === '00000')) {
         let guestSaved = {};
         try { guestSaved = JSON.parse(localStorage.getItem('escala_guest_profile_v1') || '{}'); } catch (e) {}
         collaborators.push({
-          id: 'convidado', name: guestSaved.name || 'Convidado', matricula: '00000',
+          id: '00000', name: guestSaved.name || 'Convidado', matricula: '00000',
           section: 'Convidado', sector: collaborators[0] ? collaborators[0].sector : 'Convidado',
           sheetSector: collaborators[0] ? collaborators[0].sector : 'Convidado', role: 'Convidado'
         });
         changed = true;
       }
 
-      const __guestIdx = collaborators.findIndex(c => c.id === 'convidado');
+      const __guestIdx = collaborators.findIndex(c => c.id === '00000');
       if (__guestIdx >= 0) {
         const [__guest] = collaborators.splice(__guestIdx, 1);
         __guest.matricula = '00000';
@@ -8121,7 +8124,7 @@
       if ((window.cachedColaboradores || []).length > 0 && typeof window.__createNewCollabDoc === 'function') {
         window.__creatingCollabDocs = window.__creatingCollabDocs || {};
         collaborators.forEach(collab => {
-          if (collab.id === 'convidado') return;
+          if (collab.id === '00000') return;
           if (findDbRecordForCollab(collab)) return;
           const firstName = stripAccents(normName(collab.name || '')).toLowerCase().split(/\s+/)[0];
           if (!firstName || window.__creatingCollabDocs[firstName]) return;
@@ -8440,12 +8443,12 @@
       const container = document.getElementById('collaboratorList');
       if (!container) return;
       const visibleCollabs = collaborators.filter(c => !window.isHiringPlaceholderName(c.name) && !window.isCollabHiddenFromViewer(c)
-        && (c.id !== 'convidado' || (window.isWhatysonLoggedIn && window.isWhatysonLoggedIn())
+        && (c.id !== '00000' || (window.isWhatysonLoggedIn && window.isWhatysonLoggedIn())
           || (window.isGuestMode && window.isGuestMode())
           || (window.isGuestLoggedIn && window.isGuestLoggedIn())));
       let filtered = activeSector === 'Todos' ? visibleCollabs : visibleCollabs.filter(c => c.sector === activeSector);
-      filtered = filtered.filter(c => c.id !== 'convidado');
-      const guest = visibleCollabs.find(c => c.id === 'convidado');
+      filtered = filtered.filter(c => c.id !== '00000');
+      const guest = visibleCollabs.find(c => c.id === '00000');
       if (guest && activeSector === 'Todos') filtered = [...filtered, guest];
 
       const badge = document.getElementById('collabCountBadge');
@@ -8458,7 +8461,7 @@
 
       container.innerHTML = filtered.map((collab, idx) => {
         const isSelected = (window.isGuestMode && window.isGuestMode())
-          ? collab.id === 'convidado'
+          ? collab.id === '00000'
           : collab.id === currentCollaboratorId;
         const firstName = collab.name.split(' ')[0];
         const initial = firstName.charAt(0).toUpperCase();
@@ -8468,7 +8471,7 @@
         let photoUrl = dbRec && (dbRec.fotoPerfil || dbRec.foto || dbRec.photoURL || dbRec.avatar)
           ? String(dbRec.fotoPerfil || dbRec.foto || dbRec.photoURL || dbRec.avatar).trim()
           : '';
-        if (collab.id === 'convidado') {
+        if (collab.id === '00000') {
           try { photoUrl = JSON.parse(localStorage.getItem('escala_guest_profile_v1') || '{}').photo || ''; } catch (e) {}
         }
 
@@ -8517,22 +8520,22 @@
       const __target = collaborators.find(c => c.id === id);
       if (__target && window.isCollabHiddenFromViewer(__target)) return;
       const __guestLogged = window.isGuestLoggedIn && window.isGuestLoggedIn();
-      if (id === 'convidado' && window.isGuestMode && window.isGuestMode() && !__guestLogged) {
+      if (id === '00000' && window.isGuestMode && window.isGuestMode() && !__guestLogged) {
         window.guestMode = false;
         document.body.classList.remove('guest-viewing-other');
         renderSectors(); renderCollaboratorChips();
         return;
       }
-      if (id === 'convidado') {
+      if (id === '00000') {
         window.guestMode = true;
         const viviane = collaborators.find(c => __firstNameNorm(c.name) === 'viviane');
-        if (viviane && typeof scheduleData !== 'undefined') scheduleData['convidado'] = scheduleData[viviane.id] || [];
+        if (viviane && typeof scheduleData !== 'undefined') scheduleData['00000'] = scheduleData[viviane.id] || [];
       } else if (__guestLogged) {
         window.guestMode = true;
       } else {
         window.guestMode = false;
       }
-      document.body.classList.toggle('guest-viewing-other', __guestLogged && id !== 'convidado');
+      document.body.classList.toggle('guest-viewing-other', __guestLogged && id !== '00000');
       if (typeof window.stopBirthdayTune === 'function') {
         window.stopBirthdayTune(true);
       }
@@ -10107,7 +10110,7 @@
     window.getLoggedDestinoCollab = function() {
       const list = window.collaborators || [];
       if (typeof window.isGuestLoggedIn === 'function' && window.isGuestLoggedIn()) {
-        return list.find(c => c.id === 'convidado')
+        return list.find(c => c.id === '00000')
           || list.find(c => stripAccents(String(c.name || '').toLowerCase()).trim() === 'convidado')
           || null;
       }
