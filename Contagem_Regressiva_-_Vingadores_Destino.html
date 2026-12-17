@@ -54,6 +54,66 @@
       display: none !important;
     }
 
+    /* Abertura direta (sem id/nome da escala): oculta o primeiro bloco
+       (barra superior Fundo/Incorporar/status) e mostra o pedido de nome. */
+    body.direct-mode .top-controls {
+      display: none !important;
+    }
+    .direct-name-bar {
+      display: none;
+    }
+    body.direct-mode .direct-name-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 8px;
+      z-index: 50;
+      background: rgba(13, 22, 18, 0.95);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 14px;
+      backdrop-filter: blur(10px);
+    }
+    .direct-name-bar label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ecfdf5;
+    }
+    .direct-name-input {
+      flex: 1;
+      min-width: 180px;
+      background: #040806;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 8px;
+      color: #f3f4f6;
+      font-size: 14px;
+      padding: 9px 11px;
+    }
+    .direct-name-input:focus {
+      outline: 2px solid rgba(52, 211, 153, 0.55);
+      outline-offset: 1px;
+    }
+    .direct-save-btn {
+      min-height: 40px;
+      padding: 8px 18px;
+      font-size: 13px;
+    }
+    .direct-save-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+      transform: none;
+    }
+    .direct-status {
+      flex-basis: 100%;
+      font-size: 11.5px;
+      color: #9ca3af;
+      line-height: 1.4;
+    }
+    .direct-status.ok { color: #6ee7b7; }
+    .direct-status.warn { color: #fcd34d; }
+
     .app-shell {
       width: 100%;
       max-width: 1040px;
@@ -860,6 +920,14 @@
       </div>
     </div>
 
+    <!-- Abertura direta: pede o nome; só salva ao clicar em Salvar -->
+    <div class="direct-name-bar" id="direct-name-bar">
+      <label for="direct-name-input">Seu nome:</label>
+      <input type="text" class="direct-name-input" id="direct-name-input" placeholder="Digite seu nome completo" autocomplete="name" maxlength="80" />
+      <button class="ctrl-btn primary direct-save-btn" id="direct-save-btn" type="button">Salvar</button>
+      <span class="direct-status" id="direct-status">Marque os filmes que já assistiu e clique em Salvar. Nada é salvo antes disso.</span>
+    </div>
+
     <!-- Main Horizontal Banner -->
     <section class="doom-banner" id="doom-banner">
       <div class="banner-bg-image" id="banner-bg-image"></div>
@@ -1058,7 +1126,26 @@
     }
 
     let currentUid = (params.get("uid") || "").trim();
+    const incomingName = (params.get("nome") || params.get("name") || "").trim();
+    // Abertura direta: sem embed (banner/menu), sem id e sem nome vindos
+    // da escala. Nesse modo abre zerado, pede o nome e só salva no botão.
+    let directMode = params.get("embed") !== "1" && !currentUid && !incomingName;
     let canEditProgress = params.get("canEdit") !== "0";
+    if (directMode) {
+      canEditProgress = true;
+      document.body.classList.add("direct-mode");
+    } else if (!currentUid && incomingName) {
+      // Nome vindo de fora (sem id): salva em documento próprio do nome,
+      // nunca no documento de um colaborador da escala.
+      currentUid = avulsoDocId(incomingName);
+    }
+    function avulsoDocId(nome) {
+      const slug = String(nome || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "").slice(0, 60);
+      return slug ? "avulso-" + slug : "";
+    }
     let watchedSet = new Set();
     let saveTimer = null;
     let pendingSync = false;
@@ -1309,6 +1396,11 @@
 
     // Batched write with 2.5s debounce (avoids spamming Firestore on rapid clicks)
     function scheduleFirebaseWrite() {
+      if (directMode) {
+        // Direto: marcar/desmarcar NÃO salva nada (nem nuvem, nem aparelho).
+        setDirectStatus("Alterações não salvas — clique em Salvar para guardar.", "warn");
+        return;
+      }
       saveLocalCache();
       notifyParentFrame();
 
@@ -1348,6 +1440,71 @@
       }
     });
 
+    let directSavedName = "";
+    function setDirectStatus(text, kind) {
+      const el = document.getElementById("direct-status");
+      if (!el) return;
+      el.textContent = text;
+      el.className = "direct-status" + (kind ? " " + kind : "");
+    }
+
+    // Salvar do modo direto: só aqui grava, vinculado ao nome digitado,
+    // em documento "avulso-<nome>" — separado dos colaboradores da escala,
+    // então digitar o nome de um colaborador não sobrescreve o progresso dele.
+    async function saveDirectProgress() {
+      if (!directMode) return;
+      const input = document.getElementById("direct-name-input");
+      const btn = document.getElementById("direct-save-btn");
+      const nome = (input ? input.value : "").trim().replace(/\s+/g, " ");
+      if (nome.length < 2) {
+        setDirectStatus("Digite seu nome para salvar.", "warn");
+        if (input) input.focus();
+        return;
+      }
+      const docId = avulsoDocId(nome);
+      if (!docId) {
+        setDirectStatus("Digite seu nome para salvar.", "warn");
+        if (input) input.focus();
+        return;
+      }
+      if (!db) {
+        setDirectStatus("Não foi possível salvar agora. Tente de novo em instantes.", "warn");
+        return;
+      }
+      if (btn) btn.disabled = true;
+      setDirectStatus("Salvando...", "");
+      try {
+        const ref = doc(db, FIRESTORE_COLLECTION, docId);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const prev = Array.isArray(snap.data().watched) ? snap.data().watched : [];
+          const same = prev.length === watchedSet.size && prev.every(id => watchedSet.has(id));
+          if (!same && !window.confirm(
+            `Já existe progresso salvo para "${nome}" (${prev.length} filme(s)).\n` +
+            `Substituir pelo atual (${watchedSet.size} filme(s))?`
+          )) {
+            setDirectStatus("Nada foi salvo. Confira o nome ou as marcações e clique em Salvar.", "warn");
+            return;
+          }
+        }
+        await setDoc(ref, {
+          uid: docId,
+          nome: nome,
+          origem: "direto",
+          watched: [...watchedSet],
+          totalWatched: watchedSet.size,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        directSavedName = nome;
+        setDirectStatus(`✅ Salvo para ${nome} (${watchedSet.size} filme(s)).`, "ok");
+      } catch (err) {
+        console.warn("Firestore direct save failed:", err);
+        setDirectStatus("Não foi possível salvar agora. Suas marcações continuam na tela — tente de novo.", "warn");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     function notifyParentFrame() {
       try {
         if (window.parent && window.parent !== window) {
@@ -1367,6 +1524,12 @@
     function setMarvelUser(nextUid) {
       const uid = String(nextUid || "").trim();
       if (uid && uid !== currentUid) {
+        if (directMode) {
+          // Chegou id da escala (banner/menu): sai do modo direto e
+          // volta ao comportamento normal daquela pessoa.
+          directMode = false;
+          document.body.classList.remove("direct-mode");
+        }
         currentUid = uid;
         loadedUid = "";
         pendingSync = false;
@@ -1820,10 +1983,30 @@
       if (savedBg) bannerBgEl.style.backgroundImage = `url("${savedBg}")`;
     } catch (e) {}
 
-    loadLocalCache();
-    refreshAllUI();
-    loadFromFirebaseOnce();
-    if (!currentUid) requestLoggedUserFromParent();
+    const directSaveBtn = document.getElementById("direct-save-btn");
+    if (directSaveBtn) directSaveBtn.addEventListener("click", saveDirectProgress);
+    const directNameInput = document.getElementById("direct-name-input");
+    if (directNameInput) {
+      directNameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); saveDirectProgress(); }
+      });
+      directNameInput.addEventListener("input", () => {
+        if (directMode && directSavedName && directNameInput.value.trim() !== directSavedName) {
+          setDirectStatus("Nome alterado — clique em Salvar para guardar neste nome.", "warn");
+        }
+      });
+    }
+
+    if (directMode) {
+      // Direto: abre zerado, sem ler cache local nem progresso de ninguém.
+      watchedSet = new Set();
+      refreshAllUI();
+    } else {
+      loadLocalCache();
+      refreshAllUI();
+      loadFromFirebaseOnce();
+      if (!currentUid) requestLoggedUserFromParent();
+    }
   </script>
 </body>
 </html>
