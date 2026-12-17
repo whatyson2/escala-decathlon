@@ -7279,33 +7279,6 @@
     /* ------------------------------------------------------------------------- */
     /* BLOCO 2.8: Inicialização do Módulo Firebase                               */
     /* ------------------------------------------------------------------------- */
-    function getDeviceDescription() {
-        const ua = navigator.userAgent || '';
-        let device = "Computador";
-        if (/android/i.test(ua)) device = "Android";
-        else if (/iphone|ipad|ipod/i.test(ua)) device = "iOS/iPhone";
-        else if (/mobile/i.test(ua)) device = "Celular";
-
-        let browser = "Outro";
-        if (/chrome|crios/i.test(ua)) browser = "Chrome";
-        else if (/safari/i.test(ua) && !/chrome/i.test(ua)) browser = "Safari";
-        else if (/firefox|fxios/i.test(ua)) browser = "Firefox";
-        else if (/edge/i.test(ua)) browser = "Edge";
-
-        return `${device} (${browser})`;
-    }
-
-    let deviceUUID = '';
-    try {
-        deviceUUID = localStorage.getItem('decathlon_device_uuid') || '';
-        if (!deviceUUID) {
-            deviceUUID = 'user_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-            localStorage.setItem('decathlon_device_uuid', deviceUUID);
-        }
-    } catch (e) {
-        deviceUUID = 'user_' + Date.now().toString(36);
-    }
-
     async function registerSiteAccess() {
         try {
             const acessoRef = doc(db, "acessos_site", "contador_geral");
@@ -7317,28 +7290,6 @@
             }
         } catch (e) {}
     }
-
-    window.logClickToFirebase = async function(fullName) {
-        try {
-            const firstName = String(fullName || '').trim().split(/\s+/)[0] || 'Colaborador';
-            const agora = new Date().toLocaleString('pt-BR');
-            const registroFormatado = `${firstName} - ${agora}`;
-            const userLogRef = doc(db, "logs_acesso", deviceUUID);
-            const docSnap = await getDoc(userLogRef);
-            if (!docSnap.exists()) {
-                await setDoc(userLogRef, {
-                    dispositivo: getDeviceDescription(),
-                    ultimoAcesso: agora,
-                    cliques: arrayUnion(registroFormatado)
-                });
-            } else {
-                await updateDoc(userLogRef, {
-                    ultimoAcesso: agora,
-                    cliques: arrayUnion(registroFormatado)
-                });
-            }
-        } catch (e) {}
-    };
 
     function initTodayDate() {
         const today = new Date();
@@ -8622,10 +8573,6 @@
       }
       renderCollaboratorChips();
       displayScheduleFor(id);
-      const collab = collaborators.find(c => c.id === id);
-      if (collab && typeof window.logClickToFirebase === 'function') {
-        window.logClickToFirebase(collab.name);
-      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
