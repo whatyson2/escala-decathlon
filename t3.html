@@ -3225,9 +3225,9 @@
         const btn = document.getElementById('btnForcePassSave');
         try {
             if (btn) { btn.disabled = true; btn.textContent = 'Salvando...'; }
-            await updateDoc(doc(db, 'colaboradores', docId), { senha: newPass, password: newPass, updatedAt: new Date().toISOString() });
+            await updateDoc(doc(db, 'colaboradores', docId), { password: newPass, updatedAt: new Date().toISOString() });
             const cached = (window.cachedColaboradores || []).find(d => d.id === docId);
-            if (cached) { cached.senha = newPass; cached.password = newPass; }
+            if (cached) { cached.password = newPass; }
             document.getElementById('forcePasswordModal').classList.add('hidden');
             if (typeof showModal === 'function') showModal('Senha alterada', 'Sua nova senha foi salva. Use ela nos próximos acessos.');
         } catch (e) {
@@ -3804,7 +3804,6 @@
                 await setDoc(ref, {
                     nomeCompleto: fullName,
                     username: firstName,
-                    senha: '2709',
                     password: '2709',
                     matricula: /^\d+$/.test(mat) ? mat : '',
                     cargo: '',
@@ -4171,7 +4170,7 @@
                     data.name ? data.name.split(' ')[0] : ''
                 ].filter(Boolean).map(v => String(v).trim().toLowerCase());
 
-                const dbPass = (data.password !== undefined ? data.password : data.senha) || '';
+                const dbPass = data.password || '';
                 const candidateName = data.nomeCompleto || data.name || data.username || usernameInput;
 
                 const loginMatches = possibleLogins.includes(usernameInput);
@@ -6080,7 +6079,7 @@
 
                 const isSelectedCollab = possibleMatches.includes(mat) || possibleMatches.includes(cid) || possibleMatches.includes(firstName);
                 const userMatches = possibleMatches.includes(userInput);
-                const dbPass = String((data.password !== undefined ? data.password : data.senha) || '').trim();
+                const dbPass = String(data.password || '').trim();
 
                 if (isSelectedCollab && userMatches && dbPass === passInput) {
                     matchedDocId = docId;
@@ -6635,14 +6634,12 @@
 
             await updateDoc(doc(db, "colaboradores", activeSettingsDocId), {
                 password: newPass,
-                senha: newPass,
                 updatedAt: new Date().toISOString()
             });
 
             const cachedIdx = (window.cachedColaboradores || []).findIndex(c => c.id === activeSettingsDocId);
             if (cachedIdx !== -1) {
                 window.cachedColaboradores[cachedIdx].password = newPass;
-                window.cachedColaboradores[cachedIdx].senha = newPass;
             }
 
             document.getElementById('settingsNewPass').value = '';
@@ -11867,7 +11864,7 @@
 
       let autoPass = '';
       if (includeCredentials && matchedDoc) {
-        const dbPass = matchedDoc.password !== undefined ? matchedDoc.password : matchedDoc.senha;
+        const dbPass = matchedDoc.password;
         if (dbPass !== undefined && dbPass !== null && String(dbPass).trim() !== '') {
           autoPass = String(dbPass).trim();
         }
