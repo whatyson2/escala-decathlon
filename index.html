@@ -1438,6 +1438,128 @@
       </div>
     </div>
 
+    <script>
+    /* Primeiro bloco instantâneo: restaura setores, nomes e miniaturas das
+       fotos guardados no aparelho, sem esperar planilha/Firestore. O cache é
+       vinculado ao usuário logado e só contém quem ele já podia ver. */
+    (function () {
+      var KEY = 'escala_first_block_cache_v1';
+      var MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
+      window.__cacheFirstBlockClick = function (type, value) {
+        window.__pendingFirstBlockAction = { type: type, value: value };
+        if (typeof window.__handleCachedFirstBlockAction === 'function') {
+          window.__handleCachedFirstBlockAction();
+        }
+      };
+      try {
+        var auth = JSON.parse(localStorage.getItem('escala_decathlon_saved_auth_v1') || 'null');
+        var snap = JSON.parse(localStorage.getItem(KEY) || 'null');
+        var norm = function (v) {
+          return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        };
+        var viewer = auth && (auth.loggedInProfileName || auth.currentAdminUser) || '';
+        var viewerKey = norm(viewer);
+        if (!viewerKey || !snap || snap.v !== 1 || snap.viewerKey !== viewerKey ||
+            !Array.isArray(snap.people) || !snap.people.length ||
+            Date.now() - Number(snap.savedAt || 0) > MAX_AGE_MS) {
+          if (snap) localStorage.removeItem(KEY);
+          return;
+        }
+        var viewerFirst = viewerKey.split(/\s+/)[0] || '';
+        var canSeeVitoria = ['whatyson', 'vitoria', 'sabrinna', 'silvia'].indexOf(viewerFirst) !== -1;
+        var canSeeGuest = ['whatyson', 'convidado'].indexOf(viewerFirst) !== -1;
+        var people = snap.people.filter(function (p) {
+          if (!p || !p.id || !p.name) return false;
+          var first = norm(p.name).split(/\s+/)[0] || '';
+          if (first === 'vitoria' && !canSeeVitoria) return false;
+          if (String(p.id) === '00000' && !canSeeGuest) return false;
+          return true;
+        });
+        if (!people.length) return;
+        snap.people = people;
+        window.__firstBlockCacheSnapshot = snap;
+
+        var card = document.getElementById('escalaFiltersCard');
+        var badge = document.getElementById('collabCountBadge');
+        var sectorBox = document.getElementById('sectorFilterContainer');
+        var list = document.getElementById('collaboratorList');
+        if (!card || !sectorBox || !list) return;
+        if (badge) badge.textContent = people.length + ' pessoa' + (people.length !== 1 ? 's' : '');
+
+        var presentSectors = {};
+        people.forEach(function (p) { if (p.sector) presentSectors[p.sector] = true; });
+        sectorBox.innerHTML = '';
+        (Array.isArray(snap.sectors) ? snap.sectors : []).forEach(function (sec) {
+          if (!sec || !sec.name || (sec.name !== 'Todos' && !presentSectors[sec.name])) return;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-3.5 py-1.5 rounded-full transition whitespace-nowrap uppercase tracking-wide text-[11px] ' + String(sec.classes || '');
+          btn.textContent = sec.name;
+          btn.onclick = function () { window.__cacheFirstBlockClick('sector', sec.name); };
+          sectorBox.appendChild(btn);
+        });
+
+        list.innerHTML = '';
+        people.forEach(function (p, idx) {
+          var firstName = String(p.firstName || p.name).split(' ')[0];
+          var initial = (firstName.charAt(0) || '?').toUpperCase();
+          var isSelected = viewerFirst === 'convidado' && String(p.id) === '00000';
+          var isXmas = snap.christmas === true;
+          var isEven = idx % 2 === 0;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'flex-shrink-0 pl-2 pr-3.5 py-1.5 rounded-full border text-xs font-bold transition-all flex items-center gap-2 ' +
+            (isSelected
+              ? (isXmas
+                  ? (isEven ? 'bg-red-600 border-red-600 text-white shadow-sm ring-2 ring-red-500/25'
+                            : 'bg-emerald-600 border-emerald-600 text-white shadow-sm ring-2 ring-emerald-500/25')
+                  : 'bg-blue-600 border-blue-600 text-white shadow-sm ring-2 ring-blue-500/20')
+              : 'bg-white border-slate-200 text-slate-800 hover:border-slate-300 hover:bg-slate-50 shadow-2xs');
+          btn.onclick = function () { window.__cacheFirstBlockClick('person', String(p.id)); };
+
+          var initialSpan = document.createElement('span');
+          initialSpan.className = 'w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold flex-shrink-0 ' +
+            (isSelected ? 'bg-white/20 text-white'
+              : (isXmas
+                  ? (isEven ? 'bg-red-50 text-red-600 border border-red-200/70'
+                            : 'bg-emerald-50 text-emerald-600 border border-emerald-200/70')
+                  : 'bg-blue-50 text-blue-600 border border-blue-200/70'));
+          initialSpan.textContent = initial;
+
+          var photo = String(p.photo || '').trim();
+          var validPhoto = /^(data:image\/|https?:\/\/)/i.test(photo) ||
+            (p.video && /^https?:\/\//i.test(photo));
+          if (validPhoto && p.video) {
+            var video = document.createElement('video');
+            video.src = photo;
+            video.autoplay = true; video.loop = true; video.muted = true; video.playsInline = true;
+            video.className = 'w-6 h-6 rounded-full object-cover flex-shrink-0 ring-1 ' + (isSelected ? 'ring-white/80' : 'ring-slate-200');
+            btn.appendChild(video);
+          } else if (validPhoto) {
+            var img = document.createElement('img');
+            img.src = photo;
+            img.alt = firstName;
+            img.decoding = 'async';
+            img.className = 'w-6 h-6 rounded-full object-cover flex-shrink-0 ring-1 ' + (isSelected ? 'ring-white/80' : 'ring-slate-200');
+            initialSpan.style.display = 'none';
+            img.onerror = function () { img.style.display = 'none'; initialSpan.style.display = 'flex'; };
+            btn.appendChild(img);
+            btn.appendChild(initialSpan);
+          } else {
+            btn.appendChild(initialSpan);
+          }
+          var nameSpan = document.createElement('span');
+          nameSpan.textContent = firstName;
+          btn.appendChild(nameSpan);
+          list.appendChild(btn);
+        });
+
+        card.classList.remove('hidden');
+        card.dataset.cachedFirstBlock = '1';
+      } catch (e) {}
+    })();
+    </script>
+
     <!-- Perfil + Banner Vingadores: Destino (lado a lado em telas grandes) -->
     <div id="profileDestinoRow">
     <div id="destinoBannerSlot" class="hidden mb-3"></div>
@@ -3436,6 +3558,8 @@
     window.clearAuthSession = function() {
         try {
             localStorage.removeItem(AUTH_STORAGE_KEY);
+            localStorage.removeItem('escala_first_block_cache_v1');
+            window.__firstBlockCacheSnapshot = null;
         } catch (err) {}
     };
 
@@ -8504,6 +8628,9 @@
       renderCollaboratorChips();
       displayScheduleFor(currentCollaboratorId);
       renderLinks();
+      if (typeof window.__handleCachedFirstBlockAction === 'function') {
+        window.__handleCachedFirstBlockAction();
+      }
     }
 
     window.refreshCurrentScheduleDisplay = function() {
@@ -8573,7 +8700,296 @@
         : 'bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 font-bold';
     }
 
+
+    /* ------------------------------------------------------------------------- */
+    /* Cache local do primeiro bloco (Setores + fotos dos perfis)               */
+    /* Guarda só miniaturas reduzidas e só quem o usuário logado pode ver.      */
+    /* Ao reabrir, o script logo após o card pinta esse bloco na hora; quando   */
+    /* planilha/Firestore chegam, a renderização normal substitui e renova.     */
+    /* ------------------------------------------------------------------------- */
+    const FIRST_BLOCK_CACHE_KEY = 'escala_first_block_cache_v1';
+    const FIRST_BLOCK_CACHE_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
+    const FIRST_BLOCK_CACHE_MAX_BYTES = 900000;
+    let firstBlockCacheSaveTimer = null;
+    let firstBlockThumbJobRunning = false;
+    let firstBlockThumbJobQueued = false;
+    let firstBlockLastCacheSignature = '';
+    const firstBlockThumbMemory = new Map();
+    const firstBlockThumbAttempted = new Set();
+
+    function firstBlockNorm(value) {
+      return stripAccents(normName(String(value || ''))).toLowerCase();
+    }
+
+    function getFirstBlockViewerKey() {
+      const viewer = window.loggedInProfileName || window.currentAdminUser || '';
+      return firstBlockNorm(viewer);
+    }
+
+    function readFirstBlockCache() {
+      try {
+        const snap = JSON.parse(localStorage.getItem(FIRST_BLOCK_CACHE_KEY) || 'null');
+        return snap && snap.v === 1 && Array.isArray(snap.people) ? snap : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearFirstBlockCache() {
+      try { localStorage.removeItem(FIRST_BLOCK_CACHE_KEY); } catch (e) {}
+      window.__firstBlockCacheSnapshot = null;
+      firstBlockLastCacheSignature = '';
+    }
+    window.clearFirstBlockCache = clearFirstBlockCache;
+
+    function getCachedFirstBlockPhoto(collab) {
+      if (!collab) return null;
+      const viewerKey = getFirstBlockViewerKey();
+      if (!viewerKey) return null;
+      const snap = window.__firstBlockCacheSnapshot || readFirstBlockCache();
+      if (!snap || snap.viewerKey !== viewerKey) return null;
+      if (Date.now() - Number(snap.savedAt || 0) > FIRST_BLOCK_CACHE_MAX_AGE_MS) {
+        clearFirstBlockCache();
+        return null;
+      }
+      const collabId = String(collab.id || '');
+      const collabName = firstBlockNorm(collab.name || '');
+      const collabFirst = collabName.split(/\s+/)[0] || '';
+      const person = snap.people.find(p => collabId && String(p.id) === collabId)
+        || snap.people.find(p => firstBlockNorm(p.name) === collabName)
+        || (!collabId && snap.people.find(p => collabFirst && firstBlockNorm(p.name).split(/\s+/)[0] === collabFirst));
+      return person && person.photo ? { src: person.photo, video: person.video === true } : null;
+    }
+    window.getCachedFirstBlockPhoto = getCachedFirstBlockPhoto;
+
+    function hashFirstBlockPhoto(value) {
+      const str = String(value || '');
+      if (!str) return '';
+      let h = 5381;
+      const step = Math.max(1, Math.floor(str.length / 512));
+      for (let i = 0; i < str.length; i += step) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+      return str.length + ':' + h.toString(36);
+    }
+
+    function makeFirstBlockThumb(photo, isVideo) {
+      return new Promise(resolve => {
+        const source = String(photo || '').trim();
+        const isHttp = /^https?:\/\//i.test(source);
+        if (!source) return resolve(null);
+        if (isVideo) {
+          return resolve(isHttp && source.length < 2000 ? { src: source, video: true } : null);
+        }
+        const img = new Image();
+        if (isHttp) img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const attempts = [[128, 0.8], [96, 0.72], [64, 0.68]];
+            let best = '';
+            for (const [size, quality] of attempts) {
+              const canvas = document.createElement('canvas');
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext('2d');
+              const side = Math.min(img.naturalWidth, img.naturalHeight) || size;
+              const sx = (img.naturalWidth - side) / 2;
+              const sy = (img.naturalHeight - side) / 2;
+              ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+              best = canvas.toDataURL('image/jpeg', quality);
+              if (best.length <= 45000) break;
+            }
+            if (best && best.length <= 70000) return resolve({ src: best, video: false });
+          } catch (e) {}
+          resolve(isHttp && source.length < 2000 ? { src: source, video: false } : null);
+        };
+        img.onerror = () => resolve(isHttp && source.length < 2000 ? { src: source, video: false } : null);
+        img.src = source;
+      });
+    }
+
+    function scheduleFirstBlockCacheSave() {
+      clearTimeout(firstBlockCacheSaveTimer);
+      firstBlockCacheSaveTimer = setTimeout(saveFirstBlockCache, 200);
+    }
+    window.scheduleFirstBlockCacheSave = scheduleFirstBlockCacheSave;
+
+    async function runFirstBlockThumbJob(missing) {
+      if (firstBlockThumbJobRunning) {
+        firstBlockThumbJobQueued = true;
+        return;
+      }
+      firstBlockThumbJobRunning = true;
+      try {
+        for (const person of missing) {
+          const key = person.id + '|' + person.photoHash;
+          if (firstBlockThumbAttempted.has(key)) continue;
+          firstBlockThumbAttempted.add(key);
+          const thumb = await makeFirstBlockThumb(person._sourcePhoto, person._sourceVideo);
+          firstBlockThumbMemory.set(key, thumb || { src: '', video: false });
+        }
+      } finally {
+        firstBlockThumbJobRunning = false;
+        scheduleFirstBlockCacheSave();
+        if (firstBlockThumbJobQueued) {
+          firstBlockThumbJobQueued = false;
+          scheduleFirstBlockCacheSave();
+        }
+      }
+    }
+
+    function saveFirstBlockCache() {
+      const viewerKey = getFirstBlockViewerKey();
+      if (!viewerKey) {
+        clearFirstBlockCache();
+        return;
+      }
+      // Sem planilha ou sem Firestore, preserva o cache bom que já pintou.
+      if (!Array.isArray(collaborators) || collaborators.length === 0 ||
+          !(window.cachedColaboradores || []).length) return;
+
+      const visibleCollabs = collaborators.filter(c => !window.isHiringPlaceholderName(c.name)
+        && !(typeof window.isCollabHiddenFromViewer === 'function' && window.isCollabHiddenFromViewer(c))
+        && (c.id !== '00000' || (window.isWhatysonLoggedIn && window.isWhatysonLoggedIn())
+          || (window.isGuestMode && window.isGuestMode())
+          || (window.isGuestLoggedIn && window.isGuestLoggedIn())));
+      const ordered = visibleCollabs.filter(c => c.id !== '00000');
+      const guest = visibleCollabs.find(c => c.id === '00000');
+      if (guest) ordered.push(guest);
+      if (!ordered.length) return;
+
+      const previous = readFirstBlockCache();
+      const previousById = new Map(
+        previous && previous.viewerKey === viewerKey
+          ? previous.people.map(p => [String(p.id), p])
+          : []
+      );
+
+      const orderedSectors = [];
+      ordered.forEach(c => {
+        if (c.sector && !orderedSectors.includes(c.sector)) orderedSectors.push(c.sector);
+      });
+      const sectors = ['Todos', ...orderedSectors].map(name => ({
+        name,
+        classes: getSectorPillClasses(name, name === 'Todos')
+      }));
+
+      const peopleWithSource = ordered.map(collab => {
+        const dbRec = findDbRecordForCollab(collab);
+        let sourcePhoto = dbRec && (dbRec.fotoPerfil || dbRec.foto || dbRec.photoURL || dbRec.avatar)
+          ? String(dbRec.fotoPerfil || dbRec.foto || dbRec.photoURL || dbRec.avatar).trim()
+          : '';
+        if (collab.id === '00000') {
+          try {
+            const guestPhoto = JSON.parse(localStorage.getItem('escala_guest_profile_v1') || '{}').photo || '';
+            if (guestPhoto) sourcePhoto = String(guestPhoto).trim();
+          } catch (e) {}
+        }
+        const sourceVideo = Boolean(sourcePhoto && typeof window.isVideoMediaUrl === 'function'
+          && window.isVideoMediaUrl(sourcePhoto));
+        const photoHash = hashFirstBlockPhoto(sourcePhoto);
+        const memory = firstBlockThumbMemory.get(String(collab.id) + '|' + photoHash);
+        const prev = previousById.get(String(collab.id));
+        let photo = '';
+        let video = false;
+        if (memory) {
+          photo = memory.src || '';
+          video = memory.video === true;
+        } else if (prev && prev.photoHash === photoHash && prev.photo) {
+          photo = prev.photo;
+          video = prev.video === true;
+        } else if (/^https?:\/\//i.test(sourcePhoto) && sourcePhoto.length < 2000) {
+          photo = sourcePhoto;
+          video = sourceVideo;
+        }
+        return {
+          id: String(collab.id),
+          name: collab.name,
+          firstName: String(collab.name || '').split(' ')[0],
+          sector: collab.sector || '',
+          photo,
+          video,
+          photoHash,
+          _sourcePhoto: sourcePhoto,
+          _sourceVideo: sourceVideo
+        };
+      });
+
+      const snapshot = {
+        v: 1,
+        savedAt: Date.now(),
+        viewerKey,
+        christmas: Boolean(window.christmasThemeEnabled),
+        sectors,
+        people: peopleWithSource.map(person => {
+          const copy = { ...person };
+          delete copy._sourcePhoto;
+          delete copy._sourceVideo;
+          return copy;
+        })
+      };
+
+      let raw = JSON.stringify(snapshot);
+      while (raw.length > FIRST_BLOCK_CACHE_MAX_BYTES) {
+        let largest = null;
+        snapshot.people.forEach(person => {
+          if (person.photo && (!largest || person.photo.length > largest.photo.length)) largest = person;
+        });
+        if (!largest) break;
+        largest.photo = '';
+        largest.video = false;
+        raw = JSON.stringify(snapshot);
+      }
+
+      const signature = JSON.stringify({ ...snapshot, savedAt: 0 });
+      const previousAge = previous ? Date.now() - Number(previous.savedAt || 0) : Infinity;
+      if (signature !== firstBlockLastCacheSignature || previousAge > 24 * 60 * 60 * 1000) {
+        try {
+          localStorage.setItem(FIRST_BLOCK_CACHE_KEY, raw);
+          firstBlockLastCacheSignature = signature;
+          window.__firstBlockCacheSnapshot = snapshot;
+        } catch (e) {
+          // Aparelho sem espaço: mantém ao menos setores/nomes em cache.
+          snapshot.people.forEach(person => { person.photo = ''; person.video = false; });
+          try {
+            localStorage.setItem(FIRST_BLOCK_CACHE_KEY, JSON.stringify(snapshot));
+            window.__firstBlockCacheSnapshot = snapshot;
+          } catch (_) {}
+        }
+      } else {
+        window.__firstBlockCacheSnapshot = snapshot;
+      }
+
+      const missingThumbs = peopleWithSource.filter(person => {
+        if (!person._sourcePhoto || !person.photoHash) return false;
+        const key = person.id + '|' + person.photoHash;
+        if (firstBlockThumbAttempted.has(key) || firstBlockThumbMemory.has(key)) return false;
+        const prev = previousById.get(person.id);
+        return !(prev && prev.photoHash === person.photoHash && prev.photo
+          && /^data:image\//i.test(prev.photo));
+      });
+      if (missingThumbs.length) runFirstBlockThumbJob(missingThumbs);
+    }
+    window.saveFirstBlockCache = saveFirstBlockCache;
+
+    window.__handleCachedFirstBlockAction = function() {
+      if (!Array.isArray(collaborators) || collaborators.length === 0) return;
+      const action = window.__pendingFirstBlockAction;
+      if (!action) return;
+      window.__pendingFirstBlockAction = null;
+      if (action.type === 'sector') {
+        if (action.value === 'Todos' || collaborators.some(c => c.sector === action.value)) {
+          filterSector(action.value);
+        }
+      } else if (action.type === 'person') {
+        if (collaborators.some(c => String(c.id) === String(action.value))) {
+          selectCollaborator(String(action.value), true);
+        }
+      }
+    };
+
     function renderSectors() {
+      const filtersCard = document.getElementById('escalaFiltersCard');
+      if (!collaborators.length && filtersCard && filtersCard.dataset.cachedFirstBlock === '1') return;
+      if (collaborators.length && filtersCard) delete filtersCard.dataset.cachedFirstBlock;
       const orderedSectors = [];
       collaborators.forEach(c => {
         if (window.isCollabHiddenFromViewer(c)) return;
@@ -8604,6 +9020,9 @@
     function renderCollaboratorChips() {
       const container = document.getElementById('collaboratorList');
       if (!container) return;
+      const filtersCard = document.getElementById('escalaFiltersCard');
+      if (!collaborators.length && filtersCard && filtersCard.dataset.cachedFirstBlock === '1') return;
+      if (collaborators.length && filtersCard) delete filtersCard.dataset.cachedFirstBlock;
       const visibleCollabs = collaborators.filter(c => !window.isHiringPlaceholderName(c.name) && !window.isCollabHiddenFromViewer(c)
         && (c.id !== '00000' || (window.isWhatysonLoggedIn && window.isWhatysonLoggedIn())
           || (window.isGuestMode && window.isGuestMode())
@@ -8618,6 +9037,7 @@
 
       if (filtered.length === 0) {
         container.innerHTML = `<span class="text-xs text-slate-400 py-1">Nenhum colaborador neste setor.</span>`;
+        scheduleFirstBlockCacheSave();
         return;
       }
 
@@ -8636,6 +9056,15 @@
         if (collab.id === '00000') {
           try { photoUrl = JSON.parse(localStorage.getItem('escala_guest_profile_v1') || '{}').photo || ''; } catch (e) {}
         }
+        let cachedPhotoVideo = false;
+        if (!photoUrl && !(window.cachedColaboradores || []).length
+            && typeof window.getCachedFirstBlockPhoto === 'function') {
+          const cachedPhoto = window.getCachedFirstBlockPhoto(collab);
+          if (cachedPhoto) {
+            photoUrl = cachedPhoto.src;
+            cachedPhotoVideo = cachedPhoto.video === true;
+          }
+        }
 
         const selectedChipClasses = isXmas
           ? (isEven
@@ -8649,7 +9078,7 @@
               : 'bg-emerald-50 text-emerald-600 border border-emerald-200/70')
           : 'bg-blue-50 text-blue-600 border border-blue-200/70';
 
-        const isAvatarVideo = photoUrl && typeof window.isVideoMediaUrl === 'function' && window.isVideoMediaUrl(photoUrl);
+        const isAvatarVideo = photoUrl && (cachedPhotoVideo || (typeof window.isVideoMediaUrl === 'function' && window.isVideoMediaUrl(photoUrl)));
         const avatarBadgeHtml = photoUrl
           ? (isAvatarVideo
               ? `<video src="${photoUrl}" autoplay loop muted playsinline class="w-6 h-6 rounded-full object-cover flex-shrink-0 ring-1 ${isSelected ? 'ring-white/80' : 'ring-slate-200'}"></video>`
@@ -8675,6 +9104,7 @@
           </button>
         `;
       }).join('');
+      scheduleFirstBlockCacheSave();
     }
     window.renderCollaboratorChips = renderCollaboratorChips;
 
@@ -9040,17 +9470,30 @@
         }
 
         if (avatarEl) {
-            if (found && found.fotoPerfil) {
-                const isAvVid = typeof window.isVideoMediaUrl === 'function' && window.isVideoMediaUrl(found.fotoPerfil);
+            const cachedAvatar = !(window.cachedColaboradores || []).length
+                && typeof window.getCachedFirstBlockPhoto === 'function'
+                ? window.getCachedFirstBlockPhoto(collab)
+                : null;
+            const avatarPhoto = (found && found.fotoPerfil) ? found.fotoPerfil
+                : (cachedAvatar ? cachedAvatar.src : '');
+            if (avatarPhoto) {
+                const isAvVid = (cachedAvatar && cachedAvatar.video === true && !(found && found.fotoPerfil))
+                    || (typeof window.isVideoMediaUrl === 'function' && window.isVideoMediaUrl(avatarPhoto));
                 if (isAvVid) {
-                    avatarEl.innerHTML = `<video src="${found.fotoPerfil}" autoplay loop muted playsinline class="w-full h-full object-cover rounded-2xl"></video>`;
+                    avatarEl.innerHTML = `<video src="${avatarPhoto}" autoplay loop muted playsinline class="w-full h-full object-cover rounded-2xl"></video>`;
                     avatarEl.classList.add('overflow-hidden');
                     avatarEl.classList.remove('cursor-pointer', 'hover:scale-105', 'active:scale-95', 'transition-transform');
                     avatarEl.removeAttribute('title');
                 } else {
-                    avatarEl.innerHTML = `<img src="${found.fotoPerfil}" alt="${window.formatFirstTwoNames(collab.name)}" class="w-full h-full object-cover rounded-2xl">`;
-                    avatarEl.classList.add('overflow-hidden', 'cursor-pointer', 'hover:scale-105', 'active:scale-95', 'transition-transform');
-                    avatarEl.title = 'Clique para ampliar a foto';
+                    avatarEl.innerHTML = `<img src="${avatarPhoto}" alt="${window.formatFirstTwoNames(collab.name)}" class="w-full h-full object-cover rounded-2xl">`;
+                    avatarEl.classList.add('overflow-hidden');
+                    if (found && found.fotoPerfil) {
+                        avatarEl.classList.add('cursor-pointer', 'hover:scale-105', 'active:scale-95', 'transition-transform');
+                        avatarEl.title = 'Clique para ampliar a foto';
+                    } else {
+                        avatarEl.classList.remove('cursor-pointer', 'hover:scale-105', 'active:scale-95', 'transition-transform');
+                        avatarEl.removeAttribute('title');
+                    }
                 }
             } else {
                 avatarEl.textContent = collab.name.charAt(0);
@@ -11860,6 +12303,14 @@
         /* Firebase ainda nao carregou: mantem a foto do cache ja pintada;
            sem cache, mostra a inicial em vez do icone generico. */
         if (btn.querySelector('img, video')) return;
+        if (!(window.cachedColaboradores || []).length
+            && typeof window.getCachedFirstBlockPhoto === 'function') {
+          const cachedPhoto = window.getCachedFirstBlockPhoto({ id: '', name: displayName });
+          if (cachedPhoto) {
+            showPhoto(cachedPhoto.src, cachedPhoto.video === true, displayName);
+            return;
+          }
+        }
         showInitial(displayName);
         return;
       }
