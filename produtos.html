@@ -38,6 +38,15 @@ a{color:var(--ac)}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:#137333;color:#fff;font-weight:600;padding:12px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.local{background:#7a5b00}
+#go,#scan{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;flex:none}
+#go svg,#scan svg{width:20px;height:20px;flex:none}
+@media (max-width:767px){.btn-nome{display:none}#go,#scan{min-width:48px;padding-left:13px;padding-right:13px}}
+#buscaPop{position:fixed;inset:0;background:rgba(10,14,20,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:999}
+#buscaPop.show{display:flex}
+.busca-box{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:26px 30px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.30);max-width:min(320px,92vw)}
+.spinner{width:42px;height:42px;margin:0 auto 14px;border-radius:50%;border:4px solid var(--bd);border-top-color:var(--ac);animation:girar .8s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s}}
 .del-link{color:#c5221f;font-weight:600}
 </style>
 </head>
@@ -45,7 +54,7 @@ a{color:var(--ac)}
 <main>
 <h1>🏷️ Produtos Decathlon</h1>
 <div class="card">
-  <div class="row"><input id="code" placeholder="Código, código de barras ou link (ex.: 8738058)" inputmode="numeric"><button id="go">Buscar</button><button id="scan" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Escanear</button></div><video id="cam" playsinline style="display:none;width:100%;border-radius:10px;margin-top:10px"></video>
+  <div class="row"><input id="code" placeholder="Código, código de barras ou link (ex.: 8738058)" inputmode="numeric"><button id="go" type="button" aria-label="Buscar" title="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg><span class="btn-nome">Buscar</span></button><button id="scan" type="button" aria-label="Escanear" title="Escanear" style="background:transparent;color:var(--ac);border:1px solid var(--bd)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"></path></svg><span class="btn-nome">Escanear</span></button></div><video id="cam" playsinline style="display:none;width:100%;border-radius:10px;margin-top:10px"></video>
   <div id="msg" class="mut" style="margin-top:8px">Digite o código de referência do produto.</div>
   <details id="ponteBox" style="margin-top:10px">
     <summary class="mut" style="cursor:pointer">Configurar ponte de busca</summary>
@@ -61,6 +70,7 @@ a{color:var(--ac)}
 <div id="list"></div>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="buscaPop" role="alertdialog" aria-live="polite" aria-label="Buscando produto"><div class="busca-box"><div class="spinner" aria-hidden="true"></div><div class="t">Buscando produto…</div><div class="mut" style="margin-top:4px">Conferindo preço e estoque na Decathlon.</div></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -89,6 +99,10 @@ function toast(t,local){
   el.textContent=t;el.className="show"+(local?" local":"");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.className=""},3400);
 }
+let buscandoProduto=false;
+function avisarPaiBuscaPop(open){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"PRODUTOS_BUSCA_POPUP",open:open},"*")}catch(e){}}
+function mostrarBuscaPop(){const el=$("buscaPop");if(el)el.classList.add("show");avisarPaiBuscaPop(true)}
+function esconderBuscaPop(){const el=$("buscaPop");if(el)el.classList.remove("show");avisarPaiBuscaPop(false)}
 const normTxt=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 function secaoPorNome(nome){
   const first=normTxt(nome).split(/\s+/)[0]||"";
@@ -451,15 +465,24 @@ function extrairCodigo(txt){
   return digitos||txt;
 }
 $("go").onclick=async()=>{
-  const code=extrairCodigo($("code").value);if(!code)return;
+  const code=extrairCodigo($("code").value);if(!code||buscandoProduto)return;
+  buscandoProduto=true;
   $("go").disabled=true;msg("Buscando na Decathlon…");$("result").innerHTML="";
-  const produto=await buscarProduto(code);
-  $("go").disabled=false;
-  if(produto&&produto.erroEstoque){msg("A Decathlon não respondeu a conferência de estoque pro CEP agora. Tenta de novo em instantes.");return}
-  if(produto&&produto.semEstoqueCep){msg("Esse produto não tem tamanho com estoque pra entrega ou retirada.");return}
-  if(!produto){msg("Não encontrei esse código, ou a busca foi bloqueada. Confira o código e tente de novo.");return}
-  renderResult(produto);
-  msg("Produto encontrado.");
+  mostrarBuscaPop();
+  try{
+    const produto=await buscarProduto(code);
+    if(produto&&produto.erroEstoque){msg("A Decathlon não respondeu a conferência de estoque pro CEP agora. Tenta de novo em instantes.");return}
+    if(produto&&produto.semEstoqueCep){msg("Esse produto não tem tamanho com estoque pra entrega ou retirada.");return}
+    if(!produto){msg("Não encontrei esse código, ou a busca foi bloqueada. Confira o código e tente de novo.");return}
+    renderResult(produto);
+    msg("Produto encontrado.");
+  }catch(e){
+    msg("Não encontrei esse código, ou a busca foi bloqueada. Confira o código e tente de novo.");
+  }finally{
+    buscandoProduto=false;
+    $("go").disabled=false;
+    esconderBuscaPop();
+  }
 };
 document.addEventListener("click",async e=>{
   if(!e.target||e.target.id!=="refresh")return;

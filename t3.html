@@ -240,6 +240,10 @@
     body.view-registro { overflow: hidden; padding-bottom: 0; }
     #customHtmlFrameWrapper { overflow: hidden; }
     #customHtmlIframe { overscroll-behavior: contain; }
+    /* Pop-up "Buscando produto" (produtos.html): iframe acima da neve */
+    body.produtos-buscando #customHtmlFrameWrapper { position: relative; z-index: 45; }
+    body.produtos-buscando #christmasSnowOverlay,
+    body.produtos-buscando #snowFillOverlay { visibility: hidden; }
 
     /* Registro (HTML injetável): quase encostado nas bordas em telas grandes */
     @media (min-width: 1024px) {
@@ -12925,6 +12929,15 @@
       if (event.data && event.data.type === 'COLLAB_PHOTOS_REQUEST' &&
           typeof window.syncClubePlusPermissionsToIframe === 'function') {
         window.syncClubePlusPermissionsToIframe();
+      }
+      if (event.data && event.data.type === 'PRODUTOS_BUSCA_POPUP') {
+        document.body.classList.toggle('produtos-buscando', !!event.data.open);
+        clearTimeout(window.__produtosBuscaPopTimer);
+        if (event.data.open) {
+          window.__produtosBuscaPopTimer = setTimeout(function () {
+            document.body.classList.remove('produtos-buscando');
+          }, 60000);
+        }
       }
     });
   </script>
