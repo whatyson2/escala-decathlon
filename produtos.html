@@ -48,6 +48,9 @@ a{color:var(--ac)}
 @keyframes girar{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s}}
 .del-link{color:#c5221f;font-weight:600}
+.lista-carregando{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;color:var(--mut);font-weight:600;text-align:center}
+.spinner.mini{width:22px;height:22px;margin:0;border-width:3px;flex:none}
+.lista-erro{margin-top:14px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -83,6 +86,10 @@ let ehWhatyson=false;
 let ehGerente=false;
 let ehConvidado=false;
 let salvosPlanilha=null; // null = ainda não carregou / ponte antiga; array = lista da planilha
+let carregandoSalvos=false;
+let textoCarregandoSalvos="Carregando produtos salvos…";
+let erroCarregarSalvos=false;
+let salvosReq=0;
 let items=JSON.parse(localStorage.getItem("produtosDecathlon")||"[]");
 let secaoAberta=null;
 const SECOES=["Montanha","Água","Coletivos","Rodas","Raquetes","Fitness","Corrida"];
@@ -308,9 +315,16 @@ async function chamarPonte(params,ms){
   catch(e){return null}
 }
 async function carregarSalvosPlanilha(){
-  const d=await chamarPonte({acao:"listar"},20000);
-  if(d&&d.ok&&Array.isArray(d.salvos)){salvosPlanilha=d.salvos;renderList();return true}
-  salvosPlanilha=null;renderList();return false;
+  const req=++salvosReq;
+  carregandoSalvos=true;textoCarregandoSalvos="Carregando produtos salvos…";erroCarregarSalvos=false;renderList();
+  try{
+    const d=await chamarPonte({acao:"listar"},20000);
+    if(req!==salvosReq)return false;
+    if(d&&d.ok&&Array.isArray(d.salvos)){salvosPlanilha=d.salvos;return true}
+    salvosPlanilha=null;erroCarregarSalvos=true;return false;
+  }finally{
+    if(req===salvosReq){carregandoSalvos=false;renderList()}
+  }
 }
 function iconeCarac(titulo){
   const t=String(titulo||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -402,12 +416,18 @@ function precoSalvoHtml(p){
   const pix=p.valorPix!=null&&Number(p.valorPix)>0&&Number(p.valorPix)!==Number(p.valor)?brl(p.valorPix):(p.pricePix||"");
   return pix?esc(pix)+' <span class="mut" style="font-size:14px;font-weight:400">no Pix · '+esc(valor)+'</span>':esc(valor);
 }
+function estadoListaHtml(){
+  if(carregandoSalvos)return '<div class="card lista-carregando" role="status" aria-live="polite"><div class="spinner mini" aria-hidden="true"></div><div>'+esc(textoCarregandoSalvos)+'</div></div>';
+  if(erroCarregarSalvos)return '<div class="card lista-erro" role="status">Não consegui carregar a lista da planilha agora. Mostrando os salvos deste aparelho.</div>';
+  return "";
+}
 function renderList(){
+  const estado=estadoListaHtml();
   if(Array.isArray(salvosPlanilha)){
     const g={};salvosPlanilha.forEach(p=>{const sec=p.secao||"Sem seção";(g[sec]=g[sec]||[]).push(p)});
     const cont={};Object.keys(g).forEach(sec=>cont[sec]=g[sec].length);
     const secsAbertas=secaoAberta&&g[secaoAberta]?[secaoAberta]:[];
-    $("list").innerHTML=gradeHtml(cont)+secsAbertas.map(sec=>'<h2>'+(ICONES[sec]||"🏷️")+' '+esc(sec)+'</h2>'+g[sec].map(p=>
+    $("list").innerHTML=estado+gradeHtml(cont)+secsAbertas.map(sec=>'<h2>'+(ICONES[sec]||"🏷️")+' '+esc(sec)+'</h2>'+g[sec].map(p=>
       '<div class="card item" data-open="'+esc(p.codigo)+'" style="cursor:pointer">'+(p.imagem?'<img src="'+esc(p.imagem)+'" alt="">':"")+
       '<div style="flex:1;min-width:0"><div class="t">'+esc(p.produto)+'</div><div class="mut">Código '+esc(p.codigo)+'</div><div class="price">'+precoSalvoHtml(p)+'</div>'+
       '<div class="mut">Salvo por '+esc(p.quemSalvou||"")+(p.dataHora?" · "+esc(p.dataHora):"")+'</div>'+
@@ -418,7 +438,7 @@ function renderList(){
   const g={};items.forEach(p=>{(g[p.section]=g[p.section]||[]).push(p)});
   const cont={};Object.keys(g).forEach(sec=>cont[sec]=g[sec].length);
   const secsAbertas=secaoAberta&&g[secaoAberta]?[secaoAberta]:[];
-  $("list").innerHTML=gradeHtml(cont)+(items.length?'<div class="row" style="margin-top:10px"><button id="refresh" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Atualizar valores dos salvos</button></div>':"")+secsAbertas.map(sec=>'<h2>'+(ICONES[sec]||"🏷️")+' '+esc(sec)+'</h2>'+g[sec].map(p=>
+  $("list").innerHTML=estado+gradeHtml(cont)+(items.length?'<div class="row" style="margin-top:10px"><button id="refresh" '+(carregandoSalvos?'disabled ':'')+'style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Atualizar valores dos salvos</button></div>':"")+secsAbertas.map(sec=>'<h2>'+(ICONES[sec]||"🏷️")+' '+esc(sec)+'</h2>'+g[sec].map(p=>
     '<div class="card item" data-open="'+esc(p.code)+'" style="cursor:pointer">'+(p.image?'<img src="'+esc(p.image)+'" alt="">':"")+
     '<div style="flex:1;min-width:0"><div class="t">'+esc(p.name)+'</div><div class="mut">Código '+esc(p.code)+'</div><div class="price">'+precoHtml(p)+'</div>'+
     (p.quemSalvou?'<div class="mut">Salvo por '+esc(p.quemSalvou)+'</div>':"")+
@@ -485,15 +505,20 @@ $("go").onclick=async()=>{
   }
 };
 document.addEventListener("click",async e=>{
-  if(!e.target||e.target.id!=="refresh")return;
-  e.target.disabled=true;let ok=0;
-  for(let i=0;i<items.length;i++){
-    msg("Atualizando "+(i+1)+" de "+items.length+"…");
-    const novo=await buscarProduto(String(items[i].code));
-    if(novo&&!novo.erroEstoque&&!novo.semEstoqueCep){items[i]=Object.assign({},items[i],novo);ok++}
+  if(!e.target||e.target.id!=="refresh"||carregandoSalvos)return;
+  carregandoSalvos=true;textoCarregandoSalvos="Atualizando produtos salvos…";renderList();
+  let ok=0;
+  try{
+    for(let i=0;i<items.length;i++){
+      msg("Atualizando "+(i+1)+" de "+items.length+"…");
+      const novo=await buscarProduto(String(items[i].code));
+      if(novo&&!novo.erroEstoque&&!novo.semEstoqueCep){items[i]=Object.assign({},items[i],novo);ok++}
+    }
+    localStorage.setItem("produtosDecathlon",JSON.stringify(items));
+    msg(ok+" de "+items.length+" valores atualizados.");
+  }finally{
+    carregandoSalvos=false;renderList();
   }
-  localStorage.setItem("produtosDecathlon",JSON.stringify(items));
-  renderList();msg(ok+" de "+items.length+" valores atualizados.");
 });
 
 $("scan").onclick=async()=>{
