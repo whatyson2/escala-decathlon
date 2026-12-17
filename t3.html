@@ -779,7 +779,8 @@
       box-shadow: 0 2px 8px rgba(2,6,23,.25); cursor: pointer; padding: 0;
     }
     #headerUserPhotoBtn:active { transform: scale(.95); }
-    #headerUserPhotoBtn img, #headerUserPhotoBtn video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #headerUserPhotoBtn { position: relative; }
+    #headerUserPhotoBtn img, #headerUserPhotoBtn video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
     #headerUserPhotoBtn.is-logged-out { opacity: .75; }
     /* No celular, Equipe/Avisos ficam só no menu gaveta, fora do cabeçalho */
     #headerViewControls { display: none !important; }
@@ -855,6 +856,34 @@
             <span id="refreshIcon" class="inline-block">↻</span>
           </button>
           <button type="button" id="headerUserPhotoBtn" onclick="goToLoggedUserProfile()" title="Meu perfil" aria-label="Abrir meu perfil" class="is-logged-out"><span id="headerUserPhotoInitial"><i class="fa-solid fa-user"></i></span></button>
+          <script>
+          /* Foto do cabecalho instantanea: usa a miniatura guardada da sessao
+             anterior (localStorage) ja na abertura, sem esperar o Firebase. */
+          (function () {
+            try {
+              var auth = JSON.parse(localStorage.getItem('escala_decathlon_saved_auth_v1') || 'null');
+              var cache = JSON.parse(localStorage.getItem('escala_header_photo_v1') || 'null');
+              if (!auth || !cache || !cache.src || !cache.name) return;
+              var logged = auth.loggedInProfileName || auth.currentAdminUser || '';
+              var norm = function (v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
+              if (!logged || norm(logged).split(/\s+/)[0] !== norm(cache.name).split(/\s+/)[0]) return;
+              var btn = document.getElementById('headerUserPhotoBtn');
+              if (!btn) return;
+              btn.classList.remove('is-logged-out');
+              btn.title = 'Meu perfil: ' + cache.name;
+              btn.dataset.photoSrc = cache.src;
+              btn.dataset.photoHash = cache.hash || '';
+              var safeSrc = String(cache.src).replace(/"/g, '&quot;');
+              if (cache.video) {
+                btn.innerHTML = '<video src="' + safeSrc + '" autoplay loop muted playsinline></video>';
+              } else {
+                var initial = (String(cache.name).trim().charAt(0) || '?').toUpperCase();
+                btn.innerHTML = '<span id="headerUserPhotoInitial">' + initial + '</span>' +
+                  '<img src="' + safeSrc + '" alt="" fetchpriority="high" decoding="async">';
+              }
+            } catch (e) {}
+          })();
+          </script>
         </div>
 
         <!-- Grupo com Equipe e Avisos -->
@@ -10674,12 +10703,77 @@
     window.updateHeaderUserPhoto = function() {
       const btn = document.getElementById('headerUserPhotoBtn');
       if (!btn) return;
+      const CACHE_KEY = 'escala_header_photo_v1';
+      const readCache = () => { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { return null; } };
+      const writeCache = (obj) => { try { if (obj) localStorage.setItem(CACHE_KEY, JSON.stringify(obj)); else localStorage.removeItem(CACHE_KEY); } catch (e) {} };
+      const hashPhoto = (str) => {
+        let h = 5381;
+        const step = Math.max(1, Math.floor(str.length / 512));
+        for (let i = 0; i < str.length; i += step) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+        return str.length + ':' + h.toString(36);
+      };
+      const showInitial = (displayName) => {
+        const initial = (String(displayName || '').trim().charAt(0) || '?').toUpperCase();
+        if (btn.dataset.state === 'initial:' + initial) return;
+        btn.dataset.state = 'initial:' + initial;
+        delete btn.dataset.photoSrc;
+        delete btn.dataset.photoHash;
+        btn.innerHTML = '<span id="headerUserPhotoInitial">' + initial + '</span>';
+      };
+      const showPhoto = (src, isVideo, displayName) => {
+        if (btn.dataset.photoSrc === src && btn.querySelector('img, video')) return;
+        btn.dataset.photoSrc = src;
+        btn.dataset.state = 'photo';
+        const safeSrc = String(src).replace(/"/g, '&quot;');
+        const safeName = String(displayName || '').replace(/"/g, '&quot;');
+        if (isVideo) {
+          btn.innerHTML = '<video src="' + safeSrc + '" autoplay loop muted playsinline aria-label="' + safeName + '"></video>';
+        } else {
+          const initial = (String(displayName || '').trim().charAt(0) || '?').toUpperCase();
+          btn.innerHTML = '<span id="headerUserPhotoInitial">' + initial + '</span>' +
+            '<img src="' + safeSrc + '" alt="' + safeName + '" fetchpriority="high" decoding="async">';
+        }
+      };
+      /* Guarda uma miniatura leve (96px) da foto pra proxima abertura pintar
+         na hora; a foto original pode ser base64 pesado do Firestore. */
+      const cacheThumb = (photo, hash, displayName) => {
+        if (/^https?:\/\//i.test(photo) && photo.length < 2000) {
+          writeCache({ name: displayName, src: photo, hash: hash, video: false });
+        }
+        const img = new Image();
+        if (/^https?:\/\//i.test(photo)) img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const size = 96;
+            const canvas = document.createElement('canvas');
+            canvas.width = size; canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const side = Math.min(img.naturalWidth, img.naturalHeight) || size;
+            const sx = (img.naturalWidth - side) / 2;
+            const sy = (img.naturalHeight - side) / 2;
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+            const thumb = canvas.toDataURL('image/jpeg', 0.85);
+            if (thumb && thumb.length < 400000) {
+              writeCache({ name: displayName, src: thumb, hash: hash, video: false });
+              if (btn.dataset.photoHash === hash) showPhoto(thumb, false, displayName);
+            }
+          } catch (e) { /* CORS: fica o cache da URL, se houver */ }
+        };
+        img.src = photo;
+      };
+
       const loggedRaw = window.loggedInProfileName || window.currentAdminUser || '';
       const loggedName = typeof window.getLoggedInUserName === 'function' ? window.getLoggedInUserName() : '';
       if (!loggedRaw && !loggedName) {
         btn.classList.add('is-logged-out');
         btn.title = 'Meu perfil';
-        btn.innerHTML = '<span id="headerUserPhotoInitial"><i class="fa-solid fa-user"></i></span>';
+        writeCache(null);
+        if (btn.dataset.state !== 'out') {
+          btn.dataset.state = 'out';
+          delete btn.dataset.photoSrc;
+          delete btn.dataset.photoHash;
+          btn.innerHTML = '<span id="headerUserPhotoInitial"><i class="fa-solid fa-user"></i></span>';
+        }
         return;
       }
       const norm = v => stripAccents(normName(String(v || ''))).toLowerCase();
@@ -10694,15 +10788,39 @@
       btn.classList.remove('is-logged-out');
       btn.title = 'Meu perfil: ' + displayName;
       btn.setAttribute('aria-label', 'Abrir meu perfil: ' + displayName);
-      const safeName = String(displayName).replace(/"/g, '&quot;');
-      if (photo && typeof window.isVideoMediaUrl === 'function' && window.isVideoMediaUrl(photo)) {
-        btn.innerHTML = '<video src="' + photo.replace(/"/g, '&quot;') + '" autoplay loop muted playsinline aria-label="' + safeName + '"></video>';
-      } else if (photo) {
-        btn.innerHTML = '<img src="' + photo.replace(/"/g, '&quot;') + '" alt="' + safeName + '">';
-      } else {
-        const initial = (String(displayName).trim().charAt(0) || '?').toUpperCase();
-        btn.innerHTML = '<span id="headerUserPhotoInitial">' + initial + '</span>';
+
+      if (photo) {
+        const hash = hashPhoto(photo);
+        if (btn.dataset.photoHash === hash && btn.querySelector('img, video')) return;
+        btn.dataset.photoHash = hash;
+        const isVideo = typeof window.isVideoMediaUrl === 'function' && window.isVideoMediaUrl(photo);
+        const cache = readCache();
+        if (cache && cache.hash === hash && cache.src) {
+          showPhoto(cache.src, !!cache.video, displayName);
+          return;
+        }
+        showPhoto(photo, isVideo, displayName);
+        if (isVideo) {
+          if (/^https?:\/\//i.test(photo) && photo.length < 2000) {
+            writeCache({ name: displayName, src: photo, hash: hash, video: true });
+          }
+        } else {
+          cacheThumb(photo, hash, displayName);
+        }
+        return;
       }
+
+      if (!matchedDoc) {
+        /* Firebase ainda nao carregou: mantem a foto do cache ja pintada;
+           sem cache, mostra a inicial em vez do icone generico. */
+        if (btn.querySelector('img, video')) return;
+        showInitial(displayName);
+        return;
+      }
+
+      /* Logado confirmado sem foto: inicial e limpa o cache. */
+      writeCache(null);
+      showInitial(displayName);
     };
 
     window.updateLoggedUserHeaderBadge = function() {
