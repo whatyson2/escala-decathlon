@@ -6808,6 +6808,32 @@
         updateSettingsPreview();
     };
 
+    /* Sobe a foto de perfil pro Supabase Storage (bucket "Escala", pasta
+       "Perfis/<id>.jpg") e devolve o link público, ou '' se falhar.
+       Exige policies anon SELECT/INSERT/UPDATE na pasta Perfis. */
+    window.uploadProfilePhotoHosted = async function(docId, dataUrl) {
+        try {
+            const cfg = window.DESPEDIDA_VIT || {};
+            if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !docId) return '';
+            const blob = await (await fetch(dataUrl)).blob();
+            const path = 'Perfis/' + encodeURIComponent(String(docId)) + '.jpg';
+            const resp = await fetch(cfg.supabaseUrl + '/storage/v1/object/' + cfg.bucket + '/' + path, {
+                method: 'POST',
+                headers: {
+                    'apikey': cfg.supabaseAnonKey,
+                    'Authorization': 'Bearer ' + cfg.supabaseAnonKey,
+                    'Content-Type': blob.type || 'image/jpeg',
+                    'x-upsert': 'true'
+                },
+                body: blob
+            });
+            if (!resp.ok) return '';
+            return cfg.supabaseUrl + '/storage/v1/object/public/' + cfg.bucket + '/' + path + '?v=' + Date.now();
+        } catch (e) {
+            return '';
+        }
+    };
+
     window.saveProfileAppearance = async function() {
         if (!activeSettingsDocId) return;
         const btn = document.getElementById('btnSaveAppearance');
@@ -6818,7 +6844,15 @@
 
             const colorToSave = (draftProfileBgColor && draftProfileBgColor.toLowerCase() !== '#ffffff') ? draftProfileBgColor : '';
             const bgImageToSave = (draftProfileBgImage || '').trim();
-            const photoToSave = (draftProfilePhoto || '').trim();
+            let photoToSave = (draftProfilePhoto || '').trim();
+            /* Foto nova (imagem) vai pro Supabase Storage (bucket Escala,
+               pasta Perfis) e fotoPerfil guarda só o link público: assim a
+               foto aparece também no push de pedido de exclusão. Se o
+               upload falhar, mantém o base64 de antes. Vídeo/GIF não sobem. */
+            if (/^data:image\/(jpeg|png|webp);base64,/i.test(photoToSave)) {
+                const hostedUrl = await window.uploadProfilePhotoHosted(activeSettingsDocId, photoToSave);
+                if (hostedUrl) photoToSave = hostedUrl;
+            }
             const sectionToSave = (draftProfileSection || '').trim();
             const consolidatedSectorToSave = resolveConsolidatedSector(sectionToSave);
             const passionToSave = (draftProfilePassionSport || '').trim();
@@ -6864,7 +6898,7 @@
 
             const cachedIdx = (window.cachedColaboradores || []).findIndex(c => c.id === activeSettingsDocId);
             if (cachedIdx !== -1) {
-                window.cachedColaboradores[cachedIdx].fotoPerfil = draftProfilePhoto || '';
+                window.cachedColaboradores[cachedIdx].fotoPerfil = photoToSave || '';
                 window.cachedColaboradores[cachedIdx].corPerfil = colorToSave;
                 if (isEditingSelfBgImage) {
                     window.cachedColaboradores[cachedIdx].imagemFundoPerfil = bgImageToSave;
