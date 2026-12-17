@@ -379,7 +379,9 @@
     .pf-header-inner { position: relative; z-index: 2; display: flex; align-items: center; gap: 16px; min-width: 0; }
     .pf-ident { min-width: 0; flex: 1; }
 
-    .pf-actions { position: relative; z-index: 3; display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
+    .pf-name-row { display: flex; align-items: center; gap: 10px; min-width: 0; margin-bottom: 8px; }
+    .pf-name-row #userName { flex: 1; min-width: 0; margin: 0; }
+    .pf-actions { position: relative; z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0; }
     .pf-actions:not(:has(> :not(.hidden))) { display: none; }
     .pf-actions button {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -1238,23 +1240,25 @@
           <path d="M0,40 C80,90 190,10 280,60 S370,110 400,70 L400,160 L0,160 Z" fill="rgba(56,130,255,.28)"></path>
           <path d="M120,160 C200,110 300,150 400,90 L400,160 Z" fill="rgba(80,160,255,.25)"></path>
         </svg>
-        <!-- Botões de Ação Únicos do Perfil -->
-        <div class="pf-actions">
-          <button id="btnCollabLogin" onclick="handleProfileLoginButtonClick()" title="Fazer login neste perfil" class="hidden">
-            <i id="iconCollabLogin" class="fa-solid fa-right-to-bracket"></i>
-          </button>
-          <button id="btnSiteSettings" onclick="openSiteSettingsModal()" title="Configurações do Site" class="hidden">
-            <i class="fa-solid fa-sliders"></i>
-            <span class="hidden sm:inline">Configurações do Site</span>
-          </button>
-          <button id="btnCollabSettings" onclick="openProfileSettingsModal()" title="Configurações do perfil" class="hidden">
-            <i class="fa-solid fa-gear"></i>
-          </button>
-        </div>
         <div class="pf-header-inner">
           <div id="userAvatar" onclick="handleAvatarZoomClick()">-</div>
           <div class="pf-ident">
-            <h2 id="userName">Carregando...</h2>
+            <div class="pf-name-row">
+              <h2 id="userName">Carregando...</h2>
+              <!-- Botões de Ação Únicos do Perfil -->
+              <div class="pf-actions">
+                <button id="btnCollabLogin" onclick="handleProfileLoginButtonClick()" title="Fazer login neste perfil" class="hidden">
+                  <i id="iconCollabLogin" class="fa-solid fa-right-to-bracket"></i>
+                </button>
+                <button id="btnSiteSettings" onclick="openSiteSettingsModal()" title="Configurações do Site" class="hidden">
+                  <i class="fa-solid fa-sliders"></i>
+                  <span class="hidden sm:inline">Configurações do Site</span>
+                </button>
+                <button id="btnCollabSettings" onclick="openProfileSettingsModal()" title="Configurações do perfil" class="hidden">
+                  <i class="fa-solid fa-gear"></i>
+                </button>
+              </div>
+            </div>
             <div id="userRole" class="pf-pills">
               <span id="userMatricula">Mat: -</span>
               <span id="userCargoText" class="hidden"></span>
