@@ -16,8 +16,6 @@
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- Biblioteca html5-qrcode para leitura de códigos de barras e QR Code -->
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <!-- Lottie Player para animação da bola de tênis -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
@@ -36,22 +34,6 @@
   </script>
 
   <style>
-    /* Ajustes mínimos para manter o viewport da câmera do html5-qrcode limpo e responsivo */
-    #barcode-reader {
-      border: none !important;
-    }
-    #barcode-reader video {
-      width: 100% !important;
-      border-radius: 0.75rem;
-      object-fit: cover;
-    }
-    #barcode-reader__scan_region {
-      background: transparent !important;
-    }
-    #barcode-reader__dashboard {
-      display: none !important;
-    }
-
     /* Animação esportiva da pista para progresso percentual */
     @keyframes trackStripesMove {
       0% { background-position: 0 0; }
@@ -367,15 +349,12 @@
             </div>
           </div>
 
-          <!-- Campo: Número de Identificação + Colar + Botão Ler Código -->
+          <!-- Campo: Número de Identificação + Colar -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="identifier-input" class="block text-sm font-semibold text-slate-700">
                 Número de Identificação
               </label>
-              <span id="scan-badge" class="hidden text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
-                Lido via câmera
-              </span>
             </div>
 
             <div class="flex items-stretch gap-2">
@@ -402,16 +381,6 @@
                 </button>
               </div>
 
-              <button
-                type="button"
-                id="open-scanner-btn"
-                title="Ler código de barras ou QR Code com a câmera"
-                aria-label="Ler código de barras ou QR Code com a câmera"
-                class="px-3 sm:px-3.5 py-2.5 bg-slate-900 hover:bg-blue-600 active:bg-blue-700 text-white rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition shadow-sm shrink-0 cursor-pointer"
-              >
-                <i data-lucide="scan-barcode" class="w-5 h-5 shrink-0"></i>
-                <span class="hidden sm:inline">Ler Código</span>
-              </button>
             </div>
           </div>
 
@@ -987,38 +956,6 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 6: LEITOR DE CÓDIGO DE BARRAS / QR CODE                         -->
-  <!-- ===================================================================== -->
-  <div id="scanner-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="scanner-modal-title">
-    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50">
-        <div class="flex items-center gap-2.5">
-          <div class="bg-slate-900 text-white p-2 rounded-xl">
-            <i data-lucide="scan-barcode" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 id="scanner-modal-title" class="font-bold text-slate-900 text-base">Ler Código de Barras</h3>
-            <p class="text-xs text-slate-500">Aponte a câmera para o código ou QR Code</p>
-          </div>
-        </div>
-        <button type="button" id="close-scanner-btn" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200 transition cursor-pointer" aria-label="Fechar leitor">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="p-4 space-y-3">
-        <div id="barcode-reader" class="w-full rounded-xl overflow-hidden bg-slate-950 min-h-[240px]"></div>
-        <div id="scanner-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
-      </div>
-
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
-        <button type="button" id="cancel-scanner-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 transition cursor-pointer">
-          Cancelar
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- ===================================================================== -->
   <!-- MODAL 7: EDITOR DE RECORTE DE IMAGEM                                  -->
@@ -2365,8 +2302,6 @@
     // Pedidos de exclusão aguardando aprovação do Whatyson (Firestore: pedidos_exclusao)
     let pendingDeleteRequests = new Map(); // recordId -> dados do pedido
     let deleteRequestsUnsub = null;
-    let html5QrScanner = null;
-    let isScannerRunning = false;
     let isSyncing = false;
     let isLoginPasswordVisible = false;
 
@@ -2650,13 +2585,6 @@
     const emptyStateTitle = document.getElementById("empty-state-title");
     const emptyStateDesc = document.getElementById("empty-state-desc");
     const recordsGrid = document.getElementById("records-grid");
-
-    const openScannerBtn = document.getElementById("open-scanner-btn");
-    const scannerModal = document.getElementById("scanner-modal");
-    const closeScannerBtn = document.getElementById("close-scanner-btn");
-    const cancelScannerBtn = document.getElementById("cancel-scanner-btn");
-    const scannerError = document.getElementById("scanner-error");
-    const scanBadge = document.getElementById("scan-badge");
 
     const imageModal = document.getElementById("image-modal");
     const closeImageModalBtn = document.getElementById("close-image-modal");
@@ -8023,54 +7951,6 @@ function handleThemePostRequest_(e) {
     });
 
     // =========================================================================
-    // LEITOR DE CÓDIGO DE BARRAS E QR CODE (HTML5-QRCODE)
-    // =========================================================================
-    async function closeBarcodeScanner() {
-      if (html5QrScanner && isScannerRunning) {
-        try {
-          await html5QrScanner.stop();
-          await html5QrScanner.clear();
-        } catch (_) {}
-      }
-      isScannerRunning = false;
-      scannerModal.classList.add("hidden");
-    }
-
-    openScannerBtn.addEventListener("click", async () => {
-      scannerError.classList.add("hidden");
-      scannerModal.classList.remove("hidden");
-
-      try {
-        html5QrScanner = new Html5Qrcode("barcode-reader");
-        isScannerRunning = true;
-        await html5QrScanner.start(
-          { facingMode: "environment" },
-          { fps: 12, qrbox: { width: 240, height: 150 } },
-          async (decodedText) => {
-            if (decodedText) {
-              identifierInput.value = decodedText.trim();
-              scanBadge.classList.remove("hidden");
-              showToast(`Código lido: ${decodedText.trim()}`, "success");
-              await closeBarcodeScanner();
-            }
-          },
-          () => {}
-        );
-      } catch (err) {
-        isScannerRunning = false;
-        scannerError.textContent =
-          "Não foi possível acessar a câmera traseira. Verifique as permissões do navegador.";
-        scannerError.classList.remove("hidden");
-      }
-    });
-
-    closeScannerBtn.addEventListener("click", closeBarcodeScanner);
-    cancelScannerBtn.addEventListener("click", closeBarcodeScanner);
-    scannerModal.addEventListener("click", (e) => {
-      if (e.target === scannerModal) closeBarcodeScanner();
-    });
-
-    // =========================================================================
     // UPLOAD, COLAGEM DE SCREENSHOT E EDITOR INTERATIVO DE RECORTE DE IMAGEM
     // =========================================================================
     function compressImageDataUrl(dataUrl, cropBox = null, maxWidth = 1280, quality = 0.82) {
@@ -8453,7 +8333,6 @@ function handleThemePostRequest_(e) {
         identifierInput.value = "";
         saleValueInput.value = "";
         notesInput.value = "";
-        scanBadge.classList.add("hidden");
         clearSelectedPhoto();
 
         submitBtnIcon.classList.remove("animate-spin");
@@ -8652,7 +8531,6 @@ function handleThemePostRequest_(e) {
         if (!batchClubeModal.classList.contains("hidden")) closeBatchClubeModal();
         if (!monthRankingModal.classList.contains("hidden")) closeMonthRankingModal();
         if (!loginModal.classList.contains("hidden")) closeLoginModal();
-        if (!scannerModal.classList.contains("hidden")) closeBarcodeScanner();
       }
     });
 
