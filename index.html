@@ -3372,8 +3372,7 @@
     window.normalizeText = normalizeText;
 
 
-    /* BLOCO 2.2b: Banner Vingadores: Destino (iframe + salvar filmes no perfil) */
-    const DESTINO_FIELD = 'destinoAssistidos';
+    /* BLOCO 2.2b: Banner Vingadores: Destino (iframe; progresso em marvel_watchlist_progress) */
 
     // Descobre o documento de "colaboradores" do dono do perfil exibido
     function resolveDestinoDocId(collab) {
@@ -3443,9 +3442,9 @@
     };
 
     // Conversa com o iframe
-    window.addEventListener('message', async (ev) => {
+    window.addEventListener('message', (ev) => {
         const d = ev.data;
-        if (!d || typeof d.type !== 'string' || !d.type.startsWith('destino:')) return;
+        if (!d || typeof d.type !== 'string' || (!d.type.startsWith('destino:') && d.type !== 'REQUEST_MARVEL_USER')) return;
 
         const frame = Array.from(document.querySelectorAll('iframe[data-destino-frame]'))
             .find(f => f.contentWindow === ev.source);
@@ -3471,32 +3470,8 @@
         }
 
         if (d.type === 'destino:ready') {
-            let watched = [];
-            try {
-                if (docId) {
-                    const snap = await getDoc(doc(db, 'colaboradores', docId));
-                    const arr = snap.exists() ? snap.data()[DESTINO_FIELD] : [];
-                    watched = Array.isArray(arr) ? arr : [];
-                }
-            } catch (err) { console.warn('Destino: falha ao ler perfil', err); }
-            reply({ type: 'destino:init', canEdit: canEditDestino(collab), watched, uid: docId });
+            reply({ type: 'destino:init', canEdit: canEditDestino(collab), uid: docId });
             return;
-        }
-
-        if (d.type === 'destino:save') {
-            // Revalida a permissão no momento de salvar (nunca confia só no iframe)
-            if (!canEditDestino(collab) || !docId) {
-                reply({ type: 'destino:error', message: 'Somente o dono do perfil pode salvar.' });
-                return;
-            }
-            try {
-                const ids = Array.isArray(d.watched) ? d.watched.filter(x => typeof x === 'string').slice(0, 50) : [];
-                await updateDoc(doc(db, 'colaboradores', docId), { [DESTINO_FIELD]: ids });
-                reply({ type: 'destino:saved' });
-            } catch (err) {
-                console.error('Destino: erro ao salvar', err);
-                reply({ type: 'destino:error', message: 'Erro ao salvar no Firebase. Tente novamente.' });
-            }
         }
     });
 
@@ -3836,9 +3811,6 @@
                     secao: section || '',
                     setor: section || '',
                     admin: false,
-                    clubeCount: 0,
-                    plusCount: 0,
-                    plusTotalValue: 0,
                     createdAt: new Date().toISOString(),
                     updatedAt: new Date().toISOString()
                 });
