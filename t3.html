@@ -381,7 +381,7 @@
 
     .pf-name-row { display: flex; align-items: center; gap: 10px; min-width: 0; margin-bottom: 8px; }
     .pf-name-row #userName { flex: 1; min-width: 0; margin: 0; }
-    /* Botões logar/configurações/preferências do site: topo do menu, no lugar do título "Menu" */
+    /* Botões configurações/preferências do site/sair: topo do menu, no lugar do título "Menu" */
     #menuPanel > div:first-child { gap: 8px; }
     #menuPanel > div:first-child > button { flex: 0 0 auto; }
     .menu-profile-actions { display: flex; align-items: center; gap: 6px; min-height: 40px; min-width: 0; flex: 1 1 auto; flex-wrap: wrap; }
@@ -1005,11 +1005,9 @@
   <!-- Menu Flutuante (Cartões com Ícone, Título e Descrição) -->
   <div id="menuPanel" class="hidden fixed right-3 z-40 w-80 max-w-[calc(100vw-1.5rem)] max-h-[82vh] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-slate-200/90 p-4 text-sm" style="top: calc(env(safe-area-inset-top, 0px) + 4.1rem);">
     <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
-      <!-- Botões do perfil (logar, preferências do site, configurações) no lugar do título "Menu" -->
+      <!-- Botões do perfil (preferências do site, configurações, sair) no lugar do título "Menu".
+           Sem botão de login: ao deslogar, o app já pede login. -->
       <div class="menu-profile-actions">
-        <button id="btnCollabLogin" onclick="closeMenu(); handleProfileLoginButtonClick()" title="Fazer login neste perfil" aria-label="Fazer login neste perfil" class="hidden">
-          <i id="iconCollabLogin" class="fa-solid fa-right-to-bracket"></i>
-        </button>
         <button id="btnSiteSettings" onclick="closeMenu(); openSiteSettingsModal()" title="Preferências do Site" aria-label="Preferências do Site" class="hidden">
           <i class="fa-solid fa-sliders"></i>
         </button>
@@ -8083,7 +8081,7 @@
     /* ------------------------------------------------------------------------- */
     /* BLOCO 3.5: Perfil do Colaborador e Cards Exclusivos de Turnos/Folgas      */
     /* ------------------------------------------------------------------------- */
-    /* Alvo dos botões logar/configurações (agora no topo do menu):
+    /* Alvo dos botões de configurações (agora no topo do menu):
        perfil selecionado; sem seleção, o perfil de quem está logado. */
     window.getProfileActionsTargetCollab = function() {
         const list = window.collaborators || [];
@@ -8099,8 +8097,6 @@
     window.updateCollabSettingsGear = function() {
         const gearBtn = document.getElementById('btnCollabSettings');
         const siteBtn = document.getElementById('btnSiteSettings');
-        const loginBtn = document.getElementById('btnCollabLogin');
-        const loginIcon = document.getElementById('iconCollabLogin');
         const logoutBtn = document.getElementById('btnMenuLogout');
         const manageClubeBtn = document.getElementById('btnManageClubePlusList');
 
@@ -8109,7 +8105,7 @@
             manageClubeBtn.classList.toggle('hidden', !canManageClube);
         }
 
-        if (!gearBtn && !loginBtn && !siteBtn && !logoutBtn) return;
+        if (!gearBtn && !siteBtn && !logoutBtn) return;
 
         const canManageAsWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
 
@@ -8128,41 +8124,10 @@
         const collab = window.getProfileActionsTargetCollab();
         if (!collab) {
             if (gearBtn) gearBtn.classList.add('hidden');
-            if (loginBtn) loginBtn.classList.add('hidden');
             return;
         }
 
-        const firstName = collab.name.split(' ')[0].toLowerCase();
-        const mat = String(collab.matricula || '').trim().toLowerCase();
-        const cid = String(collab.id || '').trim().toLowerCase();
-
-        const dbCollabs = window.cachedColaboradores || [];
-        const found = dbCollabs.find(d => {
-            const possibleMatches = [
-                d.matricula,
-                d.mat,
-                d.id,
-                d.username,
-                d.usuario,
-                d.user,
-                d.nomeCompleto ? d.nomeCompleto.split(' ')[0] : '',
-                d.name ? d.name.split(' ')[0] : ''
-            ].filter(Boolean).map(v => String(v).trim().toLowerCase());
-
-            return possibleMatches.includes(mat) || possibleMatches.includes(cid) || possibleMatches.includes(firstName);
-        });
-
-        const hasCredentials = found && (found.admin === true || found.password !== undefined || found.senha !== undefined);
-
         const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(collab.id);
-
-        if (loginBtn) {
-            /* Logar neste perfil; já logado nele, quem sai é o botão Deslogar do menu */
-            loginBtn.title = 'Fazer login neste perfil';
-            loginBtn.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition flex items-center justify-center active:scale-95 border border-blue-200/80 shadow-2xs';
-            if (loginIcon) loginIcon.className = 'fa-solid fa-right-to-bracket text-sm sm:text-base';
-            loginBtn.classList.toggle('hidden', !hasCredentials || Boolean(isVerified));
-        }
 
         if (gearBtn) {
             /* Engrenagem só no próprio perfil logado. Configuração de outro perfil
