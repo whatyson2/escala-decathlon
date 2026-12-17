@@ -3462,9 +3462,11 @@
               const notifOptions = {
                 body,
                 tag: data.tag || 'pedido-exclusao',
+                // Ícone pequeno: o ícone da página da escala.
+                icon: data.icon || new URL('./icone-escala.png', window.location.href).href,
                 data: { url: data.url || './index.html?pedidos=exclusao' },
               };
-              if (data.icon) notifOptions.icon = data.icon;
+              // Foto de quem pediu continua como imagem grande.
               if (data.image) notifOptions.image = data.image;
               await registration.showNotification(title, notifOptions);
               return;

@@ -28,6 +28,10 @@
 
 var PUSH_APP_URL_ = 'https://whatyson2.github.io/escala-decathlon/index.html?pedidos=exclusao';
 
+// Ícone pequeno da notificação: o ícone da página da escala (📅), hospedado
+// no GitHub Pages. A foto de quem pediu continua como imagem grande.
+var PUSH_ICON_URL_ = 'https://whatyson2.github.io/escala-decathlon/icone-escala.png';
+
 function handleNotifyDeleteRequest_(payload) {
   try {
     var result = notifyDeleteRequestPush_(String((payload && payload.pedidoId) || ''));
@@ -63,17 +67,14 @@ function notifyDeleteRequestPush_(pedidoId) {
     tag: 'pedido-exclusao-' + pedidoId,
     pedidoId: pedidoId,
     url: PUSH_APP_URL_,
+    icon: PUSH_ICON_URL_,
   };
 
-  // Foto de quem pediu, como ícone/imagem da notificação. Só entra se a
-  // fotoPerfil for uma URL pública https: hoje as fotos ficam em base64
-  // dentro do documento do colaborador, e base64 não cabe no payload do
-  // push (limite de ~4 KB) nem serve como ícone. Se um dia as fotos forem
-  // hospedadas (Storage/Supabase) e a fotoPerfil virar link, o push passa
-  // a mostrar a foto automaticamente, sem mudar nada aqui.
+  // Foto de quem pediu, como imagem grande da notificação (o ícone pequeno
+  // é o da página da escala, acima). Só entra se a fotoPerfil for uma URL
+  // pública https; foto em base64 não cabe no payload do push.
   var fotoUrl = requesterPhotoUrl_(accessToken, sa.project_id, fields);
   if (fotoUrl) {
-    data.icon = fotoUrl;
     data.image = fotoUrl;
   }
 
@@ -126,6 +127,7 @@ function testarPushPedidosExclusao() {
     tag: 'pedido-exclusao-teste',
     pedidoId: 'teste',
     url: PUSH_APP_URL_,
+    icon: PUSH_ICON_URL_,
   });
   Logger.log('Tokens encontrados: %s | pushes enviados: %s', tokens.length, sent);
   return sent;

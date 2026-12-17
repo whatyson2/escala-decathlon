@@ -25,11 +25,12 @@ messaging.onBackgroundMessage((payload) => {
     body: data.body || 'Novo pedido de exclusão de Clube ou Plus aguardando aprovação.',
     tag: data.tag || 'pedido-exclusao',
     renotify: true,
+    // Ícone pequeno: o ícone da página da escala.
+    icon: data.icon || new URL('./icone-escala.png', self.registration.scope).href,
     data: { url: data.url || './index.html?pedidos=exclusao' },
   };
-  // Foto de quem pediu a exclusão (só chega se for URL pública https;
-  // foto em base64 não cabe no payload do push).
-  if (data.icon) options.icon = data.icon;
+  // Foto de quem pediu a exclusão, como imagem grande (só chega se for URL
+  // pública https; foto em base64 não cabe no payload do push).
   if (data.image) options.image = data.image;
   self.registration.showNotification(title, options);
 });
