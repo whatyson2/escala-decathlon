@@ -477,6 +477,19 @@
     .pf-panel-title { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; color: #0b2a6b; }
     .pf-panel-title i { font-size: 18px; color: #0b2a6b; }
     .pf-month-tag { padding: 7px 14px; border-radius: 9999px; background: #e3ecfb; color: #1d3a8a; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .pf-currency.hidden { display: none; }
+    .pf-currency-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #dde7fb; }
+    .pf-currency-item { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; text-align: center; }
+    .pf-currency-item + .pf-currency-item { border-left: 1px solid #d5e0f7; }
+    .pf-currency-item .cur { font-size: 12.5px; font-weight: 700; color: #0b2a6b; line-height: 1.15; white-space: nowrap; }
+    .pf-currency-item .val { font-size: clamp(16px, 4.6vw, 22px); font-weight: 800; color: #0b1f5c; line-height: 1.15; white-space: nowrap; }
+    .pf-currency-item .chg { font-size: 11px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+    .pf-currency-item .chg.up { color: #0f8a3b; }
+    .pf-currency-item .chg.down { color: #d0122f; }
+    .pf-currency-item .chg.flat { color: #64748b; }
+    .pf-currency-msg { margin-top: 12px; padding-top: 12px; border-top: 1px solid #dde7fb; font-size: 12.5px; font-weight: 600; color: #64748b; text-align: center; }
+    .pf-currency-msg.hidden { display: none; }
+    .pf-currency-grid.hidden { display: none; }
     .pf-shifts {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px 0;
       margin-top: 12px; padding-top: 12px; border-top: 1px solid #dde7fb;
@@ -1551,6 +1564,19 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Cotações (somente perfis Whatyson e Elizângela) -->
+        <div id="profileCurrencyBlock" class="pf-panel pf-currency hidden">
+          <div class="pf-panel-head">
+            <div class="pf-panel-title">
+              <i class="fa-solid fa-money-bill-trend-up"></i>
+              <span>Cotações</span>
+            </div>
+            <span id="profileCurrencyTime" class="pf-month-tag">-</span>
+          </div>
+          <div id="profileCurrencyGrid" class="pf-currency-grid"></div>
+          <p id="profileCurrencyMsg" class="pf-currency-msg hidden">Cotação indisponível no momento</p>
         </div>
 
         <!-- Seletor Lista / Mês dentro do bloco do colaborador -->
@@ -10272,6 +10298,7 @@
       window.applyCollabProfileAppearance(collab);
       window.updateCollabSettingsGear();
       window.renderExclusiveProfileBlocks();
+      if (typeof window.updateProfileCurrencyBlock === 'function') window.updateProfileCurrencyBlock(collab);
 
       if (calHeaderBar) calHeaderBar.classList.remove('hidden');
       if (calWeekdaysRow) calWeekdaysRow.classList.remove('hidden');
@@ -12268,6 +12295,109 @@
         if (whatysonDoc && window.__saveSnowIdle) await window.__saveSnowIdle(whatysonDoc.id, window.snowIdleSeconds || 5);
       } catch (e) {}
     };
+  </script>
+
+  <script>
+    /* Cotações USD/EUR/GBP nos perfis do Whatyson e da Elizângela */
+    (function () {
+      const ALLOWED = ['whatyson', 'elizangela'];
+      const CACHE_MS = 5 * 60 * 1000;
+      let cache = null; // { at, data }
+      let inflight = null;
+
+      const norm = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+      const fmtBRL = (v) => 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      function render(data) {
+        const grid = document.getElementById('profileCurrencyGrid');
+        const msg = document.getElementById('profileCurrencyMsg');
+        const time = document.getElementById('profileCurrencyTime');
+        if (!grid || !msg || !time) return;
+        const items = [
+          { key: 'USDBRL', label: 'Dólar', sym: 'US$' },
+          { key: 'EURBRL', label: 'Euro', sym: '€' },
+          { key: 'GBPBRL', label: 'Libra', sym: '£' }
+        ];
+        const ok = items.every(i => data && data[i.key] && isFinite(Number(data[i.key].bid)));
+        if (!ok) {
+          grid.innerHTML = '';
+          grid.classList.add('hidden');
+          msg.classList.remove('hidden');
+          time.textContent = '-';
+          return;
+        }
+        msg.classList.add('hidden');
+        grid.classList.remove('hidden');
+        grid.innerHTML = items.map(i => {
+          const q = data[i.key];
+          const pct = Number(q.pctChange);
+          const cls = !isFinite(pct) || pct === 0 ? 'flat' : (pct > 0 ? 'up' : 'down');
+          const arrow = cls === 'up' ? '▲' : (cls === 'down' ? '▼' : '•');
+          const chg = isFinite(pct)
+            ? '<span class="chg ' + cls + '">' + arrow + ' ' + Math.abs(pct).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%</span>'
+            : '';
+          return '<div class="pf-currency-item">' +
+            '<span class="cur">' + i.sym + ' ' + i.label + '</span>' +
+            '<span class="val">' + fmtBRL(q.bid) + '</span>' + chg + '</div>';
+        }).join('');
+        const dates = items.map(i => data[i.key].create_date).filter(Boolean).sort();
+        const last = dates[dates.length - 1] || '';
+        const m = last.match(/(\d{2}):(\d{2})/);
+        time.textContent = m ? ('Atualizado às ' + m[1] + ':' + m[2]) : 'Hoje';
+      }
+
+      async function load() {
+        if (cache && (Date.now() - cache.at) < CACHE_MS) return cache.data;
+        if (inflight) return inflight;
+        inflight = (async () => {
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 8000);
+            const resp = await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,GBP-BRL', { signal: ctrl.signal });
+            clearTimeout(timer);
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            cache = { at: Date.now(), data };
+            return data;
+          } catch (e) {
+            return cache ? cache.data : null;
+          } finally {
+            inflight = null;
+          }
+        })();
+        return inflight;
+      }
+
+      window.updateProfileCurrencyBlock = function (collab) {
+        const block = document.getElementById('profileCurrencyBlock');
+        if (!block) return;
+        const first = norm((collab && collab.name || '').split(/\s+/)[0]);
+        if (!ALLOWED.includes(first)) { block.classList.add('hidden'); return; }
+        block.classList.remove('hidden');
+        if (cache && (Date.now() - cache.at) < CACHE_MS) { render(cache.data); return; }
+        const grid = document.getElementById('profileCurrencyGrid');
+        const msg = document.getElementById('profileCurrencyMsg');
+        if (grid && !grid.innerHTML) {
+          grid.classList.remove('hidden');
+          grid.innerHTML = ['US$ Dólar', '€ Euro', '£ Libra'].map(l =>
+            '<div class="pf-currency-item"><span class="cur">' + l + '</span><span class="val">…</span></div>').join('');
+          if (msg) msg.classList.add('hidden');
+        }
+        load().then(data => {
+          // Só renderiza se o perfil aberto continuar sendo um dos dois
+          const cur = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+          const curFirst = norm((cur && cur.name || '').split(/\s+/)[0]);
+          if (!ALLOWED.includes(curFirst)) { block.classList.add('hidden'); return; }
+          render(data);
+        });
+      };
+
+      // Caso um dos perfis já esteja aberto quando este script roda
+      try {
+        const cur = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+        if (cur) window.updateProfileCurrencyBlock(cur);
+      } catch (e) {}
+    })();
   </script>
 </body>
 </html>
