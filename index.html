@@ -234,6 +234,13 @@
       animation: birthdayFloatUp 3.8s ease-in-out infinite;
     }
 
+    /* Páginas embutidas (Clube e Plus, Carga Horária, Produtos): uma rolagem só,
+       a de dentro do iframe. A página pai fica travada e sem a sobra do pb-16,
+       senão o toque alterna entre rolar o pai (uns 40px) e rolar o iframe. */
+    body.view-registro { overflow: hidden; padding-bottom: 0; }
+    #customHtmlFrameWrapper { overflow: hidden; }
+    #customHtmlIframe { overscroll-behavior: contain; }
+
     /* Registro (HTML injetável): quase encostado nas bordas em telas grandes */
     @media (min-width: 1024px) {
       body.view-registro .app-header-inner { max-width: none; padding-left: 12px; padding-right: 12px; }
@@ -1268,8 +1275,8 @@
         </div>
       </div>
 
-      <div id="customHtmlFrameWrapper" class="hidden w-full bg-white rounded-none sm:rounded-b-2xl border-x-0 border-t-0 border-b sm:border-x sm:border-b border-slate-200/80 shadow-sm overflow-auto" style="-webkit-overflow-scrolling: touch; max-height: calc(100vh - 96px);">
-        <iframe id="customHtmlIframe" title="Conteúdo Personalizado" scrolling="yes" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-same-origin" class="w-full border-0 block bg-white" style="height: calc(100vh - 96px); min-height: 480px;"></iframe>
+      <div id="customHtmlFrameWrapper" class="hidden w-full bg-white rounded-none sm:rounded-b-2xl border-x-0 border-t-0 border-b sm:border-x sm:border-b border-slate-200/80 shadow-sm overflow-hidden">
+        <iframe id="customHtmlIframe" title="Conteúdo Personalizado" scrolling="yes" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-same-origin" class="w-full border-0 block bg-white" style="height: calc(100dvh - 96px);"></iframe>
       </div>
     </section>
 
@@ -12287,6 +12294,23 @@
       }
     };
 
+    // Iframe das páginas embutidas ocupa exatamente o espaço abaixo do cabeçalho
+    // (100vh no celular inclui a área atrás da barra de endereço e faz a página
+    // pular quando a barra some; medir de verdade evita sobra e corte embaixo).
+    window.fitCustomHtmlFrame = function() {
+      const iframe = document.getElementById('customHtmlIframe');
+      const header = document.getElementById('mainHeader');
+      if (!iframe || currentView !== 'custom_html') return;
+      const headerH = header ? header.getBoundingClientRect().height : 0;
+      const viewportH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+      iframe.style.height = Math.max(320, Math.round(viewportH - headerH)) + 'px';
+    };
+    window.addEventListener('resize', () => window.fitCustomHtmlFrame());
+    window.addEventListener('orientationchange', () => setTimeout(() => window.fitCustomHtmlFrame(), 150));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => window.fitCustomHtmlFrame());
+    }
+
     window.syncCustomHtmlViewerContent = function() {
       const headerBar = document.getElementById('customHtmlHeaderBar');
       const titleEl = document.getElementById('customHtmlViewerTitle');
@@ -12428,6 +12452,7 @@
         iframe.removeAttribute('srcdoc');
         delete iframe.dataset.lastLoadedCode;
       }
+      window.fitCustomHtmlFrame();
     };
 
     window.openCustomHtmlShortcut = function() {
@@ -12648,6 +12673,7 @@
         if (monthSelectorContainer) monthSelectorContainer.classList.add('hidden');
         if (typeof window.updateAuthUI === 'function') window.updateAuthUI();
       } else if (view === 'custom_html') {
+        window.scrollTo(0, 0);
         if (maintenanceScreen) maintenanceScreen.classList.add('hidden');
         if (viewCustomHtml) viewCustomHtml.classList.remove('hidden');
         viewList.classList.add('hidden');
