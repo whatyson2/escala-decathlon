@@ -47,9 +47,10 @@ a{color:var(--ac)}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:#137333;color:#fff;font-weight:600;padding:12px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.local{background:#7a5b00}
-#go,#scan{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;flex:none}
-#go svg,#scan svg{width:20px;height:20px;flex:none}
-@media (max-width:767px){.btn-nome{display:none}#go,#scan{min-width:48px;padding-left:13px;padding-right:13px}}
+#go,#scan,#clear{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;flex:none}
+#go svg,#scan svg,#clear svg{width:20px;height:20px;flex:none}
+#clear{background:transparent;color:#c5221f;border:1px solid var(--bd)}
+@media (max-width:767px){.btn-nome{display:none}#go,#scan,#clear{min-width:48px;padding-left:13px;padding-right:13px}}
 #buscaPop{position:fixed;inset:0;background:rgba(10,14,20,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:999}
 #buscaPop.show{display:flex}
 .busca-box{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:26px 30px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.30);max-width:min(320px,92vw)}
@@ -104,7 +105,7 @@ a{color:var(--ac)}
 <main>
 <h1>🏷️ Produtos para PLUS</h1>
 <div class="card">
-  <div class="row"><input id="code" placeholder="Código, código de barras ou link (ex.: 8738058)" inputmode="numeric"><button id="go" type="button" aria-label="Buscar" title="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg><span class="btn-nome">Buscar</span></button><button id="scan" type="button" aria-label="Escanear" title="Escanear" style="background:transparent;color:var(--ac);border:1px solid var(--bd)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"></path></svg><span class="btn-nome">Escanear</span></button></div><video id="cam" playsinline style="display:none;width:100%;border-radius:10px;margin-top:10px"></video>
+  <div class="row"><input id="code" placeholder="Código, código de barras ou link (ex.: 8738058)" inputmode="numeric"><button id="go" type="button" aria-label="Buscar" title="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg><span class="btn-nome">Buscar</span></button><button id="scan" type="button" aria-label="Escanear" title="Escanear" style="background:transparent;color:var(--ac);border:1px solid var(--bd)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"></path></svg><span class="btn-nome">Escanear</span></button><button id="clear" type="button" aria-label="Limpar" title="Limpar o produto atual" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span class="btn-nome">Limpar</span></button></div><video id="cam" playsinline style="display:none;width:100%;border-radius:10px;margin-top:10px"></video>
   <div id="msg" class="mut" style="margin-top:8px">Digite o código de referência do produto.</div>
   <details id="ponteBox" style="margin-top:10px">
     <summary class="mut" style="cursor:pointer">Configurar ponte de busca</summary>
@@ -157,6 +158,18 @@ let buscandoProduto=false;
 function avisarPaiBuscaPop(open){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"PRODUTOS_BUSCA_POPUP",open:open},"*")}catch(e){}}
 function mostrarBuscaPop(){const el=$("buscaPop");if(el)el.classList.add("show");avisarPaiBuscaPop(true)}
 function esconderBuscaPop(){const el=$("buscaPop");if(el)el.classList.remove("show");avisarPaiBuscaPop(false)}
+function mostrarLimpar(){const el=$("clear");if(el)el.style.display="inline-flex"}
+function esconderLimpar(){const el=$("clear");if(el)el.style.display="none"}
+function limparProduto(){
+  cur=null;
+  $("result").innerHTML="";
+  $("code").value="";
+  esconderLimpar();
+  pararCam();
+  msg("Digite o código de referência do produto.");
+  window.scrollTo({top:0,behavior:"smooth"});
+  renderList();
+}
 const normTxt=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 function secaoPorNome(nome){
   const first=normTxt(nome).split(/\s+/)[0]||"";
@@ -459,6 +472,7 @@ function ligarCarrossel(p){
 }
 function renderResult(p){
   cur=p;
+  mostrarLimpar();
   $("result").innerHTML='<div class="card produto-card"><div class="produto-layout'+(imagensProduto(p).length?'':' sem-foto')+'"><div class="produto-media">'+
     carrosselHtml(p)+
     '</div><div class="produto-info"><div class="t">'+esc(p.name)+'</div>'+
@@ -595,7 +609,7 @@ function extrairCodigo(txt){
 $("go").onclick=async()=>{
   const code=extrairCodigo($("code").value);if(!code||buscandoProduto)return;
   buscandoProduto=true;
-  $("go").disabled=true;msg("Buscando na Decathlon…");$("result").innerHTML="";
+  $("go").disabled=true;msg("Buscando na Decathlon…");$("result").innerHTML="";cur=null;esconderLimpar();
   mostrarBuscaPop();
   try{
     const produto=await buscarProduto(code);
@@ -664,6 +678,7 @@ $("scan").onclick=async()=>{
   }catch(e){msg("Não consegui abrir a câmera. Verifique a permissão.")}
 };
 function pararCam(){const v=$("cam");if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}v.style.display="none"}
+$("clear").onclick=()=>{if(!buscandoProduto)limparProduto()};
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
 $("ponteUrl").value=ponteUrl();
 if(PONTE_EMBUTIDA)$("ponteBox").style.display="none";
