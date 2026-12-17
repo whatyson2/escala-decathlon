@@ -810,6 +810,50 @@
       #destinoMenuModalBody { padding: 10px 10px calc(env(safe-area-inset-bottom, 0px) + 14px); }
     }
   </style>
+  <!-- Configurações do perfil em tela cheia somente no celular -->
+  <style id="profile-settings-mobile-fullscreen">
+    @media (max-width: 767.98px) {
+      #profileSettingsModal {
+        padding: 0 !important;
+        align-items: stretch !important;
+        justify-content: stretch !important;
+        background: #fff !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+      #profileSettingsModal > div {
+        width: 100% !important;
+        max-width: none !important;
+        height: 100dvh;
+        max-height: 100dvh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden !important;
+      }
+      #profileSettingsModal > div > * { margin-top: 0 !important; }
+      #profileSettingsModal > div > div:first-child {
+        flex: 0 0 auto;
+        position: relative;
+        z-index: 2;
+        background: #fff;
+        padding: calc(env(safe-area-inset-top, 0px) + 16px) 20px 14px;
+      }
+      #settingsLoginStep,
+      #settingsOptionsStep {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding: 20px 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
+      }
+    }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-16 antialiased select-none">
 
