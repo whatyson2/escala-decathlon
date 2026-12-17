@@ -2252,10 +2252,11 @@
 
           <label class="flex items-center justify-between gap-3 pt-3 border-t border-rose-200/60 cursor-pointer select-none">
             <div class="min-w-0">
-              <span class="block text-xs font-bold text-slate-800">Ativar Decoração de Natal</span>
-              <span class="block text-[11px] text-slate-500">Exibe visual natalino em todo o sistema</span>
+              <span class="block text-xs font-bold text-slate-800">Tema de Natal</span>
+              <span class="block text-[11px] text-slate-500">Ativa ou desativa para todos</span>
             </div>
             <input type="checkbox" id="chkSiteChristmasTheme" onchange="handleSiteChristmasThemeToggle(this.checked)" class="sr-only peer">
+            <div class="relative w-12 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-rose-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600 flex-shrink-0"></div>
           </label>
           <div class="pt-3 border-t border-rose-200/60">
             <div class="flex items-center justify-between gap-3">
@@ -2275,9 +2276,6 @@
               oninput="document.getElementById('snowFillLabel').textContent = this.value + 's'; window.snowFillSeconds = Number(this.value);"
               onchange="handleSnowFillChange(this.value)">
           </div>
-          <label class="hidden">
-            <div class="relative w-12 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-rose-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600 flex-shrink-0"></div>
-          </label>
         </div>
 
         <!-- Bloco Modo Manutenção -->
@@ -3555,7 +3553,7 @@
     const FIRESTORE_CACHE_TTL_MS = 5 * 60 * 1000;
     const deletingExpiredNoticeIds = new Set();
     window.manualMaintenanceMode = false;
-    window.christmasThemeEnabled = false;
+    window.christmasThemeEnabled = true;
 
     const AUTH_STORAGE_KEY = 'escala_decathlon_saved_auth_v1';
 
@@ -4147,7 +4145,7 @@
                     window.applyEffectiveMaintenanceState();
                 }
             }
-            const dbChristmasTheme = Boolean(whatysonDoc && whatysonDoc.christmasThemeEnabled === true);
+            const dbChristmasTheme = !(whatysonDoc && whatysonDoc.christmasThemeEnabled === false);
             if (whatysonDoc && Number(whatysonDoc.snowIdleSeconds) > 0) {
                 window.snowIdleSeconds = Number(whatysonDoc.snowIdleSeconds);
                 const range = document.getElementById('snowIdleRange');
@@ -4162,11 +4160,9 @@
                 if (frange) frange.value = window.snowFillSeconds;
                 if (flabel) flabel.textContent = window.snowFillSeconds + 's';
             }
-            if (window.christmasThemeEnabled !== dbChristmasTheme) {
-                window.christmasThemeEnabled = dbChristmasTheme;
-                if (typeof window.applyChristmasTheme === 'function') {
-                    window.applyChristmasTheme();
-                }
+            window.christmasThemeEnabled = dbChristmasTheme;
+            if (typeof window.applyChristmasTheme === 'function') {
+                window.applyChristmasTheme();
             }
             if (typeof window.updateSiteMaintenanceUI === 'function') {
                 window.updateSiteMaintenanceUI();
@@ -4251,6 +4247,7 @@
     window.handleSiteChristmasThemeToggle = async function(enabled) {
         if (!window.isWhatysonLoggedIn()) {
             showModal("Acesso Restrito", "Somente Whatyson pode ativar ou desativar o tema de Natal.", true);
+            if (typeof window.updateSiteMaintenanceUI === 'function') window.updateSiteMaintenanceUI();
             return;
         }
 
@@ -4260,6 +4257,7 @@
 
         if (!whatysonDoc) {
             showModal("Perfil não encontrado", "Registro de Whatyson não encontrado no banco de dados.", true);
+            if (typeof window.updateSiteMaintenanceUI === 'function') window.updateSiteMaintenanceUI();
             return;
         }
 
@@ -7908,6 +7906,12 @@
           snowEl.classList.add('hidden');
           document.body.classList.remove('christmas-snow-on');
         }
+      } else if (!enabled) {
+        document.body.classList.remove('christmas-snow-on');
+      }
+      if (!enabled) {
+        const snowFillEl = document.getElementById('snowFillOverlay');
+        if (snowFillEl) snowFillEl.style.height = '0';
       }
 
       if (typeof window.updateHeaderSubtitle === 'function') {
