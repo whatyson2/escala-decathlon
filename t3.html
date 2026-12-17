@@ -319,8 +319,13 @@
     .bd-nav.prev{left:10px}
     .bd-nav.next{right:10px}
     .bd-nav svg{width:22px;height:22px}
-    .bd-thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
-    .bd-thumb{flex:0 0 auto;width:56px;height:56px;border-radius:12px;border:0;padding:0;overflow:hidden;cursor:pointer;opacity:.6;outline:3px solid transparent;outline-offset:2px;background:#DCEBF7}
+    .bd-thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 8px 6px;scrollbar-width:thin}
+    .bd-thumb-wrap{position:relative;flex:0 0 auto}
+    .bd-thumb{display:block;width:56px;height:56px;border-radius:12px;border:0;padding:0;overflow:hidden;cursor:pointer;opacity:.6;outline:3px solid transparent;outline-offset:2px;background:#DCEBF7}
+    .bd-thumb-delete{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#DC2626;color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2;padding:0;box-shadow:0 2px 8px rgba(11,43,91,.35)}
+    .bd-thumb-delete:hover{background:#B91C1C}
+    .bd-thumb-delete:disabled{opacity:.55;cursor:wait}
+    .bd-thumb-delete svg{width:13px;height:13px}
     .bd-thumb img{width:100%;height:100%;object-fit:cover;display:block}
     .bd-thumb:hover{opacity:1}
     .bd-thumb[aria-current="true"]{opacity:1;outline-color:#FFD23F}
@@ -9386,7 +9391,8 @@
        para o papel anon criadas no bucket "Escala" (17/12/2026): a lista
        do carrossel vem direto do bucket e o upload está liberado para
        Vitória, Sabrinna, Sílvia e Whatyson logados. A lista fixa abaixo
-       é só reserva, caso a listagem do bucket falhe. */
+       é só reserva, caso a listagem do bucket falhe. Excluir foto é só
+       para o Whatyson logado e exige policy DELETE (anon) no bucket. */
     window.DESPEDIDA_VIT = {
       base: 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Vit/',
       supabaseUrl: 'https://gndnhhtpepjfatniboia.supabase.co',
@@ -9407,6 +9413,11 @@
     window.canUploadDespedidaFoto = function() {
       if (typeof window.isGuestLoggedIn === 'function' && window.isGuestLoggedIn()) return false;
       return typeof window.canViewVitoriaProfile === 'function' && window.canViewVitoriaProfile();
+    };
+
+    /* Quem pode excluir foto do carrossel: só o Whatyson logado. */
+    window.canDeleteDespedidaFoto = function() {
+      return typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
     };
 
     window.renderDespedidaBanner = function() {
@@ -9431,6 +9442,7 @@
 
       const cfg = window.DESPEDIDA_VIT;
       const podeEnviar = window.canUploadDespedidaFoto();
+      const podeExcluir = window.canDeleteDespedidaFoto();
       const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
       slot.innerHTML =
         '<section class="bd" aria-label="Despedida da Vitória"><div class="bd-card">' +
@@ -9470,14 +9482,19 @@
         return m ? MESES[parseInt(m[2], 10) - 1] + ' ' + m[1] : '';
       };
       const ir = (n) => {
-        if (!fotos.length) return;
+        if (!fotos.length) {
+          dateEl.textContent = ''; dateEl.style.display = 'none';
+          countEl.textContent = '0 / 0';
+          return;
+        }
         const slides = slidesEl.children, thumbs = thumbsEl.children;
         atual = (n + fotos.length) % fotos.length;
         for (let i = 0; i < slides.length; i++) {
           const ativo = i === atual;
           slides[i].classList.toggle('is-active', ativo);
           slides[i].setAttribute('aria-hidden', ativo ? 'false' : 'true');
-          if (ativo) thumbs[i].setAttribute('aria-current', 'true'); else thumbs[i].removeAttribute('aria-current');
+          const tb = thumbs[i] && thumbs[i].querySelector('.bd-thumb');
+          if (tb) { if (ativo) tb.setAttribute('aria-current', 'true'); else tb.removeAttribute('aria-current'); }
         }
         dateEl.textContent = rotulo(fotos[atual]);
         dateEl.style.display = dateEl.textContent ? '' : 'none';
@@ -9494,31 +9511,6 @@
         }, cfg.intervalo);
       };
       const reiniciar = () => { clearInterval(window.__despedidaTimer); window.__despedidaTimer = null; iniciar(); };
-
-      const montar = (irPara) => {
-        slidesEl.innerHTML = '';
-        thumbsEl.innerHTML = '';
-        fotos.forEach((nome, i) => {
-          const url = cfg.base + encodeURIComponent(nome);
-          const s = document.createElement('div');
-          s.className = 'bd-slide';
-          s.setAttribute('aria-hidden', 'true');
-          const bg = new Image(); bg.className = 'bg'; bg.alt = ''; bg.src = url; bg.loading = i < 2 ? 'eager' : 'lazy';
-          const fg = new Image(); fg.className = 'fg'; fg.alt = 'Foto ' + (i + 1) + ' de ' + fotos.length + ' da Vitória'; fg.src = url; fg.loading = i < 2 ? 'eager' : 'lazy';
-          s.appendChild(bg); s.appendChild(fg);
-          slidesEl.appendChild(s);
-
-          const t = document.createElement('button');
-          t.type = 'button';
-          t.className = 'bd-thumb';
-          t.setAttribute('aria-label', 'Ir para a foto ' + (i + 1));
-          const ti = new Image(); ti.alt = ''; ti.src = url; ti.loading = 'lazy';
-          t.appendChild(ti);
-          t.addEventListener('click', () => { ir(i); reiniciar(); });
-          thumbsEl.appendChild(t);
-        });
-        ir(typeof irPara === 'number' ? irPara : 0);
-      };
 
       /* Com a chave pública configurada, a lista vem direto do bucket:
          foto enviada aparece no carrossel sem mexer no código. */
@@ -9539,6 +9531,76 @@
           .map(it => it && it.name)
           .filter(nome => nome && /\.(jpe?g|png|webp|gif|avif)$/i.test(nome))
           .sort();
+      };
+
+      /* Excluir foto do Supabase Storage (só Whatyson logado).
+         Sem a policy DELETE (anon) no bucket "Escala", o Supabase
+         responde 200 com lista vazia e não apaga nada: tratamos
+         lista vazia como recusa e avisamos na tela. */
+      const excluirFoto = async (nome, indice, btn) => {
+        if (!podeExcluir) return;
+        if (!window.confirm('Excluir esta foto?')) return;
+        const status = q('uploadStatus');
+        const avisar = (msg) => { if (status) status.textContent = msg; };
+        if (btn) btn.disabled = true;
+        avisar('Excluindo foto…');
+        try {
+          const resp = await fetch(cfg.supabaseUrl + '/storage/v1/object/' + cfg.bucket, {
+            method: 'DELETE',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, supabaseHeaders()),
+            body: JSON.stringify({ prefixes: [cfg.pasta + '/' + nome] })
+          });
+          let apagadas = null;
+          try { apagadas = await resp.json(); } catch (e) {}
+          if (!resp.ok || !Array.isArray(apagadas) || !apagadas.length) {
+            throw new Error('delete ' + resp.status);
+          }
+          fotos = fotos.filter(n => n !== nome);
+          montar(Math.min(indice, fotos.length - 1));
+          reiniciar();
+          avisar('Foto excluída.');
+        } catch (e) {
+          if (btn) btn.disabled = false;
+          avisar('Não consegui excluir. Falta liberar a exclusão no Supabase: policy DELETE (anon) no bucket Escala.');
+        }
+      };
+
+      const montar = (irPara) => {
+        slidesEl.innerHTML = '';
+        thumbsEl.innerHTML = '';
+        fotos.forEach((nome, i) => {
+          const url = cfg.base + encodeURIComponent(nome);
+          const s = document.createElement('div');
+          s.className = 'bd-slide';
+          s.setAttribute('aria-hidden', 'true');
+          const bg = new Image(); bg.className = 'bg'; bg.alt = ''; bg.src = url; bg.loading = i < 2 ? 'eager' : 'lazy';
+          const fg = new Image(); fg.className = 'fg'; fg.alt = 'Foto ' + (i + 1) + ' de ' + fotos.length + ' da Vitória'; fg.src = url; fg.loading = i < 2 ? 'eager' : 'lazy';
+          s.appendChild(bg); s.appendChild(fg);
+          slidesEl.appendChild(s);
+
+          const wrap = document.createElement('div');
+          wrap.className = 'bd-thumb-wrap';
+          const t = document.createElement('button');
+          t.type = 'button';
+          t.className = 'bd-thumb';
+          t.setAttribute('aria-label', 'Ir para a foto ' + (i + 1));
+          const ti = new Image(); ti.alt = ''; ti.src = url; ti.loading = 'lazy';
+          t.appendChild(ti);
+          t.addEventListener('click', () => { ir(i); reiniciar(); });
+          wrap.appendChild(t);
+          if (podeExcluir) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'bd-thumb-delete';
+            del.setAttribute('aria-label', 'Excluir foto ' + (i + 1));
+            del.title = 'Excluir foto';
+            del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+            del.addEventListener('click', (ev) => { ev.stopPropagation(); excluirFoto(nome, i, del); });
+            wrap.appendChild(del);
+          }
+          thumbsEl.appendChild(wrap);
+        });
+        ir(typeof irPara === 'number' ? irPara : 0);
       };
 
       /* Upload pro Supabase Storage (pasta Vit do bucket Escala). */
