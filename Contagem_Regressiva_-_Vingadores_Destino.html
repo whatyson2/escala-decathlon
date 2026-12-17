@@ -1023,7 +1023,7 @@
           <button type="button" class="progress-trigger-btn multiverse-btn" id="trigger-multi">
             <div class="trig-header">
               <span class="trig-title">🎬 Multiverso Total (Filmes + Séries)</span>
-              <span class="trig-stats"><span id="multi-count">0/87</span> • <span id="multi-pct">0%</span> ▾</span>
+              <span class="trig-stats"><span id="multi-count">0/89</span> • <span id="multi-pct">0%</span> ▾</span>
             </div>
             <div class="trig-track">
               <div class="trig-fill" id="multi-fill"></div>
@@ -1157,7 +1157,7 @@
     let writeCountSession = 0;
 
     // =========================================================================
-    // 2. COMPLETE MULTIVERSE CATALOG (87 TITLES: MCU + X-MEN + SPIDER-MAN + SERIES)
+    // 2. COMPLETE MULTIVERSE CATALOG (89 TITLES: MCU + X-MEN + SPIDER-MAN + SERIES)
     // =========================================================================
     // guideTier: "quick" (3), "essential" (5 -> total 8 with quick), "full" (7 -> total 15)
     const CATALOG = [
@@ -1251,7 +1251,8 @@
       { id: "f4-first-steps", title: "Quarteto Fantástico: Primeiros Passos", year: "2025", type: "Filme", universe: "mcu", guideTier: "quick", poster: "f4", desc: "Obrigatório: apresenta Reed Richards, Sue Storm, Johnny Storm e Coisa em uma Terra retrofuturista e introduz o Doutor Destino." },
       { id: "wonder-man", title: "Magnum (Wonder Man)", year: "2026", type: "Série", universe: "mcu", poster: "wonderman", desc: "Acompanha Simon Williams em Hollywood antes dos eventos globais de Vingadores: Destino." },
       { id: "vision-quest", title: "Visão (Vision Quest)", year: "2026", type: "Série", universe: "mcu", poster: "vision", desc: "O Visão Branco busca recuperar suas memórias e propósito após os eventos de WandaVision." },
-      { id: "spider-bnd", title: "Homem-Aranha: Um Novo Dia", year: "2026", type: "Filme", universe: "spider", poster: "spider_bnd", desc: "O quarto filme do Homem-Aranha de Tom Holland situado na reta final para Vingadores: Destino." }
+      { id: "spider-bnd", title: "Homem-Aranha: Um Novo Dia", year: "2026", type: "Filme", universe: "spider", poster: "spider_bnd", desc: "O quarto filme do Homem-Aranha de Tom Holland situado na reta final para Vingadores: Destino." },
+      { id: "avengers-doomsday", title: "Vingadores: Destino", year: "2026", type: "Filme", universe: "mcu", poster: "doomsday", desc: "O confronto com o Doutor Destino reúne heróis de diferentes universos diante da maior ameaça ao Multiverso." }
     ];
 
     // =========================================================================
@@ -1299,6 +1300,7 @@
         avengers2: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#18181b"/><circle cx="30" cy="38" r="20" fill="none" stroke="#ef4444" stroke-width="2.5"/><path d="M22 50 L30 22 L38 50 M24 41 L36 41" stroke="#fca5a5" stroke-width="4" fill="none"/><text x="30" y="76" font-size="7" font-weight="900" fill="#f87171" text-anchor="middle" font-family="sans-serif">ULTRON</text></svg>`,
         infinity: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#2e1065"/><circle cx="30" cy="38" r="18" fill="#eab308"/><circle cx="23" cy="34" r="2.5" fill="#3b82f6"/><circle cx="30" cy="31" r="2.5" fill="#a855f7"/><circle cx="37" cy="34" r="2.5" fill="#ef4444"/><circle cx="26" cy="42" r="2.5" fill="#22c55e"/><circle cx="34" cy="42" r="2.5" fill="#f97316"/><text x="30" y="76" font-size="6.8" font-weight="900" fill="#fde047" text-anchor="middle" font-family="sans-serif">G. INFINITA</text></svg>`,
         endgame: `<svg viewBox="0 0 60 86"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b0764"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient></defs><rect width="60" height="86" fill="url(#eg)"/><circle cx="30" cy="38" r="20" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M22 50 L30 22 L38 50 M24 41 L36 41" stroke="#f3e8ff" stroke-width="4" fill="none"/><text x="30" y="76" font-size="7" font-weight="900" fill="#e9d5ff" text-anchor="middle" font-family="sans-serif">ULTIMATO</text></svg>`,
+        doomsday: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#052e22"/><circle cx="30" cy="38" r="20" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M22 50 L30 22 L38 50 M24 41 L36 41" stroke="#d1fae5" stroke-width="4" fill="none"/><path d="M20 28 Q30 20 40 28 L38 42 Q30 48 22 42 Z" fill="none" stroke="#a7f3d0" stroke-width="1.8" opacity="0.85"/><text x="30" y="76" font-size="7" font-weight="900" fill="#6ee7b7" text-anchor="middle" font-family="sans-serif">DESTINO</text></svg>`,
         gotg: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#311042"/><rect x="16" y="26" width="28" height="20" rx="3" fill="#e5e7eb"/><circle cx="24" cy="36" r="3" fill="#111827"/><circle cx="36" cy="36" r="3" fill="#111827"/><text x="30" y="76" font-size="7" font-weight="900" fill="#f0abfc" text-anchor="middle" font-family="sans-serif">GUARDIÕES</text></svg>`,
         antman: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#18181b"/><circle cx="30" cy="38" r="16" fill="#dc2626" stroke="#9ca3af" stroke-width="3"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fca5a5" text-anchor="middle" font-family="sans-serif">H-FORMIGA</text></svg>`,
         quantumania: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#3b0764"/><circle cx="30" cy="38" r="18" fill="none" stroke="#38bdf8" stroke-width="3"/><circle cx="30" cy="38" r="10" fill="none" stroke="#f472b6" stroke-width="2"/><text x="30" y="76" font-size="6.8" font-weight="900" fill="#bae6fd" text-anchor="middle" font-family="sans-serif">QUANTUM</text></svg>`,
@@ -1702,7 +1704,7 @@
       document.getElementById("guia-pct").textContent = `${guidePct}%`;
       document.getElementById("guia-fill").style.width = `${guidePct}%`;
 
-      // Bar 2: Multiverso Total (all 87 items)
+      // Bar 2: Multiverso Total (all 89 items)
       const multiDone = CATALOG.filter(i => watchedSet.has(i.id)).length;
       const multiTotal = CATALOG.length;
       const multiPct = Math.round((multiDone / multiTotal) * 100);
