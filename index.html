@@ -2780,7 +2780,7 @@
   <!-- ========================================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, increment, getDoc, getDocs, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { getMessaging, getToken, onMessage, isSupported as isMessagingSupported } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-messaging.js";
 
     const firebaseConfig = {
@@ -7263,18 +7263,6 @@
     /* ------------------------------------------------------------------------- */
     /* BLOCO 2.8: Inicialização do Módulo Firebase                               */
     /* ------------------------------------------------------------------------- */
-    async function registerSiteAccess() {
-        try {
-            const acessoRef = doc(db, "acessos_site", "contador_geral");
-            const docSnap = await getDoc(acessoRef);
-            if (!docSnap.exists()) {
-                await setDoc(acessoRef, { sessoes: 1 });
-            } else {
-                await updateDoc(acessoRef, { sessoes: increment(1) });
-            }
-        } catch (e) {}
-    }
-
     function initTodayDate() {
         const today = new Date();
         const year = today.getFullYear();
@@ -7289,7 +7277,6 @@
     document.addEventListener('DOMContentLoaded', () => {
         window.restoreSavedAuthSession();
         initTodayDate();
-        registerSiteAccess();
         loadColaboradoresOnce(false);
         loadNoticesOnce(false);
         updateAuthUI();
