@@ -905,13 +905,35 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-16 antialiased select-none">
+  <script>
+    /* Abertura sempre no topo: sem isso, a prévia do navegador restaurava a
+       rolagem da sessão anterior e o cabeçalho fixo era pintado no meio da
+       tela, com o bloco de setores acima dele. Se a pessoa rolar antes de a
+       página terminar de abrir, não puxa a tela de volta. */
+    (function () {
+      try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+      var userScrolled = false;
+      var mark = function () { userScrolled = true; };
+      window.addEventListener('touchstart', mark, { passive: true, once: true });
+      window.addEventListener('wheel', mark, { passive: true, once: true });
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!userScrolled && !location.hash) window.scrollTo(0, 0);
+      });
+    })();
+  </script>
 
   <!-- Camada de Flocos de Neve (Exibida apenas quando o Tema de Natal estiver ativo) -->
   <div id="christmasSnowOverlay" class="hidden pointer-events-none fixed inset-0 overflow-hidden z-20" aria-hidden="true"></div>
 
   <!-- Header Fixo Responsivo -->
   <style>
-    /* Cabeçalho fixo no tamanho normal: não retrai mais ao rolar (menu é lateral) */
+    /* Cabeçalho fixo no tamanho normal: não retrai mais ao rolar (menu é lateral).
+       Posição declarada aqui, sem depender das classes do Tailwind CDN: na
+       abertura em prévia do navegador, o bloco de setores em cache pinta antes
+       de o Tailwind gerar os utilitários e o cabeçalho aparecia deslocado,
+       abaixo do bloco de setores. */
+    #mainHeader { position: sticky; top: 0; z-index: 30; }
+    #escalaFiltersCard { position: relative; z-index: 0; }
     #mainHeader .app-header-inner { transition: padding .25s ease; }
     #headerPageName, #headerUserPhotoBtn { display: none; }
     #mainHeader img[alt="Decathlon Logo"] { transition: width .25s ease, height .25s ease; }
