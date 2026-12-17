@@ -137,6 +137,7 @@ let secaoLogado="";
 let ehWhatyson=false;
 let ehGerente=false;
 let ehConvidado=false;
+let ehJivanildo=false;
 let salvosPlanilha=null; // null = ainda não carregou / ponte antiga; array = lista da planilha
 let carregandoSalvos=false;
 let textoCarregandoSalvos="Carregando produtos salvos…";
@@ -196,10 +197,22 @@ function secaoIndividual(raw,nome){
   }
   return secaoPorNome(nome);
 }
+// Permissão especial pedida pelo Whatyson: Jivanildo cadastra e exclui em Rodas e Raquetes.
+const SECOES_JIVANILDO=["Rodas","Raquetes"];
+function podeCadastrar(sec){
+  // Salvar já é livre pra qualquer seção; isto só garante as do Jivanildo.
+  if(ehJivanildo&&SECOES_JIVANILDO.some(s=>normTxt(s)===normTxt(sec)))return true;
+  return true;
+}
 function podeExcluir(sec){
   if(!nomeLogado||ehConvidado)return false;
   if(ehWhatyson||ehGerente)return true;
+  if(ehJivanildo&&SECOES_JIVANILDO.some(s=>normTxt(s)===normTxt(sec)))return true;
   return !!secaoLogado&&normTxt(secaoLogado)===normTxt(sec);
+}
+function mensagemSemPermissaoExcluir(sec){
+  const extra=SECOES_JIVANILDO.some(s=>normTxt(s)===normTxt(sec))?", o Jivanildo":"";
+  return "Só quem é da seção "+(sec||"")+", o Whatyson"+extra+" ou o gerente pode excluir este produto.";
 }
 async function fetchJson(url,ms){
   const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||8000);
@@ -345,7 +358,8 @@ function numeroDoPreco(txt){
   return isFinite(n)&&n>0?n:null;
 }
 function atualizarQuem(){
-  $("quem").textContent=nomeLogado?("Salvando como: "+nomeLogado+(secaoLogado?" · Seção: "+secaoLogado:"")):"Abra dentro da Escala Decathlon pra salvar com o seu nome na planilha. A busca funciona normalmente.";
+  const secaoTxt=ehJivanildo?" · Seções: Rodas e Raquetes":(secaoLogado?" · Seção: "+secaoLogado:"");
+  $("quem").textContent=nomeLogado?("Salvando como: "+nomeLogado+secaoTxt):"Abra dentro da Escala Decathlon pra salvar com o seu nome na planilha. A busca funciona normalmente.";
 }
 function definirUsuarioLogado(user){
   if(!user)return;
@@ -356,8 +370,9 @@ function definirUsuarioLogado(user){
   const cargo=normTxt(user.cargo||user.role||"");
   const gerente=normTxt(secao)==="gerente"||cargo.indexOf("gerent")>-1||cargo.indexOf("gerenc")>-1;
   const first=normTxt(user.username||nome).split(/\s+/)[0]||"";
-  const mudou=nome!==nomeLogado||secao!==secaoLogado||gerente!==ehGerente;
-  nomeLogado=nome;secaoLogado=secao;ehGerente=gerente;
+  const jivanildo=[user.username,user.fullName,nome].some(v=>normTxt(v).split(/[^a-z0-9]+/).filter(Boolean)[0]==="jivanildo");
+  const mudou=nome!==nomeLogado||secao!==secaoLogado||gerente!==ehGerente||jivanildo!==ehJivanildo;
+  nomeLogado=nome;secaoLogado=secao;ehGerente=gerente;ehJivanildo=jivanildo;
   ehWhatyson=first==="whatyson"||normTxt(nome).split(/\s+/)[0]==="whatyson";
   ehConvidado=first==="convidado"||normTxt(nome)==="convidado"||String(user.matricula||"")==="00000";
   atualizarQuem();
@@ -504,6 +519,7 @@ function renderResult(p){
   };
   $("save").onclick=async()=>{
     const sec=$("sec").value.trim()||"Sem seção";
+    if(!podeCadastrar(sec)){msg("Você não pode cadastrar produtos na seção "+sec+".");return}
     localStorage.setItem("produtosDecathlonSecao",sec);secaoAberta=sec;
     if(!nomeLogado){
       items=items.filter(x=>x.code!==cur.code);
@@ -580,7 +596,7 @@ $("list").addEventListener("click",async e=>{
   const ds=e.target.dataset||{};
   if(ds.delPlanilha){
     e.preventDefault();
-    if(!podeExcluir(ds.sec||"")){msg("Só quem é da seção "+(ds.sec||"")+", o Whatyson ou o gerente pode excluir este produto.");return}
+    if(!podeExcluir(ds.sec||"")){msg(mensagemSemPermissaoExcluir(ds.sec||""));return}
     if(!confirm("Excluir \""+(ds.nome||"este produto")+"\" da lista de "+(ds.sec||"")+"?"))return;
     msg("Excluindo da lista…");
     const d=await chamarPonte({acao:"remover",codigo:ds.delPlanilha,secao:ds.sec||"",quemSalvou:ds.quem||""},25000);
@@ -589,7 +605,7 @@ $("list").addEventListener("click",async e=>{
     return;
   }
   if(ds.del){e.preventDefault();
-    if(!podeExcluir(ds.sec||"")){msg("Só quem é da seção "+(ds.sec||"")+", o Whatyson ou o gerente pode excluir este produto.");return}
+    if(!podeExcluir(ds.sec||"")){msg(mensagemSemPermissaoExcluir(ds.sec||""));return}
     if(!confirm("Excluir \""+(ds.nome||"este produto")+"\" da lista de "+(ds.sec||"")+"?"))return;
     items=items.filter(x=>x.code!==ds.del);
     localStorage.setItem("produtosDecathlon",JSON.stringify(items));renderList();
