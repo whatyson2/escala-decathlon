@@ -329,6 +329,11 @@
     .bd-title{font-family:'Bricolage Grotesque','Inter',sans-serif;font-weight:800;font-size:clamp(2.2rem,8vw,3.4rem);line-height:1.02;letter-spacing:-.02em;margin:0;color:#fff}
     .bd-text p{margin:0;font-size:1.0625rem;line-height:1.65;max-width:46ch;color:rgba(255,255,255,.9)}
     .bd-text p.bd-sign{font-weight:600;color:#FFD23F}
+    .bd-upload{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .bd-upload-btn{display:inline-flex;align-items:center;gap:8px;background:#0082C3;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 2px 10px rgba(11,43,91,.25)}
+    .bd-upload-btn:hover{background:#006da3}
+    .bd-upload-btn:disabled{opacity:.55;cursor:wait}
+    .bd-upload-status{font-size:.85rem;color:#0B2B5B;font-weight:600}
     .bd button:focus-visible,.bd-stage:focus-visible{outline:3px solid #FFD23F}
     .bd-nav:focus-visible{outline-color:#0082C3}
     @media (prefers-reduced-motion:reduce){.bd-slide{transition:none}}
@@ -9374,9 +9379,20 @@
     };
 
 
-    /* ===== Banner de despedida da Vitória (só ela e o Whatyson veem o perfil) ===== */
+    /* ===== Banner de despedida da Vitória =====
+       Perfil visível só para Vitória, Sabrinna, Sílvia e Whatyson logados.
+       As fotos ficam no Supabase Storage (bucket "Escala", pasta "Vit").
+       Para o upload e a listagem dinâmica funcionarem, cole a chave pública
+       (anon/publishable) do projeto em supabaseAnonKey abaixo e crie no
+       Supabase as policies do bucket "Escala" permitindo SELECT e INSERT
+       para o papel anon na pasta Vit. Sem a chave, o carrossel usa a lista
+       fixa de fotos e o botão de upload avisa que falta configurar. */
     window.DESPEDIDA_VIT = {
       base: 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Vit/',
+      supabaseUrl: 'https://gndnhhtpepjfatniboia.supabase.co',
+      bucket: 'Escala',
+      pasta: 'Vit',
+      supabaseAnonKey: '',
       fotos: [
         'IMG-20250227-WA0008.jpg','IMG-20250312-WA0016.jpg','IMG-20250413-WA0026.jpg',
         'IMG-20250813-WA0040.jpg','IMG-20250813-WA0047.jpg','IMG-20250913-WA0012.jpg',
@@ -9385,6 +9401,12 @@
         'IMG-20260311-WA0120.jpg','IMG-20261209-WA0022.jpg','IMG-20261209-WA0024.jpg'
       ],
       intervalo: 5000
+    };
+
+    /* Quem pode enviar foto pro carrossel: Vitória, Sabrinna, Sílvia e Whatyson logados. */
+    window.canUploadDespedidaFoto = function() {
+      if (typeof window.isGuestLoggedIn === 'function' && window.isGuestLoggedIn()) return false;
+      return typeof window.canViewVitoriaProfile === 'function' && window.canViewVitoriaProfile();
     };
 
     window.renderDespedidaBanner = function() {
@@ -9408,6 +9430,7 @@
       slot.dataset.key = collab.id;
 
       const cfg = window.DESPEDIDA_VIT;
+      const podeEnviar = window.canUploadDespedidaFoto();
       const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
       slot.innerHTML =
         '<section class="bd" aria-label="Despedida da Vitória"><div class="bd-card">' +
@@ -9419,6 +9442,13 @@
               '<button type="button" class="bd-nav next" data-bd="next" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
             '</div>' +
             '<div class="bd-thumbs" data-bd="thumbs"></div>' +
+            (podeEnviar
+              ? '<div class="bd-upload">' +
+                  '<button type="button" class="bd-upload-btn" data-bd="uploadBtn">+ Adicionar foto</button>' +
+                  '<input type="file" data-bd="uploadInput" accept="image/*" multiple hidden>' +
+                  '<span class="bd-upload-status" data-bd="uploadStatus" role="status"></span>' +
+                '</div>'
+              : '') +
           '</div>' +
           '<div class="bd-text">' +
             '<h2 class="bd-title">Até logo, Vitória</h2>' +
@@ -9432,6 +9462,7 @@
       const q = (k) => slot.querySelector('[data-bd="' + k + '"]');
       const slidesEl = q('slides'), thumbsEl = q('thumbs'), stage = q('stage');
       const dateEl = q('date'), countEl = q('count');
+      let fotos = cfg.fotos.slice();
       let atual = 0, pausado = false;
 
       const rotulo = (nome) => {
@@ -9439,17 +9470,18 @@
         return m ? MESES[parseInt(m[2], 10) - 1] + ' ' + m[1] : '';
       };
       const ir = (n) => {
+        if (!fotos.length) return;
         const slides = slidesEl.children, thumbs = thumbsEl.children;
-        atual = (n + cfg.fotos.length) % cfg.fotos.length;
+        atual = (n + fotos.length) % fotos.length;
         for (let i = 0; i < slides.length; i++) {
           const ativo = i === atual;
           slides[i].classList.toggle('is-active', ativo);
           slides[i].setAttribute('aria-hidden', ativo ? 'false' : 'true');
           if (ativo) thumbs[i].setAttribute('aria-current', 'true'); else thumbs[i].removeAttribute('aria-current');
         }
-        dateEl.textContent = rotulo(cfg.fotos[atual]);
+        dateEl.textContent = rotulo(fotos[atual]);
         dateEl.style.display = dateEl.textContent ? '' : 'none';
-        countEl.textContent = (atual + 1) + ' / ' + cfg.fotos.length;
+        countEl.textContent = (atual + 1) + ' / ' + fotos.length;
         const th = thumbs[atual];
         if (th && th.scrollTo) th.parentNode.scrollTo({ left: th.offsetLeft - (th.parentNode.clientWidth - th.clientWidth) / 2, behavior: 'smooth' });
       };
@@ -9463,25 +9495,118 @@
       };
       const reiniciar = () => { clearInterval(window.__despedidaTimer); window.__despedidaTimer = null; iniciar(); };
 
-      cfg.fotos.forEach((nome, i) => {
-        const url = cfg.base + nome;
-        const s = document.createElement('div');
-        s.className = 'bd-slide';
-        s.setAttribute('aria-hidden', 'true');
-        const bg = new Image(); bg.className = 'bg'; bg.alt = ''; bg.src = url; bg.loading = i < 2 ? 'eager' : 'lazy';
-        const fg = new Image(); fg.className = 'fg'; fg.alt = 'Foto ' + (i + 1) + ' de ' + cfg.fotos.length + ' da Vitória'; fg.src = url; fg.loading = i < 2 ? 'eager' : 'lazy';
-        s.appendChild(bg); s.appendChild(fg);
-        slidesEl.appendChild(s);
+      const montar = (irPara) => {
+        slidesEl.innerHTML = '';
+        thumbsEl.innerHTML = '';
+        fotos.forEach((nome, i) => {
+          const url = cfg.base + encodeURIComponent(nome);
+          const s = document.createElement('div');
+          s.className = 'bd-slide';
+          s.setAttribute('aria-hidden', 'true');
+          const bg = new Image(); bg.className = 'bg'; bg.alt = ''; bg.src = url; bg.loading = i < 2 ? 'eager' : 'lazy';
+          const fg = new Image(); fg.className = 'fg'; fg.alt = 'Foto ' + (i + 1) + ' de ' + fotos.length + ' da Vitória'; fg.src = url; fg.loading = i < 2 ? 'eager' : 'lazy';
+          s.appendChild(bg); s.appendChild(fg);
+          slidesEl.appendChild(s);
 
-        const t = document.createElement('button');
-        t.type = 'button';
-        t.className = 'bd-thumb';
-        t.setAttribute('aria-label', 'Ir para a foto ' + (i + 1));
-        const ti = new Image(); ti.alt = ''; ti.src = url; ti.loading = 'lazy';
-        t.appendChild(ti);
-        t.addEventListener('click', () => { ir(i); reiniciar(); });
-        thumbsEl.appendChild(t);
+          const t = document.createElement('button');
+          t.type = 'button';
+          t.className = 'bd-thumb';
+          t.setAttribute('aria-label', 'Ir para a foto ' + (i + 1));
+          const ti = new Image(); ti.alt = ''; ti.src = url; ti.loading = 'lazy';
+          t.appendChild(ti);
+          t.addEventListener('click', () => { ir(i); reiniciar(); });
+          thumbsEl.appendChild(t);
+        });
+        ir(typeof irPara === 'number' ? irPara : 0);
+      };
+
+      /* Com a chave pública configurada, a lista vem direto do bucket:
+         foto enviada aparece no carrossel sem mexer no código. */
+      const supabaseHeaders = () => ({
+        'apikey': cfg.supabaseAnonKey,
+        'Authorization': 'Bearer ' + cfg.supabaseAnonKey
       });
+      const listarDoSupabase = async () => {
+        if (!cfg.supabaseAnonKey) return null;
+        const resp = await fetch(cfg.supabaseUrl + '/storage/v1/object/list/' + cfg.bucket, {
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, supabaseHeaders()),
+          body: JSON.stringify({ prefix: cfg.pasta, limit: 1000, sortBy: { column: 'name', order: 'asc' } })
+        });
+        if (!resp.ok) throw new Error('list ' + resp.status);
+        const itens = await resp.json();
+        return (Array.isArray(itens) ? itens : [])
+          .map(it => it && it.name)
+          .filter(nome => nome && /\.(jpe?g|png|webp|gif|avif)$/i.test(nome))
+          .sort();
+      };
+
+      /* Upload pro Supabase Storage (pasta Vit do bucket Escala). */
+      const enviarFoto = async (file) => {
+        const agora = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const ext = ((file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')) || 'jpg';
+        const nome = 'IMG-' + agora.getFullYear() + pad(agora.getMonth() + 1) + pad(agora.getDate())
+          + '-' + pad(agora.getHours()) + pad(agora.getMinutes()) + pad(agora.getSeconds())
+          + '-' + Math.random().toString(36).slice(2, 6) + '.' + ext;
+        const resp = await fetch(
+          cfg.supabaseUrl + '/storage/v1/object/' + cfg.bucket + '/' + cfg.pasta + '/' + encodeURIComponent(nome),
+          {
+            method: 'POST',
+            headers: Object.assign({
+              'Content-Type': file.type || 'image/jpeg',
+              'x-upsert': 'false'
+            }, supabaseHeaders()),
+            body: file
+          }
+        );
+        if (!resp.ok) {
+          let detalhe = '';
+          try { detalhe = (await resp.json()).message || ''; } catch (e) {}
+          throw new Error('upload ' + resp.status + (detalhe ? ': ' + detalhe : ''));
+        }
+        return nome;
+      };
+
+      if (podeEnviar) {
+        const btn = q('uploadBtn'), input = q('uploadInput'), status = q('uploadStatus');
+        btn.addEventListener('click', () => {
+          if (!cfg.supabaseAnonKey) {
+            status.textContent = 'Upload ainda não configurado: falta a chave pública do Supabase.';
+            return;
+          }
+          input.click();
+        });
+        input.addEventListener('change', async () => {
+          const arquivos = Array.from(input.files || []).filter(f => /^image\//.test(f.type));
+          input.value = '';
+          if (!arquivos.length) return;
+          btn.disabled = true;
+          let enviadas = 0, ultima = null;
+          for (const file of arquivos) {
+            status.textContent = 'Enviando ' + (enviadas + 1) + ' de ' + arquivos.length + '…';
+            try {
+              ultima = await enviarFoto(file);
+              enviadas++;
+            } catch (e) {
+              status.textContent = 'Não consegui enviar. Confira a conexão e tente de novo.';
+              btn.disabled = false;
+              return;
+            }
+          }
+          status.textContent = enviadas === 1 ? 'Foto adicionada ao carrossel!' : enviadas + ' fotos adicionadas ao carrossel!';
+          btn.disabled = false;
+          try {
+            const doBucket = await listarDoSupabase();
+            if (doBucket && doBucket.length) fotos = doBucket;
+            else if (ultima && !fotos.includes(ultima)) fotos = fotos.concat(ultima);
+          } catch (e) {
+            if (ultima && !fotos.includes(ultima)) fotos = fotos.concat(ultima);
+          }
+          montar(ultima ? fotos.indexOf(ultima) : 0);
+          reiniciar();
+        });
+      }
 
       q('prev').addEventListener('click', () => { ir(atual - 1); reiniciar(); });
       q('next').addEventListener('click', () => { ir(atual + 1); reiniciar(); });
@@ -9502,8 +9627,17 @@
         if (Math.abs(dx) > 40) { ir(atual + (dx < 0 ? 1 : -1)); reiniciar(); }
       });
 
-      ir(0);
+      montar(0);
       iniciar();
+      listarDoSupabase()
+        .then((doBucket) => {
+          if (doBucket && doBucket.length && slot.dataset.key === collab.id) {
+            fotos = doBucket;
+            montar(0);
+            reiniciar();
+          }
+        })
+        .catch(() => { /* mantém a lista fixa */ });
     };
 
     /* Vingadores: Destino no menu a partir de 23/12/2026 (uma semana após a
