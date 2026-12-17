@@ -236,7 +236,7 @@
 
       <!-- Card 2: Mês da Data Selecionada -->
       <div class="relative bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex items-center justify-between gap-3">
-        <p id="metric-month-new" style="font-size:11px;line-height:1;height:36px;min-height:36px;max-height:36px;padding:0 4px;box-sizing:border-box;border-radius:12px" class="hidden absolute top-4 right-4 h-9 px-2.5 min-w-0 text-[10px] sm:text-[11px] font-bold text-emerald-700 overflow-hidden text-center leading-tight bg-emerald-50 border border-emerald-200 rounded-xl inline-flex items-center justify-center gap-1"><i data-lucide="user-plus" class="w-3.5 h-3.5 shrink-0"></i><span id="metric-month-new-label"></span></p>
+        <button type="button" id="metric-month-new" title="Ver cadastros novos por colaborador no mês" aria-label="Ver cadastros novos por colaborador no mês" style="font-size:11px;line-height:1;height:36px;min-height:36px;max-height:36px;padding:0 8px;box-sizing:border-box;border-radius:12px" class="hidden absolute top-4 right-4 h-9 px-2.5 min-w-0 text-[10px] sm:text-[11px] font-bold text-emerald-700 overflow-hidden text-center leading-tight bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl inline-flex items-center justify-center gap-1 cursor-pointer transition active:scale-95"><i data-lucide="user-plus" class="w-3.5 h-3.5 shrink-0"></i><span id="metric-month-new-label"></span></button>
         <div class="min-w-0">
           <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mês da Data</p>
           <p id="selected-month-label" class="text-xs text-slate-500 font-semibold mt-1.5">Carregando...</p>
@@ -950,6 +950,38 @@
       <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
         <span id="month-ranking-footer-total" class="text-xs font-extrabold text-slate-700">Total no mês: 0</span>
         <button type="button" id="done-month-ranking-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 transition cursor-pointer">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CADASTROS NOVOS DO CLUBE POR COLABORADOR NO MÊS                -->
+  <!-- ===================================================================== -->
+  <div id="new-clube-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="new-clube-modal-title">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="bg-emerald-100 text-emerald-600 p-2 rounded-xl shrink-0">
+            <i data-lucide="user-plus" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="new-clube-modal-title" class="font-bold text-slate-900 text-base truncate">Cadastros novos no mês</h3>
+            <p id="new-clube-modal-subtitle" class="text-xs text-slate-500 truncate">Mês atual</p>
+          </div>
+        </div>
+        <button type="button" id="close-new-clube-btn" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition cursor-pointer" aria-label="Fechar cadastros novos">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="new-clube-list" class="p-4 space-y-2 overflow-y-auto flex-1"></div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
+        <span id="new-clube-footer-total" class="text-xs font-extrabold text-slate-700">Total no mês: 0</span>
+        <button type="button" id="done-new-clube-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 transition cursor-pointer">
           Fechar
         </button>
       </div>
@@ -2582,6 +2614,12 @@
     const monthRankingModalSubtitle = document.getElementById("month-ranking-modal-subtitle");
     const monthRankingList = document.getElementById("month-ranking-list");
     const monthRankingFooterTotal = document.getElementById("month-ranking-footer-total");
+    const newClubeModal = document.getElementById("new-clube-modal");
+    const closeNewClubeBtn = document.getElementById("close-new-clube-btn");
+    const doneNewClubeBtn = document.getElementById("done-new-clube-btn");
+    const newClubeModalSubtitle = document.getElementById("new-clube-modal-subtitle");
+    const newClubeList = document.getElementById("new-clube-list");
+    const newClubeFooterTotal = document.getElementById("new-clube-footer-total");
 
     const recordsListTitle = document.getElementById("records-list-title");
     const listDayDate = document.getElementById("list-day-date");
@@ -6305,6 +6343,9 @@ function handleThemePostRequest_(e) {
         const rankingModal = document.getElementById("month-ranking-modal");
         if (rankingModal && !rankingModal.classList.contains("hidden") &&
             typeof openMonthRankingModal === "function") openMonthRankingModal();
+        const newClubeModalEl = document.getElementById("new-clube-modal");
+        if (newClubeModalEl && !newClubeModalEl.classList.contains("hidden") &&
+            typeof openNewClubeModal === "function") openNewClubeModal();
         return;
       }
       const candidate = data.user || (data.type === "DECATHLON_AUTH_USER" ? data.payload : null);
@@ -7590,6 +7631,89 @@ function handleThemePostRequest_(e) {
     });
 
     // =========================================================================
+    // MODAL DE CADASTROS NOVOS DO CLUBE POR COLABORADOR NO MÊS
+    // (clique no balão verde "cadastros novos" do card Mês da Data)
+    // =========================================================================
+    function openNewClubeModal() {
+      if (activeTab !== "clube") return;
+      const selectedDateISO = dateFilter.value || getTodayISO();
+      const selectedMonthISO = selectedDateISO.slice(0, 7);
+
+      newClubeModalSubtitle.textContent = formatMonthName(selectedMonthISO);
+
+      const totalsMap = new Map();
+      allRecords.forEach((rec) => {
+        if (rec.category !== "clube") return;
+        const mKey =
+          rec.monthKey ||
+          (rec.dateKey
+            ? String(rec.dateKey).slice(0, 7)
+            : getDateKeyFromTimestamp(rec.createdAt).slice(0, 7));
+        if (mKey !== selectedMonthISO) return;
+        if (!isNovoClubeIdentifier(rec.identifier)) return;
+
+        const name = formatCollaboratorName(rec.collaboratorName) || "Não informado";
+        const key = name.toLowerCase();
+        const prev = totalsMap.get(key) || {
+          name,
+          matricula: String(rec.matricula || "").trim(),
+          count: 0,
+        };
+        if (!prev.matricula && rec.matricula) prev.matricula = String(rec.matricula).trim();
+        prev.count += 1;
+        totalsMap.set(key, prev);
+      });
+
+      const list = Array.from(totalsMap.values()).sort((a, b) => {
+        if (b.count !== a.count) return b.count - a.count;
+        return a.name.localeCompare(b.name, "pt-BR");
+      });
+      const total = list.reduce((s, x) => s + x.count, 0);
+
+      if (list.length === 0) {
+        newClubeList.innerHTML =
+          '<p class="text-xs text-slate-400 text-center py-8">Nenhum cadastro novo neste mês.</p>';
+      } else {
+        newClubeList.innerHTML = list
+          .map(
+            (item, idx) => `
+              <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border bg-white border-slate-200">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center justify-center shrink-0">
+                    ${idx + 1}
+                  </span>
+                  ${window.collabPhotoImg(item.name, item.matricula, 28)}
+                  <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHTML(item.name)}</span>
+                </div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
+                  ${item.count} ${item.count === 1 ? "cadastro novo" : "cadastros novos"}
+                </span>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      newClubeFooterTotal.textContent = `Total no mês: ${total} ${
+        total === 1 ? "cadastro novo" : "cadastros novos"
+      }`;
+
+      newClubeModal.classList.remove("hidden");
+      if (window.lucide) lucide.createIcons({ nodes: [newClubeModal] });
+    }
+
+    function closeNewClubeModal() {
+      newClubeModal.classList.add("hidden");
+    }
+
+    if (metricMonthNew) metricMonthNew.addEventListener("click", openNewClubeModal);
+    closeNewClubeBtn.addEventListener("click", closeNewClubeModal);
+    doneNewClubeBtn.addEventListener("click", closeNewClubeModal);
+    newClubeModal.addEventListener("click", (e) => {
+      if (e.target === newClubeModal) closeNewClubeModal();
+    });
+
+    // =========================================================================
     // LANÇAMENTO RÁPIDO EM LOTE DO CLUBE (PUXANDO A QUANTIDADE ATUAL DE CADA UM)
     // =========================================================================
     /**
@@ -8538,6 +8662,7 @@ function handleThemePostRequest_(e) {
         if (!collaboratorsModal.classList.contains("hidden")) closeCollaboratorsModal();
         if (!batchClubeModal.classList.contains("hidden")) closeBatchClubeModal();
         if (!monthRankingModal.classList.contains("hidden")) closeMonthRankingModal();
+        if (!newClubeModal.classList.contains("hidden")) closeNewClubeModal();
         if (!loginModal.classList.contains("hidden")) closeLoginModal();
       }
     });
