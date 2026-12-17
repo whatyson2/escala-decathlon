@@ -157,6 +157,13 @@ function montarProduto_(p, estoque) {
   var item = (melhor && melhor.item) ||
     (p.items || []).filter(function (i) { return (i.images || []).length; })[0] ||
     (p.items || [])[0] || {};
+  // Todas as imagens do item escolhido (os outros itens são os tamanhos,
+  // com as mesmas fotos repetidas em IDs diferentes).
+  var imagens = [];
+  (item.images || []).forEach(function (im) {
+    var url = String((im && im.imageUrl) || '').trim();
+    if (url && imagens.indexOf(url) === -1) imagens.push(url);
+  });
   var descricao = String(p.metaTagDescription || p.description || '')
     .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   if (descricao.length > 500) descricao = descricao.slice(0, 497).trim() + '…';
@@ -172,7 +179,8 @@ function montarProduto_(p, estoque) {
     valor: melhor ? melhor.preco : null,
     valorPix: (melhor && melhor.pix && melhor.pix !== melhor.preco) ? melhor.pix : null,
     disponivel: tamanhos.length > 0,
-    imagem: (item.images && item.images[0] && item.images[0].imageUrl) || '',
+    imagem: imagens[0] || '',
+    imagens: imagens,
     url: 'https://www.decathlon.com.br/' + (p.linkText || '') + '/p'
   };
 }

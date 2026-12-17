@@ -20,6 +20,15 @@ button{padding:11px 16px;border:0;border-radius:10px;background:var(--ac);color:
 button:disabled{opacity:.5}
 .mut{color:var(--mut);font-size:14px}.price{font-size:22px;font-weight:700;margin:4px 0}
 .thumb{display:block;width:100%;aspect-ratio:1/1;max-height:320px;object-fit:contain;border-radius:10px;background:var(--bg);margin-bottom:8px}
+.carrossel{position:relative;margin-bottom:8px}
+.carrossel .thumb{margin-bottom:0;touch-action:pan-y;user-select:none;-webkit-user-drag:none}
+.car-btn{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;padding:0;border-radius:50%;background:rgba(20,24,31,.55);color:#fff;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2}
+.car-btn.prev{left:8px}.car-btn.next{right:8px}
+.car-cont{position:absolute;right:10px;bottom:10px;background:rgba(20,24,31,.65);color:#fff;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;z-index:2;pointer-events:none}
+.car-mini{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px;-webkit-overflow-scrolling:touch}
+.car-mini button{flex:none;width:58px;height:58px;padding:2px;border:2px solid var(--bd);border-radius:10px;background:var(--bg);cursor:pointer}
+.car-mini button.ativa{border-color:var(--ac)}
+.car-mini img{width:100%;height:100%;object-fit:contain;border-radius:7px;display:block}
 .item{display:flex;gap:12px}.item img{display:block;width:72px;height:72px;object-fit:contain;border-radius:8px;background:var(--bg);flex:none}
 .t{font-weight:600}.desc{font-size:14px;color:var(--mut)}
 .carac-titulo{font-size:20px;font-weight:700;margin:18px 0 10px}
@@ -178,7 +187,8 @@ async function buscarViaPonte(code){
       valorNum:(p.valor!=null&&Number(p.valor)>0)?Number(p.valor):null,
       valorPixNum:(p.valorPix!=null&&Number(p.valorPix)>0)?Number(p.valorPix):null,
       pricePix:(p.valorPix!=null&&Number(p.valorPix)>0&&Number(p.valorPix)!==Number(p.valor))?brl(p.valorPix):"",
-      image:p.imagem||"",
+      image:p.imagem||((p.imagens||[])[0])||"",
+      images:(Array.isArray(p.imagens)?p.imagens:[]).filter(Boolean).length?(p.imagens.filter(Boolean)):(p.imagem?[p.imagem]:[]),
       sizes:p.tamanhos||[],
       estoqueCep:("entrega" in p),
       entrega:p.entrega||"",
@@ -226,7 +236,8 @@ function melhorOferta(p){
 function montarProduto(p,code){
   const oferta=melhorOferta(p);
   const item=(oferta&&oferta.item)||(p.items||[]).find(i=>(i.images||[]).length)||(p.items||[])[0]||{};
-  const img=((item.images||[])[0]||{}).imageUrl||"";
+  const imagens=[...new Set((item.images||[]).map(i=>i&&i.imageUrl).filter(Boolean))];
+  const img=imagens[0]||"";
   let desc=String(p.metaTagDescription||p.description||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
   if(desc.length>500)desc=desc.slice(0,497).trim()+"…";
   const sizes=[];
@@ -255,6 +266,7 @@ function montarProduto(p,code){
     valorPixNum:(oferta&&oferta.pix)?oferta.pix:null,
     pricePix:(oferta&&oferta.pix&&oferta.pix!==oferta.preco)?brl(oferta.pix):"",
     image:img,
+    images:imagens,
     url:"https://www.decathlon.com.br/"+(p.linkText||"")+"/p"
   };
 }
@@ -350,10 +362,67 @@ function caracteristicasHtml(p){
     '<span>'+esc(c.titulo)+'</span></div>'+
     (c.texto?'<p>'+esc(c.texto)+'</p>':"")+'</div>').join("");
 }
+function imagensProduto(p){
+  const lista=(Array.isArray(p.images)?p.images:[]).filter(Boolean);
+  const unicas=[...new Set(lista)];
+  if(!unicas.length&&p.image)unicas.push(p.image);
+  return unicas;
+}
+function carrosselHtml(p){
+  const imgs=imagensProduto(p);
+  if(!imgs.length)return "";
+  if(imgs.length===1)return '<img class="thumb" src="'+esc(imgs[0])+'" alt="'+esc(p.name||"Produto")+'">';
+  return '<div class="carrossel" id="carrossel">'+
+    '<img class="thumb" id="carImg" src="'+esc(imgs[0])+'" alt="'+esc(p.name||"Produto")+' — foto 1 de '+imgs.length+'" draggable="false">'+
+    '<button type="button" class="car-btn prev" id="carPrev" aria-label="Foto anterior">‹</button>'+
+    '<button type="button" class="car-btn next" id="carNext" aria-label="Próxima foto">›</button>'+
+    '<div class="car-cont" id="carCont">1/'+imgs.length+'</div>'+
+    '<div class="car-mini" id="carMini">'+imgs.map((src,i)=>
+      '<button type="button" data-car-mini="'+i+'" class="'+(i===0?'ativa':'')+'" aria-label="Ver foto '+(i+1)+' de '+imgs.length+'"><img src="'+esc(src)+'" alt="" loading="lazy"></button>').join("")+'</div>'+
+    '</div>';
+}
+function ligarCarrossel(p){
+  const imgs=imagensProduto(p);
+  if(imgs.length<2)return;
+  const img=$("carImg"),cont=$("carCont"),mini=$("carMini");
+  if(!img||!cont||!mini)return;
+  let idx=0;
+  const mostrar=n=>{
+    idx=(n+imgs.length)%imgs.length;
+    img.src=imgs[idx];
+    img.alt=(p.name||"Produto")+" — foto "+(idx+1)+" de "+imgs.length;
+    cont.textContent=(idx+1)+"/"+imgs.length;
+    mini.querySelectorAll("[data-car-mini]").forEach((b,i)=>{
+      b.classList.toggle("ativa",i===idx);
+      if(i===idx&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"});
+    });
+    // pré-carrega a próxima pra troca não piscar
+    const prox=new Image();prox.src=imgs[(idx+1)%imgs.length];
+  };
+  $("carPrev").onclick=()=>mostrar(idx-1);
+  $("carNext").onclick=()=>mostrar(idx+1);
+  mini.addEventListener("click",e=>{
+    const b=e.target.closest?e.target.closest("[data-car-mini]"):null;
+    if(b)mostrar(Number(b.dataset.carMini));
+  });
+  let toqueX=null,toqueY=null;
+  img.addEventListener("touchstart",e=>{
+    const t=e.changedTouches&&e.changedTouches[0];
+    toqueX=t?t.clientX:null;toqueY=t?t.clientY:null;
+  },{passive:true});
+  img.addEventListener("touchend",e=>{
+    const t=e.changedTouches&&e.changedTouches[0];
+    if(!t||toqueX==null)return;
+    const dx=t.clientX-toqueX,dy=t.clientY-(toqueY||0);
+    toqueX=toqueY=null;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))mostrar(idx+(dx<0?1:-1));
+  },{passive:true});
+  img.onerror=()=>{if(imgs.length>1)mostrar(idx+1)};
+}
 function renderResult(p){
   cur=p;
   $("result").innerHTML='<div class="card">'+
-    (p.image?'<img class="thumb" src="'+esc(p.image)+'" alt="">':"")+
+    carrosselHtml(p)+
     '<div class="t">'+esc(p.name)+'</div>'+
     '<div class="price">'+precoHtml(p)+'</div>'+tamanhosHtml(p)+
     '<p class="desc">'+esc(p.description)+'</p>'+caracteristicasHtml(p)+
@@ -361,6 +430,7 @@ function renderResult(p){
     '<div class="row" style="margin-top:10px"><button id="qrBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Gerar QR Code</button></div>'+
     '<div id="qrBox" style="display:none;text-align:center;margin-top:12px"><div id="qrImg" style="display:inline-block;background:#fff;padding:12px;border-radius:12px"></div><div class="mut" style="margin-top:6px">Aponte a câmera pro QR Code pra abrir no Cube.</div></div>'+
     '<div class="row" style="margin-top:10px"><select id="sec" style="flex:1;min-width:0;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit">'+[...new Set(['Montanha','Água','Coletivos','Rodas','Raquetes','Fitness','Corrida',...items.map(x=>x.section).filter(Boolean)])].map(x=>'<option value="'+esc(x)+'"'+(x===(localStorage.getItem('produtosDecathlonSecao')||'Montanha')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><button id="save">Salvar na seção</button></div></div>';
+  ligarCarrossel(p);
   $("qrBtn").onclick=()=>{
     const box=$("qrBox");
     if(box.style.display!=="none"){box.style.display="none";$("qrBtn").textContent="Gerar QR Code";return}
