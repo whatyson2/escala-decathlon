@@ -382,10 +382,13 @@
     .pf-name-row { display: flex; align-items: center; gap: 10px; min-width: 0; margin-bottom: 8px; }
     .pf-name-row #userName { flex: 1; min-width: 0; margin: 0; }
     /* Botões logar/configurações/preferências do site: topo do menu, no lugar do título "Menu" */
-    .menu-profile-actions { display: flex; align-items: center; gap: 8px; min-height: 40px; min-width: 0; }
+    #menuPanel > div:first-child { gap: 8px; }
+    #menuPanel > div:first-child > button { flex: 0 0 auto; }
+    .menu-profile-actions { display: flex; align-items: center; gap: 6px; min-height: 40px; min-width: 0; flex: 1 1 auto; flex-wrap: wrap; }
     .menu-profile-actions button {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       width: 40px; height: 40px; border-radius: 12px; font-size: 14px; font-weight: 700;
+      flex: 0 0 auto;
       transition: transform .15s, background .15s;
     }
     .menu-profile-actions button:active { transform: scale(.95); }
@@ -394,7 +397,9 @@
     #btnSiteSettings:hover { background: #e0e7ff; }
     #btnCollabSettings { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
     #btnCollabSettings:hover { background: #e2e8f0; }
-    #btnMenuLogout { width: auto; padding: 0 14px; background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; }
+    #btnMenuLogout { width: auto; max-width: 100%; padding: 0 12px; white-space: nowrap; background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; }
+    /* Sair tem ícone + texto: nunca espremer na largura fixa dos botões de ícone do topo do menu */
+    #menuPanel > div:first-child #btnMenuLogout { width: auto !important; }
     #btnMenuLogout:hover { background: #ffe4e6; }
 
     #userProfileCard #userAvatar {
@@ -406,7 +411,13 @@
     }
     #userProfileCard #userAvatar img, #userProfileCard #userAvatar video {
       width: 100%; height: 100%; object-fit: cover; border-radius: 9999px !important;
+      -webkit-user-drag: none; pointer-events: none;
     }
+    #userProfileCard #userAvatar {
+      -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+      cursor: pointer; transition: transform .18s ease;
+    }
+    #userProfileCard #userAvatar.avatar-longpressing { transform: scale(.93); }
     #userProfileCard #userName {
       color: #fff !important; font-size: 24px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em;
       margin: 0 0 8px; word-break: break-word;
@@ -637,7 +648,8 @@
         margin-bottom: 14px !important;
         border-bottom-color: #eef2f7 !important;
       }
-      .menu-profile-actions button { width: 42px !important; height: 42px !important; font-size: 16px !important; }
+      .menu-profile-actions button { width: 40px !important; height: 40px !important; font-size: 15px !important; }
+      #menuPanel > div:first-child #btnMenuLogout { width: auto !important; padding: 0 12px !important; }
       #menuPanel > div:first-child button {
         width: 38px !important;
         height: 38px !important;
@@ -5295,7 +5307,7 @@
         if (typeof window.refreshBiometricUI === 'function') window.refreshBiometricUI();
     }
 
-    window.openProfileSettingsModal = function() {
+    window.openProfileSettingsModal = function(fromAvatarLongPress) {
         const collab = typeof window.getProfileActionsTargetCollab === 'function'
             ? window.getProfileActionsTargetCollab()
             : (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
@@ -5304,6 +5316,12 @@
         const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(collab.id);
         const verifiedInfo = window.verifiedProfileDocs ? window.verifiedProfileDocs[collab.id] : null;
         const canManageAsWhatyson = window.isWhatysonLoggedIn();
+
+        /* Whatyson em perfil de outra pessoa: só clicando e segurando na foto */
+        if (canManageAsWhatyson && !fromAvatarLongPress
+            && !normalizeText(collab.name || '').includes('whatyson')) {
+            return;
+        }
 
         let targetDocId = null;
         let targetData = null;
@@ -8147,10 +8165,55 @@
         }
 
         if (gearBtn) {
-            /* Dono do perfil logado, ou Whatyson logado em qualquer perfil */
-            gearBtn.classList.toggle('hidden', !(isVerified || canManageAsWhatyson));
+            /* Engrenagem só no próprio perfil logado. Configuração de outro perfil
+               (Whatyson logado) é clicando e segurando na foto daquele perfil. */
+            const loggedNorm = normalizeText(window.loggedInProfileName || window.currentAdminUser || '');
+            const isOwnProfile = Boolean(isVerified && loggedNorm
+                && normalizeText(collab.name || '').split(' ')[0] === loggedNorm.split(' ')[0]);
+            gearBtn.classList.toggle('hidden', !isOwnProfile);
         }
     };
+
+    /* Clicar e segurar na foto do perfil: Whatyson logado abre as configurações
+       daquele colaborador (no próprio perfil, abre as próprias). Toque/clique
+       curto continua abrindo a foto ampliada. */
+    (function bindAvatarLongPress() {
+        const avatarEl = document.getElementById('userAvatar');
+        if (!avatarEl || avatarEl.dataset.longPressBound) return;
+        avatarEl.dataset.longPressBound = '1';
+        let timer = null;
+        let startX = 0, startY = 0;
+        let fired = false;
+        const cancel = () => {
+            if (timer) { clearTimeout(timer); timer = null; }
+            avatarEl.classList.remove('avatar-longpressing');
+        };
+        avatarEl.addEventListener('pointerdown', (e) => {
+            fired = false;
+            if (typeof window.isWhatysonLoggedIn !== 'function' || !window.isWhatysonLoggedIn()) return;
+            const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+            if (!collab) return;
+            startX = e.clientX; startY = e.clientY;
+            avatarEl.classList.add('avatar-longpressing');
+            timer = setTimeout(() => {
+                timer = null;
+                fired = true;
+                avatarEl.classList.remove('avatar-longpressing');
+                if (navigator.vibrate) { try { navigator.vibrate(30); } catch (_) {} }
+                window.openProfileSettingsModal(true);
+            }, 550);
+        });
+        avatarEl.addEventListener('pointermove', (e) => {
+            if (timer && (Math.abs(e.clientX - startX) > 12 || Math.abs(e.clientY - startY) > 12)) cancel();
+        });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => avatarEl.addEventListener(ev, cancel));
+        avatarEl.addEventListener('click', (e) => {
+            if (fired) { fired = false; e.preventDefault(); e.stopPropagation(); }
+        }, true);
+        avatarEl.addEventListener('contextmenu', (e) => {
+            if (typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn()) e.preventDefault();
+        });
+    })();
 
     window.handleAvatarZoomClick = function() {
         const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
