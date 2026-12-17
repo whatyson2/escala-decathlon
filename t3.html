@@ -371,12 +371,12 @@
     .pf-bottom-wave path:nth-child(3) { fill: var(--pf-user-color, #0a3bc4); }
     .pf-header {
       position: relative; z-index: 10; overflow: hidden; color: #fff;
-      padding: 18px 18px 44px;
+      padding: 14px 18px 44px;
       background: linear-gradient(135deg, color-mix(in srgb, var(--pf-user-color, #0a3bc4) 55%, #000) 0%, var(--pf-user-color, #0a3bc4) 52%, color-mix(in srgb, var(--pf-user-color, #0a3bc4) 75%, #fff) 100%);
       border-radius: 0 0 50% 50% / 0 0 28px 28px;
     }
     .pf-header .pf-wave { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .pf-header-inner { position: relative; z-index: 2; display: flex; align-items: center; gap: 16px; min-width: 0; }
+    .pf-header-inner { position: relative; z-index: 2; display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
     .pf-ident { min-width: 0; flex: 1; }
 
     .pf-name-row { display: flex; align-items: center; gap: 10px; min-width: 0; margin-bottom: 8px; }
@@ -394,6 +394,8 @@
     #btnSiteSettings:hover { background: #e0e7ff; }
     #btnCollabSettings { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
     #btnCollabSettings:hover { background: #e2e8f0; }
+    #btnMenuLogout { width: auto; padding: 0 14px; background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; }
+    #btnMenuLogout:hover { background: #ffe4e6; }
 
     #userProfileCard #userAvatar {
       width: 76px; height: 76px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
@@ -550,7 +552,7 @@
       #userProfileFooterBar .pf-seg button { padding: 8px 12px !important; }
     }
     @media (min-width: 1024px) {
-      .pf-header { padding: 24px 28px 52px; }
+      .pf-header { padding: 20px 28px 52px; }
       #userProfileCard #userAvatar { width: 88px; height: 88px; font-size: 40px; }
       #userProfileCard #userName { font-size: 30px; }
       .pf-body { padding: 18px 24px 64px; gap: 16px; }
@@ -1001,6 +1003,9 @@
         </button>
         <button id="btnCollabSettings" onclick="closeMenu(); openProfileSettingsModal()" title="Configurações do perfil" aria-label="Configurações do perfil" class="hidden">
           <i class="fa-solid fa-gear"></i>
+        </button>
+        <button id="btnMenuLogout" onclick="closeMenu(); openAuthModal()" title="Deslogar" aria-label="Deslogar" class="hidden">
+          <i class="fa-solid fa-right-from-bracket"></i><span>Sair</span>
         </button>
       </div>
       <button onclick="closeMenu()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs transition">✕</button>
@@ -2851,6 +2856,7 @@
             .trim()
             .toLowerCase();
     }
+    window.normalizeText = normalizeText;
 
 
     /* BLOCO 2.2b: Banner Vingadores: Destino (iframe + salvar filmes no perfil) */
@@ -4908,8 +4914,8 @@
     window.openSiteSettingsModal = function(initialTab = 'collabBg', initialHtmlSlot = 'primary') {
         const activeCollab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
 
-        if (!window.isWhatysonLoggedIn()) {
-            showModal("Acesso Restrito", "As Configurações do Site estão disponíveis apenas para o Whatyson quando logado.", true);
+        if (!window.isWhatysonLoggedIn() || !activeCollab || !normalizeText(activeCollab.name || '').includes('whatyson')) {
+            showModal("Acesso Restrito", "As Preferências do Site ficam somente no perfil do Whatyson logado. Abra o perfil do Whatyson para acessar.", true);
             return;
         }
 
@@ -8077,6 +8083,7 @@
         const siteBtn = document.getElementById('btnSiteSettings');
         const loginBtn = document.getElementById('btnCollabLogin');
         const loginIcon = document.getElementById('iconCollabLogin');
+        const logoutBtn = document.getElementById('btnMenuLogout');
         const manageClubeBtn = document.getElementById('btnManageClubePlusList');
 
         if (manageClubeBtn) {
@@ -8084,11 +8091,21 @@
             manageClubeBtn.classList.toggle('hidden', !canManageClube);
         }
 
-        if (!gearBtn && !loginBtn && !siteBtn) return;
+        if (!gearBtn && !loginBtn && !siteBtn && !logoutBtn) return;
 
-        /* Preferências do Site: só pro Whatyson logado (não depende do perfil selecionado) */
         const canManageAsWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
-        if (siteBtn) siteBtn.classList.toggle('hidden', !canManageAsWhatyson);
+
+        /* Deslogar: sempre no menu quando há login ativo */
+        const isLoggedIn = Boolean(window.loggedInProfileName || window.currentAdminUser
+            || (window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.size > 0));
+        if (logoutBtn) logoutBtn.classList.toggle('hidden', !isLoggedIn);
+
+        /* Preferências do Site: somente no perfil do Whatyson, com ele logado e o perfil dele aberto */
+        const selectedCollab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+        const isWhatysonProfileOpen = Boolean(selectedCollab
+            && typeof window.normalizeText === 'function'
+            && window.normalizeText(selectedCollab.name || '').includes('whatyson'));
+        if (siteBtn) siteBtn.classList.toggle('hidden', !(canManageAsWhatyson && isWhatysonProfileOpen));
 
         const collab = window.getProfileActionsTargetCollab();
         if (!collab) {
@@ -8119,33 +8136,19 @@
 
         const hasCredentials = found && (found.admin === true || found.password !== undefined || found.senha !== undefined);
 
-        if (!hasCredentials && !(canManageAsWhatyson && found)) {
-            if (gearBtn) gearBtn.classList.add('hidden');
-            if (loginBtn) loginBtn.classList.add('hidden');
-            return;
-        }
-
         const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(collab.id);
 
         if (loginBtn) {
-            loginBtn.classList.toggle('hidden', !hasCredentials);
-            if (isVerified) {
-                loginBtn.title = 'Sair deste perfil';
-                loginBtn.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition flex items-center justify-center active:scale-95 border border-rose-200/80 shadow-2xs';
-                if (loginIcon) loginIcon.className = 'fa-solid fa-right-from-bracket text-sm sm:text-base';
-            } else {
-                loginBtn.title = 'Fazer login neste perfil';
-                loginBtn.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition flex items-center justify-center active:scale-95 border border-blue-200/80 shadow-2xs';
-                if (loginIcon) loginIcon.className = 'fa-solid fa-right-to-bracket text-sm sm:text-base';
-            }
+            /* Logar neste perfil; já logado nele, quem sai é o botão Deslogar do menu */
+            loginBtn.title = 'Fazer login neste perfil';
+            loginBtn.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition flex items-center justify-center active:scale-95 border border-blue-200/80 shadow-2xs';
+            if (loginIcon) loginIcon.className = 'fa-solid fa-right-to-bracket text-sm sm:text-base';
+            loginBtn.classList.toggle('hidden', !hasCredentials || Boolean(isVerified));
         }
 
         if (gearBtn) {
-            if (isVerified) {
-                gearBtn.classList.remove('hidden');
-            } else {
-                gearBtn.classList.toggle('hidden', !canManageAsWhatyson);
-            }
+            /* Dono do perfil logado, ou Whatyson logado em qualquer perfil */
+            gearBtn.classList.toggle('hidden', !(isVerified || canManageAsWhatyson));
         }
     };
 
