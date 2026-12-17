@@ -25,13 +25,13 @@ messaging.onBackgroundMessage((payload) => {
     body: data.body || 'Novo pedido de exclusão de Clube ou Plus aguardando aprovação.',
     tag: data.tag || 'pedido-exclusao',
     renotify: true,
-    // Ícone pequeno: o ícone da página da escala.
+    // Badge (ícone pequeno do app, no lugar do ícone do Chrome): o ícone
+    // da escala. Icon: foto pequena de quem pediu (ou o ícone da escala,
+    // se a pessoa não tiver foto). Sem imagem grande.
+    badge: data.badge || 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/badge-escala.png',
     icon: data.icon || 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png',
     data: { url: data.url || './index.html?pedidos=exclusao' },
   };
-  // Foto de quem pediu a exclusão, como imagem grande (só chega se for URL
-  // pública https; foto em base64 não cabe no payload do push).
-  if (data.image) options.image = data.image;
   self.registration.showNotification(title, options);
 });
 

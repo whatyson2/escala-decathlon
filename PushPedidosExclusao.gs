@@ -28,9 +28,12 @@
 
 var PUSH_APP_URL_ = 'https://whatyson2.github.io/escala-decathlon/index.html?pedidos=exclusao';
 
-// Ícone pequeno da notificação: o ícone da página da escala (📅), hospedado
-// no Supabase (bucket Escala, pasta Perfis, junto das fotos de perfil).
-// A foto de quem pediu continua como imagem grande.
+// Notificação: o badge (ícone pequeno do app, que hoje aparece como o do
+// Chrome) é o ícone da escala 📅 em versão monocromática, e a foto pequena
+// ao lado do texto (icon) é a de quem pediu a exclusão. Sem imagem grande.
+// Arquivos hospedados no Supabase (bucket Escala, pasta Perfis).
+var PUSH_BADGE_URL_ = 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/badge-escala.png';
+// Reserva do icon quando quem pediu não tem foto hospedada.
 var PUSH_ICON_URL_ = 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png';
 
 function handleNotifyDeleteRequest_(payload) {
@@ -68,15 +71,16 @@ function notifyDeleteRequestPush_(pedidoId) {
     tag: 'pedido-exclusao-' + pedidoId,
     pedidoId: pedidoId,
     url: PUSH_APP_URL_,
+    badge: PUSH_BADGE_URL_,
     icon: PUSH_ICON_URL_,
   };
 
-  // Foto de quem pediu, como imagem grande da notificação (o ícone pequeno
-  // é o da página da escala, acima). Só entra se a fotoPerfil for uma URL
-  // pública https; foto em base64 não cabe no payload do push.
+  // Foto pequena de quem pediu, ao lado do texto (icon). Só entra se a
+  // fotoPerfil for uma URL pública https; foto em base64 não cabe no
+  // payload do push. Sem foto, fica o ícone da escala. Sem imagem grande.
   var fotoUrl = requesterPhotoUrl_(accessToken, sa.project_id, fields);
   if (fotoUrl) {
-    data.image = fotoUrl;
+    data.icon = fotoUrl;
   }
 
   var sent = sendPushToTokens_(accessToken, sa.project_id, tokens, data);
@@ -128,6 +132,7 @@ function testarPushPedidosExclusao() {
     tag: 'pedido-exclusao-teste',
     pedidoId: 'teste',
     url: PUSH_APP_URL_,
+    badge: PUSH_BADGE_URL_,
     icon: PUSH_ICON_URL_,
   });
   Logger.log('Tokens encontrados: %s | pushes enviados: %s', tokens.length, sent);
