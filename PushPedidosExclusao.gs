@@ -65,6 +65,18 @@ function notifyDeleteRequestPush_(pedidoId) {
     url: PUSH_APP_URL_,
   };
 
+  // Foto de quem pediu, como ícone/imagem da notificação. Só entra se a
+  // fotoPerfil for uma URL pública https: hoje as fotos ficam em base64
+  // dentro do documento do colaborador, e base64 não cabe no payload do
+  // push (limite de ~4 KB) nem serve como ícone. Se um dia as fotos forem
+  // hospedadas (Storage/Supabase) e a fotoPerfil virar link, o push passa
+  // a mostrar a foto automaticamente, sem mudar nada aqui.
+  var fotoUrl = requesterPhotoUrl_(accessToken, sa.project_id, fields);
+  if (fotoUrl) {
+    data.icon = fotoUrl;
+    data.image = fotoUrl;
+  }
+
   var sent = sendPushToTokens_(accessToken, sa.project_id, tokens, data);
 
   // Marca o pedido como avisado para não enviar de novo.
@@ -74,6 +86,33 @@ function notifyDeleteRequestPush_(pedidoId) {
   }, ['pushNotifiedAt', 'pushSentCount']);
 
   return { ok: true, sent: sent };
+}
+
+// URL pública da foto de quem pediu a exclusão, ou '' se não houver.
+// Procura o documento do colaborador pelo ID/matrícula gravados no pedido.
+function requesterPhotoUrl_(accessToken, projectId, pedidoFields) {
+  var ids = [
+    fsString_(pedidoFields, 'requestedById'),
+    fsString_(pedidoFields, 'requestedByMatricula'),
+  ];
+  for (var i = 0; i < ids.length; i++) {
+    var id = String(ids[i] || '').trim();
+    if (!/^[A-Za-z0-9_-]+$/.test(id)) continue;
+    var doc = null;
+    try {
+      doc = firestoreGetDoc_(accessToken, projectId, 'colaboradores/' + id);
+    } catch (err) {
+      doc = null;
+    }
+    if (!doc) continue;
+    var foto = fsString_(doc.fields || {}, 'fotoPerfil').trim();
+    if (/^https:\/\/[^\s]+$/.test(foto) && foto.length <= 500 &&
+        !/\.(mp4|webm|mov)(\?|$)/i.test(foto)) {
+      return foto;
+    }
+    return '';
+  }
+  return '';
 }
 
 // Rode manualmente no editor do Apps Script para testar o push.

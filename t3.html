@@ -3148,6 +3148,7 @@
     let deleteRequestsList = [];
     let deleteRequestsUnsub = null;
     const deleteRequestsBusy = new Set();
+    let deleteRequestsPhotoSig = '';
 
     function escapeHtmlDelReq(v) {
       return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -3197,6 +3198,15 @@
       }
       try { syncPushTokenIfEnabled(); handlePushDeepLink(); } catch (_) {}
       updateDeleteRequestsButton();
+      const modal = document.getElementById('deleteRequestsModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        const sig = (window.cachedColaboradores || [])
+          .map((d) => String(d.id || '') + ':' + (d.fotoPerfil ? '1' : '0')).join('|');
+        if (sig !== deleteRequestsPhotoSig) {
+          deleteRequestsPhotoSig = sig;
+          renderDeleteRequestsList();
+        }
+      }
     }
     // O login pode mudar a qualquer momento: confere periodicamente quem está logado
     setInterval(syncDeleteRequestsListener, 2000);
@@ -3220,6 +3230,56 @@
       return parts.join(' • ');
     }
 
+    function normDelReqName(v) {
+      return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    // Foto de quem solicitou a exclusão, reaproveitando os colaboradores já
+    // carregados (fotoPerfil). Casa por ID/matrícula do pedido e, nos pedidos
+    // antigos sem essa referência, pelo nome/username de quem pediu.
+    function deleteRequesterPhoto(p) {
+      const list = window.cachedColaboradores || [];
+      if (!list.length) return '';
+      const wantedIds = [p.requestedById, p.requestedByMatricula]
+        .map((v) => String(v || '').trim()).filter(Boolean);
+      let found = wantedIds.length
+        ? list.find((d) => wantedIds.includes(String(d.id || '').trim()) ||
+            wantedIds.includes(String(d.matricula || '').trim()))
+        : null;
+      if (!found) {
+        const wantedName = normDelReqName(p.requestedBy);
+        const wantedUser = normDelReqName(p.requestedByUsername);
+        const wantedFirstLast = (() => {
+          const parts = wantedName.split(' ').filter(Boolean);
+          return parts.length > 1 ? parts[0] + ' ' + parts[parts.length - 1] : wantedName;
+        })();
+        found = list.find((d) => {
+          const full = normDelReqName(d.nomeCompleto || d.name);
+          const parts = full.split(' ').filter(Boolean);
+          const firstLast = parts.length > 1 ? parts[0] + ' ' + parts[parts.length - 1] : full;
+          const user = normDelReqName(d.username || d.usuario);
+          return (wantedName && full === wantedName) ||
+            (wantedFirstLast && firstLast === wantedFirstLast) ||
+            (wantedUser && (user === wantedUser || parts[0] === wantedUser));
+        }) || null;
+      }
+      const foto = found && found.fotoPerfil ? String(found.fotoPerfil).trim() : '';
+      if (!foto) return '';
+      if (typeof window.isVideoMediaUrl === 'function' && window.isVideoMediaUrl(foto)) return '';
+      return foto;
+    }
+
+    function deleteRequesterAvatarHtml(p) {
+      const name = String(p.requestedBy || 'colaborador').trim();
+      const initial = escapeHtmlDelReq((name[0] || '?').toUpperCase());
+      const fallback = `<div class="w-11 h-11 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-sm font-black">${initial}</div>`;
+      const foto = deleteRequesterPhoto(p);
+      if (!foto) return `<div class="shrink-0">${fallback}</div>`;
+      // A inicial fica atrás da foto: se a imagem falhar, ela aparece.
+      return `<div class="relative w-11 h-11 shrink-0">${fallback}<img src="${escapeHtmlDelReq(foto)}" alt="${escapeHtmlDelReq(name)}" class="absolute inset-0 w-11 h-11 rounded-full object-cover border border-slate-200" onerror="this.remove()"></div>`;
+    }
+
     function renderDeleteRequestsList() {
       const listEl = document.getElementById('deleteRequestsList');
       if (!listEl) return;
@@ -3241,11 +3301,14 @@
           ? new Date(p.requestedAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
           : '';
         return `<div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
-          <div class="min-w-0">
-            <p class="text-[13px] font-bold text-slate-900 leading-snug">${escapeHtmlDelReq(formatDeleteRequestRecord(p))}</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">Pedido de <strong class="text-slate-700">${escapeHtmlDelReq(p.requestedBy || 'colaborador')}</strong>${when ? ' • ' + escapeHtmlDelReq(when) : ''}</p>
-            ${batch}
-            ${p.notes ? `<p class="text-[11px] text-slate-500 mt-1">Obs: ${escapeHtmlDelReq(p.notes)}</p>` : ''}
+          <div class="flex items-start gap-3 min-w-0">
+            ${deleteRequesterAvatarHtml(p)}
+            <div class="min-w-0">
+              <p class="text-[13px] font-bold text-slate-900 leading-snug">${escapeHtmlDelReq(formatDeleteRequestRecord(p))}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Pedido de <strong class="text-slate-700">${escapeHtmlDelReq(p.requestedBy || 'colaborador')}</strong>${when ? ' • ' + escapeHtmlDelReq(when) : ''}</p>
+              ${batch}
+              ${p.notes ? `<p class="text-[11px] text-slate-500 mt-1">Obs: ${escapeHtmlDelReq(p.notes)}</p>` : ''}
+            </div>
           </div>
           <div class="flex gap-2">
             <button type="button" ${busy ? 'disabled' : ''} onclick="approveDeleteRequest('${escapeHtmlDelReq(p.pedidoId)}')"
@@ -3396,11 +3459,14 @@
           try {
             const registration = await navigator.serviceWorker.getRegistration(new URL('./', window.location.href).pathname);
             if (registration && Notification.permission === 'granted') {
-              await registration.showNotification(title, {
+              const notifOptions = {
                 body,
                 tag: data.tag || 'pedido-exclusao',
                 data: { url: data.url || './index.html?pedidos=exclusao' },
-              });
+              };
+              if (data.icon) notifOptions.icon = data.icon;
+              if (data.image) notifOptions.image = data.image;
+              await registration.showNotification(title, notifOptions);
               return;
             }
           } catch (_) {}

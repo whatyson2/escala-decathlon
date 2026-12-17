@@ -21,12 +21,17 @@ const messaging = firebase.messaging();
 messaging.onBackgroundMessage((payload) => {
   const data = (payload && payload.data) || {};
   const title = data.title || 'Pedido de exclusão';
-  self.registration.showNotification(title, {
+  const options = {
     body: data.body || 'Novo pedido de exclusão de Clube ou Plus aguardando aprovação.',
     tag: data.tag || 'pedido-exclusao',
     renotify: true,
     data: { url: data.url || './index.html?pedidos=exclusao' },
-  });
+  };
+  // Foto de quem pediu a exclusão (só chega se for URL pública https;
+  // foto em base64 não cabe no payload do push).
+  if (data.icon) options.icon = data.icon;
+  if (data.image) options.image = data.image;
+  self.registration.showNotification(title, options);
 });
 
 self.addEventListener('notificationclick', (event) => {

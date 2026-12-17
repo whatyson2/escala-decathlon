@@ -6166,6 +6166,9 @@ function handleThemePostRequest_(e) {
         notes: record.notes || "",
         requestedBy: formatCollaboratorName(loggedInUser.name || loggedInUser.username || ""),
         requestedByUsername: getFirstNameNormalized(loggedInUser.username || loggedInUser.name || ""),
+        // Referência de quem pediu, para o sino/push mostrarem a foto dele.
+        requestedById: String(loggedInUser.id || ""),
+        requestedByMatricula: String(loggedInUser.matricula || "").trim(),
         requestedAt: new Date().toISOString(),
       };
       const ref = await addDoc(deleteRequestsColRef, payload);
