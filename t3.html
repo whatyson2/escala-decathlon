@@ -742,6 +742,63 @@
       #menuDrawerOverlay { transition: none !important; }
     }
   </style>
+  <!-- Banner Vingadores: Destino no menu (a partir de 23/12/2026) -->
+  <style id="destino-menu">
+    #destinoMenuItem {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      padding: 14px;
+      margin-bottom: 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(52, 211, 153, .45);
+      background: linear-gradient(135deg, #022c22 0%, #064e3b 55%, #0f172a 100%);
+      color: #ecfdf5;
+      box-shadow: 0 12px 26px rgba(2, 44, 34, .28);
+      transition: transform .15s ease, filter .15s ease;
+    }
+    #destinoMenuItem:hover { filter: brightness(1.12); }
+    #destinoMenuItem:active { transform: scale(.985); }
+    #destinoMenuItem.hidden { display: none !important; }
+    #destinoMenuItem .destino-menu-icon {
+      width: 46px; height: 46px; flex: 0 0 46px;
+      border-radius: 15px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(52, 211, 153, .16);
+      border: 1px solid rgba(52, 211, 153, .45);
+      color: #6ee7b7; font-size: 21px;
+    }
+    #destinoMenuItem .destino-menu-title {
+      display: block; font-size: 16.5px; font-weight: 800; line-height: 1.25; color: #ecfdf5;
+    }
+    #destinoMenuItem .destino-menu-desc {
+      display: block; font-size: 13px; line-height: 1.35; margin-top: 3px; color: #a7f3d0;
+    }
+    #destinoMenuItem .destino-menu-arrow { margin-left: auto; color: #6ee7b7; font-size: 14px; flex: 0 0 auto; }
+    #destinoMenuModal { z-index: 80; }
+    #destinoMenuModal .destino-modal-card {
+      width: 100%; max-width: 880px; max-height: 92dvh;
+      display: flex; flex-direction: column;
+      border-radius: 26px; overflow: hidden;
+      background: #020617; border: 1px solid rgba(52, 211, 153, .4);
+      box-shadow: 0 30px 70px rgba(2, 6, 23, .55);
+    }
+    #destinoMenuModalBody {
+      overflow-y: auto; overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px;
+      background: #020617;
+    }
+    @media (max-width: 767.98px) {
+      #destinoMenuModal { padding: 0 !important; }
+      #destinoMenuModal .destino-modal-card {
+        max-width: none; height: 100dvh; max-height: 100dvh; border-radius: 0; border: 0;
+      }
+      #destinoMenuModalBody { padding: 10px 10px calc(env(safe-area-inset-bottom, 0px) + 14px); }
+    }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-16 antialiased select-none">
 
@@ -953,6 +1010,16 @@
       </div>
     </div>
 
+    <!-- Vingadores: Destino no menu (a partir de 23/12/2026; antes fica no perfil) -->
+    <button type="button" id="destinoMenuItem" class="hidden" onclick="openDestinoMenuModal()" aria-label="Abrir Vingadores: Destino">
+      <span class="destino-menu-icon"><i class="fa-solid fa-clapperboard"></i></span>
+      <span class="min-w-0">
+        <span class="destino-menu-title">Vingadores: Destino</span>
+        <span class="destino-menu-desc">Contagem e seus filmes assistidos</span>
+      </span>
+      <i class="fa-solid fa-chevron-right destino-menu-arrow"></i>
+    </button>
+
     <p id="menuLinksTitleCompact" class="text-xs font-extrabold uppercase tracking-wider text-slate-600 items-center gap-1.5 mb-2.5"><i class="fa-solid fa-compass text-blue-600"></i><span>Links Úteis</span></p>
     <!-- Bloco 1: Links Diretos (Topo) -->
     <div id="menuLinksGroup2" class="space-y-2"></div>
@@ -967,6 +1034,22 @@
 
     <div id="menuFooterNote" class="hidden mt-3 pt-3 border-t border-slate-100">
       <p class="text-[11px] text-slate-400">Planilha vinculada: aba <i>Backup Atualizado</i>.</p>
+    </div>
+  </div>
+
+  <!-- Tela do Vingadores: Destino aberta pelo menu -->
+  <div id="destinoMenuModal" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Vingadores: Destino" onclick="if (event.target === this) closeDestinoMenuModal()">
+    <div class="destino-modal-card">
+      <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 bg-gradient-to-r from-emerald-950 to-slate-950 border-b border-emerald-400/25">
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-emerald-300">Marvel Studios</p>
+          <h2 class="text-base sm:text-lg font-black tracking-wide uppercase text-slate-100 truncate">Vingadores: <span class="text-emerald-300">Destino</span></h2>
+        </div>
+        <button type="button" onclick="closeDestinoMenuModal()" aria-label="Fechar" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-slate-100 flex items-center justify-center text-sm transition flex-shrink-0">✕</button>
+      </div>
+      <div id="destinoMenuModalBody">
+        <div id="destinoMenuBannerSlot"></div>
+      </div>
     </div>
   </div>
 
@@ -9312,8 +9395,105 @@
       iniciar();
     };
 
+    /* Vingadores: Destino no menu a partir de 23/12/2026 (uma semana após a
+       estreia de 16/12/2026). Até 22/12/2026 o banner continua no perfil.
+       Quem tinha o banner liberado no perfil passa a ver o item no menu;
+       ao clicar, abre a mesma contagem/progresso do próprio logado (editável). */
+    window.DESTINO_MENU_FROM = '2026-12-23';
+    window.isDestinoInMenu = function() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).formatToParts(new Date());
+        const get = (type) => (parts.find(p => p.type === type) || {}).value || '';
+        const todaySP = get('year') + '-' + get('month') + '-' + get('day');
+        return todaySP >= window.DESTINO_MENU_FROM;
+      } catch (e) {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+        return today >= window.DESTINO_MENU_FROM;
+      }
+    };
+
+    window.getLoggedDestinoCollab = function() {
+      const list = window.collaborators || [];
+      if (typeof window.isGuestLoggedIn === 'function' && window.isGuestLoggedIn()) {
+        return list.find(c => c.id === 'convidado')
+          || list.find(c => stripAccents(String(c.name || '').toLowerCase()).trim() === 'convidado')
+          || null;
+      }
+      const loggedRaw = window.loggedInProfileName || window.currentAdminUser || '';
+      if (!loggedRaw) return null;
+      const target = stripAccents(String(loggedRaw).toLowerCase()).trim();
+      const firstToken = target.split(/\s+/)[0] || '';
+      const firstOf = (c) => stripAccents(String(c.name || '').toLowerCase()).trim().split(/\s+/)[0] || '';
+      const verified = window.verifiedProfileCollabIds || new Set();
+      return list.find(c => verified.has(c.id) && firstOf(c) === firstToken)
+        || list.find(c => stripAccents(String(c.name || '').toLowerCase()).trim() === target)
+        || list.find(c => firstOf(c) === firstToken)
+        || list.find(c => verified.has(c.id))
+        || null;
+    };
+
+    window.canSeeDestinoMenuItem = function() {
+      if (!window.isDestinoInMenu()) return false;
+      const collab = window.getLoggedDestinoCollab();
+      if (!collab) return false;
+      if (typeof window.isGuestLoggedIn === 'function' && window.isGuestLoggedIn()) return true;
+      if (typeof window.isVitoriaCollab === 'function' && window.isVitoriaCollab(collab)) return true;
+      const rec = typeof window.getDestinoRecord === 'function' ? window.getDestinoRecord(collab) : null;
+      return !!(rec && rec.mostrarBannerDestino === true);
+    };
+
+    window.updateDestinoMenuItem = function() {
+      const item = document.getElementById('destinoMenuItem');
+      if (!item) return;
+      item.classList.toggle('hidden', !window.canSeeDestinoMenuItem());
+    };
+
+    window.openDestinoMenuModal = function() {
+      const modal = document.getElementById('destinoMenuModal');
+      const slot = document.getElementById('destinoMenuBannerSlot');
+      if (!modal || !slot) return;
+      const collab = window.getLoggedDestinoCollab();
+      if (typeof closeMenu === 'function') closeMenu();
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      if (!collab || typeof window.mountDestinoBanner !== 'function') {
+        slot.innerHTML = '<p class="text-center text-sm text-slate-300 py-10 px-4">Faça login no seu perfil para ver sua contagem e seus filmes.</p>';
+        return;
+      }
+      window.mountDestinoBanner(slot, collab, window.DESTINO_BANNER_SRC);
+    };
+
+    window.closeDestinoMenuModal = function() {
+      const modal = document.getElementById('destinoMenuModal');
+      const slot = document.getElementById('destinoMenuBannerSlot');
+      if (modal) modal.classList.add('hidden');
+      if (slot) slot.innerHTML = '';
+      document.body.style.overflow = '';
+    };
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      const modal = document.getElementById('destinoMenuModal');
+      if (modal && !modal.classList.contains('hidden')) window.closeDestinoMenuModal();
+    });
+
     window.renderDestinoBanner = function() {
       if (typeof window.renderDespedidaBanner === 'function') window.renderDespedidaBanner();
+      if (typeof window.isDestinoInMenu === 'function' && window.isDestinoInMenu()) {
+        // A partir de 23/12/2026: o banner de Destino sai do perfil e fica só no menu.
+        if (typeof window.syncVitoriaMode === 'function') window.syncVitoriaMode();
+        ['destinoBannerSlot', 'destinoBannerSlotBelow'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) { el.classList.add('hidden'); el.innerHTML = ''; el.dataset.key = ''; }
+        });
+        if (typeof window.updateDestinoMenuItem === 'function') window.updateDestinoMenuItem();
+        return;
+      }
+      if (typeof window.updateDestinoMenuItem === 'function') window.updateDestinoMenuItem();
       const slotAbove = document.getElementById('destinoBannerSlot');
       const slotBelow = document.getElementById('destinoBannerSlotBelow');
       if (!slotAbove) return;
@@ -11813,6 +11993,7 @@
       document.body.classList.toggle('menu-links-open', !p.classList.contains('hidden'));
       if (!p.classList.contains('hidden')) {
         renderLinks();
+        if (typeof window.updateDestinoMenuItem === 'function') window.updateDestinoMenuItem();
         const page = currentView === 'avisos' ? 'avisos'
           : currentView === 'custom_html' ? (window.activeCustomHtmlSlot === 'workload' ? 'carga' : 'clube')
           : 'equipe';
