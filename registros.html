@@ -6050,6 +6050,17 @@ function handleThemePostRequest_(e) {
       return getFirstNameNormalized(loggedInUser.name || loggedInUser.username || "") === "whatyson";
     }
 
+    function isCurrentUserSabrinna() {
+      if (!loggedInUser) return false;
+      const first = getFirstNameNormalized(loggedInUser.name || loggedInUser.username || "");
+      return first === "sabrinna" || first === "sabrina";
+    }
+
+    // Whatyson e Sabrinna excluem direto; os demais pedem aprovação.
+    function canDeleteDirectly() {
+      return isCurrentUserWhatyson() || isCurrentUserSabrinna();
+    }
+
     function isCurrentUserGuest() {
       if (!loggedInUser) return false;
       if (String(loggedInUser.id || "") === "convidado") return true;
@@ -6057,8 +6068,9 @@ function handleThemePostRequest_(e) {
       return getFirstNameNormalized(loggedInUser.name || loggedInUser.username || "") === "convidado";
     }
 
-    // Ícone de excluir aparece para todos; só o Whatyson exclui direto.
-    // Os demais colaboradores logados enviam um pedido para ele aprovar.
+    // Ícone de excluir aparece para todos; Whatyson e Sabrinna excluem
+    // direto. Os demais colaboradores logados enviam um pedido para o
+    // Whatyson aprovar.
     // Convidado não mexe em Clube/Plus.
     function canSeeDeleteIcon() {
       return !isCurrentUserGuest();
@@ -8479,9 +8491,9 @@ function handleThemePostRequest_(e) {
 
     // =========================================================================
     // EXCLUSÃO DE REGISTRO COM APROVAÇÃO DO WHATYSON
-    // Ícone aparece para todos. Whatyson logado exclui direto; os demais
-    // colaboradores logados enviam um pedido (Firestore: pedidos_exclusao)
-    // que o Whatyson aceita ou recusa no menu do app principal.
+    // Ícone aparece para todos. Whatyson e Sabrinna logados excluem direto;
+    // os demais colaboradores logados enviam um pedido (Firestore:
+    // pedidos_exclusao) que o Whatyson aceita ou recusa no menu do app.
     // =========================================================================
     function openDeleteModal(id, label) {
       if (isCurrentUserGuest()) {
@@ -8492,7 +8504,7 @@ function handleThemePostRequest_(e) {
         showToast("Faça login para pedir a exclusão de um registro.", "error");
         return;
       }
-      if (pendingDeleteRequests.has(String(id)) && !isCurrentUserWhatyson()) {
+      if (pendingDeleteRequests.has(String(id)) && !canDeleteDirectly()) {
         const pedido = pendingDeleteRequests.get(String(id));
         showToast(
           `Exclusão já pedida${pedido && pedido.requestedBy ? " por " + pedido.requestedBy : ""}, aguardando aprovação do Whatyson.`,
@@ -8502,7 +8514,7 @@ function handleThemePostRequest_(e) {
       }
       pendingDeleteId = id;
       deleteTargetLabel.textContent = label || "selecionado";
-      if (isCurrentUserWhatyson()) {
+      if (canDeleteDirectly()) {
         deleteModalTitle.textContent = "Excluir Registro?";
         deleteModalDescPrefix.textContent = "Deseja excluir o registro de";
         deleteModalDescSuffix.textContent = "? Esta ação também estorna o contador na planilha.";
@@ -8537,8 +8549,8 @@ function handleThemePostRequest_(e) {
 
       const targetRecord = allRecords.find((r) => r.id === pendingDeleteId);
 
-      // Whatyson exclui direto (é ele quem aprova)
-      if (isCurrentUserWhatyson()) {
+      // Whatyson e Sabrinna excluem direto (limpando pedido pendente, se houver)
+      if (canDeleteDirectly()) {
         const pedido = pendingDeleteRequests.get(String(pendingDeleteId));
         allRecords = allRecords.filter((r) => r.id !== pendingDeleteId);
         pendingDeleteRequests.delete(String(pendingDeleteId));
@@ -8945,9 +8957,9 @@ function handleThemePostRequest_(e) {
                         data-delete-id="${escapeHTML(rec.id)}"
                         data-delete-label="${escapeHTML(displayCollab + (hasId ? " (" + rec.identifier + ")" : ""))}"
                         class="text-xs font-medium text-slate-400 hover:text-red-600 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-red-50 transition cursor-pointer ml-auto"
-                        title="${isCurrentUserWhatyson() ? "Excluir registro" : pendingDeleteReq ? "Exclusão aguardando aprovação do Whatyson" : "Pedir exclusão ao Whatyson"}"
+                        title="${canDeleteDirectly() ? "Excluir registro" : pendingDeleteReq ? "Exclusão aguardando aprovação do Whatyson" : "Pedir exclusão ao Whatyson"}"
                       >
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> ${isCurrentUserWhatyson() ? "Excluir" : pendingDeleteReq ? "Pendente" : "Excluir"}
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> ${canDeleteDirectly() ? "Excluir" : pendingDeleteReq ? "Pendente" : "Excluir"}
                       </button>`
                     : `<span></span>`
                 }
