@@ -11914,7 +11914,7 @@
         firstName: shortName.split(/\s+/)[0] || '',
         username: matchedDoc ? String(matchedDoc.username || matchedDoc.usuario || matchedDoc.user || '').trim() : (shortName.split(/\s+/)[0] || '').toLowerCase(),
         matricula: matchedDoc ? String(matchedDoc.matricula || matchedDoc.mat || '').trim() : '',
-        secao: matchedDoc ? String(matchedDoc.secao || matchedDoc.setor || '').trim() : '',
+        secao: matchedDoc ? (typeof window.normalizeIndividualSection === 'function' ? window.normalizeIndividualSection(matchedDoc.secao || matchedDoc.setor || '', fullName) : String(matchedDoc.secao || matchedDoc.setor || '').trim()) : '',
         cargo: matchedDoc ? String(matchedDoc.cargo || '').trim() : '',
         isAdmin: Boolean(matchedDoc && (matchedDoc.admin === true || matchedDoc.superadmin === true || matchedDoc.superAdmin === true)) || Boolean(window.currentAdminUser),
         isSuperAdmin: Boolean(window.isSuperAdmin === true)

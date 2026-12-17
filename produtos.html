@@ -35,6 +35,10 @@ a{color:var(--ac)}
 .sec-card .nome{font-weight:600;margin-top:6px}
 .sec-card .qtd{color:var(--mut);font-size:13px}
 .sec-card.ativa{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:#137333;color:#fff;font-weight:600;padding:12px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.local{background:#7a5b00}
+.del-link{color:#c5221f;font-weight:600}
 </style>
 </head>
 <body>
@@ -56,6 +60,7 @@ a{color:var(--ac)}
 <div id="result"></div>
 <div id="list"></div>
 </main>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -63,6 +68,9 @@ const brl=v=>Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})
 const PONTE_EMBUTIDA="https://script.google.com/macros/s/AKfycbzRtpWTH4-SMwEDpKl5bCcwZSj1scfUXs9JjzU4beQ6Emf87RErl2Kq55LMYZx5JDc65g/exec"; // URL /exec embutida para a equipe, quando houver
 let cur=null;
 let nomeLogado="";
+let secaoLogado="";
+let ehWhatyson=false;
+let ehConvidado=false;
 let salvosPlanilha=null; // null = ainda não carregou / ponte antiga; array = lista da planilha
 let items=JSON.parse(localStorage.getItem("produtosDecathlon")||"[]");
 let secaoAberta=null;
@@ -74,6 +82,39 @@ function gradeHtml(contagem){
     '<div class="sec-card'+(secaoAberta===sec?' ativa':'')+'" data-sec-card="'+esc(sec)+'"><div class="ico">'+(ICONES[sec]||"🏷️")+'</div><div class="nome">'+esc(sec)+'</div><div class="qtd">'+(contagem[sec]||0)+' '+(contagem[sec]===1?'produto':'produtos')+'</div></div>').join("")+'</div>';
 }
 function msg(t){$("msg").textContent=t}
+let toastTimer=null;
+function toast(t,local){
+  const el=$("toast");if(!el)return;
+  el.textContent=t;el.className="show"+(local?" local":"");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.className=""},3400);
+}
+const normTxt=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+function secaoPorNome(nome){
+  const first=normTxt(nome).split(/\s+/)[0]||"";
+  if(["sabrinna","sabrina","cassio","leticia"].includes(first))return "Atendimento";
+  if(["flavio","silvia","gabriel"].includes(first))return "Fitness";
+  if(first==="viviane")return "Corrida";
+  if(first==="jivanildo")return "Rodas";
+  if(first==="joao")return "Raquetes";
+  if(["felipe","sarah","elizangela","gil"].includes(first))return "Água";
+  if(["marcos","whatyson","ester"].includes(first))return "Montanha";
+  if(first==="eduardo")return "Coletivos";
+  if(["vitoria","higor"].includes(first))return "Gerente";
+  return "";
+}
+function secaoIndividual(raw,nome){
+  const n=normTxt(raw);
+  if(n&&n.indexOf("/")<0){
+    for(const sec of SECOES.concat(["Atendimento","Gerente"])){if(normTxt(sec)===n)return sec}
+    for(const sec of SECOES.concat(["Atendimento","Gerente"])){if(n.indexOf(normTxt(sec))>-1)return sec}
+  }
+  return secaoPorNome(nome);
+}
+function podeExcluir(sec){
+  if(!nomeLogado||ehConvidado)return false;
+  if(ehWhatyson)return true;
+  return !!secaoLogado&&normTxt(secaoLogado)===normTxt(sec);
+}
 async function fetchJson(url,ms){
   const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||8000);
   try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}
@@ -215,23 +256,33 @@ function numeroDoPreco(txt){
   return isFinite(n)&&n>0?n:null;
 }
 function atualizarQuem(){
-  $("quem").textContent=nomeLogado?("Salvando como: "+nomeLogado):"Abra dentro da Escala Decathlon pra salvar com o seu nome na planilha. A busca funciona normalmente.";
+  $("quem").textContent=nomeLogado?("Salvando como: "+nomeLogado+(secaoLogado?" · Seção: "+secaoLogado:"")):"Abra dentro da Escala Decathlon pra salvar com o seu nome na planilha. A busca funciona normalmente.";
 }
-function definirNomeLogado(nome){
-  nome=String(nome||"").trim();
-  if(nome&&nome!==nomeLogado){nomeLogado=nome;atualizarQuem()}
+function definirUsuarioLogado(user){
+  if(!user)return;
+  if(typeof user==="string")user={name:user};
+  const nome=String(user.name||user.fullName||"").trim();
+  if(!nome)return;
+  const secao=secaoIndividual(user.secao||user.setor||"",user.fullName||nome);
+  const first=normTxt(user.username||nome).split(/\s+/)[0]||"";
+  const mudou=nome!==nomeLogado||secao!==secaoLogado;
+  nomeLogado=nome;secaoLogado=secao;
+  ehWhatyson=first==="whatyson"||normTxt(nome).split(/\s+/)[0]==="whatyson";
+  ehConvidado=first==="convidado"||normTxt(nome)==="convidado"||String(user.matricula||"")==="00000";
+  atualizarQuem();
+  if(mudou)renderList();
 }
-function nomeDoHash(){
+function usuarioDoHash(){
   try{
-    const m=location.hash.match(/escalaAuth=([^&]+)/);if(!m)return "";
+    const m=location.hash.match(/escalaAuth=([^&]+)/);if(!m)return null;
     const d=JSON.parse(decodeURIComponent(m[1]));
-    return (d&&d.user&&(d.user.name||d.user.fullName))||"";
-  }catch(e){return ""}
+    return (d&&d.user)||null;
+  }catch(e){return null}
 }
 window.addEventListener("message",e=>{
   const d=e.data||{};
-  if(d.type==="CLUBE_PLUS_PERMISSION_UPDATE")definirNomeLogado(d.loggedUserName||(d.user&&(d.user.name||d.user.fullName)));
-  if(d.type==="ESCALA_AUTH_SYNC"&&d.user)definirNomeLogado(d.user.name||d.user.fullName);
+  if(d.type==="CLUBE_PLUS_PERMISSION_UPDATE")definirUsuarioLogado(d.user||d.loggedUserName);
+  if(d.type==="ESCALA_AUTH_SYNC"&&d.user)definirUsuarioLogado(d.user);
 });
 async function chamarPonte(params,ms){
   const ponte=ponteUrl();if(!ponte)return null;
@@ -303,6 +354,7 @@ function renderResult(p){
       items.push(Object.assign({},cur,{section:sec}));
       localStorage.setItem("produtosDecathlon",JSON.stringify(items));
       renderList();
+      toast("Produto salvo neste aparelho — "+sec,true);
       msg("Salvo só neste aparelho em "+sec+". Abra dentro da Escala Decathlon pra salvar na planilha com o seu nome.");
       return;
     }
@@ -315,13 +367,15 @@ function renderResult(p){
     },25000);
     $("save").disabled=false;
     if(d&&d.ok){
-      msg("Salvo na planilha por "+nomeLogado+" em "+sec+".");
+      toast("✅ Produto salvo na lista — "+sec);
+      msg("Produto salvo na lista de "+sec+" por "+nomeLogado+".");
       await carregarSalvosPlanilha();
     }else{
       items=items.filter(x=>x.code!==cur.code);
       items.push(Object.assign({},cur,{section:sec,quemSalvou:nomeLogado}));
       localStorage.setItem("produtosDecathlon",JSON.stringify(items));
       renderList();
+      toast("Produto salvo neste aparelho — "+sec,true);
       msg("A ponte ainda não tem a versão nova, então salvei só neste aparelho em "+sec+". Atualize o PonteDecathlon.gs no Apps Script (nova versão) pra salvar na planilha.");
     }
   };
@@ -340,7 +394,7 @@ function renderList(){
       '<div class="card item" data-open="'+esc(p.codigo)+'" style="cursor:pointer">'+(p.imagem?'<img src="'+esc(p.imagem)+'" alt="">':"")+
       '<div style="flex:1;min-width:0"><div class="t">'+esc(p.produto)+'</div><div class="mut">Código '+esc(p.codigo)+'</div><div class="price">'+precoSalvoHtml(p)+'</div>'+
       '<div class="mut">Salvo por '+esc(p.quemSalvou||"")+(p.dataHora?" · "+esc(p.dataHora):"")+'</div>'+
-      '<div class="mut"><a href="#" data-del-planilha="'+esc(p.codigo)+'" data-sec="'+esc(sec)+'" data-quem="'+esc(p.quemSalvou||"")+'">remover</a></div></div></div>').join("")).join("")
+      (podeExcluir(sec)?'<div class="mut"><a href="#" class="del-link" data-del-planilha="'+esc(p.codigo)+'" data-sec="'+esc(sec)+'" data-quem="'+esc(p.quemSalvou||"")+'" data-nome="'+esc(p.produto||"")+'">excluir</a></div>':"")+'</div></div>').join("")).join("")
       +(secaoAberta&&!g[secaoAberta]?'<div class="card mut" style="margin-top:10px">Nenhum produto salvo em '+esc(secaoAberta)+' ainda.</div>':"");
     return;
   }
@@ -351,7 +405,7 @@ function renderList(){
     '<div class="card item" data-open="'+esc(p.code)+'" style="cursor:pointer">'+(p.image?'<img src="'+esc(p.image)+'" alt="">':"")+
     '<div style="flex:1;min-width:0"><div class="t">'+esc(p.name)+'</div><div class="mut">Código '+esc(p.code)+'</div><div class="price">'+precoHtml(p)+'</div>'+
     (p.quemSalvou?'<div class="mut">Salvo por '+esc(p.quemSalvou)+'</div>':"")+
-    '<div class="mut"><a href="#" data-del="'+esc(p.code)+'">remover</a></div></div></div>').join("")).join("");
+    (podeExcluir(sec)?'<div class="mut"><a href="#" class="del-link" data-del="'+esc(p.code)+'" data-sec="'+esc(sec)+'" data-nome="'+esc(p.name||"")+'">excluir</a></div>':"")+'</div></div>').join("")).join("");
 }
 $("list").addEventListener("click",async e=>{
   const secCard=e.target.closest?e.target.closest("[data-sec-card]"):null;
@@ -364,15 +418,20 @@ $("list").addEventListener("click",async e=>{
   const ds=e.target.dataset||{};
   if(ds.delPlanilha){
     e.preventDefault();
-    msg("Removendo da planilha…");
+    if(!podeExcluir(ds.sec||"")){msg("Só quem é da seção "+(ds.sec||"")+" (ou o Whatyson) pode excluir este produto.");return}
+    if(!confirm("Excluir \""+(ds.nome||"este produto")+"\" da lista de "+(ds.sec||"")+"?"))return;
+    msg("Excluindo da lista…");
     const d=await chamarPonte({acao:"remover",codigo:ds.delPlanilha,secao:ds.sec||"",quemSalvou:ds.quem||""},25000);
-    if(d&&d.ok){msg("Removido da planilha.");await carregarSalvosPlanilha()}
-    else msg("Não consegui remover da planilha. A ponte pode estar na versão antiga.");
+    if(d&&d.ok){toast("Produto excluído da lista — "+(ds.sec||""));msg("Produto excluído da lista de "+(ds.sec||"")+".");await carregarSalvosPlanilha()}
+    else msg("Não consegui excluir da planilha. A ponte pode estar na versão antiga.");
     return;
   }
   if(ds.del){e.preventDefault();
+    if(!podeExcluir(ds.sec||"")){msg("Só quem é da seção "+(ds.sec||"")+" (ou o Whatyson) pode excluir este produto.");return}
+    if(!confirm("Excluir \""+(ds.nome||"este produto")+"\" da lista de "+(ds.sec||"")+"?"))return;
     items=items.filter(x=>x.code!==ds.del);
-    localStorage.setItem("produtosDecathlon",JSON.stringify(items));renderList();return;
+    localStorage.setItem("produtosDecathlon",JSON.stringify(items));renderList();
+    toast("Produto excluído da lista — "+(ds.sec||""));return;
   }
   const card=e.target.closest?e.target.closest("[data-open]"):null;
   if(card){
@@ -455,7 +514,7 @@ $("ponteSave").onclick=()=>{
   localStorage.setItem("ponteDecathlonUrl",url);
   msg("Ponte salva neste aparelho. Agora busca um código pra testar.");
 };
-definirNomeLogado(nomeDoHash());
+definirUsuarioLogado(usuarioDoHash());
 atualizarQuem();
 renderList();
 try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"COLLAB_PHOTOS_REQUEST"},"*")}catch(e){}
