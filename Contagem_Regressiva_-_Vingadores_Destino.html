@@ -925,7 +925,7 @@
       <label for="direct-name-input">Seu nome:</label>
       <input type="text" class="direct-name-input" id="direct-name-input" placeholder="Digite seu nome completo" autocomplete="name" maxlength="80" />
       <button class="ctrl-btn primary direct-save-btn" id="direct-save-btn" type="button">Salvar</button>
-      <span class="direct-status" id="direct-status">Marque os filmes que já assistiu e clique em Salvar. Nada é salvo antes disso.</span>
+      <span class="direct-status" id="direct-status">Marque os filmes que já assistiu. Fica guardado neste aparelho; clique em Salvar para guardar no seu nome.</span>
     </div>
 
     <!-- Main Horizontal Banner -->
@@ -1109,6 +1109,9 @@
 
     const FIRESTORE_COLLECTION = "marvel_watchlist_progress";
     const LOCAL_STORAGE_KEY = "vingadores_destino_checklist_v2";
+    // Cache só do modo direto (abertura sem id/nome da escala): nome +
+    // marcações neste aparelho, separado do progresso dos colaboradores.
+    const DIRECT_CACHE_KEY = "vingadores_destino_direto_cache_v1";
     const BG_STORAGE_KEY = "vingadores_destino_custom_bg_v1";
 
     let db = null;
@@ -1128,7 +1131,8 @@
     let currentUid = (params.get("uid") || "").trim();
     const incomingName = (params.get("nome") || params.get("name") || "").trim();
     // Abertura direta: sem embed (banner/menu), sem id e sem nome vindos
-    // da escala. Nesse modo abre zerado, pede o nome e só salva no botão.
+    // da escala. Nesse modo pede o nome, restaura o cache direto deste
+    // aparelho (ou abre zerado) e só grava no Firestore no botão Salvar.
     let directMode = params.get("embed") !== "1" && !currentUid && !incomingName;
     let canEditProgress = params.get("canEdit") !== "0";
     if (directMode) {
@@ -1397,8 +1401,10 @@
     // Batched write with 2.5s debounce (avoids spamming Firestore on rapid clicks)
     function scheduleFirebaseWrite() {
       if (directMode) {
-        // Direto: marcar/desmarcar NÃO salva nada (nem nuvem, nem aparelho).
-        setDirectStatus("Alterações não salvas — clique em Salvar para guardar.", "warn");
+        // Direto: marcar/desmarcar guarda no cache deste aparelho;
+        // no Firestore só grava ao clicar em Salvar.
+        saveDirectCache();
+        updateDirectStatusFromCache();
         return;
       }
       saveLocalCache();
@@ -1441,11 +1447,77 @@
     });
 
     let directSavedName = "";
+    let directSavedWatched = new Set();
     function setDirectStatus(text, kind) {
       const el = document.getElementById("direct-status");
       if (!el) return;
       el.textContent = text;
       el.className = "direct-status" + (kind ? " " + kind : "");
+    }
+
+    function directNameValue() {
+      const input = document.getElementById("direct-name-input");
+      return input ? input.value : "";
+    }
+    function directIsSavedToCloud() {
+      const nome = directNameValue().trim().replace(/\s+/g, " ");
+      return !!nome && nome === directSavedName &&
+        watchedSet.size === directSavedWatched.size &&
+        [...watchedSet].every(id => directSavedWatched.has(id));
+    }
+    function updateDirectStatusFromCache() {
+      if (!directMode) return;
+      if (directIsSavedToCloud()) {
+        setDirectStatus(`✅ Salvo para ${directSavedName} (${watchedSet.size} filme(s)).`, "ok");
+      } else if (!directNameValue().trim() && watchedSet.size === 0) {
+        setDirectStatus("Marque os filmes que já assistiu. Fica guardado neste aparelho; clique em Salvar para guardar no seu nome.", "");
+      } else {
+        setDirectStatus("Guardado neste aparelho — clique em Salvar para guardar no seu nome.", "warn");
+      }
+    }
+    // Cache do modo direto: nome digitado + marcações a cada alteração,
+    // pra não perder nada ao fechar/recarregar. Apagar o nome e desmarcar
+    // tudo limpa o cache. Não mistura com o cache dos colaboradores.
+    function saveDirectCache() {
+      if (!directMode) return;
+      try {
+        const nome = directNameValue();
+        if (!nome.trim() && watchedSet.size === 0) {
+          localStorage.removeItem(DIRECT_CACHE_KEY);
+          return;
+        }
+        localStorage.setItem(DIRECT_CACHE_KEY, JSON.stringify({
+          nome: nome,
+          watched: [...watchedSet],
+          savedNome: directSavedName,
+          savedWatched: [...directSavedWatched],
+          updatedAt: Date.now()
+        }));
+      } catch (e) {
+        console.warn("direct cache write error:", e);
+      }
+    }
+    function loadDirectCache() {
+      watchedSet = new Set();
+      directSavedName = "";
+      directSavedWatched = new Set();
+      try {
+        const raw = localStorage.getItem(DIRECT_CACHE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== "object") return false;
+        const validIds = new Set(CATALOG.map(item => item.id));
+        const clean = arr => new Set((Array.isArray(arr) ? arr : []).filter(id => validIds.has(id)));
+        watchedSet = clean(data.watched);
+        directSavedWatched = clean(data.savedWatched);
+        directSavedName = typeof data.savedNome === "string" ? data.savedNome : "";
+        const input = document.getElementById("direct-name-input");
+        if (input && typeof data.nome === "string") input.value = data.nome.slice(0, 80);
+        return !!(directNameValue().trim() || watchedSet.size);
+      } catch (e) {
+        console.warn("direct cache read error:", e);
+        return false;
+      }
     }
 
     // Salvar do modo direto: só aqui grava, vinculado ao nome digitado,
@@ -1456,6 +1528,7 @@
       const input = document.getElementById("direct-name-input");
       const btn = document.getElementById("direct-save-btn");
       const nome = (input ? input.value : "").trim().replace(/\s+/g, " ");
+      saveDirectCache();
       if (nome.length < 2) {
         setDirectStatus("Digite seu nome para salvar.", "warn");
         if (input) input.focus();
@@ -1468,7 +1541,7 @@
         return;
       }
       if (!db) {
-        setDirectStatus("Não foi possível salvar agora. Tente de novo em instantes.", "warn");
+        setDirectStatus("Não foi possível salvar agora. Ficou guardado neste aparelho — tente de novo em instantes.", "warn");
         return;
       }
       if (btn) btn.disabled = true;
@@ -1483,7 +1556,7 @@
             `Já existe progresso salvo para "${nome}" (${prev.length} filme(s)).\n` +
             `Substituir pelo atual (${watchedSet.size} filme(s))?`
           )) {
-            setDirectStatus("Nada foi salvo. Confira o nome ou as marcações e clique em Salvar.", "warn");
+            setDirectStatus("Nada foi salvo no nome. Ficou guardado neste aparelho — confira e clique em Salvar.", "warn");
             return;
           }
         }
@@ -1496,10 +1569,14 @@
           updatedAt: serverTimestamp()
         }, { merge: true });
         directSavedName = nome;
+        directSavedWatched = new Set(watchedSet);
+        if (input) input.value = nome;
+        saveDirectCache();
         setDirectStatus(`✅ Salvo para ${nome} (${watchedSet.size} filme(s)).`, "ok");
       } catch (err) {
         console.warn("Firestore direct save failed:", err);
-        setDirectStatus("Não foi possível salvar agora. Suas marcações continuam na tela — tente de novo.", "warn");
+        saveDirectCache();
+        setDirectStatus("Não foi possível salvar agora. Ficou guardado neste aparelho — tente de novo.", "warn");
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -1525,8 +1602,9 @@
       const uid = String(nextUid || "").trim();
       if (uid && uid !== currentUid) {
         if (directMode) {
-          // Chegou id da escala (banner/menu): sai do modo direto e
-          // volta ao comportamento normal daquela pessoa.
+          // Chegou id da escala (banner/menu): guarda o cache direto
+          // separado e volta ao comportamento normal daquela pessoa.
+          saveDirectCache();
           directMode = false;
           document.body.classList.remove("direct-mode");
         }
@@ -1991,16 +2069,22 @@
         if (e.key === "Enter") { e.preventDefault(); saveDirectProgress(); }
       });
       directNameInput.addEventListener("input", () => {
-        if (directMode && directSavedName && directNameInput.value.trim() !== directSavedName) {
-          setDirectStatus("Nome alterado — clique em Salvar para guardar neste nome.", "warn");
-        }
+        if (!directMode) return;
+        saveDirectCache();
+        updateDirectStatusFromCache();
       });
     }
 
     if (directMode) {
-      // Direto: abre zerado, sem ler cache local nem progresso de ninguém.
-      watchedSet = new Set();
+      // Direto: restaura nome + marcações do cache direto deste aparelho;
+      // sem cache, abre zerado. Nunca lê progresso de colaborador.
+      const restoredDirectCache = loadDirectCache();
       refreshAllUI();
+      if (restoredDirectCache && !directIsSavedToCloud()) {
+        setDirectStatus(`Dados restaurados deste aparelho (${watchedSet.size} filme(s)). Clique em Salvar para guardar no seu nome.`, "warn");
+      } else {
+        updateDirectStatusFromCache();
+      }
     } else {
       loadLocalCache();
       refreshAllUI();
