@@ -1446,6 +1446,13 @@
       var KEY = 'escala_first_block_cache_v1';
       var MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
       window.__cacheFirstBlockClick = function (type, value) {
+        window.__pendingLoggedUserProfile = null;
+        var pendingCard = document.getElementById('userProfileCard');
+        if (pendingCard) pendingCard.classList.add('hidden');
+        var pendingMetrics = document.getElementById('userMetricsWrap');
+        if (pendingMetrics) pendingMetrics.classList.remove('hidden');
+        var pendingFooter = document.getElementById('userProfileFooterBar');
+        if (pendingFooter) pendingFooter.classList.remove('hidden');
         window.__pendingFirstBlockAction = { type: type, value: value };
         if (typeof window.__handleCachedFirstBlockAction === 'function') {
           window.__handleCachedFirstBlockAction();
@@ -4180,8 +4187,16 @@
                     window.renderMonthlyBirthdaysBlock();
                 }
             }
+            window.__colaboradoresLoadFailed = false;
+            if (typeof window.__handlePendingLoggedUserProfile === 'function') {
+                window.__handlePendingLoggedUserProfile();
+            }
         } catch (error) {
             console.warn("Erro ao carregar colaboradores do Firestore:", error);
+            window.__colaboradoresLoadFailed = true;
+            if (typeof window.__handlePendingLoggedUserProfile === 'function') {
+                window.__handlePendingLoggedUserProfile();
+            }
         }
     }
 
@@ -8631,6 +8646,9 @@
       if (typeof window.__handleCachedFirstBlockAction === 'function') {
         window.__handleCachedFirstBlockAction();
       }
+      if (typeof window.__handlePendingLoggedUserProfile === 'function') {
+        window.__handlePendingLoggedUserProfile();
+      }
     }
 
     window.refreshCurrentScheduleDisplay = function() {
@@ -9109,6 +9127,7 @@
     window.renderCollaboratorChips = renderCollaboratorChips;
 
     function selectCollaborator(id, fromClick) {
+      if (fromClick) window.__pendingLoggedUserProfile = null;
       const __target = collaborators.find(c => c.id === id);
       if (__target && window.isCollabHiddenFromViewer(__target)) return;
       const __guestLogged = window.isGuestLoggedIn && window.isGuestLoggedIn();
@@ -11475,6 +11494,14 @@
       }
 
       if (profileCard) profileCard.classList.remove('hidden');
+      const metricsWrap = document.getElementById('userMetricsWrap');
+      if (metricsWrap) metricsWrap.classList.remove('hidden');
+      const profileFooter = document.getElementById('userProfileFooterBar');
+      if (profileFooter) profileFooter.classList.remove('hidden');
+      if (calNoCollabPrompt && calNoCollabPrompt.dataset.originalHtml) {
+        calNoCollabPrompt.innerHTML = calNoCollabPrompt.dataset.originalHtml;
+        delete calNoCollabPrompt.dataset.originalHtml;
+      }
       document.getElementById('userName').textContent = window.formatFirstTwoNames(collab.name);
       const individualSec = typeof window.normalizeIndividualSection === 'function'
         ? window.normalizeIndividualSection(String(collab.section || ''), collab.name)
@@ -12339,6 +12366,7 @@
 
     window.goToHomeScreen = function(fromClick) {
       if (isMaintenanceMode) return;
+      if (fromClick) window.__pendingLoggedUserProfile = null;
       if (fromClick && typeof window.logSessionClick === 'function') {
         window.logSessionClick({ tipo: 'pagina', nome: 'Equipe' });
       }
@@ -12360,13 +12388,88 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
+    /* Placeholder enquanto a escala/Firestore ainda não chegaram: mostra o
+       nome de quem está logado e "carregando", sem reaproveitar dados de
+       outro perfil que estivessem no card. */
+    function showLoggedProfileLoading(loggedRaw) {
+      const targetScheduleView = (lastScheduleView === 'list' || lastScheduleView === 'calendar') ? lastScheduleView : 'list';
+      if (currentView !== targetScheduleView) switchView(targetScheduleView);
+
+      const profileCard = document.getElementById('userProfileCard');
+      if (!profileCard) return;
+      profileCard.classList.remove('hidden', 'pf-has-bg-media', 'ring-2', 'ring-amber-400/80', 'border-amber-300');
+      profileCard.style.backgroundImage = '';
+      profileCard.style.backgroundColor = '';
+      profileCard.style.removeProperty('--pf-user-color');
+      ['userProfileBgVideo', 'userProfileBgOverlay', 'userProfileBirthdayFx',
+       'userProfileBirthdayBanner', 'userDetailsRow', 'userCargoText',
+       'userMetricsWrap', 'userProfileFooterBar', 'destinoBannerSlot',
+       'destinoBannerSlotBelow', 'monthSelectorContainer'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      const displayName = typeof window.formatFirstTwoNames === 'function'
+        ? window.formatFirstTwoNames(loggedRaw)
+        : loggedRaw;
+      const nameEl = document.getElementById('userName');
+      if (nameEl) {
+        nameEl.textContent = displayName;
+        nameEl.classList.remove('text-white');
+        nameEl.classList.add('text-slate-900');
+      }
+      const sectorEl = document.getElementById('userSectorText');
+      if (sectorEl) sectorEl.textContent = 'Carregando informações...';
+      const matEl = document.getElementById('userMatricula');
+      if (matEl) matEl.classList.add('hidden');
+
+      const avatarEl = document.getElementById('userAvatar');
+      if (avatarEl) {
+        const cachedPhoto = typeof window.getCachedFirstBlockPhoto === 'function'
+          ? window.getCachedFirstBlockPhoto({ id: '', name: loggedRaw })
+          : null;
+        if (cachedPhoto && cachedPhoto.src && cachedPhoto.video !== true) {
+          avatarEl.innerHTML = '<img src="' + String(cachedPhoto.src).replace(/"/g, '&quot;') +
+            '" alt="' + String(displayName).replace(/"/g, '&quot;') +
+            '" class="w-full h-full object-cover rounded-2xl">';
+          avatarEl.classList.add('overflow-hidden');
+        } else {
+          avatarEl.textContent = (String(loggedRaw).trim().charAt(0) || '?').toUpperCase();
+          avatarEl.classList.remove('overflow-hidden');
+        }
+        avatarEl.classList.remove('cursor-pointer', 'hover:scale-105', 'active:scale-95', 'transition-transform');
+        avatarEl.removeAttribute('title');
+      }
+
+      const loadingHtml = '<div class="bg-white rounded-2xl border border-slate-200/80 p-8 text-center shadow-xs">' +
+        '<div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3 text-xl">' +
+        '<i class="fa-solid fa-spinner fa-spin"></i></div>' +
+        '<h3 class="text-sm font-bold text-slate-800">Carregando seu perfil...</h3>' +
+        '<p class="text-xs text-slate-500 mt-1">A escala está sendo atualizada. Suas informações aparecem aqui assim que chegarem.</p></div>';
+      const viewList = document.getElementById('viewList');
+      if (viewList) viewList.innerHTML = loadingHtml;
+      ['calHeaderBar', 'calWeekdaysRow', 'calDaysGrid'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      const calPrompt = document.getElementById('calNoCollabPrompt');
+      if (calPrompt) {
+        if (!calPrompt.dataset.originalHtml) calPrompt.dataset.originalHtml = calPrompt.innerHTML;
+        calPrompt.innerHTML = loadingHtml;
+        calPrompt.classList.remove('hidden');
+      }
+      if (typeof window.renderExclusiveProfileBlocks === 'function') {
+        window.renderExclusiveProfileBlocks();
+      }
+    }
+
     window.goToLoggedUserProfile = function() {
-      if (isMaintenanceMode) return;
+      if (isMaintenanceMode) return false;
       const loggedRaw = window.loggedInProfileName || window.currentAdminUser || '';
-      if (!loggedRaw) return;
+      if (!loggedRaw) return false;
 
       const firstToken = stripAccents(loggedRaw.trim().split(/\s+/)[0] || '').toLowerCase();
-      if (!firstToken) return;
+      if (!firstToken) return false;
 
       const matchedCollab = (collaborators || []).find(c => {
         const cFirst = stripAccents((c.name || '').trim().split(/\s+/)[0] || '').toLowerCase();
@@ -12374,32 +12477,63 @@
       });
 
       if (!matchedCollab) {
+        /* Ainda carregando (planilha ou Firestore — a Vitória, por exemplo,
+           só entra na lista depois do Firestore): guarda o clique e mostra
+           carregando; quando os dados chegarem, o perfil abre preenchido. */
+        const sheetPending = !(collaborators || []).length;
+        const dbPending = !(window.cachedColaboradores || []).length
+          && window.__colaboradoresLoadFailed !== true;
+        if (sheetPending || dbPending) {
+          window.__pendingLoggedUserProfile = { firstToken: firstToken };
+          showLoggedProfileLoading(loggedRaw);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return false;
+        }
+        window.__pendingLoggedUserProfile = null;
+        const pendingCard = document.getElementById('userProfileCard');
+        if (pendingCard && !currentCollaboratorId) pendingCard.classList.add('hidden');
+        const pendingMetrics = document.getElementById('userMetricsWrap');
+        if (pendingMetrics) pendingMetrics.classList.remove('hidden');
+        const pendingFooter = document.getElementById('userProfileFooterBar');
+        if (pendingFooter) pendingFooter.classList.remove('hidden');
         if (typeof showModal === 'function') {
           showModal("Perfil não encontrado", "Seu perfil não foi localizado na escala atual.", true);
         }
-        return;
+        return false;
       }
 
+      window.__pendingLoggedUserProfile = null;
       if (activeSector !== 'Todos' && matchedCollab.sector !== activeSector) {
         activeSector = 'Todos';
         renderSectors();
       }
 
-      currentCollaboratorId = matchedCollab.id;
-      window.currentCollaboratorId = matchedCollab.id;
-      showPastDaysInList = false;
-      renderCollaboratorChips();
-      if (typeof window.logSessionClick === 'function') {
-        window.logSessionClick({ tipo: 'perfil', nome: matchedCollab.name, docId: matchedCollab.id });
-      }
+      /* selectCollaborator troca de tela quando precisa (Avisos, Clube e
+         Plus, Carga Horária, Produtos) e sempre preenche o perfil com
+         displayScheduleFor — sem isso, o card reabria vazio/desatualizado. */
+      selectCollaborator(matchedCollab.id, true);
+      return true;
+    };
 
-      const targetScheduleView = (lastScheduleView === 'list' || lastScheduleView === 'calendar') ? lastScheduleView : 'list';
-      if (currentView !== targetScheduleView) {
-        switchView(targetScheduleView);
-      } else {
-        displayScheduleFor(matchedCollab.id);
+    /* Conclui o clique na foto do cabeçalho feito antes dos dados chegarem.
+       Só abre se quem está logado continua sendo a mesma pessoa do clique. */
+    window.__handlePendingLoggedUserProfile = function() {
+      const pending = window.__pendingLoggedUserProfile;
+      if (!pending) return;
+      if (!(collaborators || []).length) return;
+      const loggedRaw = window.loggedInProfileName || window.currentAdminUser || '';
+      const firstToken = stripAccents(String(loggedRaw).trim().split(/\s+/)[0] || '').toLowerCase();
+      window.__pendingLoggedUserProfile = null;
+      if (!firstToken || firstToken !== pending.firstToken) {
+        const pendingCard = document.getElementById('userProfileCard');
+        if (pendingCard && !currentCollaboratorId) pendingCard.classList.add('hidden');
+        const pendingMetrics = document.getElementById('userMetricsWrap');
+        if (pendingMetrics) pendingMetrics.classList.remove('hidden');
+        const pendingFooter = document.getElementById('userProfileFooterBar');
+        if (pendingFooter) pendingFooter.classList.remove('hidden');
+        return;
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.goToLoggedUserProfile();
     };
 
     /* ------------------------------------------------------------------------- */
@@ -13177,6 +13311,7 @@
       if (isMaintenanceMode && view !== 'custom_html') return;
       // Só clique de verdade do usuário entra no log; troca de tela
       // automática (login, abrir perfil etc.) não passa userPageLabel.
+      if (userPageLabel) window.__pendingLoggedUserProfile = null;
       if (userPageLabel && typeof window.logSessionClick === 'function') {
         window.logSessionClick({ tipo: 'pagina', nome: userPageLabel });
       }
@@ -13224,7 +13359,7 @@
         viewCal.classList.add('hidden');
         viewAvisos.classList.add('hidden');
         if (escalaFiltersCard) escalaFiltersCard.classList.remove('hidden');
-        if (currentCollaboratorId && userProfileCard) userProfileCard.classList.remove('hidden');
+        if (userProfileCard) userProfileCard.classList.toggle('hidden', !(currentCollaboratorId || window.__pendingLoggedUserProfile));
         if (shiftLegend) shiftLegend.classList.add('hidden');
       } else if (view === 'calendar') {
         if (btnEscala) btnEscala.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm';
@@ -13233,7 +13368,7 @@
         viewList.classList.add('hidden');
         viewAvisos.classList.add('hidden');
         if (escalaFiltersCard) escalaFiltersCard.classList.remove('hidden');
-        if (currentCollaboratorId && userProfileCard) userProfileCard.classList.remove('hidden');
+        if (userProfileCard) userProfileCard.classList.toggle('hidden', !(currentCollaboratorId || window.__pendingLoggedUserProfile));
         if (shiftLegend) shiftLegend.classList.remove('hidden');
       } else if (view === 'avisos') {
         if (btnAvisos) btnAvisos.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm';
