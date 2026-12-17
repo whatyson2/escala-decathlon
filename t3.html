@@ -3820,8 +3820,10 @@
 
             window.cachedColaboradores = list; if (typeof window.renderDestinoBanner === 'function') window.renderDestinoBanner(); if (typeof window.syncClubePlusPermissionsToIframe === 'function') window.syncClubePlusPermissionsToIframe();
             reconcileSavedSessionWithDb(list);
-            window.__createNewCollabDoc = async function(firstName, fullName, section) {
-                const ref = doc(db, 'colaboradores', firstName);
+            window.__createNewCollabDoc = async function(firstName, fullName, section, matricula) {
+                const mat = String(matricula || '').trim();
+                const docId = /^\d+$/.test(mat) ? mat : firstName;
+                const ref = doc(db, 'colaboradores', docId);
                 const existing = await getDoc(ref);
                 if (existing.exists()) return false;
                 await setDoc(ref, {
@@ -3829,7 +3831,7 @@
                     username: firstName,
                     senha: '2709',
                     password: '2709',
-                    matricula: '',
+                    matricula: /^\d+$/.test(mat) ? mat : '',
                     cargo: '',
                     secao: section || '',
                     setor: section || '',
@@ -4466,7 +4468,7 @@
             let entries = bioEntries();
             const cached = Array.isArray(window.cachedColaboradores) && window.cachedColaboradores.length > 0 ? window.cachedColaboradores : null;
             if (isProfile && cached) {
-                entries = entries.filter(e => { const d = cached.find(x => x.id === e.docId); return d && docMatchesCollab(d, collab); });
+                entries = entries.filter(e => { const d = cached.find(x => x.id === e.docId) || cached.find(x => e.name && normalizeText(x.nomeCompleto || x.name || x.username || '').split(/\s+/)[0] === normalizeText(e.name).split(/\s+/)[0]); return d && docMatchesCollab(d, collab); });
             }
             if (!entries.length) { setErr('Nenhuma biometria ativada neste aparelho para esta conta.'); return; }
 
@@ -4475,7 +4477,14 @@
             if (!entry) { setErr('Não foi possível confirmar sua identidade.'); return; }
 
             const docs = await ensureColaboradoresLoaded();
-            const data = docs.find(d => d.id === entry.docId);
+            let data = docs.find(d => d.id === entry.docId);
+            if (!data && entry.name) {
+                // Documento renomeado (ex.: nome -> matrícula): acha pelo nome
+                // salvo na biometria e atualiza o docId guardado no aparelho.
+                const first = normalizeText(entry.name).split(/\s+/)[0];
+                data = docs.find(d => first && normalizeText(d.nomeCompleto || d.name || d.username || '').split(/\s+/)[0] === first);
+                if (data) bioWrite(BIO_KEY, bioEntries().map(e => e.credentialId === entry.credentialId ? { ...e, docId: data.id } : e));
+            }
             if (!data) {
                 removeBiometric(entry.docId);
                 window.refreshBiometricUI();
@@ -4724,6 +4733,7 @@
             previewMatricula.className = isDark
                 ? 'inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/15 text-slate-200 border border-white/20 whitespace-nowrap'
                 : 'inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100/90 text-slate-600 border border-slate-200/70 whitespace-nowrap';
+            previewMatricula.classList.toggle('hidden', !effectiveMat || effectiveMat === '-');
         }
         if (previewSectorBadge) {
             previewSectorBadge.className = isDark
@@ -8160,7 +8170,7 @@
           const firstName = stripAccents(normName(collab.name || '')).toLowerCase().split(/\s+/)[0];
           if (!firstName || window.__creatingCollabDocs[firstName]) return;
           window.__creatingCollabDocs[firstName] = true;
-          window.__createNewCollabDoc(firstName, collab.name, collab.section || collab.sector || '')
+          window.__createNewCollabDoc(firstName, collab.name, collab.section || collab.sector || '', collab.matricula)
             .catch(err => console.warn('Erro ao criar colaborador no Firebase:', firstName, err));
         });
       }
@@ -8938,6 +8948,7 @@
             userMatEl.className = isDark
                 ? 'inline-block text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-white/15 text-slate-200 border border-white/20 whitespace-nowrap'
                 : 'inline-block text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100/90 text-slate-600 border border-slate-200/70 whitespace-nowrap';
+            userMatEl.classList.toggle('hidden', !effectiveMat || effectiveMat === '-');
         }
         if (footerBar) {
             footerBar.classList.toggle('border-white/15', isDark);
