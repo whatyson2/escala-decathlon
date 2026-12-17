@@ -953,7 +953,7 @@
     <div class="app-header-inner max-w-4xl lg:max-w-[1680px] mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
       <div id="headerLeftGroup" class="flex items-center space-x-2.5 min-w-0">
         <!-- Logo com Gorro de Natal opcional -->
-        <button type="button" id="headerLogoBtn" onclick="goToHomeScreen()" title="Voltar à tela inicial" class="relative flex-shrink-0 cursor-pointer active:scale-95 transition">
+        <button type="button" id="headerLogoBtn" onclick="goToHomeScreen(true)" title="Voltar à tela inicial" class="relative flex-shrink-0 cursor-pointer active:scale-95 transition">
           <svg id="christmasLogoHat" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg" class="hidden pointer-events-none absolute -top-3.5 -left-2.5 w-9 h-7 -rotate-12 z-10 drop-shadow">
             <path d="M12 31C14 14 29 5 48 11C42 15 39 22 41 31H12Z" fill="#dc2626"/>
             <path d="M15 28C18 16 29 9 44 12" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/>
@@ -987,7 +987,7 @@
       <!-- Controles de Ação do Header -->
       <div id="headerRightGroup" class="flex flex-col items-end gap-1.5 flex-shrink-0 ml-auto">
         <div id="headerActionsRow" class="flex items-center gap-1.5">
-          <button id="btnCustomHtmlShortcut" onclick="openCustomHtmlShortcut()" title="Abrir Cadastro de Clube e Vendas PLUS" class="hidden w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white p-1.5 border border-white/15">
+          <button id="btnCustomHtmlShortcut" onclick="openCustomHtmlShortcut(true)" title="Abrir Cadastro de Clube e Vendas PLUS" class="hidden w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white p-1.5 border border-white/15">
             <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-xs">
               <defs>
                 <linearGradient id="storeShortcutGrad" x1="8" y1="10" x2="58" y2="56" gradientUnits="userSpaceOnUse">
@@ -1009,7 +1009,7 @@
               <line x1="41.5" y1="49.5" x2="50.5" y2="49.5" stroke="url(#storeShortcutGrad)" stroke-width="2.6" stroke-linecap="round"/>
             </svg>
           </button>
-          <button id="btnWorkloadShortcut" onclick="openWorkloadShortcut()" title="Carga Horária" class="hidden w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white text-sm border border-white/15">
+          <button id="btnWorkloadShortcut" onclick="openWorkloadShortcut(true)" title="Carga Horária" class="hidden w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white text-sm border border-white/15">
             <i class="fa-regular fa-clock"></i>
           </button>
           <button id="btnMenu" onclick="toggleMenu(event)" title="Menu de links" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white text-base border border-white/15">
@@ -1051,11 +1051,11 @@
 
         <!-- Grupo com Equipe e Avisos -->
         <div id="headerViewControls" class="hidden flex items-center bg-black/25 p-1 rounded-xl backdrop-blur-sm border border-white/15 text-xs">
-          <button id="btnViewEscala" onclick="switchView(currentCollaboratorId ? lastScheduleView : 'list')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm">
+          <button id="btnViewEscala" onclick="switchView(currentCollaboratorId ? lastScheduleView : 'list', 'Equipe')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm">
             <i class="fa-solid fa-users text-[11px]"></i>
             <span>Equipe</span>
           </button>
-          <button id="btnViewAvisos" onclick="switchView('avisos')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 text-white/80 hover:text-white">
+          <button id="btnViewAvisos" onclick="switchView('avisos', 'Avisos')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 text-white/80 hover:text-white">
             <i class="fa-solid fa-bullhorn text-[11px]"></i>
             <span>Avisos</span>
           </button>
@@ -1122,11 +1122,11 @@
     
     <div id="menuCompactActions" class="mb-3 pb-3 border-b border-slate-100">
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" data-menu-page="equipe" onclick="closeMenu(); switchView(currentCollaboratorId ? lastScheduleView : 'list')" class="px-3 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-users"></i><span>Equipe</span></button>
-        <button type="button" data-menu-page="avisos" onclick="closeMenu(); switchView('avisos')" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-bullhorn"></i><span>Avisos</span></button>
-        <button type="button" data-menu-page="clube" onclick="closeMenu(); openCustomHtmlShortcut()" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-store"></i><span>Clube e Plus</span></button>
-        <button type="button" data-menu-page="carga" onclick="closeMenu(); openWorkloadShortcut()" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-regular fa-clock"></i><span>Carga Horária</span></button>
-        <button type="button" data-menu-page="produtos" onclick="closeMenu(); openProductsShortcut()" class="col-span-2 px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-box-open"></i><span>Produtos</span></button>
+        <button type="button" data-menu-page="equipe" onclick="closeMenu(); switchView(currentCollaboratorId ? lastScheduleView : 'list', 'Equipe')" class="px-3 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-users"></i><span>Equipe</span></button>
+        <button type="button" data-menu-page="avisos" onclick="closeMenu(); switchView('avisos', 'Avisos')" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-bullhorn"></i><span>Avisos</span></button>
+        <button type="button" data-menu-page="clube" onclick="closeMenu(); openCustomHtmlShortcut(true)" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-store"></i><span>Clube e Plus</span></button>
+        <button type="button" data-menu-page="carga" onclick="closeMenu(); openWorkloadShortcut(true)" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-regular fa-clock"></i><span>Carga Horária</span></button>
+        <button type="button" data-menu-page="produtos" onclick="closeMenu(); openProductsShortcut(true)" class="col-span-2 px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-box-open"></i><span>Produtos</span></button>
       </div>
     </div>
 
@@ -1648,11 +1648,11 @@
             <span>Visualização</span>
           </span>
           <div class="pf-seg">
-            <button id="btnViewList" onclick="switchView('list')" class="px-3.5 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs">
+            <button id="btnViewList" onclick="switchView('list', 'Equipe (Lista)')" class="px-3.5 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs">
               <i class="fa-solid fa-list text-[11px]"></i>
               <span>Lista</span>
             </button>
-            <button id="btnViewCal" onclick="switchView('calendar')" class="px-3.5 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <button id="btnViewCal" onclick="switchView('calendar', 'Equipe (Mês)')" class="px-3.5 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
               <i class="fa-regular fa-calendar-days text-[11px]"></i>
               <span>Mês</span>
             </button>
@@ -2796,45 +2796,197 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Log de acesso: login e clique em perfil gravam dia, hora e dispositivo
-    // no Firestore, na mesma coleção e nesta mesma função.
-    // tipo 'login' (metodo: senha, senha-perfil ou biometria) ou
-    // tipo 'clique' (metodo: 'clique', perfil clicado na lista/cards).
+    // Log de acesso: UM documento por login em logs_acesso. Os cliques da
+    // sessão (perfil clicado, página aberta e link clicado) entram no array
+    // `cliques` desse mesmo documento; não há documento separado por clique.
+    // Sessão restaurada automaticamente também ganha documento próprio, com
+    // metodo 'sessao-restaurada', pra não perder os cliques dela.
+    // Exclusão do Whatyson: login dele não cria documento e clique no perfil
+    // dele não entra no array de ninguém.
+    let accessLogSession = null;
+
+    function isAccessLogExcluded(docId, name) {
+        return String(docId || '') === '50374' || /^whatyson/i.test(String(name || '').trim());
+    }
+
+    function accessLogNowParts() {
+        const now = new Date();
+        const fmt = (opts) => new Intl.DateTimeFormat('pt-BR', Object.assign({ timeZone: 'America/Sao_Paulo' }, opts)).format(now);
+        return {
+            dia: fmt({ day: '2-digit', month: '2-digit', year: 'numeric' }),
+            hora: fmt({ hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+        };
+    }
+
+    function accessLogDeviceInfo() {
+        const ua = navigator.userAgent || '';
+        const device = /Android/i.test(ua) ? 'Android'
+            : /iPhone/i.test(ua) ? 'iPhone'
+            : /iPad/i.test(ua) ? 'iPad'
+            : /Windows/i.test(ua) ? 'Windows'
+            : /Macintosh|Mac OS/i.test(ua) ? 'Mac'
+            : /Linux/i.test(ua) ? 'Linux' : 'Outro';
+        const browser = /Edg\//i.test(ua) ? 'Edge'
+            : /OPR\/|Opera/i.test(ua) ? 'Opera'
+            : /SamsungBrowser/i.test(ua) ? 'Samsung Internet'
+            : /Chrome\//i.test(ua) ? 'Chrome'
+            : /Firefox\//i.test(ua) ? 'Firefox'
+            : /Safari\//i.test(ua) ? 'Safari' : 'Outro';
+        return { ua, dispositivo: device + ' - ' + browser };
+    }
+
+    function reportAccessLogError(action, err) {
+        // Não trava a tela nem incomoda quem usa; fica registrado no console
+        // e em window.__lastAccessLogError pra diagnóstico.
+        window.__lastAccessLogError = {
+            acao: action,
+            codigo: (err && err.code) || null,
+            mensagem: String((err && err.message) || err || ''),
+            em: new Date().toISOString()
+        };
+        console.warn('Log de acesso não gravado (' + action + '):', err);
+    }
+
+    function startAccessLogSession(docId, name, method) {
+        if (isAccessLogExcluded(docId, name)) {
+            accessLogSession = null;
+            return null;
+        }
+        const parts = accessLogNowParts();
+        const info = accessLogDeviceInfo();
+        const session = {
+            docId: docId || null,
+            nome: name || null,
+            ref: null,
+            refPromise: null,
+            chain: Promise.resolve()
+        };
+        session.refPromise = addDoc(collection(db, 'logs_acesso'), {
+            docId: session.docId,
+            nome: session.nome,
+            tipo: 'login',
+            metodo: method || 'senha',
+            dia: parts.dia,
+            hora: parts.hora,
+            dispositivo: info.dispositivo,
+            userAgent: info.ua,
+            tela: (window.screen ? window.screen.width + 'x' + window.screen.height : null),
+            idioma: navigator.language || null,
+            cliques: [],
+            criadoEm: serverTimestamp(),
+            atualizadoEm: serverTimestamp()
+        }).then((ref) => {
+            session.ref = ref;
+            return ref;
+        }).catch((err) => {
+            reportAccessLogError('login', err);
+            return null;
+        });
+        accessLogSession = session;
+        return session;
+    }
+
+    function accessLogFirstToken(name) {
+        return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .trim().toLowerCase().split(/\s+/)[0] || '';
+    }
+
+    // Garante a sessão de log de quem está logado agora. Sem login novo
+    // (sessão restaurada ou troca de perfil logado), cria o documento com
+    // metodo 'sessao-restaurada'. Whatyson logado: não cria nada.
+    function ensureAccessLogSession() {
+        const loggedName = window.loggedInProfileName || window.currentAdminUser || '';
+        if (!loggedName) {
+            accessLogSession = null;
+            return null;
+        }
+        if (isAccessLogExcluded(null, loggedName)) {
+            accessLogSession = null;
+            return null;
+        }
+        if (accessLogSession
+            && accessLogFirstToken(accessLogSession.nome) === accessLogFirstToken(loggedName)) {
+            return accessLogSession;
+        }
+        const verifiedDocs = Object.values(window.verifiedProfileDocs || {})
+            .filter(info => info && info.docId);
+        const matchedVerified = verifiedDocs.find(info => info.data
+            && accessLogFirstToken(info.data.nomeCompleto || info.data.name || info.data.username)
+                === accessLogFirstToken(loggedName));
+        const docId = matchedVerified ? matchedVerified.docId
+            : (verifiedDocs.length === 1 ? verifiedDocs[0].docId : null);
+        if (isAccessLogExcluded(docId, loggedName)) {
+            accessLogSession = null;
+            return null;
+        }
+        return startAccessLogSession(docId, loggedName, 'sessao-restaurada');
+    }
+
+    window.startRestoredAccessLogSession = function (docId, name) {
+        if (accessLogSession) return accessLogSession;
+        const loggedName = name || window.loggedInProfileName || window.currentAdminUser || '';
+        if (!loggedName || isAccessLogExcluded(docId, loggedName)) return null;
+        return startAccessLogSession(docId || null, loggedName, 'sessao-restaurada');
+    };
+
+    window.endAccessLogSession = function () {
+        accessLogSession = null;
+    };
+
+    // Login de verdade (senha, senha-perfil ou biometria): cria o documento.
+    // Chamada antiga com metodo 'clique' vira clique de perfil no array.
     window.logProfileAccess = function (docId, name, method) {
-        // Log para todos, menos o Whatyson: nem o login dele,
-        // nem clique no perfil dele entram no log
-        if (String(docId || '') === '50374' || /^whatyson/i.test(String(name || '').trim())) return;
         try {
-            const ua = navigator.userAgent || '';
-            const device = /Android/i.test(ua) ? 'Android'
-                : /iPhone/i.test(ua) ? 'iPhone'
-                : /iPad/i.test(ua) ? 'iPad'
-                : /Windows/i.test(ua) ? 'Windows'
-                : /Macintosh|Mac OS/i.test(ua) ? 'Mac'
-                : /Linux/i.test(ua) ? 'Linux' : 'Outro';
-            const browser = /Edg\//i.test(ua) ? 'Edge'
-                : /OPR\/|Opera/i.test(ua) ? 'Opera'
-                : /SamsungBrowser/i.test(ua) ? 'Samsung Internet'
-                : /Chrome\//i.test(ua) ? 'Chrome'
-                : /Firefox\//i.test(ua) ? 'Firefox'
-                : /Safari\//i.test(ua) ? 'Safari' : 'Outro';
-            const now = new Date();
-            const fmt = (opts) => new Intl.DateTimeFormat('pt-BR', Object.assign({ timeZone: 'America/Sao_Paulo' }, opts)).format(now);
-            addDoc(collection(db, 'logs_acesso'), {
-                docId: docId || null,
-                nome: name || null,
-                tipo: method === 'clique' ? 'clique' : 'login',
-                metodo: method || 'senha',
-                dia: fmt({ day: '2-digit', month: '2-digit', year: 'numeric' }),
-                hora: fmt({ hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }),
-                dispositivo: device + ' - ' + browser,
-                userAgent: ua,
-                tela: (window.screen ? window.screen.width + 'x' + window.screen.height : null),
-                idioma: navigator.language || null,
-                criadoEm: serverTimestamp()
-            }).catch(err => console.warn('Log de acesso não gravado:', err));
+            if (method === 'clique') {
+                window.logSessionClick({ tipo: 'perfil', nome: name, docId: docId });
+                return;
+            }
+            startAccessLogSession(docId, name, method || 'senha');
         } catch (err) {
-            console.warn('Log de acesso falhou:', err);
+            reportAccessLogError('login', err);
+        }
+    };
+
+    // Clique da sessão: entra no array `cliques` do documento do login.
+    // tipo 'perfil' (só o nome de quem foi clicado), 'pagina' (nome da
+    // página aberta) ou 'link' (nome e endereço do link clicado).
+    window.logSessionClick = function (click) {
+        try {
+            if (!click || !click.nome) return;
+            if (click.tipo === 'perfil' && isAccessLogExcluded(click.docId, click.nome)) return;
+            const session = ensureAccessLogSession();
+            if (!session) return;
+            const item = {
+                tipo: click.tipo || 'pagina',
+                nome: String(click.nome),
+                hora: accessLogNowParts().hora,
+                em: Date.now()
+            };
+            if (click.link) item.link = String(click.link);
+            session.chain = session.chain.then(async () => {
+                const ref = session.ref || await session.refPromise;
+                if (!ref) return;
+                try {
+                    await updateDoc(ref, {
+                        cliques: arrayUnion(item),
+                        atualizadoEm: serverTimestamp()
+                    });
+                } catch (err) {
+                    // arrayUnion é idempotente pro mesmo item: uma nova
+                    // tentativa não duplica o clique.
+                    try {
+                        await new Promise(resolve => setTimeout(resolve, 1500));
+                        await updateDoc(ref, {
+                            cliques: arrayUnion(item),
+                            atualizadoEm: serverTimestamp()
+                        });
+                    } catch (err2) {
+                        reportAccessLogError('clique', err2);
+                    }
+                }
+            }).catch((err) => reportAccessLogError('clique', err));
+        } catch (err) {
+            reportAccessLogError('clique', err);
         }
     };
 
@@ -3361,6 +3513,14 @@
             if (matchedSheetCollab) {
                 window.verifiedProfileCollabIds.add(matchedSheetCollab.id);
                 window.verifiedProfileDocs[matchedSheetCollab.id] = { docId: matchedDb.id, data: matchedDb };
+            }
+            // Sessão restaurada: documento próprio no log (metodo
+            // 'sessao-restaurada'); Whatyson continua de fora.
+            if (typeof window.startRestoredAccessLogSession === 'function') {
+                window.startRestoredAccessLogSession(
+                    matchedDb.id,
+                    matchedDb.nomeCompleto || matchedDb.name || window.loggedInProfileName || window.currentAdminUser
+                );
             }
         }
     }
@@ -4063,6 +4223,7 @@
                 window.loggedInProfileName = null;
                 if (window.verifiedProfileCollabIds) window.verifiedProfileCollabIds.clear();
                 window.verifiedProfileDocs = {};
+                if (typeof window.endAccessLogSession === 'function') window.endAccessLogSession();
                 window.clearAuthSession();
                 window.guestMode = false;
                 document.body.classList.remove('guest-viewing-other');
@@ -5742,6 +5903,7 @@
                     window.isSuperAdmin = false;
                 }
 
+                if (typeof window.endAccessLogSession === 'function') window.endAccessLogSession();
                 window.saveAuthSession();
                 updateAuthUI();
                 if (typeof window.renderExclusiveProfileBlocks === 'function') window.renderExclusiveProfileBlocks();
@@ -8547,11 +8709,16 @@
       }
       renderCollaboratorChips();
       displayScheduleFor(id);
-      // Clique em perfil entra no mesmo log do login (tipo 'clique');
-      // abertura automática do perfil (fromClick vazio) não grava.
-      if (fromClick && __target && typeof window.logProfileAccess === 'function') {
+      // Clique em perfil entra no array de cliques do documento do login
+      // (só o nome de quem foi clicado); abertura automática do perfil
+      // (fromClick vazio) não grava.
+      if (fromClick && __target && typeof window.logSessionClick === 'function') {
         const __mat = String(__target.matricula || '').trim();
-        window.logProfileAccess(__mat && __mat !== '-' ? __mat : __target.id, __target.name, 'clique');
+        window.logSessionClick({
+          tipo: 'perfil',
+          nome: __target.name,
+          docId: __mat && __mat !== '-' ? __mat : __target.id
+        });
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -10144,6 +10311,9 @@
     };
 
     window.openDestinoMenuModal = function() {
+      if (typeof window.logSessionClick === 'function') {
+        window.logSessionClick({ tipo: 'pagina', nome: 'Vingadores: Destino' });
+      }
       const modal = document.getElementById('destinoMenuModal');
       const slot = document.getElementById('destinoMenuBannerSlot');
       if (!modal || !slot) return;
@@ -11716,8 +11886,11 @@
       if (typeof window.updateHeaderPageName === 'function') window.updateHeaderPageName();
     };
 
-    window.goToHomeScreen = function() {
+    window.goToHomeScreen = function(fromClick) {
       if (isMaintenanceMode) return;
+      if (fromClick && typeof window.logSessionClick === 'function') {
+        window.logSessionClick({ tipo: 'pagina', nome: 'Equipe' });
+      }
       currentCollaboratorId = null;
       window.currentCollaboratorId = null;
       document.body.classList.remove('guest-viewing-other');
@@ -11765,6 +11938,9 @@
       window.currentCollaboratorId = matchedCollab.id;
       showPastDaysInList = false;
       renderCollaboratorChips();
+      if (typeof window.logSessionClick === 'function') {
+        window.logSessionClick({ tipo: 'perfil', nome: matchedCollab.name, docId: matchedCollab.id });
+      }
 
       const targetScheduleView = (lastScheduleView === 'list' || lastScheduleView === 'calendar') ? lastScheduleView : 'list';
       if (currentView !== targetScheduleView) {
@@ -12387,7 +12563,10 @@
       window.fitCustomHtmlFrame();
     };
 
-    window.openCustomHtmlShortcut = function() {
+    window.openCustomHtmlShortcut = function(fromClick) {
+      if (fromClick && typeof window.logSessionClick === 'function') {
+        window.logSessionClick({ tipo: 'pagina', nome: 'Clube e Plus' });
+      }
       closeMenu();
       if (currentView === 'custom_html' && window.activeCustomHtmlSlot === 'primary') {
         return;
@@ -12401,7 +12580,10 @@
       switchView('custom_html');
     };
 
-    window.openWorkloadShortcut = function() {
+    window.openWorkloadShortcut = function(fromClick) {
+      if (fromClick && typeof window.logSessionClick === 'function') {
+        window.logSessionClick({ tipo: 'pagina', nome: 'Carga Horária' });
+      }
       closeMenu();
       if (currentView === 'custom_html' && window.activeCustomHtmlSlot === 'workload') {
         return;
@@ -12415,7 +12597,10 @@
       switchView('custom_html');
     };
 
-    window.openProductsShortcut = function() {
+    window.openProductsShortcut = function(fromClick) {
+      if (fromClick && typeof window.logSessionClick === 'function') {
+        window.logSessionClick({ tipo: 'pagina', nome: 'Produtos' });
+      }
       closeMenu();
       if (currentView === 'custom_html' && window.activeCustomHtmlSlot === 'products') {
         return;
@@ -12537,8 +12722,13 @@
       window.updateLoggedUserHeaderBadge();
     };
 
-    function switchView(view) {
+    function switchView(view, userPageLabel) {
       if (isMaintenanceMode && view !== 'custom_html') return;
+      // Só clique de verdade do usuário entra no log; troca de tela
+      // automática (login, abrir perfil etc.) não passa userPageLabel.
+      if (userPageLabel && typeof window.logSessionClick === 'function') {
+        window.logSessionClick({ tipo: 'pagina', nome: userPageLabel });
+      }
 
       currentView = view;
       if (typeof window.updateHeaderPageName === 'function') window.updateHeaderPageName();
@@ -12763,6 +12953,11 @@
       a.href = linkItem.url;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
+      a.addEventListener('click', () => {
+        if (typeof window.logSessionClick === 'function') {
+          window.logSessionClick({ tipo: 'link', nome: linkItem.title, link: linkItem.url });
+        }
+      });
       a.className = `flex items-center justify-between gap-3 p-3 rounded-2xl border ${linkItem.cardBg || 'bg-slate-50/70 hover:bg-slate-100/80 border-slate-200/80'} transition active:scale-[0.99] group`;
       a.innerHTML = `
         <div class="flex items-center gap-3 min-w-0 flex-1">
