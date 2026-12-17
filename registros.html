@@ -2188,6 +2188,14 @@
       return Number.isFinite(q) && q !== 0 ? Math.trunc(q) : 1;
     }
 
+    // Clube novo: identificação com 13 dígitos começando com 2094 ou mais
+    // (2094, 2095, 2096...). Antes era ter link de imagem; regra do Whatyson em 17/12/2026.
+    function isNovoClubeIdentifier(identifier) {
+      const digits = String(identifier ?? "").trim().replace(/[\s.\-/]/g, "");
+      if (!/^\d{13}$/.test(digits)) return false;
+      return Number(digits.slice(0, 4)) >= 2094;
+    }
+
     function parseBatchSummaryText(text) {
       const raw = String(text || "").trim();
       if (!raw) return [];
@@ -8600,8 +8608,8 @@ function handleThemePostRequest_(e) {
         metricDay.textContent = dayTotalClube;
         metricMonth.textContent = monthTotalClube;
 
-        const novosNoMes = monthRecords.filter(
-          (r) => r.photoUrl && String(r.photoUrl).trim().startsWith("http")
+        const novosNoMes = monthRecords.filter((r) =>
+          isNovoClubeIdentifier(r.identifier)
         ).length;
         if (metricMonthNew) {
           const newLabel = document.getElementById("metric-month-new-label");
