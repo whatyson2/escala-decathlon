@@ -26,7 +26,7 @@ messaging.onBackgroundMessage((payload) => {
     tag: data.tag || 'pedido-exclusao',
     renotify: true,
     // Ícone pequeno: o ícone da página da escala.
-    icon: data.icon || new URL('./icone-escala.png', self.registration.scope).href,
+    icon: data.icon || 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png',
     data: { url: data.url || './index.html?pedidos=exclusao' },
   };
   // Foto de quem pediu a exclusão, como imagem grande (só chega se for URL

@@ -29,8 +29,9 @@
 var PUSH_APP_URL_ = 'https://whatyson2.github.io/escala-decathlon/index.html?pedidos=exclusao';
 
 // Ícone pequeno da notificação: o ícone da página da escala (📅), hospedado
-// no GitHub Pages. A foto de quem pediu continua como imagem grande.
-var PUSH_ICON_URL_ = 'https://whatyson2.github.io/escala-decathlon/icone-escala.png';
+// no Supabase (bucket Escala, pasta Perfis, junto das fotos de perfil).
+// A foto de quem pediu continua como imagem grande.
+var PUSH_ICON_URL_ = 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png';
 
 function handleNotifyDeleteRequest_(payload) {
   try {
