@@ -2796,9 +2796,13 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Log de acesso: cada login de perfil grava dia, hora e dispositivo no Firestore
+    // Log de acesso: login e clique em perfil gravam dia, hora e dispositivo
+    // no Firestore, na mesma coleção e nesta mesma função.
+    // tipo 'login' (metodo: senha, senha-perfil ou biometria) ou
+    // tipo 'clique' (metodo: 'clique', perfil clicado na lista/cards).
     window.logProfileAccess = function (docId, name, method) {
-        // Log para todos, menos o Whatyson
+        // Log para todos, menos o Whatyson: nem o login dele,
+        // nem clique no perfil dele entram no log
         if (String(docId || '') === '50374' || /^whatyson/i.test(String(name || '').trim())) return;
         try {
             const ua = navigator.userAgent || '';
@@ -2819,6 +2823,7 @@
             addDoc(collection(db, 'logs_acesso'), {
                 docId: docId || null,
                 nome: name || null,
+                tipo: method === 'clique' ? 'clique' : 'login',
                 metodo: method || 'senha',
                 dia: fmt({ day: '2-digit', month: '2-digit', year: 'numeric' }),
                 hora: fmt({ hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }),
@@ -8529,7 +8534,7 @@
             }">${initial}</span>`;
 
         return `
-          <button onclick="selectCollaborator('${collab.id}')" class="flex-shrink-0 pl-2 pr-3.5 py-1.5 rounded-full border text-xs font-bold transition-all flex items-center gap-2 ${
+          <button onclick="selectCollaborator('${collab.id}', true)" class="flex-shrink-0 pl-2 pr-3.5 py-1.5 rounded-full border text-xs font-bold transition-all flex items-center gap-2 ${
             isSelected 
               ? selectedChipClasses 
               : 'bg-white border-slate-200 text-slate-800 hover:border-slate-300 hover:bg-slate-50 shadow-2xs'
@@ -8542,7 +8547,7 @@
     }
     window.renderCollaboratorChips = renderCollaboratorChips;
 
-    function selectCollaborator(id) {
+    function selectCollaborator(id, fromClick) {
       const __target = collaborators.find(c => c.id === id);
       if (__target && window.isCollabHiddenFromViewer(__target)) return;
       const __guestLogged = window.isGuestLoggedIn && window.isGuestLoggedIn();
@@ -8573,6 +8578,12 @@
       }
       renderCollaboratorChips();
       displayScheduleFor(id);
+      // Clique em perfil entra no mesmo log do login (tipo 'clique');
+      // abertura automática do perfil (fromClick vazio) não grava.
+      if (fromClick && __target && typeof window.logProfileAccess === 'function') {
+        const __mat = String(__target.matricula || '').trim();
+        window.logProfileAccess(__mat && __mat !== '-' ? __mat : __target.id, __target.name, 'clique');
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -10379,7 +10390,7 @@
           : '';
 
         return `
-          <button type="button" onclick="selectCollaborator('${item.collab.id}')"
+          <button type="button" onclick="selectCollaborator('${item.collab.id}', true)"
                   style="${cardStyle}"
                   class="relative overflow-hidden w-full h-full text-left rounded-2xl border ${borderClass} p-3.5 flex flex-col justify-between gap-3 hover:scale-[1.01] hover:shadow-md active:scale-[0.99] transition cursor-pointer group">
             ${bgVideoHtml}
@@ -10522,7 +10533,7 @@
                 : 'bg-blue-50 text-blue-700 border-blue-200/80';
 
               return `
-                <button type="button" onclick="selectCollaborator('${item.collab.id}')"
+                <button type="button" onclick="selectCollaborator('${item.collab.id}', true)"
                         class="relative overflow-hidden w-full text-left rounded-2xl border ${cardClasses} p-3.5 flex items-center gap-3 hover:shadow-md active:scale-[0.99] transition cursor-pointer group">
                   <div class="relative flex-shrink-0">
                     <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-base sm:text-lg flex items-center justify-center overflow-hidden shadow-md ring-2 ${isTodayBday ? 'ring-amber-300' : 'ring-white'}">
