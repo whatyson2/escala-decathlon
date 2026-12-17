@@ -1115,6 +1115,7 @@
         <button type="button" data-menu-page="avisos" onclick="closeMenu(); switchView('avisos')" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-bullhorn"></i><span>Avisos</span></button>
         <button type="button" data-menu-page="clube" onclick="closeMenu(); openCustomHtmlShortcut()" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-store"></i><span>Clube e Plus</span></button>
         <button type="button" data-menu-page="carga" onclick="closeMenu(); openWorkloadShortcut()" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-regular fa-clock"></i><span>Carga Horária</span></button>
+        <button type="button" data-menu-page="produtos" onclick="closeMenu(); openProductsShortcut()" class="col-span-2 px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95"><i class="fa-solid fa-box-open"></i><span>Produtos</span></button>
       </div>
     </div>
 
@@ -11570,14 +11571,14 @@
       if (!el) return;
       let pageName = 'Equipe';
       if (currentView === 'avisos') pageName = 'Avisos';
-      else if (currentView === 'custom_html') pageName = window.activeCustomHtmlSlot === 'workload' ? 'Carga Horária' : 'Clube e Plus';
+      else if (currentView === 'custom_html') pageName = window.activeCustomHtmlSlot === 'workload' ? 'Carga Horária' : window.activeCustomHtmlSlot === 'products' ? 'Produtos' : 'Clube e Plus';
       else if (typeof isMaintenanceMode !== 'undefined' && isMaintenanceMode) pageName = 'Escala Decathlon';
       el.textContent = pageName;
     };
 
     /* Pílula do mês no cabeçalho: só o mês, sem o ano, igual à tela inicial.
        Aparece só nas telas de título curto (Equipe e Avisos). Nas de título
-       grande (Clube e Plus, Carga Horária) e em manutenção fica oculta.
+       grande (Clube e Plus, Carga Horária, Produtos) e em manutenção fica oculta.
        Em Avisos mostra o mês atual; na Equipe, o mês da escala selecionado. */
     window.updateMonthPill = function() {
       const badge = document.getElementById('badgeActiveMonth');
@@ -11827,6 +11828,10 @@
       };
     }
 
+    function getStoredWhatysonProductsConfig() {
+      return { mode: 'link', title: 'Produtos', url: 'produtos.html', code: '' };
+    }
+
     let overrideCustomHtmlCode = null;
     let overrideCustomHtmlTitle = null;
 
@@ -11906,7 +11911,7 @@
     }
 
     window.openCustomHtmlWithData = function(code, title, slot = 'primary') {
-      window.activeCustomHtmlSlot = slot === 'workload' ? 'workload' : 'primary';
+      window.activeCustomHtmlSlot = (slot === 'workload' || slot === 'products') ? slot : 'primary';
       overrideCustomHtmlCode = code;
       overrideCustomHtmlTitle = title;
       if (currentView !== 'custom_html') {
@@ -12257,8 +12262,11 @@
 
       const storedPrimary = getStoredWhatysonCustomHtml();
       const storedWorkload = getStoredWhatysonWorkloadConfig();
+      const storedProducts = getStoredWhatysonProductsConfig();
       const isWorkloadSlot = window.activeCustomHtmlSlot === 'workload';
-      const activeStored = isWorkloadSlot ? storedWorkload : storedPrimary;
+      const isProductsSlot = window.activeCustomHtmlSlot === 'products';
+      const isPrimarySlot = !isWorkloadSlot && !isProductsSlot;
+      const activeStored = isWorkloadSlot ? storedWorkload : isProductsSlot ? storedProducts : storedPrimary;
       const isActiveUrlMode = activeStored.mode === 'link' && overrideCustomHtmlCode === null;
 
       const activeUrl = isActiveUrlMode ? activeStored.url : '';
@@ -12277,7 +12285,7 @@
       const hasUrl = Boolean(activeUrl);
       const hasCode = Boolean(activeCode);
       const isWhatysonVerified = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
-      const authPayload = getLoggedUserAuthPayload(!isWorkloadSlot);
+      const authPayload = getLoggedUserAuthPayload(isPrimarySlot);
       const canManageManagers = authPayload.canManageClubePlus;
       const canBatchOrDelete = authPayload.canBatchOrDeleteClubePlus;
       const loggedName = authPayload.user ? authPayload.user.name : '';
@@ -12285,7 +12293,7 @@
       if (shortcutBtn) {
         const shouldShowShortcut = hasPrimaryConfig || isWhatysonVerified;
         shortcutBtn.title = hasPrimaryConfig ? `Abrir: ${storedPrimary.title}` : 'Cadastro de Clube e Vendas PLUS (Configurações do Site - Whatyson)';
-        if (currentView === 'custom_html' && !isWorkloadSlot) {
+        if (currentView === 'custom_html' && isPrimarySlot) {
           shortcutBtn.className = `${shouldShowShortcut ? '' : 'hidden '}w-8 h-8 rounded-xl bg-white hover:bg-slate-100 active:scale-95 transition flex items-center justify-center text-slate-900 p-1.5 border border-white shadow-sm`;
         } else {
           shortcutBtn.className = `${shouldShowShortcut ? '' : 'hidden '}w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white p-1.5 border border-white/15`;
@@ -12312,10 +12320,10 @@
         headerBar.classList.add('hidden');
       }
       const btnDownload = document.getElementById('btnDownloadCustomHtml');
-      if (btnDownload) btnDownload.classList.toggle('hidden', isWorkloadSlot || !(isWhatysonVerified && (hasUrl || hasCode)));
+      if (btnDownload) btnDownload.classList.toggle('hidden', !isPrimarySlot || !(isWhatysonVerified && (hasUrl || hasCode)));
       window.__customHtmlDownloadCtx = { url: activeUrl, code: activeCode, title: activeTitle };
       if (btnEdit) {
-        btnEdit.classList.toggle('hidden', !isWhatysonVerified || isWorkloadSlot);
+        btnEdit.classList.toggle('hidden', !isWhatysonVerified || !isPrimarySlot);
       }
       if (btnOpenExternal) {
         if (hasUrl) {
@@ -12339,7 +12347,7 @@
         emptyEl.classList.add('hidden');
         frameWrapper.classList.remove('hidden');
         const targetUrl = !isWorkloadSlot ? appendAuthHashToUrl(activeUrl, authPayload) : activeUrl;
-        const urlKey = `url:${isWorkloadSlot ? 'workload' : 'primary'}:${loggedName}:${targetUrl}`;
+        const urlKey = `url:${window.activeCustomHtmlSlot || 'primary'}:${loggedName}:${targetUrl}`;
         if (iframe.dataset.lastLoadedCode !== urlKey) {
           iframe.removeAttribute('srcdoc');
           iframe.src = targetUrl;
@@ -12350,10 +12358,10 @@
       } else if (hasCode) {
         emptyEl.classList.add('hidden');
         frameWrapper.classList.remove('hidden');
-        const guardKey = `${isWorkloadSlot ? 'workload' : 'primary'}:${canManageManagers ? '1' : '0'}:${canBatchOrDelete ? '1' : '0'}:${loggedName}:${activeCode}`;
+        const guardKey = `${window.activeCustomHtmlSlot || 'primary'}:${canManageManagers ? '1' : '0'}:${canBatchOrDelete ? '1' : '0'}:${loggedName}:${activeCode}`;
         if (iframe.dataset.lastLoadedCode !== guardKey) {
           iframe.removeAttribute('src');
-          const guardScript = isWorkloadSlot ? '' : buildClubePlusGuardScript(authPayload);
+          const guardScript = isPrimarySlot ? buildClubePlusGuardScript(authPayload) : '';
           const responsiveHead = '<meta name="viewport" content="width=device-width, initial-scale=1">'
             + '<style>'
             + '*,*::before,*::after{box-sizing:border-box}'
@@ -12372,7 +12380,7 @@
           iframe.srcdoc = scrollableCode;
           iframe.dataset.lastLoadedCode = guardKey;
         }
-        if (!isWorkloadSlot) {
+        if (isPrimarySlot) {
           window.syncClubePlusPermissionsToIframe();
         }
       } else {
@@ -12404,6 +12412,20 @@
         return;
       }
       window.activeCustomHtmlSlot = 'workload';
+      overrideCustomHtmlCode = null;
+      overrideCustomHtmlTitle = null;
+      if (currentView !== 'custom_html') {
+        previousViewBeforeCustomHtml = currentView || 'list';
+      }
+      switchView('custom_html');
+    };
+
+    window.openProductsShortcut = function() {
+      closeMenu();
+      if (currentView === 'custom_html' && window.activeCustomHtmlSlot === 'products') {
+        return;
+      }
+      window.activeCustomHtmlSlot = 'products';
       overrideCustomHtmlCode = null;
       overrideCustomHtmlTitle = null;
       if (currentView !== 'custom_html') {
@@ -12454,7 +12476,9 @@
       if (currentView === 'custom_html') {
         const stored = window.activeCustomHtmlSlot === 'workload'
           ? getStoredWhatysonWorkloadConfig()
-          : getStoredWhatysonCustomHtml();
+          : window.activeCustomHtmlSlot === 'products'
+            ? getStoredWhatysonProductsConfig()
+            : getStoredWhatysonCustomHtml();
         const customTitle = overrideCustomHtmlTitle !== null ? overrideCustomHtmlTitle : stored.title;
         if (mainTitle) mainTitle.textContent = customTitle || 'Escala Decathlon';
         window.updateMonthPill();
@@ -12465,7 +12489,9 @@
         if (subtitleText) {
           subtitleText.textContent = window.activeCustomHtmlSlot === 'workload'
             ? 'Ponto e Interjornada'
-            : 'Cadastros e histórico';
+            : window.activeCustomHtmlSlot === 'products'
+              ? 'Busca e salvos'
+              : 'Cadastros e histórico';
         }
         window.updateLoggedUserHeaderBadge();
         return;
@@ -12710,11 +12736,11 @@
         if (typeof window.updateCollabSettingsGear === 'function') window.updateCollabSettingsGear();
         if (typeof window.updateDestinoMenuItem === 'function') window.updateDestinoMenuItem();
         const page = currentView === 'avisos' ? 'avisos'
-          : currentView === 'custom_html' ? (window.activeCustomHtmlSlot === 'workload' ? 'carga' : 'clube')
+          : currentView === 'custom_html' ? (window.activeCustomHtmlSlot === 'workload' ? 'carga' : window.activeCustomHtmlSlot === 'products' ? 'produtos' : 'clube')
           : 'equipe';
         p.querySelectorAll('[data-menu-page]').forEach(btn => {
           const active = btn.dataset.menuPage === page;
-          btn.className = 'px-3 py-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 ' + (active ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm ring-2 ring-blue-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-800');
+          btn.className = (btn.dataset.menuPage === 'produtos' ? 'col-span-2 ' : '') + 'px-3 py-2.5 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 ' + (active ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm ring-2 ring-blue-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-800');
         });
       }
     };
@@ -12848,7 +12874,7 @@
       const reset = () => { idleSeconds = 0; el.style.height = '0'; };
       const events = ['pointerdown','pointermove','touchstart','touchmove','keydown','scroll','wheel'];
       events.forEach(ev => window.addEventListener(ev, reset, { passive: true }));
-      // Interações dentro dos iframes (calculadora.html, registros.html) não chegam à janela pai:
+      // Interações dentro dos iframes (calculadora.html, registros.html, produtos.html) não chegam à janela pai:
       const bindIframe = (frame) => {
         const attach = () => {
           try {
