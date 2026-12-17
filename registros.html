@@ -1120,9 +1120,9 @@
           <i data-lucide="trash-2" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 class="font-bold text-slate-900 text-sm">Excluir Registro?</h3>
+          <h3 id="delete-modal-title" class="font-bold text-slate-900 text-sm">Excluir Registro?</h3>
           <p class="text-xs text-slate-500 mt-0.5">
-            Deseja excluir o registro de <strong id="delete-target-label" class="text-slate-800"></strong>? Esta ação também estorna o contador na planilha.
+            <span id="delete-modal-desc-prefix">Deseja excluir o registro de</span> <strong id="delete-target-label" class="text-slate-800"></strong><span id="delete-modal-desc-suffix">? Esta ação também estorna o contador na planilha.</span>
           </p>
         </div>
       </div>
@@ -2059,6 +2059,10 @@
       getDocs,
       query,
       where,
+      addDoc,
+      doc,
+      deleteDoc,
+      onSnapshot,
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
@@ -2358,6 +2362,9 @@
     let cropDragState = null;
     let pendingDeleteId = null;
     let pendingDeleteCollab = null;
+    // Pedidos de exclusão aguardando aprovação do Whatyson (Firestore: pedidos_exclusao)
+    let pendingDeleteRequests = new Map(); // recordId -> dados do pedido
+    let deleteRequestsUnsub = null;
     let html5QrScanner = null;
     let isScannerRunning = false;
     let isSyncing = false;
@@ -2661,6 +2668,9 @@
     const modalSaleBadge = document.getElementById("modal-sale-badge");
 
     const deleteModal = document.getElementById("delete-modal");
+    const deleteModalTitle = document.getElementById("delete-modal-title");
+    const deleteModalDescPrefix = document.getElementById("delete-modal-desc-prefix");
+    const deleteModalDescSuffix = document.getElementById("delete-modal-desc-suffix");
     const deleteTargetLabel = document.getElementById("delete-target-label");
     const cancelDeleteBtn = document.getElementById("cancel-delete-btn");
     const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
@@ -6040,6 +6050,70 @@ function handleThemePostRequest_(e) {
       return getFirstNameNormalized(loggedInUser.name || loggedInUser.username || "") === "whatyson";
     }
 
+    function isCurrentUserGuest() {
+      if (!loggedInUser) return false;
+      if (String(loggedInUser.id || "") === "convidado") return true;
+      if (String(loggedInUser.matricula || "").trim() === "00000") return true;
+      return getFirstNameNormalized(loggedInUser.name || loggedInUser.username || "") === "convidado";
+    }
+
+    // Ícone de excluir aparece para todos; só o Whatyson exclui direto.
+    // Os demais colaboradores logados enviam um pedido para ele aprovar.
+    // Convidado não mexe em Clube/Plus.
+    function canSeeDeleteIcon() {
+      return !isCurrentUserGuest();
+    }
+
+    const deleteRequestsColRef = collection(firestoreDb, "pedidos_exclusao");
+
+    function watchDeleteRequests() {
+      if (deleteRequestsUnsub) return;
+      try {
+        deleteRequestsUnsub = onSnapshot(
+          deleteRequestsColRef,
+          (snap) => {
+            const next = new Map();
+            snap.forEach((docSnap) => {
+              const data = docSnap.data() || {};
+              if (data.recordId) next.set(String(data.recordId), { ...data, pedidoId: docSnap.id });
+            });
+            const changed =
+              next.size !== pendingDeleteRequests.size ||
+              [...next.keys()].some((k) => !pendingDeleteRequests.has(k));
+            pendingDeleteRequests = next;
+            if (changed && isSheetDataLoaded) renderDashboard();
+          },
+          (err) => console.warn("Aviso ao escutar pedidos de exclusão:", err)
+        );
+      } catch (err) {
+        console.warn("Aviso ao escutar pedidos de exclusão:", err);
+      }
+    }
+
+    async function requestRecordDeletion(record) {
+      const payload = {
+        status: "pendente",
+        recordId: String(record.id || ""),
+        category: record.category || "",
+        collaboratorName: record.collaboratorName || "",
+        matricula: record.matricula || getCollaboratorMatricula(record.collaboratorName),
+        identifier: record.identifier || "",
+        saleValue: Number(record.saleValue) || 0,
+        quantity: getRecordQuantity(record),
+        isBatch: Boolean(record.isBatch),
+        batchItems: Array.isArray(record.batchItems) ? record.batchItems : [],
+        dateKey: record.dateKey || getDateKeyFromTimestamp(record.createdAt),
+        recordCreatedAt: Number(record.createdAt) || null,
+        notes: record.notes || "",
+        requestedBy: formatCollaboratorName(loggedInUser.name || loggedInUser.username || ""),
+        requestedByUsername: getFirstNameNormalized(loggedInUser.username || loggedInUser.name || ""),
+        requestedAt: new Date().toISOString(),
+      };
+      const ref = await addDoc(deleteRequestsColRef, payload);
+      pendingDeleteRequests.set(payload.recordId, { ...payload, pedidoId: ref.id });
+      return ref.id;
+    }
+
     function saveLoggedUserSession(userObj) {
       if (!userObj) return;
       const payload = JSON.stringify(userObj);
@@ -8404,15 +8478,42 @@ function handleThemePostRequest_(e) {
     });
 
     // =========================================================================
-    // EXCLUSÃO DE REGISTRO (LIBERADA SEM SENHA PARA SABRINNA E WHATYSON LOGADOS)
+    // EXCLUSÃO DE REGISTRO COM APROVAÇÃO DO WHATYSON
+    // Ícone aparece para todos. Whatyson logado exclui direto; os demais
+    // colaboradores logados enviam um pedido (Firestore: pedidos_exclusao)
+    // que o Whatyson aceita ou recusa no menu do app principal.
     // =========================================================================
     function openDeleteModal(id, label) {
-      if (!isCurrentUserManager()) {
-        showToast("Somente Sabrinna e Whatyson podem excluir registros.", "error");
+      if (isCurrentUserGuest()) {
+        showToast("O perfil convidado não pode excluir registros.", "error");
+        return;
+      }
+      if (!loggedInUser) {
+        showToast("Faça login para pedir a exclusão de um registro.", "error");
+        return;
+      }
+      if (pendingDeleteRequests.has(String(id)) && !isCurrentUserWhatyson()) {
+        const pedido = pendingDeleteRequests.get(String(id));
+        showToast(
+          `Exclusão já pedida${pedido && pedido.requestedBy ? " por " + pedido.requestedBy : ""}, aguardando aprovação do Whatyson.`,
+          "info"
+        );
         return;
       }
       pendingDeleteId = id;
       deleteTargetLabel.textContent = label || "selecionado";
+      if (isCurrentUserWhatyson()) {
+        deleteModalTitle.textContent = "Excluir Registro?";
+        deleteModalDescPrefix.textContent = "Deseja excluir o registro de";
+        deleteModalDescSuffix.textContent = "? Esta ação também estorna o contador na planilha.";
+        confirmDeleteBtn.textContent = "Excluir";
+      } else {
+        deleteModalTitle.textContent = "Pedir exclusão?";
+        deleteModalDescPrefix.textContent = "Enviar pedido para excluir o registro de";
+        deleteModalDescSuffix.textContent =
+          "? O registro só é excluído depois que o Whatyson aprovar o pedido.";
+        confirmDeleteBtn.textContent = "Enviar pedido";
+      }
       deleteModal.classList.remove("hidden");
     }
 
@@ -8428,23 +8529,53 @@ function handleThemePostRequest_(e) {
 
     confirmDeleteBtn.addEventListener("click", async () => {
       if (!pendingDeleteId) return;
-      if (!isCurrentUserManager()) {
-        showToast("Somente Sabrinna e Whatyson podem excluir registros.", "error");
+      if (isCurrentUserGuest() || !loggedInUser) {
+        showToast("Faça login para pedir a exclusão de um registro.", "error");
         closeDeleteModal();
         return;
       }
 
       const targetRecord = allRecords.find((r) => r.id === pendingDeleteId);
-      allRecords = allRecords.filter((r) => r.id !== pendingDeleteId);
 
-      closeDeleteModal();
-      renderDashboard();
-      renderCollaboratorsModalList();
-
-      if (targetRecord) {
-        await syncDeleteRecord(targetRecord);
+      // Whatyson exclui direto (é ele quem aprova)
+      if (isCurrentUserWhatyson()) {
+        const pedido = pendingDeleteRequests.get(String(pendingDeleteId));
+        allRecords = allRecords.filter((r) => r.id !== pendingDeleteId);
+        pendingDeleteRequests.delete(String(pendingDeleteId));
+        closeDeleteModal();
+        renderDashboard();
+        renderCollaboratorsModalList();
+        if (targetRecord) {
+          await syncDeleteRecord(targetRecord);
+        }
+        if (pedido && pedido.pedidoId) {
+          try {
+            await deleteDoc(doc(firestoreDb, "pedidos_exclusao", pedido.pedidoId));
+          } catch (_) {}
+        }
+        showToast("Registro excluído da planilha.", "info");
+        return;
       }
-      showToast("Registro excluído da planilha.", "info");
+
+      // Demais colaboradores: vira pedido para o Whatyson aprovar
+      if (!targetRecord) {
+        closeDeleteModal();
+        return;
+      }
+      confirmDeleteBtn.disabled = true;
+      confirmDeleteBtn.textContent = "Enviando...";
+      try {
+        await requestRecordDeletion(targetRecord);
+        closeDeleteModal();
+        renderDashboard();
+        showToast("Pedido de exclusão enviado para aprovação do Whatyson.", "success");
+      } catch (err) {
+        console.error("Erro ao enviar pedido de exclusão:", err);
+        showToast("Não foi possível enviar o pedido de exclusão. Tente novamente.", "error");
+      } finally {
+        confirmDeleteBtn.disabled = false;
+        confirmDeleteBtn.textContent = "Enviar pedido";
+      }
     });
 
     // =========================================================================
@@ -8649,7 +8780,7 @@ function handleThemePostRequest_(e) {
         ? "bg-rose-100 text-rose-700"
         : "bg-blue-100 text-blue-700";
 
-      const canDeleteRecords = isCurrentUserManager();
+      const canDeleteRecords = canSeeDeleteIcon();
 
       recordsGrid.innerHTML = visibleDayRecords
         .map((rec) => {
@@ -8661,6 +8792,13 @@ function handleThemePostRequest_(e) {
           const recQty = getRecordQuantity(rec);
           const isBatchRec = !isPlus && ((Array.isArray(rec.batchItems) && rec.batchItems.length > 0) || recQty > 1 || recQty < 0);
           const displayPhotoSrc = resolveDisplayPhotoUrl(rec.photoUrl);
+
+          const pendingDeleteReq = pendingDeleteRequests.get(String(rec.id));
+          const pendingDeleteBadgeHTML = pendingDeleteReq
+            ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md border bg-amber-50 text-amber-700 border-amber-200/80">
+                <i data-lucide="hourglass" class="w-3 h-3"></i> Exclusão pendente${pendingDeleteReq.requestedBy ? " • pedido de " + escapeHTML(pendingDeleteReq.requestedBy) : ""}
+              </span>`
+            : "";
 
           const batchBreakdownHTML =
             Array.isArray(rec.batchItems) && rec.batchItems.length > 0
@@ -8758,6 +8896,8 @@ function handleThemePostRequest_(e) {
                       : ""
                   }
 
+                  ${pendingDeleteBadgeHTML}
+
                   ${batchBreakdownHTML}
 
                   ${
@@ -8805,9 +8945,9 @@ function handleThemePostRequest_(e) {
                         data-delete-id="${escapeHTML(rec.id)}"
                         data-delete-label="${escapeHTML(displayCollab + (hasId ? " (" + rec.identifier + ")" : ""))}"
                         class="text-xs font-medium text-slate-400 hover:text-red-600 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-red-50 transition cursor-pointer ml-auto"
-                        title="Excluir registro"
+                        title="${isCurrentUserWhatyson() ? "Excluir registro" : pendingDeleteReq ? "Exclusão aguardando aprovação do Whatyson" : "Pedir exclusão ao Whatyson"}"
                       >
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Excluir
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> ${isCurrentUserWhatyson() ? "Excluir" : pendingDeleteReq ? "Pendente" : "Excluir"}
                       </button>`
                     : `<span></span>`
                 }
@@ -8858,6 +8998,7 @@ function handleThemePostRequest_(e) {
       }
 
       updateAuthUI();
+      watchDeleteRequests();
       setActiveTab("clube");
 
       let initPct = 10;
