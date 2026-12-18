@@ -41,11 +41,22 @@
 // COMO FUNCIONA: nos horários dos gatilhos, lê a aba "Backup Atualizado"
 // da planilha Projeto Escala e avalia os 6 cards para o dia alvo
 // (amanhã, na véspera; hoje, de manhã). Havendo card verdadeiro, manda UM
-// push só para os aparelhos do Whatyson (coleção fcm_tokens), listando
-// os cards pelo nome, com a foto pequena à direita de uma das pessoas
-// envolvidas e o badge da escala — igual ao push de pedido de exclusão.
-// Sem card verdadeiro, nenhum push. Cada aviso (véspera/dia + data) só
-// sai uma vez: fica marcado nas Propriedades do script.
+// push por pessoa envolvida que ativou a notificação no app (coleção
+// fcm_tokens, owner = whatyson/viviane/silvia/sabrinna), listando só os
+// cards daquela pessoa, com texto para quem recebe, foto pequena à
+// direita da outra pessoa envolvida e badge da escala — igual ao push
+// de pedido de exclusão (esse continua só para o Whatyson).
+// Quem recebe o quê:
+// - Whatyson: todos os 6 cards.
+// - Viviane: Folgas Juntos e Turnos Juntos com o Whatyson.
+// - Silvia: Folgas Juntos com o Whatyson, folga dos três e o
+//   Fech./Interm. → Abertura dela.
+// - Sabrinna: Fechamentos Juntos com o Whatyson e folga dos três.
+// Para elas ativarem: abrir a página, instalar o app pelo menu do
+// Chrome, entrar com o login delas, tocar no botão de notificações no
+// menu do app e permitir. Sem card verdadeiro para a pessoa, nenhum
+// push para ela. Cada aviso (véspera/dia + data + pessoa) só sai uma
+// vez: fica marcado nas Propriedades do script.
 // ============================================================================
 
 var FOLGA_PLANILHA_ID_ = '1iIKhxwRci_G48hLU4idDUJVp7_0ecPD9KjmUe7eqKpw'; // Projeto Escala
@@ -57,6 +68,7 @@ var FOLGA_APP_URL_ = 'https://whatyson2.github.io/escala-decathlon/index.html';
 // Sílvia: prefere "Silvia Nascimento", como o app; Sabrinna aceita a
 // grafia "Sabrina", como o app.
 var FOLGA_PESSOAS_ = [
+  { chave: 'whatyson', nome: 'Whatyson', buscas: ['WHATYSON'], id: '50374' },
   { chave: 'viviane', nome: 'Viviane', buscas: ['VIVIANE'], id: '31734' },
   { chave: 'silvia', nome: 'Silvia', buscas: ['SILVIA NASCIMENTO', 'SILVIA'], id: '' },
   { chave: 'sabrinna', nome: 'Sabrinna', buscas: ['SABRINNA', 'SABRINA'], id: '' },
@@ -97,8 +109,7 @@ function instalarAvisosFolgaTurno() {
   // Confere o acesso à planilha já na instalação, para a autorização
   // aparecer agora e não falhar calado no primeiro gatilho.
   var leitura = lerCodigosDoDia_(dataAlvo_(0));
-  Logger.log('Leitura de hoje ok. Whatyson: %s | %s',
-    leitura.whatyson || '(sem código)',
+  Logger.log('Leitura de hoje ok. %s',
     FOLGA_PESSOAS_.map(function (pessoa) {
       return pessoa.nome + ': ' + (leitura[pessoa.chave] || '(sem código)');
     }).join(' | '));
@@ -132,9 +143,7 @@ function avisarFolgaTurno_(periodo, diasAFrente) {
   try {
     var alvo = dataAlvo_(diasAFrente);
     var anterior = dataAlvo_(diasAFrente - 1);
-    var chave = 'folga_turno_avisado_' + periodo + '_' + alvo.chave;
     var props = PropertiesService.getScriptProperties();
-    if (props.getProperty(chave)) return; // já avisou este período/data
 
     var leituras = lerCodigosDosDias_([anterior, alvo]);
     var codigosAlvo = leituras[alvo.chave];
@@ -148,45 +157,104 @@ function avisarFolgaTurno_(periodo, diasAFrente) {
     var cards = avaliarCards_(codigosAlvo, codigosAnterior, periodo);
     if (!cards.length) return; // sem card verdadeiro, nenhum push
 
-    var quando = periodo === 'vespera' ? 'Amanhã' : 'Hoje';
-    var body = quando + ': ' + cards.map(function (card) {
-      return card.texto;
-    }).join(' ');
-
-    var sent = enviarPushFolgaTurno_({
-      title: 'Escala Decathlon',
-      body: body,
-      tag: 'folga-turno-' + periodo + '-' + alvo.chave,
-      url: FOLGA_APP_URL_,
-      badge: PUSH_BADGE_URL_,
-      icon: PUSH_ICON_URL_,
-    }, cards[0].pessoaFoto);
-
-    if (sent > 0) {
-      props.setProperty(chave,
-        cards.map(function (card) { return card.chave; }).join(',') +
-        '|' + new Date().toISOString());
-    }
-    Logger.log('Aviso %s (%s): %s | pushes enviados: %s',
-      periodo, alvo.chave, body, sent);
+    // Um aviso por pessoa envolvida, só com os cards dela. A marcação
+    // é por pessoa/período/data: quem ainda não ativou a notificação
+    // não fica marcado e recebe no próximo período se ativar até lá.
+    montarAvisosFolgaTurno_(cards, periodo).forEach(function (aviso) {
+      var chave = 'folga_turno_avisado_' + periodo + '_' + alvo.chave +
+        '_' + aviso.pessoa;
+      if (props.getProperty(chave)) return; // já avisou esta pessoa
+      var sent = enviarPushFolgaTurno_({
+        title: 'Escala Decathlon',
+        body: aviso.body,
+        tag: 'folga-turno-' + periodo + '-' + alvo.chave + '-' + aviso.pessoa,
+        tipo: 'folga-turno',
+        destinatario: aviso.pessoa,
+        url: FOLGA_APP_URL_,
+        badge: PUSH_BADGE_URL_,
+        icon: PUSH_ICON_URL_,
+      }, pessoaFolga_(aviso.fotoChave), aviso.pessoa);
+      if (sent > 0) {
+        props.setProperty(chave,
+          aviso.cards.map(function (card) { return card.chave; }).join(',') +
+          '|' + new Date().toISOString());
+      }
+      Logger.log('Aviso %s (%s) para %s: %s | pushes enviados: %s',
+        periodo, alvo.chave, aviso.pessoa, aviso.body, sent);
+    });
   } finally {
     lock.releaseLock();
   }
 }
 
-// Envia o push com a foto pequena da pessoa citada (icon), reaproveitando
-// o envio/tokens do PushPedidosExclusao.gs.
-function enviarPushFolgaTurno_(data, pessoaFoto) {
+// Agrupa os cards verdadeiros por pessoa envolvida, na ordem Whatyson,
+// Viviane, Silvia, Sabrinna. Retorna [{ pessoa, cards, body, fotoChave }]
+// com o texto já ajustado para quem recebe e a foto da outra pessoa
+// envolvida (para o Whatyson, a foto do primeiro card, como antes).
+function montarAvisosFolgaTurno_(cards, periodo) {
+  var quando = periodo === 'vespera' ? 'Amanhã' : 'Hoje';
+  var avisos = [];
+  FOLGA_PESSOAS_.forEach(function (pessoa) {
+    var cardsPessoa = cards.filter(function (card) {
+      return card.envolvidos.indexOf(pessoa.chave) !== -1;
+    });
+    if (!cardsPessoa.length) return;
+    avisos.push({
+      pessoa: pessoa.chave,
+      cards: cardsPessoa,
+      body: quando + ': ' + cardsPessoa.map(function (card) {
+        return card.textos[pessoa.chave] || card.texto;
+      }).join(' '),
+      fotoChave: cardsPessoa[0].fotoPorDestinatario[pessoa.chave] || '',
+    });
+  });
+  return avisos;
+}
+
+// Envia o push com a foto pequena da outra pessoa envolvida (icon),
+// reaproveitando o envio do PushPedidosExclusao.gs. Os tokens são os do
+// destinatário (owner em fcm_tokens); o push de exclusão continua lendo
+// só os tokens do Whatyson, sem mudar.
+function enviarPushFolgaTurno_(data, pessoaFoto, destinatarioChave) {
   var sa = getPushServiceAccount_();
   var accessToken = getPushAccessToken_(sa);
   var fotoUrl = fotoPessoaUrl_(accessToken, sa.project_id, pessoaFoto);
   if (fotoUrl) data.icon = fotoUrl;
-  var tokens = listPushTokens_(accessToken, sa.project_id);
+  var tokens = listPushTokensForOwner_(
+    accessToken, sa.project_id, destinatarioChave || 'whatyson');
   if (!tokens.length) {
-    Logger.log('Nenhum aparelho do Whatyson com notificação ativada.');
+    Logger.log('Nenhum aparelho de %s com notificação ativada.',
+      destinatarioChave || 'whatyson');
     return 0;
   }
   return sendPushToTokens_(accessToken, sa.project_id, tokens, data);
+}
+
+// Tokens ativados de uma pessoa (owner em fcm_tokens), sem repetir o
+// mesmo token. Token inválido é apagado no envio, como no push de
+// exclusão.
+function listPushTokensForOwner_(accessToken, projectId, owner) {
+  var url = 'https://firestore.googleapis.com/v1/projects/' + projectId +
+    '/databases/(default)/documents/fcm_tokens?pageSize=100';
+  var res = UrlFetchApp.fetch(url, {
+    headers: { Authorization: 'Bearer ' + accessToken },
+    muteHttpExceptions: true,
+  });
+  if (res.getResponseCode() !== 200) return [];
+  var json = JSON.parse(res.getContentText() || '{}');
+  var out = [];
+  var vistos = {};
+  (json.documents || []).forEach(function (doc) {
+    var fields = doc.fields || {};
+    var token = fsString_(fields, 'token');
+    var tokenOwner = fsString_(fields, 'owner');
+    var enabled = !(fields.enabled && fields.enabled.booleanValue === false);
+    if (token && tokenOwner === owner && enabled && !vistos[token]) {
+      vistos[token] = true;
+      out.push({ token: token, name: doc.name });
+    }
+  });
+  return out;
 }
 
 // URL pública da foto da pessoa: pelo ID conhecido ou procurando o nome
@@ -445,8 +513,13 @@ function avaliarCards_(codigosAlvo, codigosAnterior, periodo) {
   if (fechamento.indexOf(w) !== -1 && fechamento.indexOf(sabrinna) !== -1) {
     cards.push({
       chave: 'whatyson-sabrinna-fechamentos',
-      pessoaFoto: pessoaFolga_('sabrinna'),
+      envolvidos: ['whatyson', 'sabrinna'],
+      fotoPorDestinatario: { whatyson: 'sabrinna', sabrinna: 'whatyson' },
       texto: 'Whatyson & Sabrinna • Fechamentos Juntos (' + w + ' + ' + sabrinna + ').',
+      textos: {
+        whatyson: 'Whatyson & Sabrinna • Fechamentos Juntos (' + w + ' + ' + sabrinna + ').',
+        sabrinna: 'você e o Whatyson estão no fechamento juntos (' + sabrinna + ' + ' + w + ').',
+      },
     });
   }
 
@@ -460,12 +533,25 @@ function avaliarCards_(codigosAlvo, codigosAnterior, periodo) {
       var turnoAnterior = silviaAnterior === 'I' ? 'intermediário' : 'fechamento';
       cards.push({
         chave: 'silvia-fech-interm-abertura',
-        pessoaFoto: pessoaFolga_('silvia'),
+        envolvidos: ['whatyson', 'silvia'],
+        fotoPorDestinatario: { whatyson: 'silvia', silvia: 'whatyson' },
         texto: periodo === 'vespera'
           ? 'Silvia Nascimento • Fech./Interm. → Abertura: Silvia faz ' +
             turnoAnterior + ' hoje (' + silviaAnterior + ') e abre amanhã (' + silvia + ').'
           : 'Silvia Nascimento • Fech./Interm. → Abertura: Silvia fez ' +
             turnoAnterior + ' ontem (' + silviaAnterior + ') e abre hoje (' + silvia + ').',
+        textos: {
+          whatyson: periodo === 'vespera'
+            ? 'Silvia Nascimento • Fech./Interm. → Abertura: Silvia faz ' +
+              turnoAnterior + ' hoje (' + silviaAnterior + ') e abre amanhã (' + silvia + ').'
+            : 'Silvia Nascimento • Fech./Interm. → Abertura: Silvia fez ' +
+              turnoAnterior + ' ontem (' + silviaAnterior + ') e abre hoje (' + silvia + ').',
+          silvia: periodo === 'vespera'
+            ? 'você abre depois de fazer ' + turnoAnterior + ' hoje (' +
+              silviaAnterior + ' → ' + silvia + ').'
+            : 'você abre depois de ter feito ' + turnoAnterior + ' ontem (' +
+              silviaAnterior + ' → ' + silvia + ').',
+        },
       });
     }
   }
@@ -474,8 +560,13 @@ function avaliarCards_(codigosAlvo, codigosAnterior, periodo) {
   if (folga.indexOf(w) !== -1 && folga.indexOf(silvia) !== -1) {
     cards.push({
       chave: 'whatyson-silvia-folgas',
-      pessoaFoto: pessoaFolga_('silvia'),
+      envolvidos: ['whatyson', 'silvia'],
+      fotoPorDestinatario: { whatyson: 'silvia', silvia: 'whatyson' },
       texto: 'Whatyson & Silvia • Folgas Juntos (' + w + ' + ' + silvia + ').',
+      textos: {
+        whatyson: 'Whatyson & Silvia • Folgas Juntos (' + w + ' + ' + silvia + ').',
+        silvia: 'você e o Whatyson estão de folga juntos (' + silvia + ' + ' + w + ').',
+      },
     });
   }
 
@@ -483,8 +574,13 @@ function avaliarCards_(codigosAlvo, codigosAnterior, periodo) {
   if (folga.indexOf(w) !== -1 && folga.indexOf(viviane) !== -1) {
     cards.push({
       chave: 'whatyson-viviane-folgas',
-      pessoaFoto: pessoaFolga_('viviane'),
+      envolvidos: ['whatyson', 'viviane'],
+      fotoPorDestinatario: { whatyson: 'viviane', viviane: 'whatyson' },
       texto: 'Whatyson & Viviane • Folgas Juntos (' + w + ' + ' + viviane + ').',
+      textos: {
+        whatyson: 'Whatyson & Viviane • Folgas Juntos (' + w + ' + ' + viviane + ').',
+        viviane: 'você e o Whatyson estão de folga juntos (' + viviane + ' + ' + w + ').',
+      },
     });
   }
 
@@ -499,10 +595,19 @@ function avaliarCards_(codigosAlvo, codigosAnterior, periodo) {
   if (mesmoCodigo || parFechamento) {
     cards.push({
       chave: 'whatyson-viviane-turnos',
-      pessoaFoto: pessoaFolga_('viviane'),
+      envolvidos: ['whatyson', 'viviane'],
+      fotoPorDestinatario: { whatyson: 'viviane', viviane: 'whatyson' },
       texto: 'Whatyson & Viviane • Turnos Juntos: ' +
         (parFechamento ? 'fechamento' : rotuloTurno_(w)) +
         ' (' + w + ' + ' + viviane + ').',
+      textos: {
+        whatyson: 'Whatyson & Viviane • Turnos Juntos: ' +
+          (parFechamento ? 'fechamento' : rotuloTurno_(w)) +
+          ' (' + w + ' + ' + viviane + ').',
+        viviane: 'você e o Whatyson estão no mesmo turno: ' +
+          (parFechamento ? 'fechamento' : rotuloTurno_(viviane)) +
+          ' (' + viviane + ' + ' + w + ').',
+      },
     });
   }
 
@@ -511,9 +616,20 @@ function avaliarCards_(codigosAlvo, codigosAnterior, periodo) {
       folga.indexOf(sabrinna) !== -1) {
     cards.push({
       chave: 'whatyson-silvia-sabrinna-folgas',
-      pessoaFoto: pessoaFolga_('silvia'),
+      envolvidos: ['whatyson', 'silvia', 'sabrinna'],
+      fotoPorDestinatario: {
+        whatyson: 'silvia', silvia: 'whatyson', sabrinna: 'whatyson',
+      },
       texto: 'Whatyson, Silvia & Sabrinna • Folgas Juntos (' +
         w + ' + ' + silvia + ' + ' + sabrinna + ').',
+      textos: {
+        whatyson: 'Whatyson, Silvia & Sabrinna • Folgas Juntos (' +
+          w + ' + ' + silvia + ' + ' + sabrinna + ').',
+        silvia: 'você, o Whatyson e a Sabrinna estão de folga juntos (' +
+          silvia + ' + ' + w + ' + ' + sabrinna + ').',
+        sabrinna: 'você, o Whatyson e a Silvia estão de folga juntos (' +
+          sabrinna + ' + ' + w + ' + ' + silvia + ').',
+      },
     });
   }
 
@@ -541,17 +657,20 @@ function rotuloTurno_(codigo) {
 // ----------------------------------------------------------------------------
 // Testes manuais (rodar no editor)
 // ----------------------------------------------------------------------------
-// Push de teste, marcado como teste, com a foto da Viviane.
+// Push de teste, marcado como teste, só para os aparelhos do Whatyson,
+// com a foto da Viviane. Não manda teste para elas.
 function testarPushFolgaTurno() {
   var sent = enviarPushFolgaTurno_({
     title: 'Escala Decathlon',
     body: 'Teste: Whatyson & Viviane • Folgas Juntos. Aviso dos cards funcionando neste aparelho.',
     tag: 'folga-turno-teste',
+    tipo: 'folga-turno',
+    destinatario: 'whatyson',
     url: FOLGA_APP_URL_,
     badge: PUSH_BADGE_URL_,
     icon: PUSH_ICON_URL_,
-  }, FOLGA_PESSOAS_[0]);
-  Logger.log('Push de teste enviado para %s aparelho(s).', sent);
+  }, pessoaFolga_('viviane'), 'whatyson');
+  Logger.log('Push de teste enviado para %s aparelho(s) do Whatyson.', sent);
   return sent;
 }
 
@@ -576,7 +695,9 @@ function conferirFolgaTurnoAgora() {
       item.rotulo, alvo.chave,
       codigos.whatyson, codigos.viviane, codigos.silvia, codigos.sabrinna,
       cards.length
-        ? cards.map(function (card) { return card.texto; }).join(' ')
+        ? montarAvisosFolgaTurno_(cards, item.periodo).map(function (aviso) {
+            return '[' + aviso.pessoa + '] ' + aviso.body;
+          }).join(' | ')
         : 'nenhum card, sem push');
   });
 }

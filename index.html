@@ -442,7 +442,7 @@
       border: 2px solid #fff; box-sizing: content-box;
     }
     #btnDeleteRequestsBadge.hidden { display: none; }
-    /* Notificações push (FCM): só o Whatyson logado vê */
+    /* Notificações push (FCM): Whatyson, Viviane, Sílvia e Sabrinna logados veem */
     #btnPushNotifications { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
     #btnPushNotifications:hover { background: #e0f2fe; }
     #btnPushNotifications.push-on { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
@@ -3407,10 +3407,12 @@
     };
 
     /* ------------------------------------------------------------------------- */
-    /* Notificações push (FCM) de pedidos de exclusão — só Whatyson              */
-    /* O botão fica no menu, ao lado do sino. O token deste aparelho é salvo     */
-    /* na coleção fcm_tokens; quem envia o push é a ponte Apps Script            */
-    /* (PushPedidosExclusao.gs), nunca o navegador com chave secreta.            */
+    /* Notificações push (FCM)                                                    */
+    /* Botão no menu só para Whatyson, Viviane, Sílvia e Sabrinna logados.       */
+    /* O token deste aparelho é salvo em fcm_tokens ligado à pessoa logada       */
+    /* (owner = whatyson/viviane/silvia/sabrinna, um documento por aparelho).    */
+    /* Quem envia é a ponte Apps Script: pedidos de exclusão só para o           */
+    /* Whatyson; cards de folga/turno para quem o card envolve.                  */
     /* ------------------------------------------------------------------------- */
     // Chave pública VAPID (Web Push) do Firebase. Gerar em: console do Firebase
     // > Configurações do projeto > Cloud Messaging > Web configuration >
@@ -3418,22 +3420,97 @@
     const FCM_VAPID_PUBLIC_KEY = 'BDrcjoQLo1vDY-MSoVcN9-aEg7Orx-0NUFUfzfkd2Qg-8K9QKtlWeIu25770yUo5-SJ3jUW78G-xC-F5voj0z5w';
     let pushMessaging = null;
     let pushForegroundReady = false;
-    let pushTokenSyncTried = false;
+    let pushTokenSyncPersonKey = '';
     let pushDeepLinkHandled = false;
 
+    // Pessoas que podem ativar a notificação dos cards. ids = documento/
+    // matrícula conhecidos (Whatyson e Viviane); Sílvia e Sabrinna são
+    // reconhecidas pelo nome do login/documento.
+    const PUSH_CARD_PEOPLE = [
+      { key: 'whatyson', nome: 'Whatyson', ids: ['50374'] },
+      { key: 'viviane', nome: 'Viviane', ids: ['31734'] },
+      { key: 'silvia', nome: 'Silvia', ids: [] },
+      { key: 'sabrinna', nome: 'Sabrinna', ids: [] },
+    ];
+
+    function normalizePushName(value) {
+      return String(value || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function pushPersonKeyFromName(name) {
+      const normalized = normalizePushName(name);
+      if (!normalized) return '';
+      const tokens = normalized.split(' ');
+      if (tokens.includes('whatyson')) return 'whatyson';
+      if (tokens[0] === 'viviane') return 'viviane';
+      // Sílvia dos cards é a Silvia Nascimento; login só com o primeiro
+      // nome também vale, outra Sílvia com sobrenome diferente não.
+      if (tokens[0] === 'silvia' && (tokens.length === 1 || tokens.includes('nascimento'))) return 'silvia';
+      if (tokens[0] === 'sabrinna' || tokens[0] === 'sabrina') return 'sabrinna';
+      return '';
+    }
+
+    // Pessoa logada que pode ativar a notificação, ou null. Outros
+    // colaboradores (e o Convidado) não veem o botão.
+    function getLoggedPushPerson() {
+      const loggedName = window.loggedInProfileName || window.currentAdminUser || '';
+      if (!loggedName) return null;
+      let key = pushPersonKeyFromName(loggedName);
+      const verifiedDocs = Object.values(window.verifiedProfileDocs || {});
+      if (!key) {
+        // Login pela matrícula (ex.: 31734): reconhece pelo documento
+        // verificado da sessão.
+        const verifiedIds = verifiedDocs.map((info) => String((info && info.docId) || ''));
+        const byId = PUSH_CARD_PEOPLE.find((person) =>
+          (person.ids || []).some((id) => verifiedIds.includes(id)));
+        if (byId) key = byId.key;
+      }
+      if (!key) return null;
+      const base = PUSH_CARD_PEOPLE.find((person) => person.key === key);
+      const docs = [];
+      verifiedDocs.forEach((info) => {
+        if (info && info.data && Object.keys(info.data).length) {
+          docs.push({ id: info.docId, ...info.data });
+        } else if (info && info.docId) {
+          docs.push({ id: info.docId });
+        }
+      });
+      (window.cachedColaboradores || []).forEach((docData) => docs.push(docData));
+      const matchedDoc = docs.find((docData) => {
+        const docName = docData.nomeCompleto || docData.name || docData.username || docData.usuario || '';
+        return pushPersonKeyFromName(docName) === key ||
+          (base.ids || []).includes(String(docData.id || '')) ||
+          (base.ids || []).includes(String(docData.matricula || docData.mat || ''));
+      }) || null;
+      const knownId = (base.ids || [])[0] || '';
+      return {
+        ...base,
+        fullName: (matchedDoc && (matchedDoc.nomeCompleto || matchedDoc.name)) || loggedName,
+        docId: (matchedDoc && String(matchedDoc.id || '')) || knownId,
+        matricula: (matchedDoc &&
+          String(matchedDoc.matricula || matchedDoc.mat || '').trim()) || knownId,
+      };
+    }
+
     function isPushWhatyson() {
-      return typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      const person = getLoggedPushPerson();
+      return !!person && person.key === 'whatyson';
     }
 
     function updatePushNotificationsButton() {
       const btn = document.getElementById('btnPushNotifications');
       if (!btn) return;
-      const isWhatyson = isPushWhatyson();
-      btn.classList.toggle('hidden', !isWhatyson);
-      if (!isWhatyson) return;
+      const person = getLoggedPushPerson();
+      btn.classList.toggle('hidden', !person);
+      if (!person) return;
       const permission = ('Notification' in window) ? Notification.permission : 'unsupported';
       let saved = false;
-      try { saved = localStorage.getItem('escala_push_token_saved') === '1'; } catch (_) {}
+      try {
+        saved = localStorage.getItem('escala_push_token_saved_' + person.key) === '1' ||
+          (person.key === 'whatyson' && localStorage.getItem('escala_push_token_saved') === '1');
+      } catch (_) {}
       btn.classList.toggle('push-on', permission === 'granted' && saved);
       btn.classList.toggle('push-blocked', permission === 'denied');
       btn.title = !FCM_VAPID_PUBLIC_KEY
@@ -3441,8 +3518,8 @@
         : permission === 'denied'
           ? 'Notificações bloqueadas neste navegador'
           : (permission === 'granted' && saved)
-            ? 'Notificações push ativadas neste aparelho'
-            : 'Ativar notificações push neste aparelho';
+            ? 'Notificações ativadas neste aparelho para ' + person.nome
+            : 'Ativar notificações neste aparelho para ' + person.nome;
       btn.setAttribute('aria-label', btn.title);
     }
 
@@ -3470,24 +3547,29 @@
         pushForegroundReady = true;
         onMessage(pushMessaging, async (payload) => {
           const data = (payload && payload.data) || {};
-          const title = data.title || (payload && payload.notification && payload.notification.title) || 'Pedido de exclusão';
-          const body = data.body || (payload && payload.notification && payload.notification.body) || 'Novo pedido de exclusão de Clube ou Plus aguardando aprovação.';
+          const isCards = data.tipo === 'folga-turno';
+          const title = data.title || (payload && payload.notification && payload.notification.title) ||
+            (isCards ? 'Escala Decathlon' : 'Pedido de exclusão');
+          const body = data.body || (payload && payload.notification && payload.notification.body) ||
+            (isCards
+              ? 'Aviso dos cards de folga e turno da escala.'
+              : 'Novo pedido de exclusão de Clube ou Plus aguardando aprovação.');
           updateDeleteRequestsButton();
           try {
             const registration = await navigator.serviceWorker.getRegistration(new URL('./', window.location.href).pathname);
             if (registration && Notification.permission === 'granted') {
               const notifOptions = {
                 body,
-                tag: data.tag || 'pedido-exclusao',
-                // Icon (à direita do título): foto de quem pediu (ou o
-                // ícone da escala, se a pessoa não tiver foto). Badge:
-                // ícone pequeno monocromático da barra de status. O ícone
-                // à esquerda é o do app que posta: com a página instalada
-                // como app (manifest), é o ícone da escala, não o Chrome.
-                // Sem imagem grande.
+                tag: data.tag || (isCards ? 'folga-turno' : 'pedido-exclusao'),
+                // Icon (à direita do título): foto da outra pessoa
+                // envolvida (ou o ícone da escala, se não tiver foto).
+                // Badge: ícone pequeno monocromático da barra de status.
+                // O ícone à esquerda é o do app que posta: com a página
+                // instalada como app (manifest), é o ícone da escala, não
+                // o Chrome. Sem imagem grande.
                 badge: data.badge || 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/badge-escala-96.png',
                 icon: data.icon || 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png',
-                data: { url: data.url || './index.html?pedidos=exclusao' },
+                data: { url: data.url || (isCards ? './index.html' : './index.html?pedidos=exclusao') },
               };
               await registration.showNotification(title, notifOptions);
               return;
@@ -3499,27 +3581,52 @@
       return pushMessaging;
     }
 
-    async function savePushToken(token) {
-      let docId;
+    async function savePushToken(token, person) {
+      let suffix;
       try {
         const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
-        docId = 'whatyson-' + Array.from(new Uint8Array(hash))
+        suffix = Array.from(new Uint8Array(hash))
           .map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
       } catch (_) {
-        docId = 'whatyson-' + Date.now();
+        suffix = String(Date.now());
       }
+      const docId = person.key + '-' + suffix;
       await setDoc(doc(db, 'fcm_tokens', docId), {
         token,
-        owner: 'whatyson',
+        owner: person.key,
+        ownerName: person.fullName || person.nome,
+        ownerDocId: person.docId || '',
+        ownerMatricula: person.matricula || '',
         enabled: true,
         userAgent: navigator.userAgent || '',
         platform: navigator.platform || '',
         updatedAt: serverTimestamp(),
       }, { merge: true });
-      try { localStorage.setItem('escala_push_token_saved', '1'); } catch (_) {}
+      // Um documento por aparelho: se este aparelho estava ligado a outra
+      // das quatro pessoas, apaga o vínculo antigo para o aviso ir só
+      // para quem está logado agora.
+      await Promise.all(PUSH_CARD_PEOPLE
+        .filter((other) => other.key !== person.key)
+        .map((other) => deleteDoc(doc(db, 'fcm_tokens', other.key + '-' + suffix)).catch(() => {})));
+      try {
+        PUSH_CARD_PEOPLE.forEach((other) => {
+          if (other.key === person.key) {
+            localStorage.setItem('escala_push_token_saved_' + other.key, '1');
+          } else {
+            localStorage.removeItem('escala_push_token_saved_' + other.key);
+          }
+        });
+        if (person.key === 'whatyson') {
+          localStorage.setItem('escala_push_token_saved', '1');
+        } else {
+          localStorage.removeItem('escala_push_token_saved');
+        }
+      } catch (_) {}
     }
 
-    async function fetchAndSavePushToken() {
+    async function fetchAndSavePushToken(person) {
+      const target = person || getLoggedPushPerson();
+      if (!target) throw new Error('Faça login para ativar as notificações.');
       const registration = await registerPushServiceWorker();
       const messaging = await getPushMessaging();
       if (!messaging) throw new Error('Firebase Messaging não suportado neste navegador.');
@@ -3528,12 +3635,13 @@
         serviceWorkerRegistration: registration,
       });
       if (!token) throw new Error('O Firebase não retornou o token deste aparelho.');
-      await savePushToken(token);
+      await savePushToken(token, target);
       updatePushNotificationsButton();
     }
 
     window.enablePushNotifications = async function () {
-      if (!isPushWhatyson()) return;
+      const person = getLoggedPushPerson();
+      if (!person) return;
       if (!window.isSecureContext || !('serviceWorker' in navigator) || !('Notification' in window) || !('PushManager' in window)) {
         if (typeof showModal === 'function') {
           showModal('Notificações push', 'Este navegador não suporta notificação push aqui. No Android, use o Chrome. No iPhone, adicione o site à Tela de Início e abra pelo ícone para ativar.', true);
@@ -3557,9 +3665,11 @@
           }
           return;
         }
-        await fetchAndSavePushToken();
+        await fetchAndSavePushToken(person);
         if (typeof showModal === 'function') {
-          showModal('Notificações ativadas', 'Este aparelho vai receber um aviso quando chegar um pedido de exclusão de Clube ou Plus, mesmo com o app fechado.');
+          showModal('Notificações ativadas', person.key === 'whatyson'
+            ? 'Este aparelho vai receber avisos de pedidos de exclusão de Clube ou Plus e dos cards de folga e turno, mesmo com o app fechado.'
+            : 'Este aparelho vai receber os avisos dos cards de folga e turno que envolvem você, mesmo com o app fechado.');
         }
       } catch (err) {
         console.error('Erro ao ativar notificações push:', err);
@@ -3570,16 +3680,20 @@
       }
     };
 
-    // Se já ativou antes, mantém o token deste aparelho atualizado ao logar.
+    // Se já ativou antes, mantém o token deste aparelho atualizado e
+    // ligado a quem está logado agora (Whatyson, Viviane, Sílvia ou
+    // Sabrinna). Trocar de login no mesmo aparelho transfere o vínculo.
     function syncPushTokenIfEnabled() {
       updatePushNotificationsButton();
-      if (pushTokenSyncTried || !isPushWhatyson() || !FCM_VAPID_PUBLIC_KEY) return;
+      const person = getLoggedPushPerson();
+      if (!person || pushTokenSyncPersonKey === person.key || !FCM_VAPID_PUBLIC_KEY) return;
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
-      pushTokenSyncTried = true;
-      fetchAndSavePushToken().catch((err) => console.warn('Aviso ao atualizar token push:', err));
+      pushTokenSyncPersonKey = person.key;
+      fetchAndSavePushToken(person).catch((err) => console.warn('Aviso ao atualizar token push:', err));
     }
 
-    // Toque na notificação abre o app já na lista de pedidos.
+    // Toque na notificação de exclusão abre o app já na lista de pedidos
+    // (só Whatyson; o aviso dos cards abre a página inicial).
     function handlePushDeepLink() {
       if (pushDeepLinkHandled || !isPushWhatyson()) return;
       const params = new URLSearchParams(window.location.search);
