@@ -965,6 +965,7 @@
     #headerPageName { display: block; font-size: 16px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* Atalhos de Clube/Carga já estão na gaveta; no celular ficam fora do cabeçalho */
     #btnCustomHtmlShortcut, #btnWorkloadShortcut { display: none !important; }
+    #btnChristmasMusic { order: 5; width: 36px; height: 36px; flex: 0 0 36px; }
     #btnRefresh { order: 6; width: 36px; height: 36px; flex: 0 0 36px; }
     #headerUserPhotoBtn {
       order: 7; display: flex; align-items: center; justify-content: center;
@@ -1046,6 +1047,9 @@
           </button>
           <button id="btnMenu" onclick="toggleMenu(event)" title="Menu de links" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white text-base border border-white/15">
             ☰
+          </button>
+          <button type="button" id="btnChristmasMusic" onclick="toggleChristmasMusic(event)" title="Música de Natal: tocar" aria-label="Música de Natal: tocar" aria-pressed="false" class="hidden w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition items-center justify-center text-white text-sm border border-white/15">
+            <i id="christmasMusicIcon" class="fa-solid fa-volume-xmark"></i>
           </button>
           <button id="btnRefresh" onclick="handleManualRefresh()" title="Recarregar dados e voltar ao início" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white text-sm border border-white/15">
             <span id="refreshIcon" class="inline-block">↻</span>
@@ -8110,6 +8114,173 @@
       scheduleNextBirthdayNote();
     };
 
+
+    /* Música tema de Natal (Jingle Bells, domínio público, sintetizada no
+       navegador como a melodia de aniversário — sem arquivo externo).
+       Cada pessoa pode mutar/desmutar: a preferência fica salva neste
+       aparelho, separada por quem está logado, sem afetar os outros.
+       O navegador bloqueia áudio automático, então a música só começa
+       depois do primeiro toque/clique na página (ou ao desmutar no botão). */
+    const christmasMusicState = {
+      ctx: null,
+      timerId: null,
+      activeNodes: [],
+      isPlaying: false,
+      noteIndex: 0,
+      userInteracted: false
+    };
+
+    const CHRISTMAS_MELODY_NOTES = [
+      [329.63, 0.32], [329.63, 0.32], [329.63, 0.64],
+      [329.63, 0.32], [329.63, 0.32], [329.63, 0.64],
+      [329.63, 0.32], [392.00, 0.32], [261.63, 0.48], [293.66, 0.16], [329.63, 1.28],
+      [349.23, 0.32], [349.23, 0.32], [349.23, 0.48], [349.23, 0.16],
+      [349.23, 0.32], [329.63, 0.32], [329.63, 0.16], [329.63, 0.16],
+      [329.63, 0.32], [293.66, 0.32], [293.66, 0.32], [329.63, 0.32], [293.66, 0.64], [392.00, 0.64],
+      [329.63, 0.32], [329.63, 0.32], [329.63, 0.64],
+      [329.63, 0.32], [329.63, 0.32], [329.63, 0.64],
+      [329.63, 0.32], [392.00, 0.32], [261.63, 0.48], [293.66, 0.16], [329.63, 1.28],
+      [349.23, 0.32], [349.23, 0.32], [349.23, 0.48], [349.23, 0.16],
+      [349.23, 0.32], [329.63, 0.32], [329.63, 0.16], [329.63, 0.16],
+      [392.00, 0.32], [392.00, 0.32], [349.23, 0.32], [293.66, 0.32], [261.63, 1.28]
+    ];
+
+    function christmasMusicPrefKey() {
+      let who = '';
+      try {
+        const auth = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
+        who = String((auth && (auth.loggedInProfileName || auth.currentAdminUser)) || '')
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/)[0] || '';
+      } catch (e) {}
+      return 'escala_christmas_music_v1' + (who ? '_' + who : '');
+    }
+
+    function christmasMusicPrefOn() {
+      try {
+        return localStorage.getItem(christmasMusicPrefKey()) !== 'off';
+      } catch (e) {
+        return true;
+      }
+    }
+
+    function updateChristmasMusicUI() {
+      const btn = document.getElementById('btnChristmasMusic');
+      const icon = document.getElementById('christmasMusicIcon');
+      if (!btn || !icon) return;
+      const themeOn = Boolean(window.christmasThemeEnabled);
+      btn.classList.toggle('hidden', !themeOn);
+      btn.classList.toggle('flex', themeOn);
+      const on = christmasMusicPrefOn();
+      icon.className = on ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+      const label = on ? 'Música de Natal: mutar' : 'Música de Natal: tocar';
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    function clearChristmasMusicNodes() {
+      if (christmasMusicState.timerId) {
+        clearTimeout(christmasMusicState.timerId);
+        christmasMusicState.timerId = null;
+      }
+      while (christmasMusicState.activeNodes.length > 0) {
+        const node = christmasMusicState.activeNodes.pop();
+        try {
+          if (node.osc) { node.osc.stop(); node.osc.disconnect(); }
+          if (node.gain) node.gain.disconnect();
+        } catch (e) {}
+      }
+    }
+
+    window.stopChristmasMusic = function() {
+      clearChristmasMusicNodes();
+      christmasMusicState.isPlaying = false;
+      christmasMusicState.noteIndex = 0;
+    };
+
+    function scheduleNextChristmasNote() {
+      if (!christmasMusicState.isPlaying) return;
+      if (!window.christmasThemeEnabled || !christmasMusicPrefOn() || document.hidden) {
+        window.stopChristmasMusic();
+        return;
+      }
+      if (christmasMusicState.noteIndex >= CHRISTMAS_MELODY_NOTES.length) {
+        christmasMusicState.noteIndex = 0;
+        christmasMusicState.timerId = setTimeout(scheduleNextChristmasNote, 900);
+        return;
+      }
+      const [freq, dur] = CHRISTMAS_MELODY_NOTES[christmasMusicState.noteIndex];
+      christmasMusicState.noteIndex += 1;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) { christmasMusicState.isPlaying = false; return; }
+        if (!christmasMusicState.ctx) christmasMusicState.ctx = new AudioCtx();
+        const ctx = christmasMusicState.ctx;
+        if (ctx.state === 'suspended') ctx.resume();
+        const now = ctx.currentTime;
+        // Nota principal + harmônico suave, som de sininho em volume baixo
+        [[freq, 'triangle', 0.11], [freq * 2, 'sine', 0.035]].forEach(([f, type, vol]) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.94);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+          const entry = { osc, gain };
+          christmasMusicState.activeNodes.push(entry);
+          osc.onended = () => {
+            const idx = christmasMusicState.activeNodes.indexOf(entry);
+            if (idx !== -1) christmasMusicState.activeNodes.splice(idx, 1);
+          };
+        });
+      } catch (err) {}
+      christmasMusicState.timerId = setTimeout(scheduleNextChristmasNote, Math.round(dur * 1000));
+    }
+
+    function startChristmasMusicIfAllowed() {
+      if (christmasMusicState.isPlaying) return;
+      if (!window.christmasThemeEnabled || !christmasMusicPrefOn()) return;
+      if (!christmasMusicState.userInteracted || document.hidden) return;
+      christmasMusicState.isPlaying = true;
+      scheduleNextChristmasNote();
+    }
+
+    window.toggleChristmasMusic = function(event) {
+      if (event) event.stopPropagation();
+      christmasMusicState.userInteracted = true;
+      const nextOn = !christmasMusicPrefOn();
+      try { localStorage.setItem(christmasMusicPrefKey(), nextOn ? 'on' : 'off'); } catch (e) {}
+      if (nextOn) {
+        startChristmasMusicIfAllowed();
+      } else {
+        window.stopChristmasMusic();
+      }
+      updateChristmasMusicUI();
+    };
+
+    // Primeiro toque/clique libera o áudio (regra do navegador)
+    ['pointerdown', 'keydown'].forEach((evtName) => {
+      document.addEventListener(evtName, function onFirstGesture() {
+        christmasMusicState.userInteracted = true;
+        startChristmasMusicIfAllowed();
+        document.removeEventListener(evtName, onFirstGesture, true);
+      }, true);
+    });
+
+    // Pausa com a aba/app em segundo plano e volta ao retornar, se estiver ligada
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        window.stopChristmasMusic();
+      } else {
+        startChristmasMusicIfAllowed();
+      }
+    });
+
     window.applyChristmasTheme = function() {
       const enabled = Boolean(window.christmasThemeEnabled);
       const hatEl = document.getElementById('christmasLogoHat');
@@ -8149,7 +8320,10 @@
       if (!enabled) {
         const snowFillEl = document.getElementById('snowFillOverlay');
         if (snowFillEl) snowFillEl.style.height = '0';
+        window.stopChristmasMusic();
       }
+      updateChristmasMusicUI();
+      if (enabled) startChristmasMusicIfAllowed();
 
       if (typeof window.updateHeaderSubtitle === 'function') {
         window.updateHeaderSubtitle();
