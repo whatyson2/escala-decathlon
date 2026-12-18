@@ -59,3 +59,11 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+
+// Handler de fetch (sem cache): necessario para o Chrome tratar a pagina
+// como app instalavel em versoes que ainda exigem service worker com fetch.
+// Nao intercepta nada: a rede responde como sempre, sem previa offline.
+self.addEventListener('fetch', () => {});
+
+self.addEventListener('install', () => { self.skipWaiting(); });
+self.addEventListener('activate', (event) => { event.waitUntil(self.clients.claim()); });

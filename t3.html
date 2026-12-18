@@ -7,6 +7,13 @@
   <meta name="claude:search" content="Aplicativo de escala de trabalho de colaboradores de loja. Permite escolher o colaborador, ver turnos do mês em lista ou calendário, avisos e perfis, com login por senha ou biometria (digital/Face ID). Visual em azul, pensado para celular.">
   <link rel="icon" type="image/png" href="https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <script>
+    // Registra o service worker cedo e sem depender do Firebase: e o que
+    // faz o Chrome oferecer "Instalar app" em vez de atalho/previa offline.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('firebase-messaging-sw.js', { scope: './' }).catch(function () {});
+    }
+  </script>
   <meta name="theme-color" content="#1d4ed8">
   <link rel="apple-touch-icon" href="https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
@@ -13953,6 +13960,36 @@
         const cur = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
         if (cur) window.updateProfileCurrencyBlock(cur);
       } catch (e) {}
+    })();
+  </script>
+  <script>
+    // Botao "Instalar app": so aparece quando o Chrome libera a instalacao
+    // (beforeinstallprompt). Instalado, a notificacao usa o icone da escala.
+    (function () {
+      var deferred = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferred = e;
+        if (document.getElementById('instalarAppBtn')) return;
+        var wrap = document.createElement('div');
+        wrap.id = 'instalarAppBtn';
+        wrap.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;display:flex;gap:8px;align-items:center;background:#1d4ed8;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:Inter,system-ui,sans-serif';
+        wrap.innerHTML = '<span style="flex:1;font-size:14px;font-weight:600">Instalar o app Escala Decathlon</span>' +
+          '<button type="button" id="instalarAppGo" style="background:#fff;color:#1d4ed8;border:0;border-radius:10px;padding:8px 14px;font-weight:700">Instalar</button>' +
+          '<button type="button" id="instalarAppClose" aria-label="Fechar" style="background:transparent;color:#fff;border:0;font-size:18px;padding:4px 6px">\u2715</button>';
+        document.body.appendChild(wrap);
+        document.getElementById('instalarAppClose').onclick = function () { wrap.remove(); };
+        document.getElementById('instalarAppGo').onclick = function () {
+          wrap.remove();
+          if (!deferred) return;
+          deferred.prompt();
+          deferred.userChoice.then(function () { deferred = null; });
+        };
+      });
+      window.addEventListener('appinstalled', function () {
+        var el = document.getElementById('instalarAppBtn');
+        if (el) el.remove();
+      });
     })();
   </script>
 </body>
