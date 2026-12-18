@@ -644,6 +644,23 @@
     }
 
     #userProfileCard.pf-has-bg-media .pf-header { background: transparent; }
+    /* Botão de som do vídeo de fundo (perfil e card personalizado):
+       mudo por padrão, cada pessoa ativa se quiser. */
+    .bg-video-sound-btn {
+      position: absolute; z-index: 30; display: inline-flex; align-items: center; gap: 6px;
+      border-radius: 9999px; border: 1px solid rgba(255,255,255,.45);
+      background: rgba(2,6,23,.62); color: #fff; font-weight: 800; line-height: 1;
+      box-shadow: 0 6px 16px rgba(2,6,23,.35); backdrop-filter: blur(4px);
+      cursor: pointer; transition: transform .15s ease, background .15s ease;
+    }
+    .bg-video-sound-btn:hover { background: rgba(2,6,23,.78); }
+    .bg-video-sound-btn:active { transform: scale(.95); }
+    .bg-video-sound-btn.hidden { display: none !important; }
+    .bg-video-sound-btn.is-on { background: rgba(22,163,74,.94); border-color: rgba(187,247,208,.7); }
+    .bg-video-sound-btn.is-on:hover { background: rgba(21,128,61,.96); }
+    #btnProfileBgVideoSound { top: 12px; right: 12px; height: 38px; padding: 0 14px; font-size: 13px; }
+    .bg-video-sound-btn-card { top: 8px; right: 8px; height: 32px; padding: 0 11px; font-size: 11px; }
+    #userProfileCard.pf-has-bg-video .pf-ident { padding-right: 94px; }
     #userProfileCard.pf-has-bg-media .pf-bottom-wave, #userProfileCard.pf-has-bg-media .pf-wave { display: none; }
 
     .pf-wave path:nth-child(1) { fill: rgba(255,255,255,.55); }
@@ -1611,6 +1628,9 @@
     <div id="userProfileCard" class="hidden relative pf-card transition-all overflow-hidden">
       <video id="userProfileBgVideo" autoplay loop muted playsinline class="hidden pointer-events-none absolute inset-0 w-full h-full object-cover z-0"></video>
       <div id="userProfileBgOverlay" class="hidden pointer-events-none absolute inset-0 bg-slate-950/55 backdrop-blur-[1px] z-[1]"></div>
+      <button type="button" id="btnProfileBgVideoSound" data-bg-video-sound-btn onclick="toggleBgVideoSound(event)" title="Som do vídeo: ativar" aria-label="Som do vídeo: ativar" aria-pressed="false" class="bg-video-sound-btn hidden">
+        <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>Som</span>
+      </button>
       <!-- Onda decorativa inferior -->
       <svg class="pf-bottom-wave" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0,40 C90,10 170,60 260,38 S360,0 400,20 L400,120 L0,120 Z" fill="#a9c8fb" fill-opacity=".55"></path>
@@ -8127,7 +8147,8 @@
       activeNodes: [],
       isPlaying: false,
       noteIndex: 0,
-      userInteracted: false
+      userInteracted: false,
+      suspendedByBgVideo: false
     };
 
     const CHRISTMAS_MELODY_NOTES = [
@@ -8198,10 +8219,34 @@
       christmasMusicState.noteIndex = 0;
     };
 
+    // Pausa sem perder o lugar na melodia (som do vídeo de fundo ligado)
+    function pauseChristmasMusic() {
+      clearChristmasMusicNodes();
+      christmasMusicState.isPlaying = false;
+    }
+
+    function setChristmasMusicSuspendedByBgVideo(suspended) {
+      if (christmasMusicState.suspendedByBgVideo === suspended) {
+        if (suspended && christmasMusicState.isPlaying) pauseChristmasMusic();
+        return;
+      }
+      christmasMusicState.suspendedByBgVideo = suspended;
+      if (suspended) {
+        pauseChristmasMusic();
+      } else {
+        startChristmasMusicIfAllowed();
+      }
+    }
+
     function scheduleNextChristmasNote() {
       if (!christmasMusicState.isPlaying) return;
       if (!window.christmasThemeEnabled || !christmasMusicPrefOn() || document.hidden) {
         window.stopChristmasMusic();
+        return;
+      }
+      if (christmasMusicState.suspendedByBgVideo ||
+          (typeof window.bgVideoSoundShouldPlay === 'function' && window.bgVideoSoundShouldPlay())) {
+        pauseChristmasMusic();
         return;
       }
       if (christmasMusicState.noteIndex >= CHRISTMAS_MELODY_NOTES.length) {
@@ -8246,6 +8291,10 @@
       if (christmasMusicState.isPlaying) return;
       if (!window.christmasThemeEnabled || !christmasMusicPrefOn()) return;
       if (!christmasMusicState.userInteracted || document.hidden) return;
+      // Som do vídeo de fundo ligado: a música de Natal fica pausada,
+      // sem mudar a preferência salva dela.
+      if (christmasMusicState.suspendedByBgVideo) return;
+      if (typeof window.bgVideoSoundShouldPlay === 'function' && window.bgVideoSoundShouldPlay()) return;
       christmasMusicState.isPlaying = true;
       scheduleNextChristmasNote();
     }
@@ -8265,9 +8314,14 @@
 
     // Primeiro toque/clique libera o áudio (regra do navegador)
     ['pointerdown', 'keydown'].forEach((evtName) => {
-      document.addEventListener(evtName, function onFirstGesture() {
+      document.addEventListener(evtName, function onFirstGesture(event) {
         christmasMusicState.userInteracted = true;
-        startChristmasMusicIfAllowed();
+        // Toque nos botões de som: quem decide é o clique do botão,
+        // sem a música começar um instante antes.
+        const t = event && event.target;
+        const onSoundButton = t && t.closest &&
+          t.closest('#btnChristmasMusic, [data-bg-video-sound-btn]');
+        if (!onSoundButton) startChristmasMusicIfAllowed();
         document.removeEventListener(evtName, onFirstGesture, true);
       }, true);
     });
@@ -8280,6 +8334,196 @@
         startChristmasMusicIfAllowed();
       }
     });
+
+    /* Som do vídeo de fundo (perfil e card personalizado).
+       Padrão: mudo. Cada pessoa ativa no botão "Som" se quiser; a
+       preferência fica salva neste aparelho, separada por quem está
+       logado, sem afetar os outros. Com o som do vídeo ligado, a
+       música de Natal pausa (sem mudar a preferência dela) e volta
+       ao desativar o vídeo ou sair do perfil/card. */
+    const bgVideoSoundState = { userInteracted: false, observer: null };
+
+    function bgVideoSoundPrefKey() {
+      let who = '';
+      try {
+        const auth = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
+        who = String((auth && (auth.loggedInProfileName || auth.currentAdminUser)) || '')
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/)[0] || '';
+      } catch (e) {}
+      return 'escala_bg_video_sound_v1' + (who ? '_' + who : '');
+    }
+
+    function bgVideoSoundPrefOn() {
+      try {
+        return localStorage.getItem(bgVideoSoundPrefKey()) === 'on';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // 'yes' tem áudio, 'no' com certeza não tem, 'unknown' o navegador
+    // não sabe dizer ainda (Chrome): nesse caso o botão aparece, senão
+    // quem tem vídeo com som nunca acharia o botão.
+    function bgVideoAudioState(video) {
+      if (!video || !video.getAttribute('src')) return 'no';
+      const src = video.currentSrc || video.src || '';
+      // Vídeo enviado pelo app é comprimido no canvas, sem trilha de áudio
+      if (src.indexOf('data:video/') === 0) return 'no';
+      if (video.mozHasAudio) return 'yes';
+      if (video.audioTracks && video.audioTracks.length > 0) return 'yes';
+      if (video.webkitAudioDecodedByteCount > 0) return 'yes';
+      if (video.readyState >= 1 &&
+          (typeof video.mozHasAudio === 'boolean' || video.audioTracks)) return 'no';
+      return 'unknown';
+    }
+
+    function bgVideoCandidates() {
+      const list = [];
+      const profileVideo = document.getElementById('userProfileBgVideo');
+      if (profileVideo && profileVideo.getAttribute('src') &&
+          !profileVideo.classList.contains('hidden')) list.push(profileVideo);
+      document.querySelectorAll('video[data-bg-video="card"]').forEach(v => {
+        if (v.getAttribute('src')) list.push(v);
+      });
+      return list;
+    }
+
+    function bgVideoIsVisible(video) {
+      if (!video || document.hidden) return false;
+      const rect = video.getBoundingClientRect();
+      if (!rect.width || !rect.height) return false;
+      const visibleH = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+      const needed = Math.min(rect.height * 0.35, 160);
+      return visibleH >= Math.max(40, needed);
+    }
+
+    function bgVideoSoundInteracted() {
+      return bgVideoSoundState.userInteracted || christmasMusicState.userInteracted;
+    }
+
+    window.bgVideoSoundShouldPlay = function() {
+      if (!bgVideoSoundPrefOn() || !bgVideoSoundInteracted() || document.hidden) return false;
+      return bgVideoCandidates().some(v =>
+        bgVideoIsVisible(v) && bgVideoAudioState(v) !== 'no');
+    };
+
+    function updateBgVideoSoundButtons() {
+      const on = bgVideoSoundPrefOn();
+      const profileVideo = document.getElementById('userProfileBgVideo');
+      const profileBtn = document.getElementById('btnProfileBgVideoSound');
+      if (profileBtn) {
+        const show = Boolean(profileVideo && profileVideo.getAttribute('src') &&
+          !profileVideo.classList.contains('hidden') &&
+          bgVideoAudioState(profileVideo) !== 'no');
+        profileBtn.classList.toggle('hidden', !show);
+      }
+      document.querySelectorAll('[data-bg-video-sound-btn]').forEach(btn => {
+        btn.classList.toggle('is-on', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        const label = on ? 'Som do vídeo: desativar' : 'Som do vídeo: ativar';
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+        const icon = btn.querySelector('i');
+        if (icon) icon.className = on ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+        if (btn.id !== 'btnProfileBgVideoSound') {
+          const wrap = btn.parentElement;
+          const video = wrap ? wrap.querySelector('video[data-bg-video="card"]') : null;
+          btn.classList.toggle('hidden', !video || bgVideoAudioState(video) === 'no');
+        }
+      });
+    }
+
+    window.syncBgVideoSound = function() {
+      updateBgVideoSoundButtons();
+      const shouldPlay = window.bgVideoSoundShouldPlay();
+      let chosen = null;
+      const candidates = bgVideoCandidates();
+      candidates.forEach(v => {
+        if (!chosen && shouldPlay && bgVideoIsVisible(v) &&
+            bgVideoAudioState(v) !== 'no') chosen = v;
+      });
+      // Só um vídeo com som por vez; os outros ficam mudos
+      candidates.forEach(v => { if (v !== chosen && !v.muted) v.muted = true; });
+      // Vídeo fora da tela ou escondido também não pode ficar com som
+      document.querySelectorAll('#userProfileBgVideo, video[data-bg-video="card"]').forEach(v => {
+        if (v !== chosen && !v.muted) v.muted = true;
+      });
+      if (chosen) {
+        chosen.volume = 1;
+        if (chosen.muted) chosen.muted = false;
+        const playPromise = chosen.play();
+        if (playPromise && playPromise.catch) {
+          playPromise.catch(() => {
+            // Navegador barrou: volta a ficar mudo, sem erro na tela
+            chosen.muted = true;
+            window.__bgVideoSoundActive = false;
+            setChristmasMusicSuspendedByBgVideo(false);
+          });
+        }
+        window.__bgVideoSoundActive = true;
+        setChristmasMusicSuspendedByBgVideo(true);
+      } else {
+        window.__bgVideoSoundActive = false;
+        setChristmasMusicSuspendedByBgVideo(false);
+      }
+    };
+
+    window.toggleBgVideoSound = function(event) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      bgVideoSoundState.userInteracted = true;
+      christmasMusicState.userInteracted = true;
+      const nextOn = !bgVideoSoundPrefOn();
+      try { localStorage.setItem(bgVideoSoundPrefKey(), nextOn ? 'on' : 'off'); } catch (e) {}
+      window.syncBgVideoSound();
+    };
+
+    window.registerBgVideoSoundVideos = function() {
+      if (!bgVideoSoundState.observer && 'IntersectionObserver' in window) {
+        bgVideoSoundState.observer = new IntersectionObserver(() => {
+          window.syncBgVideoSound();
+        }, { threshold: [0, 0.1, 0.35, 0.6] });
+      }
+      document.querySelectorAll('#userProfileBgVideo, video[data-bg-video="card"]').forEach(video => {
+        if (video.dataset.bgSoundBound !== '1') {
+          video.dataset.bgSoundBound = '1';
+          ['loadedmetadata', 'canplay', 'playing'].forEach(evtName => {
+            video.addEventListener(evtName, () => window.syncBgVideoSound());
+          });
+          video.addEventListener('timeupdate', () => {
+            const state = bgVideoAudioState(video);
+            if (video.dataset.bgAudioState !== state) {
+              video.dataset.bgAudioState = state;
+              window.syncBgVideoSound();
+            }
+          });
+        }
+        if (bgVideoSoundState.observer) bgVideoSoundState.observer.observe(video);
+      });
+    };
+
+    // Primeiro toque/clique libera o áudio (regra do navegador); se a
+    // preferência já estava ligada, o som volta com o vídeo na tela.
+    ['pointerdown', 'keydown'].forEach(evtName => {
+      document.addEventListener(evtName, () => {
+        if (!bgVideoSoundState.userInteracted) {
+          bgVideoSoundState.userInteracted = true;
+          window.syncBgVideoSound();
+        }
+      }, true);
+    });
+    document.addEventListener('visibilitychange', () => window.syncBgVideoSound());
+    window.addEventListener('resize', () => window.syncBgVideoSound());
+    let bgVideoScrollTick = false;
+    window.addEventListener('scroll', () => {
+      if (bgVideoScrollTick) return;
+      bgVideoScrollTick = true;
+      requestAnimationFrame(() => {
+        bgVideoScrollTick = false;
+        window.syncBgVideoSound();
+      });
+    }, { passive: true });
+    window.registerBgVideoSoundVideos();
+    window.syncBgVideoSound();
 
     window.applyChristmasTheme = function() {
       const enabled = Boolean(window.christmasThemeEnabled);
@@ -9758,6 +10002,7 @@
             if (!hasBgImage && bgColor && bgColor.toLowerCase() !== '#ffffff') profileCard.style.setProperty('--pf-user-color', bgColor);
             else profileCard.style.removeProperty('--pf-user-color');
             profileCard.classList.toggle('pf-has-bg-media', hasBgImage);
+            profileCard.classList.toggle('pf-has-bg-video', isBgVideo);
             if (isBgVideo) {
                 profileCard.style.backgroundImage = '';
                 profileCard.style.backgroundSize = '';
@@ -9793,14 +10038,20 @@
         }
         if (profileBgVideo) {
             if (isBgVideo) {
-                if (profileBgVideo.src !== bgImage) profileBgVideo.src = bgImage;
+                if (profileBgVideo.src !== bgImage) {
+                    profileBgVideo.muted = true;
+                    profileBgVideo.src = bgImage;
+                }
                 profileBgVideo.classList.remove('hidden');
                 profileBgVideo.play().catch(() => {});
             } else {
+                profileBgVideo.muted = true;
                 profileBgVideo.pause();
                 profileBgVideo.removeAttribute('src');
                 profileBgVideo.classList.add('hidden');
             }
+            if (typeof window.registerBgVideoSoundVideos === 'function') window.registerBgVideoSoundVideos();
+            if (typeof window.syncBgVideoSound === 'function') window.syncBgVideoSound();
         }
         if (profileOverlay) {
             profileOverlay.classList.toggle('hidden', !hasBgImage);
@@ -11311,6 +11562,7 @@
 
       if (window.currentCollaboratorId || isMaintenanceMode) {
         container.innerHTML = '';
+        if (typeof window.syncBgVideoSound === 'function') window.syncBgVideoSound();
         return;
       }
 
@@ -11359,6 +11611,7 @@
 
       if (customizedList.length === 0) {
         container.innerHTML = '';
+        if (typeof window.syncBgVideoSound === 'function') window.syncBgVideoSound();
         return;
       }
 
@@ -11421,7 +11674,11 @@
           : `background-color: ${item.cor};`;
 
         const bgVideoHtml = isBgVid
-          ? `<video src="${item.imagemFundo}" autoplay loop muted playsinline class="pointer-events-none absolute inset-0 w-full h-full object-cover z-0"></video>`
+          ? `<video data-bg-video="card" src="${item.imagemFundo}" autoplay loop muted playsinline class="pointer-events-none absolute inset-0 w-full h-full object-cover z-0"></video>`
+          : '';
+
+        const bgVideoSoundBtnHtml = isBgVid
+          ? `<button type="button" data-bg-video-sound-btn onclick="toggleBgVideoSound(event)" title="Som do vídeo: ativar" aria-label="Som do vídeo: ativar" aria-pressed="false" class="bg-video-sound-btn bg-video-sound-btn-card"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>Som</span></button>`
           : '';
 
         const bgOverlayHtml = item.hasCustomBgImage
@@ -11429,6 +11686,7 @@
           : '';
 
         return `
+        <div class="relative h-full">
           <button type="button" onclick="selectCollaborator('${item.collab.id}', true)"
                   style="${cardStyle}"
                   class="relative overflow-hidden w-full h-full text-left rounded-2xl border ${borderClass} p-3.5 flex flex-col justify-between gap-3 hover:scale-[1.01] hover:shadow-md active:scale-[0.99] transition cursor-pointer group">
@@ -11439,7 +11697,7 @@
               <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black text-base flex items-center justify-center overflow-hidden shadow-md ring-2 ring-white/60 flex-shrink-0">
                 ${avatarHtml}
               </div>
-              <div class="min-w-0 flex-1">
+              <div class="min-w-0 flex-1"${isBgVid ? ' style="padding-right:86px"' : ''}>
                 <p class="text-xs sm:text-sm font-extrabold leading-tight truncate ${nameClass}">${shortName}</p>
                 <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold truncate max-w-full ${sectorClass}">
@@ -11449,7 +11707,7 @@
                 </div>
                 ${passionHtml}
               </div>
-              <i class="fa-solid fa-chevron-right text-[11px] opacity-40 group-hover:opacity-80 group-hover:translate-x-0.5 transition flex-shrink-0 ${isDark ? 'text-white' : 'text-slate-500'}"></i>
+              ${isBgVid ? '' : `<i class="fa-solid fa-chevron-right text-[11px] opacity-40 group-hover:opacity-80 group-hover:translate-x-0.5 transition flex-shrink-0 ${isDark ? 'text-white' : 'text-slate-500'}"></i>`}
             </div>
 
             <div class="relative z-10 mt-auto grid grid-cols-3 items-stretch gap-1.5 pt-2.5 border-t ${metricsRowClass} w-full">
@@ -11478,6 +11736,8 @@
               </div>
             </div>
           </button>
+          ${bgVideoSoundBtnHtml}
+        </div>
         `;
       }).join('');
 
@@ -11497,6 +11757,8 @@
           </div>
         </div>
       `;
+      if (typeof window.registerBgVideoSoundVideos === 'function') window.registerBgVideoSoundVideos();
+      if (typeof window.syncBgVideoSound === 'function') window.syncBgVideoSound();
       if (typeof window.updateClubePlusHomeCardsFromSheet === 'function') window.updateClubePlusHomeCardsFromSheet(customizedList.map(i => i.collab));
     };
 
@@ -12812,6 +13074,7 @@
       document.body.classList.remove('guest-viewing-other');
       const profileCard = document.getElementById('userProfileCard');
       if (profileCard) profileCard.classList.add('hidden');
+      if (typeof window.syncBgVideoSound === 'function') window.syncBgVideoSound();
       if (typeof closeMenu === 'function') closeMenu();
       switchView('list');
       ['viewCalendar', 'monthSelectorContainer', 'shiftLegend'].forEach(id => {
@@ -12834,11 +13097,11 @@
 
       const profileCard = document.getElementById('userProfileCard');
       if (!profileCard) return;
-      profileCard.classList.remove('hidden', 'pf-has-bg-media', 'ring-2', 'ring-amber-400/80', 'border-amber-300');
+      profileCard.classList.remove('hidden', 'pf-has-bg-media', 'pf-has-bg-video', 'ring-2', 'ring-amber-400/80', 'border-amber-300');
       profileCard.style.backgroundImage = '';
       profileCard.style.backgroundColor = '';
       profileCard.style.removeProperty('--pf-user-color');
-      ['userProfileBgVideo', 'userProfileBgOverlay', 'userProfileBirthdayFx',
+      ['userProfileBgVideo', 'userProfileBgOverlay', 'btnProfileBgVideoSound', 'userProfileBirthdayFx',
        'userProfileBirthdayBanner', 'userDetailsRow', 'userCargoText',
        'userMetricsWrap', 'userProfileFooterBar', 'destinoBannerSlot',
        'destinoBannerSlotBelow', 'monthSelectorContainer'].forEach(id => {
