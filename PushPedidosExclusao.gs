@@ -28,11 +28,14 @@
 
 var PUSH_APP_URL_ = 'https://whatyson2.github.io/escala-decathlon/index.html?pedidos=exclusao';
 
-// Notificação: o badge (ícone pequeno do app, que hoje aparece como o do
-// Chrome) é o ícone da escala 📅 em versão monocromática, e a foto pequena
-// ao lado do texto (icon) é a de quem pediu a exclusão. Sem imagem grande.
+// Notificação: icon (à direita do título) é a foto de quem pediu a
+// exclusão (sem foto, cai no ícone da escala 📅). Badge é o ícone pequeno
+// monocromático da barra de status. O ícone à esquerda da notificação é o
+// do app que posta: com a página instalada como app (manifest.webmanifest)
+// aparece o ícone da escala; sem instalar, o Android mostra o do Chrome e
+// nenhum campo do push troca isso. Sem imagem grande.
 // Arquivos hospedados no Supabase (bucket Escala, pasta Perfis).
-var PUSH_BADGE_URL_ = 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/badge-escala.png';
+var PUSH_BADGE_URL_ = 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/badge-escala-96.png';
 // Reserva do icon quando quem pediu não tem foto hospedada.
 var PUSH_ICON_URL_ = 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png';
 

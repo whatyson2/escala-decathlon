@@ -6,6 +6,8 @@
   <title>Escala Decathlon</title>
   <meta name="claude:search" content="Aplicativo de escala de trabalho de colaboradores de loja. Permite escolher o colaborador, ver turnos do mês em lista ou calendário, avisos e perfis, com login por senha ou biometria (digital/Face ID). Visual em azul, pensado para celular.">
   <link rel="icon" type="image/png" href="https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1d4ed8">
   <link rel="apple-touch-icon" href="https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -3445,6 +3447,13 @@
       return navigator.serviceWorker.register(swUrl.href, { scope });
     }
 
+    // Registra o service worker ao abrir a pagina (sem pedir permissao de
+    // notificacao): com o manifest, a pagina fica instalavel como app e,
+    // instalada, a notificacao mostra o icone da escala no lugar do Chrome.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { registerPushServiceWorker().catch(() => {}); });
+    }
+
     async function getPushMessaging() {
       if (pushMessaging) return pushMessaging;
       const supported = await isMessagingSupported().catch(() => false);
@@ -3463,10 +3472,13 @@
               const notifOptions = {
                 body,
                 tag: data.tag || 'pedido-exclusao',
-                // Badge (ícone pequeno do app, no lugar do ícone do
-                // Chrome): o ícone da escala. Icon: foto pequena de quem
-                // pediu (ou o ícone da escala, sem foto). Sem imagem grande.
-                badge: data.badge || 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/badge-escala.png',
+                // Icon (à direita do título): foto de quem pediu (ou o
+                // ícone da escala, se a pessoa não tiver foto). Badge:
+                // ícone pequeno monocromático da barra de status. O ícone
+                // à esquerda é o do app que posta: com a página instalada
+                // como app (manifest), é o ícone da escala, não o Chrome.
+                // Sem imagem grande.
+                badge: data.badge || 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/badge-escala-96.png',
                 icon: data.icon || 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png',
                 data: { url: data.url || './index.html?pedidos=exclusao' },
               };

@@ -25,14 +25,16 @@ messaging.onBackgroundMessage((payload) => {
     body: data.body || 'Novo pedido de exclusão de Clube ou Plus aguardando aprovação.',
     tag: data.tag || 'pedido-exclusao',
     renotify: true,
-    // Badge (ícone pequeno do app, no lugar do ícone do Chrome): o ícone
-    // da escala. Icon: foto pequena de quem pediu (ou o ícone da escala,
-    // se a pessoa não tiver foto). Sem imagem grande.
-    badge: data.badge || 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/badge-escala.png',
+    // Icon (à direita do título): foto de quem pediu (ou o ícone da
+    // escala, se a pessoa não tiver foto). Badge: ícone pequeno
+    // monocromático da barra de status. O ícone à esquerda é o do app
+    // que posta: página instalada como app (manifest) = ícone da escala,
+    // sem instalar = ícone do Chrome. Sem imagem grande.
+    badge: data.badge || 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/badge-escala-96.png',
     icon: data.icon || 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png',
     data: { url: data.url || './index.html?pedidos=exclusao' },
   };
-  self.registration.showNotification(title, options);
+  return self.registration.showNotification(title, options);
 });
 
 self.addEventListener('notificationclick', (event) => {
