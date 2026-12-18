@@ -603,6 +603,12 @@
             </div>
           </div>
 
+          <!-- Aviso exibido no lugar do botão de salvar quando o perfil é Convidado -->
+          <div id="guest-save-notice" class="hidden items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+            <i data-lucide="lock" class="w-4 h-4 shrink-0"></i>
+            <span>Convidado não pode salvar Clube ou Plus.</span>
+          </div>
+
           <!-- Botão de Submissão Dinâmico -->
           <button
             type="submit"
@@ -6089,6 +6095,7 @@ function handleThemePostRequest_(e) {
     // =========================================================================
     function isCurrentUserManager() {
       if (!loggedInUser) return false;
+      if (isCurrentUserGuest()) return false;
       return Boolean(loggedInUser.isManager) || isManagerFirstName(loggedInUser.name || loggedInUser.username || "");
     }
 
@@ -6110,9 +6117,37 @@ function handleThemePostRequest_(e) {
 
     function isCurrentUserGuest() {
       if (!loggedInUser) return false;
+      // O app pai manda o documento como docId (não id); conferir os dois,
+      // a matrícula e o username — o nome exibido do Convidado pode mudar.
       if (String(loggedInUser.id || "") === "00000") return true;
+      if (String(loggedInUser.docId || "") === "00000") return true;
       if (String(loggedInUser.matricula || "").trim() === "00000") return true;
-      return getFirstNameNormalized(loggedInUser.name || loggedInUser.username || "") === "convidado";
+      if (getFirstNameNormalized(loggedInUser.username || "") === "convidado") return true;
+      return getFirstNameNormalized(loggedInUser.name || "") === "convidado";
+    }
+
+    // Convidado não salva Clube nem Plus (individual ou em lote).
+    function canSaveClubePlus() {
+      return !isCurrentUserGuest();
+    }
+
+    function blockGuestSave() {
+      showToast("Convidado não pode salvar Clube ou Plus.", "error");
+    }
+
+    // Esconde os botões de salvar do Convidado e mostra o aviso no lugar.
+    function applyGuestSaveRestrictions() {
+      const guest = isCurrentUserGuest();
+      if (submitBtn) submitBtn.style.display = guest ? "none" : "";
+      const notice = document.getElementById("guest-save-notice");
+      if (notice) {
+        notice.classList.toggle("hidden", !guest);
+        notice.classList.toggle("flex", guest);
+      }
+      if (guest && openBatchClubeBtn) {
+        openBatchClubeBtn.classList.add("hidden");
+        openBatchClubeBtn.classList.remove("inline-flex");
+      }
     }
 
     // Ícone de excluir aparece para todos; Whatyson e Sabrinna excluem
@@ -6212,7 +6247,7 @@ function handleThemePostRequest_(e) {
         if (window.__DECATHLON_USER__ && (window.__DECATHLON_USER__.name || window.__DECATHLON_USER__.username)) {
           const u = window.__DECATHLON_USER__;
           return {
-            id: u.id || "",
+            id: u.id || u.docId || "",
             name: formatCollaboratorName(u.name || u.username),
             username: getFirstNameNormalized(u.username || u.name),
             matricula: String(u.matricula || "").trim(),
@@ -6242,7 +6277,7 @@ function handleThemePostRequest_(e) {
                 parsed.name || parsed.nomeCompleto || parsed.nome || parsed.username
               );
               const userSession = {
-                id: parsed.id || "",
+                id: parsed.id || parsed.docId || "",
                 name: fullName,
                 username: getFirstNameNormalized(parsed.username || fullName),
                 matricula: String(parsed.matricula || "").trim(),
@@ -6389,6 +6424,7 @@ function handleThemePostRequest_(e) {
         openBatchClubeBtn.classList.remove("inline-flex");
       }
 
+      applyGuestSaveRestrictions();
       lucide.createIcons({ nodes: [authHeaderBtn, openBatchClubeBtn, openAnimSettingsBtn] });
       renderCollaboratorsDropdown();
       renderCollaboratorsModalList();
@@ -6430,7 +6466,7 @@ function handleThemePostRequest_(e) {
           candidate.name || candidate.nomeCompleto || candidate.username
         );
         loggedInUser = {
-          id: candidate.id || "",
+          id: candidate.id || candidate.docId || "",
           name: fullName,
           username: getFirstNameNormalized(candidate.username || fullName),
           matricula: String(candidate.matricula || "").trim(),
@@ -7253,6 +7289,9 @@ function handleThemePostRequest_(e) {
      * incluindo a matrícula do colaborador e capturando a URL da foto gerada no Google Drive.
      */
     async function syncAddRecord(record, photoBase64Data) {
+      if (!canSaveClubePlus()) {
+        throw new Error("Convidado não pode salvar Clube ou Plus.");
+      }
       const payload = {
         action: "addRecord",
         spreadsheetId: SPREADSHEET_ID,
@@ -7507,6 +7546,7 @@ function handleThemePostRequest_(e) {
 
       formError.classList.add("hidden");
       formError.classList.remove("flex");
+      applyGuestSaveRestrictions();
       if (!isSheetDataLoaded) {
         mountTennisBallLoaders(true);
       }
@@ -7984,6 +8024,10 @@ function handleThemePostRequest_(e) {
     }
 
     function openBatchClubeModal() {
+      if (isCurrentUserGuest()) {
+        blockGuestSave();
+        return;
+      }
       if (!isCurrentUserManager()) {
         showToast("Somente Sabrinna e Whatyson podem usar o lançamento em lote.", "error");
         return;
@@ -8046,6 +8090,10 @@ function handleThemePostRequest_(e) {
     });
 
     saveBatchClubeBtn.addEventListener("click", async () => {
+      if (isCurrentUserGuest()) {
+        blockGuestSave();
+        return;
+      }
       if (!isCurrentUserManager()) return;
       const targetDateISO = batchClubeDateInput.value || getTodayISO();
       const targetMonthISO = targetDateISO.slice(0, 7);
@@ -8486,6 +8534,13 @@ function handleThemePostRequest_(e) {
     // =========================================================================
     recordForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!canSaveClubePlus()) {
+        formErrorText.textContent = "Convidado não pode salvar Clube ou Plus.";
+        formError.classList.remove("hidden");
+        formError.classList.add("flex");
+        blockGuestSave();
+        return;
+      }
       formError.classList.add("hidden");
       formError.classList.remove("flex");
 
