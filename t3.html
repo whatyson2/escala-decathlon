@@ -289,8 +289,11 @@
       #profileCardsGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     /* TESTE (somente t3.html): em telas grandes o card do perfil fica na
-       metade esquerda; na metade direita vai o banner do Destino, quando a
-       pessoa tem, ou a visualização Lista/Mês, quando não tem. Sem Destino
+       metade esquerda. Com o banner do Destino, ele ocupa a metade direita
+       e a visualização Lista/Mês fica logo abaixo do perfil, na metade
+       esquerda: abrir a lista de filmes deixa o Destino alto sem empurrar
+       a Lista/Mês nem abrir vão embaixo do perfil. Sem Destino, a
+       Lista/Mês sobe para a metade direita, ao lado do perfil. Sem Destino
        e sem Lista/Mês visível (Convidado vendo outro, Vitória após 22/12),
        o perfil volta à largura cheia, sem metade vazia. Celular intacto. */
     @media (min-width: 1024px) {
@@ -313,16 +316,39 @@
         body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
         #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
       ) > #profileDestinoRow { display: contents; }
-      #profileDestinoRow > #userProfileCard { grid-column: 1; min-width: 0; }
-      #profileDestinoRow > #destinoBannerSlot { grid-column: 2; min-width: 0; margin: 0 !important; }
+      /* Ordem na grade: filtros no topo, perfil, Destino, Lista/Mês e, por
+         último, os cards de folgas/turnos e o banner da Vitória em largura
+         cheia, abaixo das duas metades. */
+      #mainContentContainer > #maintenanceScreen,
+      #mainContentContainer > #viewCustomHtml,
+      #mainContentContainer > #viewAvisos,
+      #mainContentContainer > #escalaFiltersCard { order: 0; }
+      #profileDestinoRow > #userProfileCard { order: 1; grid-column: 1; min-width: 0; }
+      #profileDestinoRow > #destinoBannerSlot { order: 2; grid-column: 2; min-width: 0; margin: 0 !important; }
+      #mainContentContainer > #profileSideSchedule { order: 3; }
+      #mainContentContainer > #profileCardsGrid { order: 4; }
       #mainContentContainer > #maintenanceScreen,
       #mainContentContainer > #viewCustomHtml,
       #mainContentContainer > #viewAvisos,
       #mainContentContainer > #escalaFiltersCard,
       #mainContentContainer > #profileCardsGrid { grid-column: 1 / -1; min-width: 0; }
-      /* Com Destino ao lado, Lista/Mês continua abaixo, em largura cheia */
+      /* Com Destino ao lado, Lista/Mês fica logo abaixo do perfil, na
+         metade esquerda, e o Destino abrange as linhas do perfil e da
+         Lista/Mês. A linha da Lista/Mês é a flexível (1fr): é ela que
+         absorve a altura extra do Destino com a lista de filmes aberta,
+         então a Lista/Mês não desce e não abre vão embaixo do perfil.
+         Ao fechar a lista, o iframe encolhe e a grade volta ao normal. */
       #mainContentContainer:has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden)) > #profileSideSchedule {
-        grid-column: 1 / -1; min-width: 0;
+        grid-column: 1; min-width: 0;
+      }
+      body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)):has(> #escalaFiltersCard:not(.hidden)) {
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+      }
+      body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)):not(:has(> #escalaFiltersCard:not(.hidden))) {
+        grid-template-rows: auto minmax(0, 1fr) auto;
+      }
+      body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)) > #profileDestinoRow > #destinoBannerSlot {
+        grid-row: span 2;
       }
       /* Sem Destino, Lista/Mês sobe para a metade direita, ao lado do perfil */
       #mainContentContainer:not(:has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))) > #profileSideSchedule {
@@ -2036,7 +2062,8 @@
     </div>
 
     <!-- Lista/Mês: em telas grandes (teste t3.html) fica ao lado do perfil
-         quando a pessoa não tem o banner do Destino; com Destino, abaixo -->
+         quando a pessoa não tem o banner do Destino; com Destino, logo
+         abaixo do perfil, na metade esquerda -->
     <div id="profileSideSchedule" class="flex flex-col gap-4">
     <!-- Legenda de Turnos -->
     <div id="shiftLegend" class="hidden bg-white/90 backdrop-blur rounded-xl p-3 border border-slate-200/70 text-[11px] text-slate-700 flex flex-wrap items-center justify-between gap-2 shadow-xs">
