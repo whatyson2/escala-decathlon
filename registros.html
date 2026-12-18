@@ -2298,6 +2298,103 @@
       return Number(digits.slice(0, 4)) >= 2094;
     }
 
+    // Regra do Whatyson (17/12/2026): o mesmo identificador de Clube não pode
+    // ser cadastrado mais de uma vez. A comparação ignora espaços, pontos,
+    // hífen e barra, igual à regra de cadastro novo. Identificador vazio não
+    // é duplicidade (cadastro só com foto continua valendo).
+    function normalizeClubeIdentifier(identifier) {
+      return String(identifier ?? "").trim().replace(/[\s.\-/]/g, "").toUpperCase();
+    }
+
+    function collectClubeIdentifiers(record) {
+      if (!record || record.category !== "clube") return [];
+      const rawValues = [record.identifier];
+      (Array.isArray(record.batchItems) ? record.batchItems : []).forEach((item) => {
+        if (item) rawValues.push(item.identifier ?? item.identificacao ?? "");
+      });
+      return rawValues
+        .map((value) => ({
+          raw: String(value ?? "").trim(),
+          normalized: normalizeClubeIdentifier(value),
+        }))
+        .filter((item) => item.normalized);
+    }
+
+    function findClubeIdentifierDuplicate(normalizedIdentifier) {
+      for (const rec of allRecords) {
+        if (!rec || rec.category !== "clube") continue;
+        if (normalizeClubeIdentifier(rec.identifier) === normalizedIdentifier) {
+          return { record: rec, collaboratorName: rec.collaboratorName || "" };
+        }
+        const items = Array.isArray(rec.batchItems) ? rec.batchItems : [];
+        for (const item of items) {
+          if (!item) continue;
+          if (normalizeClubeIdentifier(item.identifier ?? item.identificacao ?? "") === normalizedIdentifier) {
+            return { record: rec, collaboratorName: item.collaboratorName || rec.collaboratorName || "" };
+          }
+        }
+      }
+      return null;
+    }
+
+    function formatClubeDuplicateDate(record) {
+      const dateKey = String((record && record.dateKey) || "");
+      const match = dateKey.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (match) return `${match[3]}/${match[2]}/${match[1]}`;
+      const createdAt = Number(record && record.createdAt);
+      if (createdAt > 0) {
+        return new Date(createdAt).toLocaleDateString("pt-BR", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        });
+      }
+      return "";
+    }
+
+    async function assertClubeIdentifierNotDuplicated(record) {
+      const identifiers = collectClubeIdentifiers(record);
+      if (identifiers.length === 0) return;
+
+      const seenInThisSave = new Set();
+      for (const item of identifiers) {
+        if (seenInThisSave.has(item.normalized)) {
+          throw new Error(
+            `O identificador ${item.raw} aparece mais de uma vez neste lançamento. Confira e deixe só um cadastro dele.`
+          );
+        }
+        seenInThisSave.add(item.normalized);
+      }
+
+      // Se os registros ainda não carregaram (ou a última busca falhou),
+      // busca agora antes de salvar: sem isso, um duplicado passaria calado.
+      if (!isSheetDataLoaded || !lastRecordsFetchOk) {
+        const fetchedRecords = await syncFetchRecords();
+        if (!lastRecordsFetchOk) {
+          throw new Error(
+            "Os registros ainda não carregaram, então não deu para conferir se este identificador já existe. Aguarde alguns segundos e tente salvar de novo."
+          );
+        }
+        allRecords = fetchedRecords;
+        isSheetDataLoaded = true;
+      }
+
+      for (const item of identifiers) {
+        const duplicate = findClubeIdentifierDuplicate(item.normalized);
+        if (duplicate) {
+          const who = formatCollaboratorName(duplicate.collaboratorName || "");
+          const when = formatClubeDuplicateDate(duplicate.record);
+          const details = [
+            who ? `por ${who}` : "",
+            when ? `em ${when}` : "",
+          ].filter(Boolean).join(" ");
+          throw new Error(
+            `Este identificador já foi cadastrado${details ? " " + details : ""}. Confira o número antes de salvar de novo.`
+          );
+        }
+      }
+    }
+
     function parseBatchSummaryText(text) {
       const raw = String(text || "").trim();
       if (!raw) return [];
@@ -2400,6 +2497,8 @@
     let activeTab = "clube"; // 'clube' | 'plus'
     let allRecords = [];
     let isSheetDataLoaded = false;
+    let lastRecordsFetchOk = false;
+    const clubeIdentifiersSaving = new Set();
     let collaboratorsList = [];
     let loggedInUser = null;
     let selectedPhotoBase64 = "";
@@ -7130,7 +7229,9 @@ function handleThemePostRequest_(e) {
       const res = await fetch(url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const text = await res.text();
-      if (!text || text.trim().startsWith("<!DOCTYPE html")) return [];
+      if (!text || text.trim().startsWith("<!DOCTYPE html")) {
+        throw new Error("Resposta inesperada ao ler a aba " + tabName + " da planilha.");
+      }
 
       const rows = parseCSVRows(text);
       if (rows.length <= 1) return [];
@@ -7222,6 +7323,7 @@ function handleThemePostRequest_(e) {
     }
 
     async function syncFetchRecords() {
+      lastRecordsFetchOk = false;
       try {
         const res = await fetch(
           `${APPS_SCRIPT_URL}?action=getRecords&spreadsheetId=${encodeURIComponent(
@@ -7237,6 +7339,7 @@ function handleThemePostRequest_(e) {
             : null;
 
           if (list !== null) {
+            lastRecordsFetchOk = true;
             return list.map((item, idx) => {
               const cat =
                 String(item.category || item.aba || "")
@@ -7277,10 +7380,15 @@ function handleThemePostRequest_(e) {
         console.warn("Fallback para leitura CSV direta da planilha:", err);
       }
 
-      const [clubeRows, plusRows] = await Promise.all([
-        fetchSheetTabDirectCSV("Clube", "clube").catch(() => []),
-        fetchSheetTabDirectCSV("Plus", "plus").catch(() => []),
+      const [clubeResult, plusResult] = await Promise.allSettled([
+        fetchSheetTabDirectCSV("Clube", "clube"),
+        fetchSheetTabDirectCSV("Plus", "plus"),
       ]);
+      // Só conta como carregado se a aba Clube respondeu de verdade;
+      // falha de leitura não pode virar "nenhum identificador existe".
+      lastRecordsFetchOk = clubeResult.status === "fulfilled";
+      const clubeRows = clubeResult.status === "fulfilled" ? clubeResult.value : [];
+      const plusRows = plusResult.status === "fulfilled" ? plusResult.value : [];
       return [...clubeRows, ...plusRows];
     }
 
@@ -7289,6 +7397,29 @@ function handleThemePostRequest_(e) {
      * incluindo a matrícula do colaborador e capturando a URL da foto gerada no Google Drive.
      */
     async function syncAddRecord(record, photoBase64Data) {
+      if (!canSaveClubePlus()) {
+        throw new Error("Convidado não pode salvar Clube ou Plus.");
+      }
+      // Trava do identificador único do Clube: vale para o lançamento
+      // individual e para o lote (se algum item trouxer identificador).
+      await assertClubeIdentifierNotDuplicated(record);
+      const identifiers = collectClubeIdentifiers(record);
+      for (const item of identifiers) {
+        if (clubeIdentifiersSaving.has(item.normalized)) {
+          throw new Error(
+            "Este identificador já está sendo salvo. Aguarde concluir e confira no histórico."
+          );
+        }
+      }
+      identifiers.forEach((item) => clubeIdentifiersSaving.add(item.normalized));
+      try {
+        return await syncAddRecordToSheet(record, photoBase64Data);
+      } finally {
+        identifiers.forEach((item) => clubeIdentifiersSaving.delete(item.normalized));
+      }
+    }
+
+    async function syncAddRecordToSheet(record, photoBase64Data) {
       if (!canSaveClubePlus()) {
         throw new Error("Convidado não pode salvar Clube ou Plus.");
       }
@@ -8572,6 +8703,23 @@ function handleThemePostRequest_(e) {
         formError.classList.remove("hidden");
         formError.classList.add("flex");
         return;
+      }
+
+      if (!isPlus && identifier) {
+        try {
+          await assertClubeIdentifierNotDuplicated({
+            category: "clube",
+            identifier,
+            batchItems: [],
+          });
+        } catch (err) {
+          formErrorText.textContent = err.message || "Este identificador já foi cadastrado.";
+          formError.classList.remove("hidden");
+          formError.classList.add("flex");
+          identifierInput.focus();
+          if (identifierInput.select) identifierInput.select();
+          return;
+        }
       }
 
       const selectedDateISO = dateFilter.value || getTodayISO();
