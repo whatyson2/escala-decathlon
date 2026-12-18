@@ -1,0 +1,418 @@
+// ============================================================================
+// Push (FCM) de folga/turno juntos: Whatyson + Viviane, Sílvia e Sabrinna
+// ----------------------------------------------------------------------------
+// ONDE COLAR: no mesmo projeto Apps Script do PushPedidosExclusao.gs
+// (RegisClubePlus), como arquivo novo chamado PushFolgaTurno.gs.
+// Este arquivo reaproveita as funções de envio/tokens/foto do
+// PushPedidosExclusao.gs — os dois arquivos precisam estar no projeto.
+//
+// PASSOS (uma vez só):
+// 1. Cole este arquivo no projeto RegisClubePlus (o PushPedidosExclusao.gs
+//    continua lá, sem mexer; a propriedade FIREBASE_SERVICE_ACCOUNT_JSON
+//    que já existe é a mesma usada aqui).
+// 2. Rode a função instalarAvisosFolgaTurno() aqui no editor e autorize
+//    o que o Google pedir (planilha Projeto Escala, gatilhos e rede).
+//    Ela cria os dois gatilhos de tempo: véspera por volta das 20h30 e
+//    manhã por volta das 8h (horário de São Paulo). Rodar de novo não
+//    duplica gatilho: ela apaga os antigos deste aviso antes de criar.
+// 3. Não precisa implantar nova versão: gatilho de tempo roda direto do
+//    projeto, sem passar pela URL /exec.
+// 4. Opcional: rode testarPushFolgaTurno() para receber um push de teste
+//    marcado como teste, e conferirFolgaTurnoAgora() para ver no log o
+//    que a escala de hoje/amanhã diz, sem enviar nada.
+//
+// COMO FUNCIONA: nos horários dos gatilhos, lê a aba "Backup Atualizado"
+// da planilha Projeto Escala, compara o código do Whatyson com os da
+// Viviane, da Sílvia e da Sabrinna no dia alvo (amanhã, na véspera; hoje,
+// de manhã) e, havendo coincidência de folga ou turno com qualquer uma
+// das três, manda UM push só para os aparelhos do Whatyson (coleção
+// fcm_tokens), listando quem e o quê, com a foto pequena à direita de
+// quem estiver de folga junto (ou da primeira citada)
+// e o badge da escala — igual ao push de pedido de exclusão. Sem
+// coincidência, nenhum push. Cada aviso (véspera/dia + data) só sai uma
+// vez: fica marcado nas Propriedades do script.
+// ============================================================================
+
+var FOLGA_PLANILHA_ID_ = '1iIKhxwRci_G48hLU4idDUJVp7_0ecPD9KjmUe7eqKpw'; // Projeto Escala
+var FOLGA_ABA_ = 'Backup Atualizado';
+var FOLGA_TZ_ = 'America/Sao_Paulo';
+var FOLGA_APP_URL_ = 'https://whatyson2.github.io/escala-decathlon/index.html';
+// Pessoas acompanhadas: nome exibido e trecho procurado na coluna B da
+// escala e no nome do documento em colaboradores (para a foto).
+var FOLGA_PESSOAS_ = [
+  { chave: 'viviane', nome: 'Viviane', busca: 'VIVIANE', id: '31734' },
+  { chave: 'silvia', nome: 'Sílvia', busca: 'SILVIA', id: '' },
+  { chave: 'sabrinna', nome: 'Sabrinna', busca: 'SABRINNA', id: '' },
+];
+
+// ----------------------------------------------------------------------------
+// Instalação (rodar uma vez no editor)
+// ----------------------------------------------------------------------------
+function instalarAvisosFolgaTurno() {
+  // Apaga gatilhos antigos deste aviso para não duplicar ao rodar de novo.
+  ScriptApp.getProjectTriggers().forEach(function (trigger) {
+    var fn = trigger.getHandlerFunction();
+    if (fn === 'avisarFolgaTurnoVespera' || fn === 'avisarFolgaTurnoDia') {
+      ScriptApp.deleteTrigger(trigger);
+    }
+  });
+
+  // Gatilho de tempo usa o fuso do projeto; compensa a diferença para os
+  // horários valerem em America/Sao_Paulo mesmo se o projeto estiver em
+  // outro fuso.
+  var vespera = horaNoFusoDoProjeto_(20);
+  var manha = horaNoFusoDoProjeto_(8);
+
+  ScriptApp.newTrigger('avisarFolgaTurnoVespera')
+    .timeBased().everyDays(1).atHour(vespera).nearMinute(30).create();
+  ScriptApp.newTrigger('avisarFolgaTurnoDia')
+    .timeBased().everyDays(1).atHour(manha).nearMinute(0).create();
+
+  Logger.log('Gatilhos criados: véspera ~20h30 e manhã ~8h (America/Sao_Paulo). ' +
+    'Fuso do projeto: %s', Session.getScriptTimeZone());
+  // Confere o acesso à planilha já na instalação, para a autorização
+  // aparecer agora e não falhar calado no primeiro gatilho.
+  var leitura = lerCodigosDoDia_(dataAlvo_(0));
+  Logger.log('Leitura de hoje ok. Whatyson: %s | %s',
+    leitura.whatyson || '(sem código)',
+    FOLGA_PESSOAS_.map(function (pessoa) {
+      return pessoa.nome + ': ' + (leitura[pessoa.chave] || '(sem código)');
+    }).join(' | '));
+}
+
+// Converte uma hora de America/Sao_Paulo para a hora equivalente no fuso
+// do projeto Apps Script (para o gatilho disparar na hora certa).
+function horaNoFusoDoProjeto_(horaSaoPaulo) {
+  var agora = new Date();
+  var horaSP = parseInt(Utilities.formatDate(agora, FOLGA_TZ_, 'H'), 10);
+  var horaProjeto = parseInt(
+    Utilities.formatDate(agora, Session.getScriptTimeZone(), 'H'), 10);
+  var diff = horaProjeto - horaSP;
+  return ((horaSaoPaulo + diff) % 24 + 24) % 24;
+}
+
+// ----------------------------------------------------------------------------
+// Gatilhos
+// ----------------------------------------------------------------------------
+function avisarFolgaTurnoVespera() {
+  avisarFolgaTurno_('vespera', 1);
+}
+
+function avisarFolgaTurnoDia() {
+  avisarFolgaTurno_('dia', 0);
+}
+
+function avisarFolgaTurno_(periodo, diasAFrente) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return; // outra execução já está cuidando
+  try {
+    var alvo = dataAlvo_(diasAFrente);
+    var chave = 'folga_turno_avisado_' + periodo + '_' + alvo.chave;
+    var props = PropertiesService.getScriptProperties();
+    if (props.getProperty(chave)) return; // já avisou este período/data
+
+    var codigos = lerCodigosDoDia_(alvo);
+    var coincidencias = [];
+    FOLGA_PESSOAS_.forEach(function (pessoa) {
+      var coincidencia = coincidenciaFolgaTurno_(codigos.whatyson, codigos[pessoa.chave]);
+      if (coincidencia) {
+        coincidencias.push({ pessoa: pessoa, tipo: coincidencia.tipo, turno: coincidencia.turno });
+      }
+    });
+    if (!coincidencias.length) return; // sem coincidência, nenhum push
+
+    // Um aviso só, listando quem e o quê. Folga junto vem primeiro.
+    coincidencias.sort(function (a, b) {
+      return (a.tipo === 'folga' ? 0 : 1) - (b.tipo === 'folga' ? 0 : 1);
+    });
+    var quando = periodo === 'vespera' ? 'Amanhã' : 'Hoje';
+    var body = coincidencias.map(function (item, indice) {
+      var inicio = indice === 0 ? quando + ' você e a ' : 'Você e a ';
+      return item.tipo === 'folga'
+        ? inicio + item.pessoa.nome + ' estão de folga juntos.'
+        : inicio + item.pessoa.nome + ' estão no mesmo turno: ' + item.turno + '.';
+    }).join(' ');
+
+    var sent = enviarPushFolgaTurno_({
+      title: 'Escala Decathlon',
+      body: body,
+      tag: 'folga-turno-' + periodo + '-' + alvo.chave,
+      url: FOLGA_APP_URL_,
+      badge: PUSH_BADGE_URL_,
+      icon: PUSH_ICON_URL_,
+    }, coincidencias[0].pessoa);
+
+    if (sent > 0) {
+      props.setProperty(chave,
+        coincidencias.map(function (i) { return i.pessoa.chave + ':' + i.tipo; }).join(',') +
+        '|' + new Date().toISOString());
+    }
+    Logger.log('Aviso %s (%s): %s | pushes enviados: %s',
+      periodo, alvo.chave, body, sent);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Envia o push com a foto pequena da pessoa citada (icon), reaproveitando
+// o envio/tokens do PushPedidosExclusao.gs.
+function enviarPushFolgaTurno_(data, pessoaFoto) {
+  var sa = getPushServiceAccount_();
+  var accessToken = getPushAccessToken_(sa);
+  var fotoUrl = fotoPessoaUrl_(accessToken, sa.project_id, pessoaFoto);
+  if (fotoUrl) data.icon = fotoUrl;
+  var tokens = listPushTokens_(accessToken, sa.project_id);
+  if (!tokens.length) {
+    Logger.log('Nenhum aparelho do Whatyson com notificação ativada.');
+    return 0;
+  }
+  return sendPushToTokens_(accessToken, sa.project_id, tokens, data);
+}
+
+// URL pública da foto da pessoa: pelo ID conhecido ou procurando o nome
+// nos documentos de colaboradores. Sem foto hospedada, ''.
+function fotoPessoaUrl_(accessToken, projectId, pessoa) {
+  if (!pessoa) return '';
+  if (pessoa.id) {
+    var porId = requesterPhotoUrl_(accessToken, projectId, {
+      requestedById: { stringValue: pessoa.id },
+    });
+    if (porId) return porId;
+  }
+  var url = 'https://firestore.googleapis.com/v1/projects/' + projectId +
+    '/databases/(default)/documents/colaboradores?pageSize=100';
+  var res = UrlFetchApp.fetch(url, {
+    headers: { Authorization: 'Bearer ' + accessToken },
+    muteHttpExceptions: true,
+  });
+  if (res.getResponseCode() !== 200) return '';
+  var json = JSON.parse(res.getContentText() || '{}');
+  var docs = json.documents || [];
+  for (var i = 0; i < docs.length; i++) {
+    var fields = docs[i].fields || {};
+    var nome = normalizarTexto_(
+      fsString_(fields, 'nomeCompleto') || fsString_(fields, 'nome'));
+    if (nome.indexOf(pessoa.busca) === -1) continue;
+    var foto = fsString_(fields, 'fotoPerfil').trim();
+    if (/^https:\/\/[^\s]+$/.test(foto) && foto.length <= 500 &&
+        !/\.(mp4|webm|mov)(\?|$)/i.test(foto)) {
+      return foto;
+    }
+    return '';
+  }
+  return '';
+}
+
+// ----------------------------------------------------------------------------
+// Leitura da escala (Backup Atualizado)
+// ----------------------------------------------------------------------------
+// Data alvo em America/Sao_Paulo: diasAFrente 0 = hoje, 1 = amanhã.
+function dataAlvo_(diasAFrente) {
+  var base = new Date(Date.now() + diasAFrente * 24 * 60 * 60 * 1000);
+  var partes = Utilities.formatDate(base, FOLGA_TZ_, 'yyyy-MM-dd').split('-');
+  var ano = parseInt(partes[0], 10);
+  var mes = parseInt(partes[1], 10); // 1-12
+  var dia = parseInt(partes[2], 10);
+  // Dia da semana da data alvo (0=domingo), calculado ao meio-dia UTC
+  // para não escorregar de fuso.
+  var semana = new Date(Date.UTC(ano, mes - 1, dia, 12)).getUTCDay();
+  return {
+    ano: ano, mes: mes, dia: dia, semana: semana,
+    chave: partes.join('-'),
+  };
+}
+
+var FOLGA_MESES_ = [
+  'JANEIRO', 'FEVEREIRO', 'MARCO', 'ABRIL', 'MAIO', 'JUNHO',
+  'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO',
+];
+
+function lerCodigosDoDia_(alvo) {
+  var sheet = SpreadsheetApp.openById(FOLGA_PLANILHA_ID_).getSheetByName(FOLGA_ABA_);
+  if (!sheet) throw new Error('Aba "' + FOLGA_ABA_ + '" não encontrada na Projeto Escala.');
+  var values = sheet.getDataRange().getValues();
+
+  var coluna = encontrarColunaDoDia_(values, alvo);
+  if (coluna === -1) {
+    throw new Error('Coluna do dia ' + alvo.chave + ' não encontrada em ' + FOLGA_ABA_ + '.');
+  }
+
+  var resultado = { whatyson: '' };
+  FOLGA_PESSOAS_.forEach(function (pessoa) { resultado[pessoa.chave] = ''; });
+  for (var r = 0; r < values.length; r++) {
+    var nome = normalizarTexto_(values[r][1]); // nomes na coluna B
+    if (!nome) continue;
+    var codigo = String(values[r][coluna] == null ? '' : values[r][coluna])
+      .trim().toUpperCase();
+    if (!resultado.whatyson && nome.indexOf('WHATYSON') !== -1) {
+      resultado.whatyson = codigo;
+      continue;
+    }
+    for (var i = 0; i < FOLGA_PESSOAS_.length; i++) {
+      var pessoa = FOLGA_PESSOAS_[i];
+      if (!resultado[pessoa.chave] && nome.indexOf(pessoa.busca) !== -1) {
+        resultado[pessoa.chave] = codigo;
+        break;
+      }
+    }
+  }
+  return resultado;
+}
+
+// Acha a coluna da data alvo: linha de dias (1, 2, 3...), mês nas linhas
+// acima e, para desempatar meses repetidos, o dia da semana.
+function encontrarColunaDoDia_(values, alvo) {
+  var limite = Math.min(values.length, 30);
+  var linhaDias = -1;
+  var primeiraColuna = -1;
+  for (var r = 0; r < limite && linhaDias === -1; r++) {
+    for (var c = 0; c + 2 < values[r].length; c++) {
+      if (numeroDia_(values[r][c]) === 1 &&
+          numeroDia_(values[r][c + 1]) === 2 &&
+          numeroDia_(values[r][c + 2]) === 3) {
+        linhaDias = r;
+        primeiraColuna = c;
+        break;
+      }
+    }
+  }
+  if (linhaDias === -1) return -1;
+
+  var mesAlvo = FOLGA_MESES_[alvo.mes - 1];
+  var candidatos = [];
+  var mesAtual = '';
+  var diaAnterior = 0;
+  var maxColunas = values[linhaDias].length;
+  for (var col = 0; col < maxColunas; col++) {
+    var mesDetectado = '';
+    for (var acima = 0; acima <= linhaDias; acima++) {
+      mesDetectado = nomeMes_(values[acima][col]) || mesDetectado;
+    }
+    var dia = numeroDia_(values[linhaDias][col]);
+    if (mesDetectado) {
+      mesAtual = mesDetectado;
+    } else if (col >= primeiraColuna && dia === 1 && diaAnterior >= 28 && mesAtual) {
+      mesAtual = FOLGA_MESES_[(FOLGA_MESES_.indexOf(mesAtual) + 1) % 12];
+    }
+    if (col >= primeiraColuna && dia !== null) {
+      if (dia === alvo.dia && mesAtual === mesAlvo) candidatos.push(col);
+      diaAnterior = dia;
+    }
+  }
+  if (!candidatos.length) return -1;
+  if (candidatos.length === 1) return candidatos[0];
+
+  // Mesmo mês/dia em anos diferentes: desempata pelo dia da semana
+  // escrito nas linhas acima da linha de dias.
+  for (var i = 0; i < candidatos.length; i++) {
+    for (var linha = 0; linha < linhaDias; linha++) {
+      if (diaSemana_(values[linha][candidatos[i]]) === alvo.semana) {
+        return candidatos[i];
+      }
+    }
+  }
+  return candidatos[candidatos.length - 1];
+}
+
+function numeroDia_(valor) {
+  if (valor instanceof Date) return valor.getDate();
+  var texto = String(valor == null ? '' : valor).trim();
+  if (/^\d{1,2}$/.test(texto)) {
+    var n = parseInt(texto, 10);
+    return (n >= 1 && n <= 31) ? n : null;
+  }
+  var br = texto.match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-]\d{2,4})?$/);
+  if (br) return parseInt(br[1], 10);
+  return null;
+}
+
+function nomeMes_(valor) {
+  var texto = normalizarTexto_(valor);
+  if (!texto) return '';
+  for (var i = 0; i < FOLGA_MESES_.length; i++) {
+    if (texto === FOLGA_MESES_[i] ||
+        texto.indexOf(FOLGA_MESES_[i] + ' ') === 0 ||
+        texto.indexOf(' ' + FOLGA_MESES_[i]) !== -1) {
+      return FOLGA_MESES_[i];
+    }
+  }
+  return '';
+}
+
+function diaSemana_(valor) {
+  var texto = normalizarTexto_(valor);
+  if (!texto) return -1;
+  var nomes = ['DOMINGO', 'SEGUNDA', 'TERCA', 'QUARTA', 'QUINTA', 'SEXTA', 'SABADO'];
+  var curtos = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
+  for (var i = 0; i < 7; i++) {
+    if (texto.indexOf(nomes[i]) === 0 || texto === curtos[i] ||
+        texto.indexOf(curtos[i] + ' ') === 0 || texto.indexOf(curtos[i] + '-') === 0) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function normalizarTexto_(valor) {
+  return String(valor == null ? '' : valor)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase().replace(/\s+/g, ' ').trim();
+}
+
+// ----------------------------------------------------------------------------
+// Coincidência: folga juntos ou mesmo turno
+// ----------------------------------------------------------------------------
+function grupoTurno_(codigo) {
+  var c = String(codigo || '').trim().toUpperCase();
+  if (!c || c === '-') return '';
+  if (c === 'FG' || c === 'FF' || c.indexOf('FOLGA') === 0) return 'folga';
+  if (/^A\d*$/.test(c) || c === 'PA') return 'abertura';
+  if (/^I\d*$/.test(c)) return 'intermediário';
+  if (/^F\d*$/.test(c) || c === 'PF') return 'fechamento';
+  return '';
+}
+
+function coincidenciaFolgaTurno_(codigoWhatyson, codigoViviane) {
+  var a = grupoTurno_(codigoWhatyson);
+  var b = grupoTurno_(codigoViviane);
+  if (!a || a !== b) return null;
+  if (a === 'folga') return { tipo: 'folga' };
+  return { tipo: 'turno', turno: a };
+}
+
+// ----------------------------------------------------------------------------
+// Testes manuais (rodar no editor)
+// ----------------------------------------------------------------------------
+// Push de teste, marcado como teste, com a foto da Viviane.
+function testarPushFolgaTurno() {
+  var sent = enviarPushFolgaTurno_({
+    title: 'Escala Decathlon',
+    body: 'Teste: aviso de folga/turno com Viviane, Sílvia e Sabrinna funcionando neste aparelho.',
+    tag: 'folga-turno-teste',
+    url: FOLGA_APP_URL_,
+    badge: PUSH_BADGE_URL_,
+    icon: PUSH_ICON_URL_,
+  }, FOLGA_PESSOAS_[0]);
+  Logger.log('Push de teste enviado para %s aparelho(s).', sent);
+  return sent;
+}
+
+// Só lê e mostra no log, sem enviar push.
+function conferirFolgaTurnoAgora() {
+  [0, 1].forEach(function (dias) {
+    var alvo = dataAlvo_(dias);
+    var codigos = lerCodigosDoDia_(alvo);
+    var achados = [];
+    FOLGA_PESSOAS_.forEach(function (pessoa) {
+      var coincidencia = coincidenciaFolgaTurno_(codigos.whatyson, codigos[pessoa.chave]);
+      if (coincidencia) achados.push(pessoa.nome + ': ' + JSON.stringify(coincidencia));
+    });
+    Logger.log('%s (%s): Whatyson=%s | %s -> %s',
+      dias === 0 ? 'Hoje' : 'Amanhã', alvo.chave,
+      codigos.whatyson || '(sem código)',
+      FOLGA_PESSOAS_.map(function (pessoa) {
+        return pessoa.nome + '=' + (codigos[pessoa.chave] || '(sem código)');
+      }).join(' '),
+      achados.length ? achados.join(' ; ') : 'sem coincidência, sem push');
+  });
+}
