@@ -1039,13 +1039,13 @@
       <label for="direct-name-input" id="direct-name-label">Seu nome:</label>
       <input type="text" class="direct-name-input" id="direct-name-input" placeholder="Digite seu nome" autocomplete="name" maxlength="80" />
       <button class="ctrl-btn primary direct-save-btn" id="direct-save-btn" type="button">Salvar</button>
-      <button class="ctrl-btn direct-login-toggle" id="direct-login-toggle" type="button" aria-expanded="false" aria-controls="direct-login-panel">🔐 Entrar com login da escala para recuperar seu progresso</button>
+      <button class="ctrl-btn direct-login-toggle" id="direct-login-toggle" type="button" aria-expanded="false" aria-controls="direct-login-panel">🔐 Entrar para recuperar seu progresso</button>
 
       <form class="direct-login-panel" id="direct-login-panel" autocomplete="on" hidden>
-        <p class="direct-login-intro">Use o mesmo usuário e senha do app da escala. O progresso salvo na sua conta será carregado aqui e as marcações passarão a salvar automaticamente.</p>
+        <p class="direct-login-intro">Use o mesmo usuário e senha do app da escala — ou o nome que você salvou aqui e a senha padrão. O progresso salvo será carregado e as marcações passarão a salvar automaticamente.</p>
         <div class="direct-login-field">
-          <label for="direct-login-username">Usuário ou matrícula</label>
-          <input type="text" class="direct-login-input" id="direct-login-username" name="username" placeholder="Digite seu usuário ou matrícula" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" />
+          <label for="direct-login-username">Usuário, matrícula ou nome salvo</label>
+          <input type="text" class="direct-login-input" id="direct-login-username" name="username" placeholder="Digite seu usuário, matrícula ou nome salvo" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" />
         </div>
         <div class="direct-login-field">
           <label for="direct-login-password">Senha</label>
@@ -1253,6 +1253,9 @@
     // Sessão do login da escala nesta página: somente id + nome.
     // A senha nunca é guardada no aparelho.
     const ACCOUNT_SESSION_KEY = "vingadores_destino_conta_escala_v1";
+    // Senha padrão gravada automaticamente ao salvar pelo nome no modo
+    // direto, para recuperar o progresso daquele nome em outro navegador.
+    const DIRECT_DEFAULT_PASSWORD = "1234";
     const BG_STORAGE_KEY = "vingadores_destino_custom_bg_v1";
 
     let db = null;
@@ -1633,12 +1636,18 @@
       flushPromise = (async () => {
         try {
           const ref = doc(db, FIRESTORE_COLLECTION, uid);
-          await setDoc(ref, {
+          const payload = {
             uid: uid,
             watched: watched,
             totalWatched: watched.length,
             updatedAt: serverTimestamp()
-          }, { merge: true });
+          };
+          // Sessão recuperada pelo nome salvo: mantém a senha padrão no
+          // documento para continuar recuperável em outro navegador.
+          if (isCurrentAccount(uid) && uid.startsWith("avulso-")) {
+            payload.password = DIRECT_DEFAULT_PASSWORD;
+          }
+          await setDoc(ref, payload, { merge: true });
           writeCountSession += 1;
           if (uid === currentUid) {
             updateSyncStatus("online", `Salvo • ${uid} (${writeCountSession}x)`);
@@ -1694,7 +1703,7 @@
     function updateDirectStatusFromCache() {
       if (!directMode || accountSession) return;
       if (directIsSavedToCloud()) {
-        setDirectStatus(`✅ Salvo para ${directSavedName} (${watchedSet.size} filme(s)).`, "ok");
+        setDirectStatus(`✅ Salvo para ${directSavedName} (${watchedSet.size} filme(s)). Para recuperar em outro navegador, entre com esse nome e a senha padrão.`, "ok");
       } else if (!directNameValue().trim() && watchedSet.size === 0) {
         setDirectStatus("Marque os filmes que já assistiu. Fica guardado neste aparelho; clique em Salvar para guardar no seu nome.", "");
       } else {
@@ -1791,9 +1800,14 @@
         const ref = doc(db, FIRESTORE_COLLECTION, docId);
         const snap = await getDoc(ref);
         if (snap.exists()) {
-          const prev = Array.isArray(snap.data().watched) ? snap.data().watched : [];
+          const prevData = snap.data();
+          const prev = Array.isArray(prevData.watched) ? prevData.watched : [];
           const same = prev.length === watchedSet.size && prev.every(id => watchedSet.has(id));
-          if (!same && !window.confirm(
+          // Senha já gravada diferente da padrão também pede confirmação:
+          // salvar troca a senha daquele nome pela padrão, nunca calado.
+          const prevPassword = typeof prevData.password === "string" ? prevData.password.trim() : "";
+          const passwordDiffers = !!prevPassword && prevPassword !== DIRECT_DEFAULT_PASSWORD;
+          if ((!same || passwordDiffers) && !window.confirm(
             `Já existe progresso salvo para "${nome}" (${prev.length} filme(s)).\n` +
             `Substituir pelo atual (${watchedSet.size} filme(s))?`
           )) {
@@ -1805,6 +1819,7 @@
           uid: docId,
           nome: nome,
           origem: "direto",
+          password: DIRECT_DEFAULT_PASSWORD,
           watched: [...watchedSet],
           totalWatched: watchedSet.size,
           updatedAt: serverTimestamp()
@@ -1813,7 +1828,7 @@
         directSavedWatched = new Set(watchedSet);
         if (input) input.value = nome;
         saveDirectCache();
-        setDirectStatus(`✅ Salvo para ${nome} (${watchedSet.size} filme(s)).`, "ok");
+        setDirectStatus(`✅ Salvo para ${nome} (${watchedSet.size} filme(s)). Para recuperar em outro navegador, entre com esse nome e a senha padrão.`, "ok");
       } catch (err) {
         console.warn("Firestore direct save failed:", err);
         saveDirectCache();
@@ -1925,6 +1940,44 @@
       return findEscalaAccountMatch(candidates, username, password);
     }
 
+    // Recuperação pelo nome salvo no modo direto: nome + senha padrão
+    // gravada automaticamente ao salvar. Só entra se a senha gravada
+    // naquele nome for exatamente a padrão digitada.
+    async function authenticateDirectName(username, password) {
+      const typedPassword = String(password || "").trim();
+      const docId = avulsoDocId(String(username || "").trim());
+      if (!docId || typedPassword !== DIRECT_DEFAULT_PASSWORD) return { status: "invalid" };
+      if (!db) throw new Error("Firestore indisponível");
+      const snap = await getDoc(doc(db, FIRESTORE_COLLECTION, docId));
+      if (!snap.exists()) return { status: "invalid" };
+      const data = snap.data();
+      if (String(data.password || "").trim() !== typedPassword) return { status: "invalid" };
+      return {
+        status: "ok",
+        account: {
+          docId: docId,
+          nome: String(data.nome || username || docId).trim()
+        }
+      };
+    }
+
+    // Login de colaborador da escala tem prioridade; se não bater,
+    // tenta recuperar pelo nome salvo + senha padrão.
+    async function authenticateRecoveryLogin(username, password) {
+      let escalaResult = null;
+      let escalaError = null;
+      try {
+        escalaResult = await authenticateEscalaAccount(username, password);
+      } catch (err) {
+        escalaError = err;
+      }
+      if (escalaResult && escalaResult.status !== "invalid") return escalaResult;
+      const nameResult = await authenticateDirectName(username, password);
+      if (nameResult.status === "ok") return nameResult;
+      if (escalaError) throw escalaError;
+      return { status: "invalid" };
+    }
+
     function readAccountSession() {
       try {
         const raw = localStorage.getItem(ACCOUNT_SESSION_KEY);
@@ -1932,7 +1985,8 @@
         const data = JSON.parse(raw);
         const docId = data && typeof data.docId === "string" ? data.docId.trim() : "";
         const nome = data && typeof data.nome === "string" ? data.nome.trim().slice(0, 120) : "";
-        if (!docId || docId.length > 128 || docId.includes("/") || docId.startsWith("avulso-") || !nome) {
+        const validAvulso = /^avulso-[a-z0-9-]{1,60}$/.test(docId);
+        if (!docId || docId.length > 128 || docId.includes("/") || (docId.startsWith("avulso-") && !validAvulso) || !nome) {
           localStorage.removeItem(ACCOUNT_SESSION_KEY);
           return null;
         }
@@ -1994,8 +2048,8 @@
       loginToggle.disabled = loginBusy || directSaveBusy;
       loginToggle.setAttribute("aria-expanded", String(loginPanelOpen && !logged));
       loginToggle.textContent = loginPanelOpen
-        ? "Fechar login da escala"
-        : "🔐 Entrar com login da escala para recuperar seu progresso";
+        ? "Fechar login"
+        : "🔐 Entrar para recuperar seu progresso";
       if (usernameInput) usernameInput.disabled = loginBusy || directSaveBusy || logged;
       if (passwordInput) passwordInput.disabled = loginBusy || directSaveBusy || logged;
       if (loginSubmit) {
@@ -2054,7 +2108,7 @@
       const username = usernameInput ? usernameInput.value.trim() : "";
       const password = passwordInput ? passwordInput.value : "";
       if (!username || !password.trim()) {
-        setLoginStatus("Digite seu usuário ou matrícula e sua senha.", "error");
+        setLoginStatus("Digite seu usuário, matrícula ou nome salvo e sua senha.", "error");
         if (!username && usernameInput) usernameInput.focus();
         else if (passwordInput) passwordInput.focus();
         return;
@@ -2065,13 +2119,13 @@
       setLoginStatus("Verificando login...", "");
       updateDirectAuthUI();
       try {
-        const result = await authenticateEscalaAccount(username, password);
+        const result = await authenticateRecoveryLogin(username, password);
         if (operation !== authOperationToken || !directMode || accountSession) return;
         if (result.status !== "ok") {
           setLoginStatus(
             result.status === "ambiguous"
               ? "Não foi possível identificar uma conta única com esse login. Tente entrar com sua matrícula. O modo por nome continua disponível."
-              : "Usuário ou senha incorretos. Confira e tente de novo; o modo por nome continua disponível.",
+              : "Usuário, nome ou senha incorretos. Confira e tente de novo; o modo por nome continua disponível.",
             "error"
           );
           if (passwordInput) {
@@ -2170,7 +2224,7 @@
       } else if (restoredDirectCache) {
         setDirectStatus("Você saiu da conta. O modo por nome foi restaurado neste aparelho.", "ok");
       } else {
-        setDirectStatus("Você saiu da conta. Marque os filmes e salve pelo nome, ou entre novamente com o login da escala.", "");
+        setDirectStatus("Você saiu da conta. Marque os filmes e salve pelo nome, ou entre novamente para recuperar seu progresso.", "");
       }
     }
 
