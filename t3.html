@@ -288,16 +288,49 @@
     @media (min-width: 1280px) {
       #profileCardsGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
-    /* Perfil e banner do Destino lado a lado em telas grandes */
-    @media (min-width: 1280px) {
-      #profileDestinoRow:has(> #destinoBannerSlot:not(.hidden)) {
+    /* TESTE (somente t3.html): em telas grandes o card do perfil fica na
+       metade esquerda; na metade direita vai o banner do Destino, quando a
+       pessoa tem, ou a visualização Lista/Mês, quando não tem. Sem Destino
+       e sem Lista/Mês visível (Convidado vendo outro, Vitória após 22/12),
+       o perfil volta à largura cheia, sem metade vazia. Celular intacto. */
+    @media (min-width: 1024px) {
+      :is(
+        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
+        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
+      ) {
         display: grid;
-        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-        gap: 12px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-auto-flow: row dense;
+        column-gap: 16px;
+        row-gap: 16px;
         align-items: start;
       }
-      #profileDestinoRow > #userProfileCard { order: 1; min-width: 0; }
-      #profileDestinoRow > #destinoBannerSlot { order: 2; min-width: 0; margin: 0 !important; position: sticky; top: 96px; }
+      :is(
+        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
+        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
+      ) > * { margin-top: 0 !important; min-width: 0; }
+      :is(
+        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
+        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
+      ) > #profileDestinoRow { display: contents; }
+      #profileDestinoRow > #userProfileCard { grid-column: 1; min-width: 0; }
+      #profileDestinoRow > #destinoBannerSlot { grid-column: 2; min-width: 0; margin: 0 !important; }
+      #mainContentContainer > #maintenanceScreen,
+      #mainContentContainer > #viewCustomHtml,
+      #mainContentContainer > #viewAvisos,
+      #mainContentContainer > #escalaFiltersCard,
+      #mainContentContainer > #profileCardsGrid { grid-column: 1 / -1; min-width: 0; }
+      /* Com Destino ao lado, Lista/Mês continua abaixo, em largura cheia */
+      #mainContentContainer:has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden)) > #profileSideSchedule {
+        grid-column: 1 / -1; min-width: 0;
+      }
+      /* Sem Destino, Lista/Mês sobe para a metade direita, ao lado do perfil */
+      #mainContentContainer:not(:has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))) > #profileSideSchedule {
+        grid-column: 2; min-width: 0;
+      }
+      /* Quem não pode ver Lista/Mês não deixa faixa vazia na grade */
+      body.guest-viewing-other #profileSideSchedule,
+      body.vitoria-mode #profileSideSchedule { display: none; }
     }
     /* Menu maior em telas grandes */
     @media (min-width: 1024px) {
@@ -2002,6 +2035,9 @@
     </div>
     </div>
 
+    <!-- Lista/Mês: em telas grandes (teste t3.html) fica ao lado do perfil
+         quando a pessoa não tem o banner do Destino; com Destino, abaixo -->
+    <div id="profileSideSchedule" class="flex flex-col gap-4">
     <!-- Legenda de Turnos -->
     <div id="shiftLegend" class="hidden bg-white/90 backdrop-blur rounded-xl p-3 border border-slate-200/70 text-[11px] text-slate-700 flex flex-wrap items-center justify-between gap-2 shadow-xs">
       <span class="font-bold text-slate-800 mr-1 flex items-center gap-1">Legenda:</span>
@@ -2058,6 +2094,7 @@
         <div id="monthButtonList" class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 gap-1 text-xs font-semibold overflow-x-auto max-w-full"></div>
       </div>
     </div>
+    </div><!-- /#profileSideSchedule -->
 
   </main>
 
