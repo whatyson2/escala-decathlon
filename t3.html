@@ -757,10 +757,9 @@
     }
 </style>
 
-  <!-- Menu gaveta (drawer) somente em celulares -->
+  <!-- Menu gaveta (drawer) lateral em todas as telas: celular e telas grandes -->
   <style id="menu-drawer">
-    #menuDrawerOverlay { display: none; }
-    @media (max-width: 767.98px) {
+    /* Gaveta deslizando da esquerda, igual no celular e em telas grandes */
       @keyframes menuDrawerSlideIn {
         from { transform: translateX(-105%); }
         to { transform: translateX(0); }
@@ -906,7 +905,9 @@
         margin-bottom: 10px !important;
       }
       #menuFooterNote { padding-bottom: 8px; }
-    }
+      /* Hover para mouse em telas grandes (item ativo continua azul) */
+      #menuPanel [data-menu-page]:not(.bg-blue-600):hover { background: #eef6fb !important; }
+      #menuPanel a:hover { background: #eef6fb !important; }
     @media (prefers-reduced-motion: reduce) {
       #menuPanel:not(.hidden), body.menu-links-open #menuDrawerOverlay { animation: none !important; }
       #menuDrawerOverlay { transition: none !important; }
@@ -1081,6 +1082,37 @@
     /* No celular, Equipe/Avisos ficam só no menu gaveta, fora do cabeçalho */
     #headerViewControls { display: none !important; }
     }
+    @media (min-width: 768px) {
+    /* Telas grandes com menu lateral igual ao celular: menu à esquerda,
+       logo + nome da página, som de Natal, atualizar e foto do logado à direita.
+       Equipe/Avisos e atalhos de Clube/Carga saem do cabeçalho: já estão na gaveta.
+       O nome do logado também sai: quem identifica é a foto clicável. */
+    #headerLoggedUserBadge { display: none !important; }
+    #badgeActiveMonth { white-space: nowrap; flex: 0 0 auto; }
+    #mainHeader .app-header-inner { flex-wrap: nowrap; column-gap: 10px; }
+    #headerLeftGroup, #headerRightGroup, #headerActionsRow { display: contents; }
+    #btnMenu { order: 1; width: 42px; height: 42px; flex: 0 0 42px; font-size: 19px; }
+    #headerLogoBtn { order: 2; flex: 0 0 auto; }
+    #headerTitleGroup { order: 3; flex: 1 1 auto; min-width: 0; }
+    #headerMainTitle { display: none; }
+    #headerPageName { display: block; font-size: 18px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #btnCustomHtmlShortcut, #btnWorkloadShortcut { display: none !important; }
+    #btnChristmasMusic { order: 5; width: 38px; height: 38px; flex: 0 0 38px; }
+    #btnRefresh { order: 6; width: 38px; height: 38px; flex: 0 0 38px; }
+    #headerUserPhotoBtn {
+      order: 7; display: flex; align-items: center; justify-content: center;
+      width: 42px; height: 42px; flex: 0 0 42px; border-radius: 13px;
+      overflow: hidden; border: 2px solid rgba(255,255,255,.75);
+      background: rgba(255,255,255,.18); color: #fff; font-weight: 800; font-size: 17px;
+      box-shadow: 0 2px 8px rgba(2,6,23,.25); cursor: pointer; padding: 0;
+      position: relative;
+    }
+    #headerUserPhotoBtn:hover { background: rgba(255,255,255,.28); }
+    #headerUserPhotoBtn:active { transform: scale(.95); }
+    #headerUserPhotoBtn img, #headerUserPhotoBtn video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    #headerUserPhotoBtn.is-logged-out { opacity: .75; }
+    #headerViewControls { display: none !important; }
+    }
   </style>
   <header id="mainHeader" class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-800 text-white shadow-lg sticky top-0 z-30 transition-colors duration-300">
     <div class="app-header-inner max-w-4xl lg:max-w-[1680px] mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
@@ -1145,7 +1177,7 @@
           <button id="btnWorkloadShortcut" onclick="openWorkloadShortcut(true)" title="Carga Horária" class="hidden w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white text-sm border border-white/15">
             <i class="fa-regular fa-clock"></i>
           </button>
-          <button id="btnMenu" onclick="toggleMenu(event)" title="Menu de links" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white text-base border border-white/15">
+          <button id="btnMenu" onclick="toggleMenu(event)" title="Menu" aria-label="Abrir menu lateral" aria-haspopup="true" aria-expanded="false" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white text-base border border-white/15">
             ☰
           </button>
           <button type="button" id="btnChristmasMusic" onclick="toggleChristmasMusic(event)" title="Música de Natal: tocar" aria-label="Música de Natal: tocar" aria-pressed="false" class="hidden w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition items-center justify-center text-white text-sm border border-white/15">
@@ -1228,7 +1260,7 @@
     </div>
   </header>
 
-  <!-- Fundo escurecido do menu gaveta (celular) -->
+  <!-- Fundo escurecido do menu gaveta lateral -->
   <div id="menuDrawerOverlay" onclick="closeMenu()" aria-hidden="true"></div>
 
   <!-- Menu Flutuante (Cartões com Ícone, Título e Descrição) -->
@@ -14292,6 +14324,8 @@
       const p = document.getElementById('menuPanel');
       p.classList.toggle('hidden');
       document.body.classList.toggle('menu-links-open', !p.classList.contains('hidden'));
+      const btnMenuEl = document.getElementById('btnMenu');
+      if (btnMenuEl) btnMenuEl.setAttribute('aria-expanded', p.classList.contains('hidden') ? 'false' : 'true');
       if (!p.classList.contains('hidden')) {
         renderLinks();
         if (typeof window.updateCollabSettingsGear === 'function') window.updateCollabSettingsGear();
@@ -14310,15 +14344,22 @@
       const p = document.getElementById('menuPanel');
       if (p) p.classList.add('hidden');
       document.body.classList.remove('menu-links-open');
+      const btnMenuEl = document.getElementById('btnMenu');
+      if (btnMenuEl) btnMenuEl.setAttribute('aria-expanded', 'false');
     };
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const menuPanel = document.getElementById('menuPanel');
+      if (menuPanel && !menuPanel.classList.contains('hidden')) window.closeMenu();
+    });
 
     document.addEventListener('click', (event) => {
       const menuPanel = document.getElementById('menuPanel');
       const btnMenu = document.getElementById('btnMenu');
       if (menuPanel && !menuPanel.classList.contains('hidden')) {
         if (!menuPanel.contains(event.target) && !btnMenu.contains(event.target)) {
-          menuPanel.classList.add('hidden');
-          document.body.classList.remove('menu-links-open');
+          window.closeMenu();
         }
       }
     });
