@@ -530,6 +530,17 @@
     #btnPushNotifications:hover { background: #e0f2fe; }
     #btnPushNotifications.push-on { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
     #btnPushNotifications.push-blocked { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+    /* Botão de volume da música de Natal no menu (celular): mesmo padrão
+       dos botões do topo, com rótulo. No cabeçalho (telas grandes) é só ícone. */
+    .christmas-music-menu-label { display: none; }
+    #menuPanel #btnChristmasMusic {
+      order: 0; width: auto !important; padding: 0 12px !important;
+      background: #ecfdf5 !important; color: #047857; border: 1px solid #a7f3d0;
+    }
+    #menuPanel #btnChristmasMusic:hover { background: #d1fae5 !important; }
+    #menuPanel #btnChristmasMusic.is-muted { background: #fff1f2 !important; color: #be123c; border-color: #fecdd3; }
+    #menuPanel #btnChristmasMusic.is-muted:hover { background: #ffe4e6 !important; }
+    #menuPanel .christmas-music-menu-label { display: inline; }
 
     #userProfileCard #userAvatar {
       width: 76px; height: 76px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
@@ -1066,7 +1077,8 @@
     #headerPageName { display: block; font-size: 16px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* Atalhos de Clube/Carga já estão na gaveta; no celular ficam fora do cabeçalho */
     #btnCustomHtmlShortcut, #btnWorkloadShortcut { display: none !important; }
-    #btnChristmasMusic { order: 5; width: 36px; height: 36px; flex: 0 0 36px; }
+    /* Botão de volume da música de Natal: no celular fica no menu gaveta
+       (movido via JS), fora do cabeçalho, sem deixar buraco. */
     #btnRefresh { order: 6; width: 36px; height: 36px; flex: 0 0 36px; }
     #headerUserPhotoBtn {
       order: 7; display: flex; align-items: center; justify-content: center;
@@ -1181,7 +1193,7 @@
             ☰
           </button>
           <button type="button" id="btnChristmasMusic" onclick="toggleChristmasMusic(event)" title="Música de Natal: tocar" aria-label="Música de Natal: tocar" aria-pressed="false" class="hidden w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition items-center justify-center text-white text-sm border border-white/15">
-            <i id="christmasMusicIcon" class="fa-solid fa-volume-xmark"></i>
+            <i id="christmasMusicIcon" class="fa-solid fa-volume-xmark"></i><span class="christmas-music-menu-label">Natal</span>
           </button>
           <button id="btnRefresh" onclick="handleManualRefresh()" title="Recarregar dados e voltar ao início" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center text-white text-sm border border-white/15">
             <span id="refreshIcon" class="inline-block">↻</span>
@@ -8314,10 +8326,40 @@
       btn.classList.toggle('flex', themeOn);
       const on = christmasMusicPrefOn();
       icon.className = on ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+      btn.classList.toggle('is-muted', !on);
       const label = on ? 'Música de Natal: mutar' : 'Música de Natal: tocar';
       btn.title = label;
       btn.setAttribute('aria-label', label);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    /* Botão de volume da música de Natal: no celular fica no menu gaveta,
+       junto dos botões do topo (antes do Sair); em telas grandes fica no
+       cabeçalho, ao lado do atualizar. É o mesmo botão movido de lugar
+       conforme a largura da tela, sem duplicar. */
+    const christmasMusicMobileQuery = window.matchMedia('(max-width: 767px)');
+    function placeChristmasMusicButton() {
+      const btn = document.getElementById('btnChristmasMusic');
+      if (!btn) return;
+      if (christmasMusicMobileQuery.matches) {
+        const actions = document.querySelector('#menuPanel .menu-profile-actions');
+        const logoutBtn = document.getElementById('btnMenuLogout');
+        if (actions && btn.parentElement !== actions) {
+          actions.insertBefore(btn, logoutBtn);
+        }
+      } else {
+        const row = document.getElementById('headerActionsRow');
+        const refreshBtn = document.getElementById('btnRefresh');
+        if (row && btn.parentElement !== row) {
+          row.insertBefore(btn, refreshBtn);
+        }
+      }
+    }
+    placeChristmasMusicButton();
+    if (christmasMusicMobileQuery.addEventListener) {
+      christmasMusicMobileQuery.addEventListener('change', placeChristmasMusicButton);
+    } else if (christmasMusicMobileQuery.addListener) {
+      christmasMusicMobileQuery.addListener(placeChristmasMusicButton);
     }
 
     function clearChristmasMusicNodes() {
