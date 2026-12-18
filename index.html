@@ -11735,6 +11735,12 @@
 
       collaborators.forEach(collab => {
         if (window.isHiringPlaceholderName(collab.name) || window.isCollabHiddenFromViewer(collab)) return;
+        /* Convidado só aparece pra Whatyson logado e pra ele mesmo,
+           igual à lista de colaboradores. */
+        if (collab.id === '00000'
+          && !(window.isWhatysonLoggedIn && window.isWhatysonLoggedIn())
+          && !(window.isGuestMode && window.isGuestMode())
+          && !(window.isGuestLoggedIn && window.isGuestLoggedIn())) return;
         const found = findDbRecordForCollab(collab);
         if (!found) return;
 
@@ -11949,6 +11955,11 @@
 
       collaborators.forEach(collab => {
         if (window.isHiringPlaceholderName(collab.name) || window.isCollabHiddenFromViewer(collab)) return;
+        /* Convidado só aparece pra Whatyson logado e pra ele mesmo. */
+        if (collab.id === '00000'
+          && !(window.isWhatysonLoggedIn && window.isWhatysonLoggedIn())
+          && !(window.isGuestMode && window.isGuestMode())
+          && !(window.isGuestLoggedIn && window.isGuestLoggedIn())) return;
         const found = findDbRecordForCollab(collab);
         if (!found || !found.dataAniversario) return;
 
