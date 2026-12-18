@@ -290,73 +290,97 @@
     }
     /* TESTE (somente t3.html): em telas grandes o card do perfil fica na
        metade esquerda. Com o banner do Destino, ele ocupa a metade direita
-       e a visualização Lista/Mês fica logo abaixo do perfil, na metade
-       esquerda: abrir a lista de filmes deixa o Destino alto sem empurrar
-       a Lista/Mês nem abrir vão embaixo do perfil. Sem Destino, a
-       Lista/Mês sobe para a metade direita, ao lado do perfil. Sem Destino
-       e sem Lista/Mês visível (Convidado vendo outro, Vitória após 22/12),
-       o perfil volta à largura cheia, sem metade vazia. Celular intacto. */
-    @media (min-width: 1024px) {
-      :is(
-        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
-        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
-      ) {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        grid-auto-flow: row dense;
-        column-gap: 16px;
-        row-gap: 16px;
-        align-items: start;
-      }
-      :is(
-        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
-        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
-      ) > * { margin-top: 0 !important; min-width: 0; }
-      :is(
-        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
-        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
-      ) > #profileDestinoRow { display: contents; }
-      /* Ordem na grade: filtros no topo, perfil, Destino, Lista/Mês e, por
-         último, os cards de folgas/turnos e o banner da Vitória em largura
-         cheia, abaixo das duas metades. */
+       e os cards de folgas/turnos juntos ficam logo abaixo dele, na mesma
+       metade: abrir a lista de filmes empurra os cards para baixo e fechar
+       puxa de volta. A visualização Lista/Mês fica logo abaixo do perfil,
+       na metade esquerda, sem ser empurrada pelo Destino. Sem Destino, a
+       Lista/Mês sobe para a metade direita, ao lado do perfil, e os cards
+       ficam logo abaixo dela. Sem Destino e sem Lista/Mês visível
+       (Convidado vendo outro, Vitória após 22/12), o perfil volta à
+       largura cheia, sem metade vazia. O banner de despedida da Vitória
+       continua em largura cheia, abaixo das duas metades.
+       As metades são colunas independentes (float), então a altura de uma
+       não empurra o conteúdo da outra. No celular a ordem visual continua
+       Destino, perfil, despedida, cards e Lista/Mês. */
+    @media (max-width: 1023.98px) {
+      #mainContentContainer { display: flex; flex-direction: column; }
+      #mainContentContainer > * { min-width: 0; }
+      #mainContentContainer > #profileDestinoRow { display: contents; }
       #mainContentContainer > #maintenanceScreen,
       #mainContentContainer > #viewCustomHtml,
       #mainContentContainer > #viewAvisos,
       #mainContentContainer > #escalaFiltersCard { order: 0; }
-      #profileDestinoRow > #userProfileCard { order: 1; grid-column: 1; min-width: 0; }
-      #profileDestinoRow > #destinoBannerSlot { order: 2; grid-column: 2; min-width: 0; margin: 0 !important; }
-      #mainContentContainer > #profileSideSchedule { order: 3; }
+      #profileDestinoRow > #destinoBannerSlot { order: 1; margin-top: 16px; }
+      #profileDestinoRow > #userProfileCard { order: 2; }
+      #profileDestinoRow:not(:has(> #destinoBannerSlot:not(.hidden))) > #userProfileCard { margin-top: 16px; }
+      #mainContentContainer > #despedidaBannerSlotBelow { order: 3; }
       #mainContentContainer > #profileCardsGrid { order: 4; }
-      #mainContentContainer > #maintenanceScreen,
-      #mainContentContainer > #viewCustomHtml,
-      #mainContentContainer > #viewAvisos,
-      #mainContentContainer > #escalaFiltersCard,
-      #mainContentContainer > #profileCardsGrid { grid-column: 1 / -1; min-width: 0; }
-      /* Com Destino ao lado, Lista/Mês fica logo abaixo do perfil, na
-         metade esquerda, e o Destino abrange as linhas do perfil e da
-         Lista/Mês. A linha da Lista/Mês é a flexível (1fr): é ela que
-         absorve a altura extra do Destino com a lista de filmes aberta,
-         então a Lista/Mês não desce e não abre vão embaixo do perfil.
-         Ao fechar a lista, o iframe encolhe e a grade volta ao normal. */
-      #mainContentContainer:has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden)) > #profileSideSchedule {
-        grid-column: 1; min-width: 0;
+      #mainContentContainer > #profileSideSchedule { order: 5; }
+    }
+    @media (min-width: 1024px) {
+      :is(
+        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
+        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
+      )::after { content: ""; display: block; clear: both; }
+      :is(
+        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
+        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
+      ) > #profileDestinoRow { display: contents; }
+      :is(
+        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
+        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
+      ) #userProfileCard {
+        float: left; width: calc(50% - 8px); margin: 0; min-width: 0;
       }
-      body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)):has(> #escalaFiltersCard:not(.hidden)) {
-        grid-template-rows: auto auto minmax(0, 1fr) auto;
+      :is(
+        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
+        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
+      ) #destinoBannerSlot {
+        float: right; clear: right; width: calc(50% - 8px);
+        margin: 0 !important; min-width: 0;
       }
-      body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)):not(:has(> #escalaFiltersCard:not(.hidden))) {
-        grid-template-rows: auto minmax(0, 1fr) auto;
+      /* Sem Destino: Lista/Mês na metade direita, ao lado do perfil */
+      :is(
+        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
+        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
+      ) > #profileSideSchedule {
+        float: right; clear: right; width: calc(50% - 8px);
+        margin-top: 0; min-width: 0;
       }
-      body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)) > #profileDestinoRow > #destinoBannerSlot {
-        grid-row: span 2;
+      /* Com Destino: Lista/Mês logo abaixo do perfil, na metade esquerda */
+      :is(
+        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
+        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
+      ):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden)) > #profileSideSchedule {
+        float: left; clear: left; margin-top: 16px;
       }
-      /* Sem Destino, Lista/Mês sobe para a metade direita, ao lado do perfil */
-      #mainContentContainer:not(:has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))) > #profileSideSchedule {
-        grid-column: 2; min-width: 0;
+      /* Cards na metade direita, logo abaixo do Destino (ou da Lista/Mês
+         quando não há Destino): a altura do banner empurra/puxa os cards */
+      :is(
+        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
+        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
+      ) > #profileCardsGrid {
+        float: right; clear: right; width: calc(50% - 8px);
+        margin-top: 16px; min-width: 0;
+        grid-template-columns: minmax(0, 1fr);
       }
-      /* Quem não pode ver Lista/Mês não deixa faixa vazia na grade */
+      /* Banner de despedida da Vitória: largura cheia, abaixo das metades */
+      :is(
+        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
+        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
+      ) > #despedidaBannerSlotBelow { clear: both; min-width: 0; }
+      /* Quem não pode ver Lista/Mês não deixa faixa vazia */
       body.guest-viewing-other #profileSideSchedule,
       body.vitoria-mode #profileSideSchedule { display: none; }
+    }
+    /* Cards lado a lado só quando a metade direita é larga o bastante */
+    @media (min-width: 1536px) {
+      :is(
+        body:not(.guest-viewing-other):not(.vitoria-mode) #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileSideSchedule > :is(#viewList, #viewCalendar):not(.hidden)),
+        #mainContentContainer:has(> #profileDestinoRow > #userProfileCard:not(.hidden)):has(> #profileDestinoRow > #destinoBannerSlot:not(.hidden))
+      ) > #profileCardsGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
     /* Menu maior em telas grandes */
     @media (min-width: 1024px) {
@@ -1907,13 +1931,73 @@
 
     </div>
 
-    <!-- Grupo de cards do perfil: 1 coluna no celular, até 3 lado a lado em monitores -->
+    <!-- Lista/Mês: em telas grandes (teste t3.html) fica ao lado do perfil
+         quando a pessoa não tem o banner do Destino; com Destino, logo
+         abaixo do perfil, na metade esquerda. No celular continua depois
+         dos cards (ordem visual no CSS) -->
+    <div id="profileSideSchedule" class="flex flex-col gap-4">
+    <!-- Legenda de Turnos -->
+    <div id="shiftLegend" class="hidden bg-white/90 backdrop-blur rounded-xl p-3 border border-slate-200/70 text-[11px] text-slate-700 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+      <span class="font-bold text-slate-800 mr-1 flex items-center gap-1">Legenda:</span>
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 font-medium">
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Abertura (A, PA)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Fechamento (F, PF)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Intermediário (I)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Folga (FG, FF)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span> Férias (FR)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Atestado (AT)</span>
+      </div>
+    </div>
+
+    <!-- Vista 1: Lista Diária -->
+    <div id="viewList" class="hidden space-y-2"></div>
+
+    <!-- Vista 2: Calendário Mensal -->
+    <div id="viewCalendar" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3 sm:p-5">
+      <div id="calHeaderBar" class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <h3 id="calMonthTitle" class="font-bold text-slate-800 text-sm sm:text-base">Mês</h3>
+        </div>
+        <div class="text-xs text-slate-500 flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-600"></span> Hoje</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Feriado</span>
+        </div>
+      </div>
+
+      <div id="calWeekdaysRow" class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center font-bold text-[11px] sm:text-xs text-slate-500 mb-2">
+        <div class="py-1">SEG</div>
+        <div class="py-1">TER</div>
+        <div class="py-1">QUA</div>
+        <div class="py-1">QUI</div>
+        <div class="py-1">SEX</div>
+        <div class="py-1 text-blue-600">SÁB</div>
+        <div class="py-1 text-rose-500">DOM</div>
+      </div>
+
+      <div id="calDaysGrid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
+
+      <div id="calNoCollabPrompt" class="hidden py-8 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3 text-xl">📅</div>
+        <h3 class="text-sm font-bold text-slate-800">Calendário Mensal</h3>
+        <p class="text-xs text-slate-500 mt-1">Selecione um colaborador na lista acima para visualizar seu calendário mensal completo.</p>
+      </div>
+    </div>
+
+    <!-- Seletor de Mês no Rodapé -->
+    <div id="monthSelectorContainer" class="hidden mt-6 pt-4 border-t border-slate-200/80">
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-3 sm:p-4 text-center">
+        <p id="monthSelectorTitle" class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+          Selecionar Mês da Escala
+        </p>
+        <div id="monthButtonList" class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 gap-1 text-xs font-semibold overflow-x-auto max-w-full"></div>
+      </div>
+    </div>
+    </div><!-- /#profileSideSchedule -->
+
+    <!-- Grupo de cards do perfil: 1 coluna no celular; em telas grandes (teste t3.html) fica na metade direita, abaixo do Destino -->
     <div id="profileCardsGrid" class="space-y-4">
     <!-- Banner Vingadores: Destino (logo abaixo do perfil da Vitória) -->
     <div id="destinoBannerSlotBelow" class="hidden"></div>
-
-    <!-- Banner de despedida da Vitória (logo abaixo do banner do Destino) -->
-    <div id="despedidaBannerSlotBelow" class="hidden"></div>
 
     <!-- Blocos Exclusivos de Turnos e Folgas Juntos -->
     <div id="sharedClosingCard" class="hidden bg-gradient-to-br from-sky-50 via-white to-indigo-50 rounded-2xl shadow-sm border border-sky-200/80 p-4 transition-all">
@@ -2061,67 +2145,8 @@
     </div>
     </div>
 
-    <!-- Lista/Mês: em telas grandes (teste t3.html) fica ao lado do perfil
-         quando a pessoa não tem o banner do Destino; com Destino, logo
-         abaixo do perfil, na metade esquerda -->
-    <div id="profileSideSchedule" class="flex flex-col gap-4">
-    <!-- Legenda de Turnos -->
-    <div id="shiftLegend" class="hidden bg-white/90 backdrop-blur rounded-xl p-3 border border-slate-200/70 text-[11px] text-slate-700 flex flex-wrap items-center justify-between gap-2 shadow-xs">
-      <span class="font-bold text-slate-800 mr-1 flex items-center gap-1">Legenda:</span>
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3 font-medium">
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Abertura (A, PA)</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Fechamento (F, PF)</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Intermediário (I)</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Folga (FG, FF)</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span> Férias (FR)</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Atestado (AT)</span>
-      </div>
-    </div>
-
-    <!-- Vista 1: Lista Diária -->
-    <div id="viewList" class="hidden space-y-2"></div>
-
-    <!-- Vista 2: Calendário Mensal -->
-    <div id="viewCalendar" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3 sm:p-5">
-      <div id="calHeaderBar" class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
-        <div class="flex items-center gap-2">
-          <h3 id="calMonthTitle" class="font-bold text-slate-800 text-sm sm:text-base">Mês</h3>
-        </div>
-        <div class="text-xs text-slate-500 flex items-center gap-3">
-          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-600"></span> Hoje</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Feriado</span>
-        </div>
-      </div>
-
-      <div id="calWeekdaysRow" class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center font-bold text-[11px] sm:text-xs text-slate-500 mb-2">
-        <div class="py-1">SEG</div>
-        <div class="py-1">TER</div>
-        <div class="py-1">QUA</div>
-        <div class="py-1">QUI</div>
-        <div class="py-1">SEX</div>
-        <div class="py-1 text-blue-600">SÁB</div>
-        <div class="py-1 text-rose-500">DOM</div>
-      </div>
-
-      <div id="calDaysGrid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
-
-      <div id="calNoCollabPrompt" class="hidden py-8 text-center">
-        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3 text-xl">📅</div>
-        <h3 class="text-sm font-bold text-slate-800">Calendário Mensal</h3>
-        <p class="text-xs text-slate-500 mt-1">Selecione um colaborador na lista acima para visualizar seu calendário mensal completo.</p>
-      </div>
-    </div>
-
-    <!-- Seletor de Mês no Rodapé -->
-    <div id="monthSelectorContainer" class="hidden mt-6 pt-4 border-t border-slate-200/80">
-      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-3 sm:p-4 text-center">
-        <p id="monthSelectorTitle" class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-          Selecionar Mês da Escala
-        </p>
-        <div id="monthButtonList" class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 gap-1 text-xs font-semibold overflow-x-auto max-w-full"></div>
-      </div>
-    </div>
-    </div><!-- /#profileSideSchedule -->
+    <!-- Banner de despedida da Vitória (largura cheia, abaixo das duas metades) -->
+    <div id="despedidaBannerSlotBelow" class="hidden"></div>
 
   </main>
 
