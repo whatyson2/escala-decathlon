@@ -119,6 +119,94 @@
     }
     .direct-status.ok { color: #6ee7b7; }
     .direct-status.warn { color: #fcd34d; }
+    .direct-name-bar [hidden] {
+      display: none !important;
+    }
+    .direct-login-toggle {
+      flex-basis: 100%;
+      justify-content: center;
+      min-height: 40px;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .direct-login-panel {
+      flex-basis: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 8px;
+      border-top: 1px solid rgba(52, 211, 153, 0.18);
+      padding-top: 10px;
+    }
+    .direct-login-intro {
+      grid-column: 1 / -1;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #d1fae5;
+    }
+    .direct-login-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .direct-name-bar .direct-login-field label {
+      flex-basis: auto;
+    }
+    .direct-login-input {
+      width: 100%;
+      min-width: 0;
+      background: #040806;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 8px;
+      color: #f3f4f6;
+      font-size: 14px;
+      padding: 9px 11px;
+    }
+    .direct-login-input:focus {
+      outline: 2px solid rgba(52, 211, 153, 0.55);
+      outline-offset: 1px;
+    }
+    .direct-login-submit {
+      min-height: 40px;
+      padding: 8px 18px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .direct-login-submit:disabled,
+    .direct-login-toggle:disabled {
+      opacity: 0.55;
+      cursor: wait;
+      transform: none;
+    }
+    .direct-login-status {
+      grid-column: 1 / -1;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #9ca3af;
+    }
+    .direct-login-status.error { color: #fca5a5; }
+    .direct-account-row {
+      flex-basis: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .direct-account-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ecfdf5;
+      line-height: 1.35;
+      min-width: 0;
+    }
+    .direct-account-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
 
     /* Telas pequenas: rótulo sozinho em cima; campo + Salvar embaixo. */
     @media (max-width: 767.98px) {
@@ -127,6 +215,16 @@
       }
       .direct-name-input {
         flex: 1 1 0;
+      }
+      .direct-login-panel {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .direct-login-submit {
+        width: 100%;
+        justify-content: center;
+      }
+      .direct-account-row {
+        align-items: flex-start;
       }
     }
 
@@ -936,12 +1034,36 @@
       </div>
     </div>
 
-    <!-- Abertura direta: pede o nome; só salva ao clicar em Salvar -->
+    <!-- Abertura direta: modo por nome ou login da escala para recuperar a conta -->
     <div class="direct-name-bar" id="direct-name-bar">
-      <label for="direct-name-input">Seu nome:</label>
+      <label for="direct-name-input" id="direct-name-label">Seu nome:</label>
       <input type="text" class="direct-name-input" id="direct-name-input" placeholder="Digite seu nome" autocomplete="name" maxlength="80" />
       <button class="ctrl-btn primary direct-save-btn" id="direct-save-btn" type="button">Salvar</button>
-      <span class="direct-status" id="direct-status">Marque os filmes que já assistiu. Fica guardado neste aparelho; clique em Salvar para guardar no seu nome.</span>
+      <button class="ctrl-btn direct-login-toggle" id="direct-login-toggle" type="button" aria-expanded="false" aria-controls="direct-login-panel">🔐 Entrar com login da escala para recuperar seu progresso</button>
+
+      <form class="direct-login-panel" id="direct-login-panel" autocomplete="on" hidden>
+        <p class="direct-login-intro">Use o mesmo usuário e senha do app da escala. O progresso salvo na sua conta será carregado aqui e as marcações passarão a salvar automaticamente.</p>
+        <div class="direct-login-field">
+          <label for="direct-login-username">Usuário ou matrícula</label>
+          <input type="text" class="direct-login-input" id="direct-login-username" name="username" placeholder="Digite seu usuário ou matrícula" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" />
+        </div>
+        <div class="direct-login-field">
+          <label for="direct-login-password">Senha</label>
+          <input type="password" class="direct-login-input" id="direct-login-password" name="password" placeholder="Digite sua senha" autocomplete="current-password" maxlength="128" />
+        </div>
+        <button class="ctrl-btn primary direct-login-submit" id="direct-login-submit" type="submit">Entrar</button>
+        <span class="direct-login-status" id="direct-login-status" role="status" aria-live="polite"></span>
+      </form>
+
+      <div class="direct-account-row" id="direct-account-row" hidden>
+        <span class="direct-account-label" id="direct-account-label"></span>
+        <div class="direct-account-actions">
+          <button class="ctrl-btn" id="direct-account-retry" type="button" hidden>Recarregar progresso</button>
+          <button class="ctrl-btn" id="direct-account-logout" type="button">Sair da conta</button>
+        </div>
+      </div>
+
+      <span class="direct-status" id="direct-status" role="status" aria-live="polite">Marque os filmes que já assistiu. Fica guardado neste aparelho; clique em Salvar para guardar no seu nome.</span>
     </div>
 
     <!-- Main Horizontal Banner -->
@@ -1108,7 +1230,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, query, setDoc, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     // =========================================================================
     // 1. FIREBASE CONFIGURATION (escala-decathlon)
@@ -1128,6 +1250,9 @@
     // Cache só do modo direto (abertura sem id/nome da escala): nome +
     // marcações neste aparelho, separado do progresso dos colaboradores.
     const DIRECT_CACHE_KEY = "vingadores_destino_direto_cache_v1";
+    // Sessão do login da escala nesta página: somente id + nome.
+    // A senha nunca é guardada no aparelho.
+    const ACCOUNT_SESSION_KEY = "vingadores_destino_conta_escala_v1";
     const BG_STORAGE_KEY = "vingadores_destino_custom_bg_v1";
 
     let db = null;
@@ -1169,8 +1294,19 @@
     let watchedSet = new Set();
     let saveTimer = null;
     let pendingSync = false;
+    let flushPromise = null;
     let loadedUid = "";
     let writeCountSession = 0;
+    let accountSession = null;
+    let accountSessionPersisted = true;
+    let accountLoading = false;
+    let accountLoadFailed = false;
+    let loginPanelOpen = false;
+    let loginBusy = false;
+    let directSaveBusy = false;
+    let progressLoadToken = 0;
+    let progressLoadingUid = "";
+    let authOperationToken = 0;
 
     // =========================================================================
     // 2. COMPLETE MULTIVERSE CATALOG (89 TITLES: MCU + X-MEN + SPIDER-MAN + SERIES)
@@ -1365,15 +1501,16 @@
     function localCacheKey() {
       return currentUid ? LOCAL_STORAGE_KEY + ":" + currentUid : LOCAL_STORAGE_KEY;
     }
+    function cleanWatchedIds(values) {
+      const validIds = new Set(CATALOG.map(item => item.id));
+      return new Set((Array.isArray(values) ? values : []).filter(id => validIds.has(id)));
+    }
     function loadLocalCache() {
       watchedSet = new Set();
       try {
         const raw = localStorage.getItem(localCacheKey());
         if (raw) {
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) {
-            arr.forEach(id => watchedSet.add(id));
-          }
+          watchedSet = cleanWatchedIds(JSON.parse(raw));
         }
       } catch (e) {
         console.warn("localStorage read error:", e);
@@ -1388,38 +1525,78 @@
       }
     }
 
+    function isCurrentAccount(uid) {
+      return directMode && !!accountSession && accountSession.docId === uid;
+    }
+
     // 1 single read on load when UID is provided
-    async function loadFromFirebaseOnce() {
-      if (!db || !currentUid) {
+    async function loadFromFirebaseOnce(expectedUid = currentUid) {
+      const uid = String(expectedUid || "").trim();
+      if (!uid) {
         updateSyncStatus("", "Local (sem UID)");
-        return;
+        return false;
       }
-      updateSyncStatus("saving", `Carregando (${currentUid})...`);
+      if (uid !== currentUid) return false;
+
+      const token = ++progressLoadToken;
+      progressLoadingUid = uid;
+      updateSyncStatus("saving", `Carregando (${uid})...`);
       try {
-        const ref = doc(db, FIRESTORE_COLLECTION, currentUid);
+        if (!db) throw new Error("Firestore indisponível");
+        const ref = doc(db, FIRESTORE_COLLECTION, uid);
         const snap = await getDoc(ref);
+        if (token !== progressLoadToken || uid !== currentUid) return false;
+
+        let loadedFromCloud = false;
         if (snap.exists()) {
           const data = snap.data();
-          watchedSet = new Set(Array.isArray(data.watched) ? data.watched : []);
+          watchedSet = cleanWatchedIds(data.watched);
           saveLocalCache();
+          loadedFromCloud = true;
         } else {
           // Usuário sem documento ainda: começa do cache DELE, sem migrar
           // progresso local de outro usuário/banner.
           loadLocalCache();
         }
-        loadedUid = currentUid;
-        updateSyncStatus("online", `Nuvem • ${currentUid} (1 leitura)`);
+        loadedUid = uid;
+        updateSyncStatus("online", `Nuvem • ${uid} (1 leitura)`);
+        if (isCurrentAccount(uid)) {
+          accountLoadFailed = false;
+          if (!accountSessionPersisted) {
+            setDirectStatus(`✅ Progresso carregado (${watchedSet.size} filme(s)). Este navegador não permitiu guardar a sessão, então será preciso entrar de novo ao reabrir.`, "warn");
+          } else if (loadedFromCloud) {
+            setDirectStatus(`✅ Progresso recuperado da sua conta (${watchedSet.size} filme(s)). As marcações salvam automaticamente.`, "ok");
+          } else if (watchedSet.size) {
+            setDirectStatus(`✅ Conta conectada. Não havia progresso salvo na nuvem; mantive ${watchedSet.size} marcação(ões) deste aparelho para salvar na conta na próxima alteração.`, "ok");
+          } else {
+            setDirectStatus("✅ Conta conectada. Ainda não há filmes marcados; as marcações salvarão automaticamente.", "ok");
+          }
+        }
         refreshAllUI();
+        return true;
       } catch (err) {
-        console.warn("Firestore read failed, keeping local cache:", err);
-        updateSyncStatus("", `Cache Local (${currentUid})`);
+        if (token !== progressLoadToken || uid !== currentUid) return false;
+        console.warn("Firestore read failed:", err && (err.code || err.message) ? (err.code || err.message) : "erro");
+        // Nunca mantém marcações do modo por nome ou de outra pessoa:
+        // em falha, só pode aparecer o cache local deste mesmo uid.
+        loadLocalCache();
+        loadedUid = "";
+        updateSyncStatus("", `Cache Local (${uid})`);
+        if (isCurrentAccount(uid)) {
+          accountLoadFailed = true;
+          setDirectStatus("⚠️ Não foi possível carregar o progresso da conta agora. Confira a conexão e toque em Recarregar progresso; nada da conta foi apagado.", "warn");
+        }
+        refreshAllUI();
+        return false;
+      } finally {
+        if (token === progressLoadToken) progressLoadingUid = "";
       }
     }
 
     // Batched write with 2.5s debounce (avoids spamming Firestore on rapid clicks)
     function scheduleFirebaseWrite() {
-      if (directMode) {
-        // Direto: marcar/desmarcar guarda no cache deste aparelho;
+      if (directMode && !accountSession) {
+        // Direto por nome: marcar/desmarcar guarda no cache deste aparelho;
         // no Firestore só grava ao clicar em Salvar.
         saveDirectCache();
         updateDirectStatusFromCache();
@@ -1427,6 +1604,14 @@
       }
       saveLocalCache();
       notifyParentFrame();
+
+      if (isCurrentAccount(currentUid)) {
+        if (accountLoadFailed || loadedUid !== currentUid) {
+          setDirectStatus("⚠️ O progresso da conta ainda não carregou; esta alteração ficou só neste aparelho e não substituiu a conta.", "warn");
+        } else {
+          setDirectStatus("Salvando progresso da conta...", "");
+        }
+      }
 
       if (!canEditProgress || !db || !currentUid || loadedUid !== currentUid) return;
       pendingSync = true;
@@ -1437,24 +1622,47 @@
       }, 2500);
     }
 
-    async function flushFirebaseWrite() {
-      if (!db || !currentUid || !pendingSync) return;
+    function flushFirebaseWrite() {
+      if (flushPromise) return flushPromise;
+      if (!db || !currentUid || !pendingSync) return Promise.resolve(false);
+
+      const uid = currentUid;
+      const watched = [...watchedSet];
       pendingSync = false;
       clearTimeout(saveTimer);
-      try {
-        const ref = doc(db, FIRESTORE_COLLECTION, currentUid);
-        await setDoc(ref, {
-          uid: currentUid,
-          watched: [...watchedSet],
-          totalWatched: watchedSet.size,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-        writeCountSession += 1;
-        updateSyncStatus("online", `Salvo • ${currentUid} (${writeCountSession}x)`);
-      } catch (err) {
-        console.warn("Firestore write failed:", err);
-        updateSyncStatus("", "Erro nuvem (salvo local)");
-      }
+      flushPromise = (async () => {
+        try {
+          const ref = doc(db, FIRESTORE_COLLECTION, uid);
+          await setDoc(ref, {
+            uid: uid,
+            watched: watched,
+            totalWatched: watched.length,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+          writeCountSession += 1;
+          if (uid === currentUid) {
+            updateSyncStatus("online", `Salvo • ${uid} (${writeCountSession}x)`);
+            if (isCurrentAccount(uid) && !pendingSync) {
+              accountLoadFailed = false;
+              setDirectStatus(`✅ Progresso da conta salvo automaticamente (${watched.length} filme(s)).`, "ok");
+              updateDirectAuthUI();
+            }
+          }
+          return true;
+        } catch (err) {
+          console.warn("Firestore write failed:", err && (err.code || err.message) ? (err.code || err.message) : "erro");
+          if (uid === currentUid) {
+            updateSyncStatus("", "Erro nuvem (salvo local)");
+            if (isCurrentAccount(uid)) {
+              setDirectStatus("⚠️ Não foi possível salvar na conta agora. Ficou guardado neste aparelho; confira a conexão e marque ou desmarque um filme para tentar de novo.", "warn");
+            }
+          }
+          return false;
+        }
+      })().finally(() => {
+        flushPromise = null;
+      });
+      return flushPromise;
     }
 
     // Flush pending write immediately when closing or hiding tab
@@ -1484,7 +1692,7 @@
         [...watchedSet].every(id => directSavedWatched.has(id));
     }
     function updateDirectStatusFromCache() {
-      if (!directMode) return;
+      if (!directMode || accountSession) return;
       if (directIsSavedToCloud()) {
         setDirectStatus(`✅ Salvo para ${directSavedName} (${watchedSet.size} filme(s)).`, "ok");
       } else if (!directNameValue().trim() && watchedSet.size === 0) {
@@ -1497,7 +1705,7 @@
     // pra não perder nada ao fechar/recarregar. Apagar o nome e desmarcar
     // tudo limpa o cache. Não mistura com o cache dos colaboradores.
     function saveDirectCache() {
-      if (!directMode) return;
+      if (!directMode || accountSession) return;
       try {
         const nome = directNameValue();
         if (!nome.trim() && watchedSet.size === 0) {
@@ -1519,18 +1727,22 @@
       watchedSet = new Set();
       directSavedName = "";
       directSavedWatched = new Set();
+      const input = document.getElementById("direct-name-input");
       try {
         const raw = localStorage.getItem(DIRECT_CACHE_KEY);
-        if (!raw) return false;
+        if (!raw) {
+          if (input) input.value = "";
+          return false;
+        }
         const data = JSON.parse(raw);
-        if (!data || typeof data !== "object") return false;
-        const validIds = new Set(CATALOG.map(item => item.id));
-        const clean = arr => new Set((Array.isArray(arr) ? arr : []).filter(id => validIds.has(id)));
-        watchedSet = clean(data.watched);
-        directSavedWatched = clean(data.savedWatched);
+        if (!data || typeof data !== "object") {
+          if (input) input.value = "";
+          return false;
+        }
+        watchedSet = cleanWatchedIds(data.watched);
+        directSavedWatched = cleanWatchedIds(data.savedWatched);
         directSavedName = typeof data.savedNome === "string" ? data.savedNome : "";
-        const input = document.getElementById("direct-name-input");
-        if (input && typeof data.nome === "string") input.value = data.nome.slice(0, 80);
+        if (input) input.value = typeof data.nome === "string" ? data.nome.slice(0, 80) : "";
         return !!(directNameValue().trim() || watchedSet.size);
       } catch (e) {
         console.warn("direct cache read error:", e);
@@ -1542,7 +1754,18 @@
     // em documento "avulso-<nome>" — separado dos colaboradores da escala,
     // então digitar o nome de um colaborador não sobrescreve o progresso dele.
     async function saveDirectProgress() {
-      if (!directMode) return;
+      if (!directMode || accountSession || loginBusy || directSaveBusy) return;
+      directSaveBusy = true;
+      updateDirectAuthUI();
+      try {
+        return await saveDirectProgressInternal();
+      } finally {
+        directSaveBusy = false;
+        updateDirectAuthUI();
+      }
+    }
+
+    async function saveDirectProgressInternal() {
       const input = document.getElementById("direct-name-input");
       const btn = document.getElementById("direct-save-btn");
       const nome = (input ? input.value : "").trim().replace(/\s+/g, " ");
@@ -1600,6 +1823,357 @@
       }
     }
 
+    // =========================================================================
+    // Login da escala na abertura direta
+    // Usa as mesmas credenciais do app. A consulta é direcionada pelo
+    // usuário/matrícula informado, sem baixar a coleção inteira, e a senha
+    // só é comparada em memória: nunca é salva nem registrada em log.
+    // =========================================================================
+    function normalizeLoginIdentifier(value) {
+      return String(value || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    function escalaAccountIdentifiers(data, docId) {
+      const firstName = value => String(value || "").trim().split(/\s+/)[0] || "";
+      return [
+        data.username,
+        data.usuario,
+        data.user,
+        data.matricula,
+        data.mat,
+        data.id,
+        docId,
+        firstName(data.nomeCompleto),
+        firstName(data.name)
+      ].filter(Boolean).map(normalizeLoginIdentifier);
+    }
+
+    function findEscalaAccountMatch(docs, username, password) {
+      const wanted = normalizeLoginIdentifier(username);
+      const typedPassword = String(password || "").trim();
+      if (!wanted || !typedPassword) return { status: "invalid" };
+
+      const matchesByDocId = new Map();
+      (Array.isArray(docs) ? docs : []).forEach(data => {
+        if (!data || typeof data !== "object") return;
+        const docId = String(data.id || "").trim();
+        if (!docId) return;
+        const identifiers = escalaAccountIdentifiers(data, docId);
+        if (identifiers.includes(wanted) && String(data.password || "").trim() === typedPassword) {
+          matchesByDocId.set(docId, {
+            docId: docId,
+            nome: String(data.nomeCompleto || data.name || data.username || data.usuario || docId).trim()
+          });
+        }
+      });
+
+      const matches = [...matchesByDocId.values()];
+      if (matches.length === 1) return { status: "ok", account: matches[0] };
+      if (matches.length > 1) return { status: "ambiguous" };
+      return { status: "invalid" };
+    }
+
+    async function fetchEscalaAccountCandidates(username) {
+      if (!db) throw new Error("Firestore indisponível");
+      const raw = String(username || "").trim();
+      const lower = raw.toLowerCase();
+      const normalized = normalizeLoginIdentifier(raw);
+      const capitalized = normalized
+        ? normalized.charAt(0).toUpperCase() + normalized.slice(1)
+        : "";
+      const textValues = [...new Set([raw, lower, normalized, capitalized].filter(Boolean))];
+      const idValues = [...new Set([raw, lower, normalized].filter(Boolean))];
+      if (/^\d+$/.test(raw)) idValues.push(Number(raw));
+
+      const requests = [];
+      ["username", "usuario", "user"].forEach(field => {
+        textValues.forEach(value => {
+          requests.push(getDocs(query(collection(db, "colaboradores"), where(field, "==", value))));
+        });
+      });
+      ["matricula", "mat", "id"].forEach(field => {
+        idValues.forEach(value => {
+          requests.push(getDocs(query(collection(db, "colaboradores"), where(field, "==", value))));
+        });
+      });
+      textValues.forEach(id => requests.push(getDoc(doc(db, "colaboradores", id))));
+
+      const results = await Promise.allSettled(requests);
+      const docsById = new Map();
+      let successfulRequests = 0;
+      results.forEach(result => {
+        if (result.status !== "fulfilled") return;
+        successfulRequests += 1;
+        const value = result.value;
+        if (value && typeof value.forEach === "function") {
+          value.forEach(snap => docsById.set(snap.id, { id: snap.id, ...snap.data() }));
+        } else if (value && typeof value.exists === "function" && value.exists()) {
+          docsById.set(value.id, { id: value.id, ...value.data() });
+        }
+      });
+      if (!successfulRequests) throw new Error("Não foi possível consultar o login");
+      return [...docsById.values()];
+    }
+
+    async function authenticateEscalaAccount(username, password) {
+      const candidates = await fetchEscalaAccountCandidates(username);
+      return findEscalaAccountMatch(candidates, username, password);
+    }
+
+    function readAccountSession() {
+      try {
+        const raw = localStorage.getItem(ACCOUNT_SESSION_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        const docId = data && typeof data.docId === "string" ? data.docId.trim() : "";
+        const nome = data && typeof data.nome === "string" ? data.nome.trim().slice(0, 120) : "";
+        if (!docId || docId.length > 128 || docId.includes("/") || docId.startsWith("avulso-") || !nome) {
+          localStorage.removeItem(ACCOUNT_SESSION_KEY);
+          return null;
+        }
+        return { docId: docId, nome: nome };
+      } catch (e) {
+        try { localStorage.removeItem(ACCOUNT_SESSION_KEY); } catch (ignored) {}
+        return null;
+      }
+    }
+
+    function saveAccountSession(session) {
+      try {
+        localStorage.setItem(ACCOUNT_SESSION_KEY, JSON.stringify({
+          docId: session.docId,
+          nome: session.nome
+        }));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function clearAccountSessionStorage() {
+      try { localStorage.removeItem(ACCOUNT_SESSION_KEY); } catch (e) {}
+    }
+
+    function setLoginStatus(text, kind) {
+      const el = document.getElementById("direct-login-status");
+      if (!el) return;
+      el.textContent = text;
+      el.className = "direct-login-status" + (kind ? " " + kind : "");
+    }
+
+    function updateDirectAuthUI() {
+      const logged = !!accountSession;
+      const nameLabel = document.getElementById("direct-name-label");
+      const nameInput = document.getElementById("direct-name-input");
+      const saveBtn = document.getElementById("direct-save-btn");
+      const loginToggle = document.getElementById("direct-login-toggle");
+      const loginPanel = document.getElementById("direct-login-panel");
+      const usernameInput = document.getElementById("direct-login-username");
+      const passwordInput = document.getElementById("direct-login-password");
+      const loginSubmit = document.getElementById("direct-login-submit");
+      const accountRow = document.getElementById("direct-account-row");
+      const accountLabel = document.getElementById("direct-account-label");
+      const retryBtn = document.getElementById("direct-account-retry");
+      const logoutBtn = document.getElementById("direct-account-logout");
+      if (!nameLabel || !nameInput || !saveBtn || !loginToggle || !loginPanel || !accountRow) return;
+
+      nameLabel.hidden = logged;
+      nameInput.hidden = logged;
+      saveBtn.hidden = logged;
+      loginToggle.hidden = logged;
+      loginPanel.hidden = logged || !loginPanelOpen;
+      accountRow.hidden = !logged;
+
+      nameInput.disabled = loginBusy || directSaveBusy || logged;
+      saveBtn.disabled = loginBusy || directSaveBusy || logged;
+      loginToggle.disabled = loginBusy || directSaveBusy;
+      loginToggle.setAttribute("aria-expanded", String(loginPanelOpen && !logged));
+      loginToggle.textContent = loginPanelOpen
+        ? "Fechar login da escala"
+        : "🔐 Entrar com login da escala para recuperar seu progresso";
+      if (usernameInput) usernameInput.disabled = loginBusy || directSaveBusy || logged;
+      if (passwordInput) passwordInput.disabled = loginBusy || directSaveBusy || logged;
+      if (loginSubmit) {
+        loginSubmit.disabled = loginBusy || directSaveBusy || logged;
+        loginSubmit.textContent = loginBusy ? "Entrando..." : "Entrar";
+      }
+      if (accountLabel) {
+        accountLabel.textContent = logged ? `✅ Logado como ${accountSession.nome}` : "";
+      }
+      if (retryBtn) {
+        retryBtn.hidden = !logged || !accountLoadFailed || accountLoading;
+        retryBtn.disabled = accountLoading;
+      }
+      if (logoutBtn) logoutBtn.disabled = loginBusy;
+    }
+
+    async function activateAccountSession(session, options = {}) {
+      const cleanSession = {
+        docId: String(session.docId || "").trim(),
+        nome: String(session.nome || session.docId || "").trim()
+      };
+      accountSession = cleanSession;
+      accountSessionPersisted = options.persisted !== false;
+      currentUid = cleanSession.docId;
+      loadedUid = "";
+      pendingSync = false;
+      clearTimeout(saveTimer);
+      accountLoading = true;
+      accountLoadFailed = false;
+      loginPanelOpen = false;
+      canEditProgress = true;
+      // A conta prevalece na tela; o cache do modo por nome fica intacto.
+      watchedSet = new Set();
+      refreshAllUI();
+      updateDirectAuthUI();
+      setDirectStatus(
+        options.restored
+          ? `Carregando o progresso de ${cleanSession.nome}...`
+          : "Login realizado. Carregando seu progresso da conta...",
+        ""
+      );
+      const ok = await loadFromFirebaseOnce(cleanSession.docId);
+      if (isCurrentAccount(cleanSession.docId)) {
+        accountLoading = false;
+        updateDirectAuthUI();
+      }
+      return ok;
+    }
+
+    async function handleDirectLoginSubmit(event) {
+      event.preventDefault();
+      if (!directMode || accountSession || loginBusy || directSaveBusy) return;
+
+      const usernameInput = document.getElementById("direct-login-username");
+      const passwordInput = document.getElementById("direct-login-password");
+      const username = usernameInput ? usernameInput.value.trim() : "";
+      const password = passwordInput ? passwordInput.value : "";
+      if (!username || !password.trim()) {
+        setLoginStatus("Digite seu usuário ou matrícula e sua senha.", "error");
+        if (!username && usernameInput) usernameInput.focus();
+        else if (passwordInput) passwordInput.focus();
+        return;
+      }
+
+      const operation = ++authOperationToken;
+      loginBusy = true;
+      setLoginStatus("Verificando login...", "");
+      updateDirectAuthUI();
+      try {
+        const result = await authenticateEscalaAccount(username, password);
+        if (operation !== authOperationToken || !directMode || accountSession) return;
+        if (result.status !== "ok") {
+          setLoginStatus(
+            result.status === "ambiguous"
+              ? "Não foi possível identificar uma conta única com esse login. Tente entrar com sua matrícula. O modo por nome continua disponível."
+              : "Usuário ou senha incorretos. Confira e tente de novo; o modo por nome continua disponível.",
+            "error"
+          );
+          if (passwordInput) {
+            passwordInput.value = "";
+            passwordInput.focus();
+          }
+          return;
+        }
+
+        // Preserva nome + marcações do modo direto antes de trocar para a conta.
+        saveDirectCache();
+        const persisted = saveAccountSession(result.account);
+        if (usernameInput) usernameInput.value = "";
+        if (passwordInput) passwordInput.value = "";
+        setLoginStatus("", "");
+        loginBusy = false;
+        await activateAccountSession(result.account, { persisted: persisted });
+      } catch (err) {
+        if (operation === authOperationToken && directMode && !accountSession) {
+          console.warn("Destino login failed:", err && (err.code || err.message) ? (err.code || err.message) : "erro");
+          setLoginStatus("Não foi possível entrar agora. Confira a conexão e tente de novo; o modo por nome continua disponível.", "error");
+          if (passwordInput) passwordInput.value = "";
+        }
+      } finally {
+        if (operation === authOperationToken) {
+          loginBusy = false;
+          if (passwordInput) passwordInput.value = "";
+          updateDirectAuthUI();
+        }
+      }
+    }
+
+    async function retryAccountProgress() {
+      if (!accountSession || accountLoading) return;
+      if (watchedSet.size && !window.confirm(
+        "Recarregar vai substituir as marcações mostradas pelo progresso salvo na sua conta. Continuar?"
+      )) return;
+      const session = accountSession;
+      accountLoading = true;
+      accountLoadFailed = false;
+      updateDirectAuthUI();
+      setDirectStatus("Carregando seu progresso da conta...", "");
+      await loadFromFirebaseOnce(session.docId);
+      if (isCurrentAccount(session.docId)) {
+        accountLoading = false;
+        updateDirectAuthUI();
+      }
+    }
+
+    async function logoutEscalaAccount() {
+      if (!accountSession || loginBusy) return;
+      const session = accountSession;
+
+      let attempts = 0;
+      while ((pendingSync || flushPromise) && attempts < 3) {
+        attempts += 1;
+        const saved = await flushFirebaseWrite();
+        if (!saved) {
+          if (!window.confirm(
+            "Não foi possível sincronizar a última alteração com a sua conta. Sair mesmo assim?"
+          )) return;
+          break;
+        }
+      }
+      if (accountSession !== session) return;
+
+      authOperationToken += 1;
+      progressLoadToken += 1;
+      progressLoadingUid = "";
+      clearAccountSessionStorage();
+      try {
+        localStorage.removeItem(LOCAL_STORAGE_KEY + ":" + session.docId);
+      } catch (e) {}
+      accountSession = null;
+      accountSessionPersisted = true;
+      accountLoading = false;
+      accountLoadFailed = false;
+      loginPanelOpen = false;
+      currentUid = "";
+      loadedUid = "";
+      pendingSync = false;
+      clearTimeout(saveTimer);
+      canEditProgress = true;
+
+      const usernameInput = document.getElementById("direct-login-username");
+      const passwordInput = document.getElementById("direct-login-password");
+      if (usernameInput) usernameInput.value = "";
+      if (passwordInput) passwordInput.value = "";
+      setLoginStatus("", "");
+
+      const restoredDirectCache = loadDirectCache();
+      refreshAllUI();
+      updateDirectAuthUI();
+      if (restoredDirectCache && !directIsSavedToCloud()) {
+        setDirectStatus(`Você saiu da conta. Dados do modo por nome restaurados neste aparelho (${watchedSet.size} filme(s)). Clique em Salvar para guardar no seu nome.`, "warn");
+      } else if (restoredDirectCache) {
+        setDirectStatus("Você saiu da conta. O modo por nome foi restaurado neste aparelho.", "ok");
+      } else {
+        setDirectStatus("Você saiu da conta. Marque os filmes e salve pelo nome, ou entre novamente com o login da escala.", "");
+      }
+    }
+
     function notifyParentFrame() {
       try {
         if (window.parent && window.parent !== window) {
@@ -1618,21 +2192,39 @@
     // O progresso é salvo no Firestore em marvel_watchlist_progress/{uid}.
     function setMarvelUser(nextUid) {
       const uid = String(nextUid || "").trim();
-      if (uid && uid !== currentUid) {
-        if (directMode) {
-          // Chegou id da escala (banner/menu): guarda o cache direto
-          // separado e volta ao comportamento normal daquela pessoa.
-          saveDirectCache();
-          directMode = false;
-          document.body.classList.remove("direct-mode");
-        }
+      if (!uid) return;
+
+      // O app pai (banner/menu) continua mandando quando informa a pessoa.
+      authOperationToken += 1;
+      loginBusy = false;
+      if (uid !== currentUid && pendingSync) flushFirebaseWrite();
+      if (directMode) {
+        const passwordInput = document.getElementById("direct-login-password");
+        if (passwordInput) passwordInput.value = "";
+        // Chegou id da escala: guarda o cache direto separado, se ele
+        // estava em uso, e volta ao comportamento normal daquela pessoa.
+        if (!accountSession) saveDirectCache();
+        directMode = false;
+        document.body.classList.remove("direct-mode");
+        accountSession = null;
+        accountLoading = false;
+        accountLoadFailed = false;
+        loginPanelOpen = false;
+        updateDirectAuthUI();
+      }
+
+      if (uid !== currentUid) {
+        progressLoadToken += 1;
+        progressLoadingUid = "";
         currentUid = uid;
         loadedUid = "";
         pendingSync = false;
         clearTimeout(saveTimer);
         loadLocalCache();
         refreshAllUI();
-        loadFromFirebaseOnce();
+        loadFromFirebaseOnce(uid);
+      } else if (loadedUid !== uid && progressLoadingUid !== uid) {
+        loadFromFirebaseOnce(uid);
       }
     }
     window.addEventListener("message", (event) => {
@@ -1786,6 +2378,10 @@
     }
 
     function toggleWatched(id) {
+      if (accountLoading) {
+        setDirectStatus("Carregando seu progresso da conta. Aguarde um instante para marcar filmes.", "warn");
+        return;
+      }
       if (!canEditProgress) return;
       if (watchedSet.has(id)) {
         watchedSet.delete(id);
@@ -2087,21 +2683,49 @@
         if (e.key === "Enter") { e.preventDefault(); saveDirectProgress(); }
       });
       directNameInput.addEventListener("input", () => {
-        if (!directMode) return;
+        if (!directMode || accountSession) return;
         saveDirectCache();
         updateDirectStatusFromCache();
       });
     }
 
+    const directLoginToggle = document.getElementById("direct-login-toggle");
+    if (directLoginToggle) {
+      directLoginToggle.addEventListener("click", () => {
+        if (!directMode || accountSession || loginBusy || directSaveBusy) return;
+        loginPanelOpen = !loginPanelOpen;
+        if (!loginPanelOpen) setLoginStatus("", "");
+        updateDirectAuthUI();
+        if (loginPanelOpen) {
+          const usernameInput = document.getElementById("direct-login-username");
+          if (usernameInput) usernameInput.focus();
+        }
+      });
+    }
+    const directLoginPanel = document.getElementById("direct-login-panel");
+    if (directLoginPanel) directLoginPanel.addEventListener("submit", handleDirectLoginSubmit);
+    const directAccountRetry = document.getElementById("direct-account-retry");
+    if (directAccountRetry) directAccountRetry.addEventListener("click", retryAccountProgress);
+    const directAccountLogout = document.getElementById("direct-account-logout");
+    if (directAccountLogout) directAccountLogout.addEventListener("click", logoutEscalaAccount);
+
     if (directMode) {
-      // Direto: restaura nome + marcações do cache direto deste aparelho;
-      // sem cache, abre zerado. Nunca lê progresso de colaborador.
-      const restoredDirectCache = loadDirectCache();
-      refreshAllUI();
-      if (restoredDirectCache && !directIsSavedToCloud()) {
-        setDirectStatus(`Dados restaurados deste aparelho (${watchedSet.size} filme(s)). Clique em Salvar para guardar no seu nome.`, "warn");
+      const restoredSession = readAccountSession();
+      if (restoredSession) {
+        // Reabre logado e carrega a conta; o cache do modo por nome
+        // continua guardado separadamente para quando sair da conta.
+        activateAccountSession(restoredSession, { restored: true, persisted: true });
       } else {
-        updateDirectStatusFromCache();
+        // Direto sem conta: restaura nome + marcações do cache direto
+        // deste aparelho; sem cache, abre zerado.
+        const restoredDirectCache = loadDirectCache();
+        refreshAllUI();
+        updateDirectAuthUI();
+        if (restoredDirectCache && !directIsSavedToCloud()) {
+          setDirectStatus(`Dados restaurados deste aparelho (${watchedSet.size} filme(s)). Clique em Salvar para guardar no seu nome.`, "warn");
+        } else {
+          updateDirectStatusFromCache();
+        }
       }
     } else {
       loadLocalCache();
