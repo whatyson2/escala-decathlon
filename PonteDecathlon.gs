@@ -12,7 +12,7 @@
 
 var PLANILHA_ID_ = '1iIKhxwRci_G48hLU4idDUJVp7_0ecPD9KjmUe7eqKpw'; // Projeto Escala
 var ABA_SALVOS_ = 'Produtos Salvos';
-var CABECALHO_SALVOS_ = ['Data/Hora', 'Quem salvou', 'Seção', 'Código', 'Produto', 'Valor', 'Valor Pix', 'Imagem', 'Link'];
+var CABECALHO_SALVOS_ = ['Data/Hora', 'Quem salvou', 'Seção', 'Código', 'Produto', 'Valor', 'Valor Pix', 'Imagem', 'Link', 'Esporte', 'Grupo de Esporte'];
 
 function doGet(e) {
   var params = (e && e.parameter) || {};
@@ -281,6 +281,12 @@ function abaSalvos_() {
     aba.getRange(1, 1, 1, CABECALHO_SALVOS_.length).setValues([CABECALHO_SALVOS_]);
   } else if (aba.getLastRow() === 0) {
     aba.getRange(1, 1, 1, CABECALHO_SALVOS_.length).setValues([CABECALHO_SALVOS_]);
+  } else {
+    // Completa o cabeçalho de abas antigas (Esporte / Grupo de Esporte).
+    var cab = aba.getRange(1, 1, 1, CABECALHO_SALVOS_.length).getValues()[0];
+    for (var c = 0; c < CABECALHO_SALVOS_.length; c++) {
+      if (!String(cab[c] || '').trim()) aba.getRange(1, c + 1).setValue(CABECALHO_SALVOS_[c]);
+    }
   }
   return aba;
 }
@@ -313,7 +319,9 @@ function listarSalvos_() {
         valor: r[5] === '' || r[5] == null ? null : Number(r[5]),
         valorPix: r[6] === '' || r[6] == null ? null : Number(r[6]),
         imagem: String(r[7] || ''),
-        link: String(r[8] || '')
+        link: String(r[8] || ''),
+        esporte: String(r[9] || ''),
+        grupoEsporte: String(r[10] || '')
       });
     }
     return json_({ ok: true, salvos: salvos });
@@ -336,7 +344,8 @@ function salvarProduto_(params) {
   if (valorPix !== '' && isNaN(valorPix)) valorPix = '';
   var linha = [
     agoraSP_(), quemSalvou, secao, codigo, produto, valor, valorPix,
-    String(params.imagem || '').trim(), String(params.link || '').trim()
+    String(params.imagem || '').trim(), String(params.link || '').trim(),
+    String(params.esporte || '').trim(), String(params.grupoEsporte || '').trim()
   ];
 
   var lock = LockService.getScriptLock();
