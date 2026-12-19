@@ -3443,7 +3443,7 @@
       const cargo = norm(docData.cargo);
       if (cargo === 'dl' || cargo === 'mgt' || cargo.includes('gerente') || cargo.includes('gerencia')) return true;
       const secao = norm(docData.secao || docData.setor);
-      return secao === 'mgt' || secao.includes('gerente') || secao.includes('gerencia');
+      return secao === 'mgt' || secao === 'dl' || secao.includes('gerente') || secao.includes('gerencia');
     }
     window.isManagerDocData = isManagerDocData;
     function loggedManagerDoc() {

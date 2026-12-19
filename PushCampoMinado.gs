@@ -120,7 +120,7 @@ function campoMinadoOwners_(accessToken, projectId) {
     var secao = campoMinadoNorm_(fsString_(fields, 'secao') || fsString_(fields, 'setor'));
     var ehMgt = cargo === 'dl' || cargo === 'mgt' ||
       cargo.indexOf('gerente') !== -1 || cargo.indexOf('gerencia') !== -1 ||
-      secao === 'mgt' || secao.indexOf('gerente') !== -1 ||
+      secao === 'mgt' || secao === 'dl' || secao.indexOf('gerente') !== -1 ||
       secao.indexOf('gerencia') !== -1;
     if (!ehMgt) return;
     var username = campoMinadoNorm_(fsString_(fields, 'username'));
