@@ -274,6 +274,21 @@
     }
     #profileCardsGrid:not(:has(> :not(.hidden))) { display: none; }
 
+    /* Cards de preferência no celular: cabeçalho em duas linhas, ícone
+       e título com a largura toda e contador + Mostrar/Ocultar embaixo,
+       alinhados à direita. Sem isso o título quebra palavra por palavra
+       e a descrição vira uma coluna estreita. */
+    @media (max-width: 767px) {
+      #profileCardsGrid > div:not(#destinoBannerSlotBelow) > div:first-child {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      #profileCardsGrid > div:not(#destinoBannerSlotBelow) > div:first-child > div:last-child {
+        align-self: flex-end;
+      }
+    }
+
     /* Perfil individual responsivo em telas grandes */
     @media (min-width: 1024px) {
       #collaboratorList, #sectorFilterContainer { flex-wrap: wrap; overflow-x: visible; }
