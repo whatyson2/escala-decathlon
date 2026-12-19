@@ -708,6 +708,8 @@
     .pf-plus .qty .num { font-size: 24px; font-weight: 800; color: #c8102e; line-height: 1.05; }
     .pf-plus .qty .sub { font-size: 11px; font-weight: 500; color: #0b2a6b; }
     .pf-club .chev, .pf-plus .chev { font-size: 14px; color: #0b2a6b; flex-shrink: 0; }
+    .pf-club, .pf-plus { cursor: pointer; }
+    .pf-club:active, .pf-plus:active { transform: scale(.98); }
     @media (max-width: 520px) { .pf-plus .chev { display: none; } .pf-plus { padding: 12px 9px; gap: 6px; } .pf-plus .ico { width: 34px; height: 34px; font-size: 15px; } .pf-plus .val { font-size: clamp(13px, 3.9vw, 17px); } }
     @media (max-width: 400px) { .pf-club .chev { display: none; } }
 
@@ -1934,7 +1936,7 @@
             </div>
             <div class="pf-duo">
               <!-- Card Clube -->
-              <div class="pf-club">
+              <div class="pf-club" role="button" tabindex="0" title="Ver os clubes feitos" onclick="window.openProfileClubePlusRecords && window.openProfileClubePlusRecords('clube')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openProfileClubePlusRecords && window.openProfileClubePlusRecords('clube');}">
                 <span class="ico"><i class="fa-solid fa-award"></i></span>
                 <div class="txt">
                   <span class="lbl">Clube</span>
@@ -1944,7 +1946,7 @@
                 <i class="fa-solid fa-chevron-right chev"></i>
               </div>
               <!-- Card Plus -->
-              <div class="pf-plus">
+              <div class="pf-plus" role="button" tabindex="0" title="Ver os plus feitos" onclick="window.openProfileClubePlusRecords && window.openProfileClubePlusRecords('plus')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openProfileClubePlusRecords && window.openProfileClubePlusRecords('plus');}">
                 <span class="ico"><i class="fa-solid fa-star"></i></span>
                 <div class="main">
                   <span class="lbl">Plus</span>
@@ -2539,6 +2541,28 @@
         </div>
         <div id="modalClubePlusMembersList" class="space-y-2 max-h-64 overflow-y-auto pr-0.5"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal com os clubes/plus feitos pela pessoa do perfil aberto -->
+  <div id="profileClubePlusModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden" onclick="if(event.target===this) window.closeProfileClubePlusRecords && window.closeProfileClubePlusRecords();">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] flex flex-col animate-in fade-in zoom-in duration-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="profileClubePlusIcon" class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-inner flex-shrink-0">
+            <i class="fa-solid fa-award text-sm"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="profileClubePlusTitle" class="font-bold text-slate-900 text-base leading-tight truncate">Clubes feitos</h3>
+            <p id="profileClubePlusSub" class="text-xs text-slate-500 truncate">-</p>
+          </div>
+        </div>
+        <button type="button" onclick="window.closeProfileClubePlusRecords && window.closeProfileClubePlusRecords()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition active:scale-95 flex-shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div id="profileClubePlusList" class="space-y-2 overflow-y-auto pr-0.5"></div>
+      <p id="profileClubePlusFooter" class="text-xs font-bold text-slate-600 pt-2 border-t border-slate-100"></p>
     </div>
   </div>
 
@@ -12378,11 +12402,11 @@
           });
           return;
         }
-        records.push({ category: 'clube', name: nomeLinha, matricula: String(r[9] || '').trim(), qty: num(r[8]) || 1, value: 0, ...when });
+        records.push({ category: 'clube', name: nomeLinha, matricula: String(r[9] || '').trim(), qty: num(r[8]) || 1, value: 0, identifier: String(r[3] || '').trim(), obs: String(r[4] || '').trim(), photo: String(r[5] || '').trim(), date: String(r[7] || '').trim(), time: String(r[1] || '').trim(), ...when });
       });
       plusRows.slice(1).forEach(r => {
         const when = monthOf(r); if (!when || !r[7]) return;
-        records.push({ category: 'plus', name: String(r[7]).trim(), matricula: String(r[10] || '').trim(), qty: 1, value: num(r[4]), ...when });
+        records.push({ category: 'plus', name: String(r[7]).trim(), matricula: String(r[10] || '').trim(), qty: 1, value: num(r[4]), identifier: String(r[3] || '').trim(), obs: String(r[5] || '').trim(), photo: String(r[6] || '').trim(), date: String(r[8] || '').trim(), time: String(r[1] || '').trim(), ...when });
       });
       window.__clubePlusSheetCache = records;
       return records;
@@ -12438,6 +12462,105 @@
           set('plusTotal', plusTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
         });
       } catch (e) { console.warn('Falha ao ler Clube/Plus dos cards da planilha:', e); }
+    };
+    /* Clique no card Clube/Plus do perfil: lista os registros feitos
+       pela pessoa do perfil aberto, no mês exibido, vindos da mesma
+       planilha Registros Clube e Plus que alimenta os totais. */
+    window.closeProfileClubePlusRecords = function() {
+      const modal = document.getElementById('profileClubePlusModal');
+      if (modal) modal.classList.add('hidden');
+    };
+    window.openProfileClubePlusRecords = async function(category) {
+      const collab = (window.collaborators || collaborators || []).find(c => c.id === window.currentCollaboratorId);
+      const modal = document.getElementById('profileClubePlusModal');
+      if (!collab || !modal) return;
+      const isPlus = category === 'plus';
+      const monthIdx = MONTH_INDEXES[currentMonth];
+      const year = new Date().getFullYear();
+      const monthLabel = currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase();
+      const titleEl = document.getElementById('profileClubePlusTitle');
+      const subEl = document.getElementById('profileClubePlusSub');
+      const iconEl = document.getElementById('profileClubePlusIcon');
+      const listEl = document.getElementById('profileClubePlusList');
+      const footerEl = document.getElementById('profileClubePlusFooter');
+      if (titleEl) titleEl.textContent = (isPlus ? 'Plus feitos • ' : 'Clubes feitos • ') + (collab.name || '');
+      if (subEl) subEl.textContent = monthLabel + ' de ' + year;
+      if (iconEl) {
+        iconEl.className = 'w-10 h-10 rounded-2xl flex items-center justify-center shadow-inner flex-shrink-0 ' + (isPlus ? 'bg-rose-50 text-rose-600' : 'bg-blue-50 text-blue-600');
+        iconEl.innerHTML = '<i class="fa-solid ' + (isPlus ? 'fa-star' : 'fa-award') + ' text-sm"></i>';
+      }
+      if (listEl) listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Carregando registros...</p>';
+      if (footerEl) footerEl.textContent = '';
+      modal.classList.remove('hidden');
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      const isNovoClube = identifier => {
+        const digits = String(identifier ?? '').trim().replace(/[\s.\-/]/g, '');
+        return /^\d{13}$/.test(digits) && Number(digits.slice(0, 4)) >= 2094;
+      };
+      const dayKey = rec => {
+        const m = String(rec.date || rec.time || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        const h = String(rec.time || '').match(/(\d{1,2}):(\d{2})/);
+        if (!m) return 0;
+        return Number(m[3]) * 1e8 + Number(m[2]) * 1e6 + Number(m[1]) * 1e4 + (h ? Number(h[1]) * 100 + Number(h[2]) : 0);
+      };
+      const whenLabel = rec => {
+        const d = String(rec.date || '').trim();
+        const h = String(rec.time || '').match(/(\d{1,2}:\d{2})/);
+        return [d, h ? h[1] : ''].filter(Boolean).join(' • ');
+      };
+      try {
+        const records = await window.loadClubePlusFromSheet();
+        if (modal.classList.contains('hidden')) return;
+        const first = window.__cpNorm((collab.name || '').split(' ')[0]);
+        const mat = String(collab.matricula || '').trim();
+        const mine = records.filter(rec => {
+          if (rec.category !== category || rec.month !== monthIdx || rec.year !== year) return false;
+          const sameMat = mat && mat !== '-' && mat !== '00000' && rec.matricula === mat;
+          const sameName = window.__cpNorm(rec.name) === window.__cpNorm(collab.name || '')
+            || window.__cpNorm(rec.name.split(' ')[0]) === first;
+          return sameMat || sameName;
+        }).sort((a, b) => dayKey(b) - dayKey(a));
+        if (!mine.length) {
+          if (listEl) listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">' + (isPlus ? 'Nenhum plus feito neste mês.' : 'Nenhum clube feito neste mês.') + '</p>';
+          return;
+        }
+        if (listEl) {
+          listEl.innerHTML = mine.map(rec => {
+            const novo = !isPlus && isNovoClube(rec.identifier);
+            const main = isPlus
+              ? rec.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+              : (rec.identifier ? 'ID: ' + esc(rec.identifier) : (rec.qty !== 1 ? rec.qty + ' cadastros' : 'Cadastro do clube'));
+            const photoLink = /^https?:\/\//i.test(rec.photo || '')
+              ? '<a href="' + esc(rec.photo) + '" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 flex-shrink-0">Ver foto</a>'
+              : '';
+            return '<div class="rounded-2xl border ' + (isPlus ? 'border-rose-100 bg-rose-50/50' : 'border-blue-100 bg-blue-50/50') + ' px-3.5 py-2.5">'
+              + '<div class="flex items-center justify-between gap-2">'
+              + '<p class="text-sm font-bold text-slate-900 truncate">' + main + '</p>'
+              + photoLink
+              + '</div>'
+              + '<div class="flex items-center gap-1.5 flex-wrap mt-0.5">'
+              + '<span class="text-[11px] text-slate-500">' + esc(whenLabel(rec) || '-') + '</span>'
+              + (novo ? '<span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md border bg-emerald-50 text-emerald-700 border-emerald-200/80"><i class="fa-solid fa-wand-magic-sparkles text-[9px]"></i> Clube novo</span>' : '')
+              + (isPlus && rec.identifier ? '<span class="text-[11px] text-slate-400 font-mono">ID: ' + esc(rec.identifier) + '</span>' : '')
+              + '</div>'
+              + (rec.obs ? '<p class="text-[11px] text-slate-500 mt-1 leading-relaxed">' + esc(rec.obs) + '</p>' : '')
+              + '</div>';
+          }).join('');
+        }
+        if (footerEl) {
+          if (isPlus) {
+            const total = mine.reduce((sum, rec) => sum + rec.value, 0);
+            footerEl.textContent = mine.length + (mine.length === 1 ? ' plus' : ' plus') + ' • ' + total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' no mês';
+          } else {
+            const total = mine.reduce((sum, rec) => sum + rec.qty, 0);
+            const novos = mine.filter(rec => isNovoClube(rec.identifier)).length;
+            footerEl.textContent = Math.round(total) + (Math.round(total) === 1 ? ' cadastro' : ' cadastros') + ' no mês' + (novos ? ' • ' + novos + (novos === 1 ? ' clube novo' : ' clubes novos') : '');
+          }
+        }
+      } catch (e) {
+        console.warn('Falha ao listar Clube/Plus do perfil:', e);
+        if (listEl) listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Não consegui carregar os registros agora. Tente de novo.</p>';
+      }
     };
     function displayScheduleFor(id) {
       if (id) {
