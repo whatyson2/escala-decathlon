@@ -12503,6 +12503,10 @@
           : `bg-white rounded-xl border border-slate-200/80 p-3 transition-all ${isPast ? 'opacity-85' : ''}`;
 
         const shirtAviso = avisosArray ? avisosArray.find(a => a.shirtColor) : null;
+        /* Aviso só da camisa (sem texto nem imagem): fica só a camisa
+           pulando, sem o megafone. Com outro conteúdo, os dois aparecem. */
+        const soCamisa = !!(avisosArray && avisosArray.length > 0
+          && avisosArray.every(a => a.shirtColor && !String(a.text || '').trim() && !String(a.image || '').trim()));
         let shirtBadgeHtml = '';
         if (shirtAviso) {
           const sColor = shirtAviso.shirtColor;
@@ -12515,7 +12519,7 @@
             sDark = ((0.299 * r + 0.587 * g + 0.114 * b) / 255) < 0.5;
           }
           shirtBadgeHtml = `
-            <button onclick="showAvisoModal('${currentMonth}', ${day})" title="Cor da camisa do dia: ${sName}" class="h-8 px-2.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5 text-[11px] font-bold text-slate-700 transition shrink-0">
+            <button onclick="showAvisoModal('${currentMonth}', ${day})" title="Cor da camisa do dia: ${sName}" class="h-8 px-2.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5 text-[11px] font-bold text-slate-700 transition shrink-0 ${soCamisa ? 'animate-bounce shadow-sm' : ''}">
               <span style="background-color: ${sColor}; color: ${sDark ? '#ffffff' : '#0f172a'};" class="w-5 h-5 rounded-full border border-black/15 flex items-center justify-center text-[9px] flex-shrink-0">
                 <i class="fa-solid fa-shirt"></i>
               </span>
@@ -12535,7 +12539,7 @@
                 ${isToday ? '<span class="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-xs">Hoje</span>' : ''}
                 ${shirtBadgeHtml}
                 ${window.destinoDayBadge(day, false)}
-                ${avisosArray && avisosArray.length > 0 ? `
+                ${avisosArray && avisosArray.length > 0 && !soCamisa ? `
                   <button onclick="showAvisoModal('${currentMonth}', ${day})" class="h-8 px-2.5 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 flex items-center gap-1.5 animate-bounce shadow-sm transition-colors border border-blue-200 shrink-0 font-bold text-xs" title="Ver Avisos (${avisosArray.length})">
                     <i class="fa-solid fa-bullhorn text-xs"></i>
                     ${avisosArray.length > 1 ? `<span class="bg-blue-600 text-white rounded-full px-1.5 py-0.2 text-[10px] leading-tight">${avisosArray.length}</span>` : ''}
