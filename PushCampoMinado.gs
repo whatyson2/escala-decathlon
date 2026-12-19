@@ -1,5 +1,5 @@
 // ============================================================================
-// Push (FCM) do campo minado para o MGT (Cleia e Higor)
+// Push (FCM) do campo minado para o MGT (Cleia e Higor) e para o Whatyson
 // ----------------------------------------------------------------------------
 // ONDE COLAR: no projeto Apps Script que já atende o registros.html
 // (RegisClubePlus), como um arquivo novo chamado PushCampoMinado.gs.
@@ -23,13 +23,13 @@
 // R$ 270,00, cria um aviso na coleção campo_minado do Firestore e chama
 // esta ponte com o avisoId. Aqui conferimos se o aviso existe e ainda não
 // foi avisado (pushNotifiedAt), lemos os tokens de fcm_tokens com
-// owner cleia/higor e enviamos pela API FCM HTTP v1. Tocando na
+// owner cleia/higor/whatyson e enviamos pela API FCM HTTP v1. Tocando na
 // notificação, o MGT abre o sino do app e marca se a tentativa já foi
 // feita ou não. Aviso repetido não gera push repetido.
 // ============================================================================
 
 var CAMPO_MINADO_APP_URL_ = 'https://whatyson2.github.io/escala-decathlon/index.html?campo-minado=1';
-var CAMPO_MINADO_OWNERS_ = ['cleia', 'higor'];
+var CAMPO_MINADO_OWNERS_ = ['cleia', 'higor', 'whatyson'];
 
 function handleNotifyCampoMinado_(payload) {
   try {
@@ -86,7 +86,7 @@ function notifyCampoMinadoPush_(avisoId) {
   return { ok: true, sent: sent };
 }
 
-// Tokens ativados do MGT (Cleia e Higor) em fcm_tokens.
+// Tokens ativados do MGT (Cleia e Higor) e do Whatyson em fcm_tokens.
 function listCampoMinadoTokens_(accessToken, projectId) {
   var url = 'https://firestore.googleapis.com/v1/projects/' + projectId +
     '/databases/(default)/documents/fcm_tokens?pageSize=100';
