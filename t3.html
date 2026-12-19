@@ -14083,9 +14083,20 @@
     }
 
     function appendAuthHashToUrl(rawUrl, authPayload) {
-      if (!rawUrl || !authPayload || !authPayload.loggedIn || !authPayload.user) return rawUrl;
+      if (!rawUrl) return rawUrl;
       try {
         const parsedUrl = new URL(rawUrl, window.location.href);
+        /* Páginas embutidas do próprio site (registros, produtos,
+           calculadora) ganham a data do dia na URL, pra uma atualização
+           publicada aparecer no mesmo dia sem depender do cache do
+           celular. O hash de login continua igual. */
+        if (/(^|\/)(registros|produtos|calculadora)\.html$/i.test(parsedUrl.pathname)) {
+          const hoje = new Date();
+          parsedUrl.searchParams.set('v', hoje.getFullYear()
+            + String(hoje.getMonth() + 1).padStart(2, '0')
+            + String(hoje.getDate()).padStart(2, '0'));
+        }
+        if (!authPayload || !authPayload.loggedIn || !authPayload.user) return parsedUrl.toString();
         const safeData = {
           loggedIn: true,
           user: authPayload.user,
