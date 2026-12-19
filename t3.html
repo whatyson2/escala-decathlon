@@ -7327,10 +7327,30 @@
             canvas.height = targetH;
             const ctx = canvas.getContext('2d');
 
-            const mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+            const mimeTypes = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
             const supportedMime = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
             const stream = canvas.captureStream(18);
-            const recorder = new MediaRecorder(stream, supportedMime ? { mimeType: supportedMime, videoBitsPerSecond: 320000 } : { videoBitsPerSecond: 320000 });
+            /* Áudio do vídeo original entra na gravação (senão o fundo
+               sobe mudo): captureStream do elemento, com reserva pro
+               WebAudio. O vídeo continua mudo na tela, sem tocar alto. */
+            try {
+                const elStream = (video.captureStream || video.mozCaptureStream)
+                    ? (video.captureStream || video.mozCaptureStream).call(video)
+                    : null;
+                const audioTracks = elStream ? elStream.getAudioTracks() : [];
+                if (audioTracks.length) {
+                    audioTracks.forEach(t => stream.addTrack(t));
+                } else if (window.AudioContext || window.webkitAudioContext) {
+                    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const source = audioCtx.createMediaElementSource(video);
+                    const dest = audioCtx.createMediaStreamDestination();
+                    source.connect(dest);
+                    dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+                    video.muted = false;
+                    video.volume = 0;
+                }
+            } catch (e) { /* sem áudio, segue só com a imagem */ }
+            const recorder = new MediaRecorder(stream, supportedMime ? { mimeType: supportedMime, videoBitsPerSecond: 320000, audioBitsPerSecond: 64000 } : { videoBitsPerSecond: 320000, audioBitsPerSecond: 64000 });
             const chunks = [];
 
             recorder.ondataavailable = (ev) => {
@@ -8580,8 +8600,6 @@
     function bgVideoAudioState(video) {
       if (!video || !video.getAttribute('src')) return 'no';
       const src = video.currentSrc || video.src || '';
-      // Vídeo enviado pelo app é comprimido no canvas, sem trilha de áudio
-      if (src.indexOf('data:video/') === 0) return 'no';
       if (video.mozHasAudio) return 'yes';
       if (video.audioTracks && video.audioTracks.length > 0) return 'yes';
       if (video.webkitAudioDecodedByteCount > 0) return 'yes';
