@@ -4555,6 +4555,12 @@
                 window.verifiedProfileCollabIds.add(matchedSheetCollab.id);
                 window.verifiedProfileDocs[matchedSheetCollab.id] = { docId: matchedDb.id, data: matchedDb };
             }
+            // Atualizar a página no meio da troca de senha não libera o
+            // acesso: sessão restaurada ainda com a senha padrão volta
+            // pra janela de primeiro acesso.
+            if (typeof window.maybeForcePasswordChange === 'function') {
+                window.maybeForcePasswordChange(matchedDb.id, matchedDb.password);
+            }
             // Sessão restaurada: documento próprio no log (metodo
             // 'sessao-restaurada'); Whatyson continua de fora.
             if (typeof window.startRestoredAccessLogSession === 'function') {
@@ -11054,7 +11060,8 @@
             : rawSection;
         if (userSectorEl) {
             const secIcon = typeof window.getSectorIconClass === 'function' ? window.getSectorIconClass(resolvedSection) : 'fa-solid fa-layer-group';
-            userSectorEl.innerHTML = `<i class="${secIcon} text-[11px] flex-shrink-0"></i><span class="break-words">${resolvedSection}</span>`;
+            const sectorLabel = /^(gerentes?|gerência|gerencia)$/i.test(resolvedSection) ? 'MGT' : resolvedSection;
+            userSectorEl.innerHTML = `<i class="${secIcon} text-[11px] flex-shrink-0"></i><span class="break-words">${sectorLabel}</span>`;
             userSectorEl.className = isDark
                 ? 'inline-flex items-center gap-1.5 font-bold text-white bg-white/20 border border-white/25 px-2.5 py-1 rounded-xl max-w-full leading-snug shadow-2xs'
                 : 'inline-flex items-center gap-1.5 font-bold text-blue-700 bg-blue-50 border border-blue-200/70 px-2.5 py-1 rounded-xl max-w-full leading-snug shadow-2xs';
