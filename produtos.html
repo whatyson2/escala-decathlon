@@ -495,7 +495,7 @@ function definirUsuarioLogado(user){
   const secao=secaoIndividual(user.secao||user.setor||"",user.fullName||nome);
   const cargo=normTxt(user.cargo||user.role||"");
   const setorTxt=normTxt(user.secao||user.setor||"");
-  const gerente=normTxt(secao)==="gerente"||cargo.indexOf("gerent")>-1||cargo.indexOf("gerenc")>-1||setorTxt.indexOf("gerent")>-1||setorTxt.indexOf("gerenc")>-1;
+  const gerente=normTxt(secao)==="gerente"||normTxt(secao)==="mgt"||cargo==="mgt"||cargo.indexOf("gerent")>-1||cargo.indexOf("gerenc")>-1||setorTxt.indexOf("gerent")>-1||setorTxt.indexOf("gerenc")>-1||setorTxt==="mgt";
   const first=normTxt(user.username||nome).split(/\s+/)[0]||"";
   const jivanildo=[user.username,user.fullName,nome].some(v=>normTxt(v).split(/[^a-z0-9]+/).filter(Boolean)[0]==="jivanildo");
   const mudou=nome!==nomeLogado||secao!==secaoLogado||gerente!==ehGerente||jivanildo!==ehJivanildo;
