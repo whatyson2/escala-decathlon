@@ -248,8 +248,12 @@
        a de dentro do iframe. A página pai fica travada e sem a sobra do pb-16,
        senão o toque alterna entre rolar o pai (uns 40px) e rolar o iframe. */
     body.view-registro { overflow: hidden; padding-bottom: 0; }
-    #customHtmlFrameWrapper { overflow: hidden; }
+    #customHtmlFrameWrapper { overflow: hidden; position: relative; }
     #customHtmlIframe { overscroll-behavior: contain; }
+    #customHtmlLoading { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #f8fafc; color: #334155; font-weight: 700; text-align: center; padding: 24px; }
+    #customHtmlLoading.hidden { display: none; }
+    .custom-html-spinner { width: 42px; height: 42px; border-radius: 50%; border: 4px solid #dbeafe; border-top-color: #0082c3; animation: customHtmlGirar .8s linear infinite; }
+    @keyframes customHtmlGirar { to { transform: rotate(360deg); } }
     /* Pop-up "Buscando produto" (produtos.html): iframe acima da neve */
     body.produtos-buscando #customHtmlFrameWrapper { position: relative; z-index: 45; }
     body.produtos-buscando #christmasSnowOverlay,
@@ -1510,6 +1514,7 @@
 
       <div id="customHtmlFrameWrapper" class="hidden w-full bg-white rounded-none sm:rounded-b-2xl border-x-0 border-t-0 border-b sm:border-x sm:border-b border-slate-200/80 shadow-sm overflow-hidden">
         <iframe id="customHtmlIframe" title="Conteúdo Personalizado" scrolling="yes" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-same-origin" class="w-full border-0 block bg-white" style="height: calc(100dvh - 96px);"></iframe>
+        <div id="customHtmlLoading" class="hidden" role="status" aria-live="polite"><div class="custom-html-spinner" aria-hidden="true"></div><div id="customHtmlLoadingText">Carregando…</div></div>
       </div>
     </section>
 
@@ -14655,8 +14660,37 @@
 
       if (!emptyEl || !frameWrapper || !iframe) return;
 
+      const loadingEl = document.getElementById('customHtmlLoading');
+      const loadingTextEl = document.getElementById('customHtmlLoadingText');
+      const rotuloPagina = isProductsSlot ? 'Produtos' : isWorkloadSlot ? 'Carga Horária' : 'Clube e Plus';
+      const mostrarCarregando = () => {
+        if (loadingTextEl) loadingTextEl.textContent = 'Carregando ' + rotuloPagina + '…';
+        if (loadingEl) loadingEl.classList.remove('hidden');
+      };
+      const esconderCarregando = () => {
+        if (loadingEl) loadingEl.classList.add('hidden');
+      };
+      const caminhoAtualIframe = () => {
+        try { return (iframe.contentWindow && iframe.contentWindow.location.pathname) || ''; }
+        catch (err) { return ''; }
+      };
+
       iframe.onload = () => {
-        if (!isWorkloadSlot) {
+        const esperado = iframe.dataset.expectedPath || '';
+        const atual = caminhoAtualIframe();
+        /* Voltar/avançar do navegador pode trocar só o iframe e deixar
+           o título em outra página (ex.: título Produtos mostrando
+           Clube e Plus). Se o conteúdo carregado não é o da página
+           ativa, recarrega a página certa em vez de aceitar o desencontro. */
+        if (esperado && atual && atual !== esperado && currentView === 'custom_html') {
+          delete iframe.dataset.lastLoadedCode;
+          delete iframe.dataset.loadingUrlKey;
+          window.syncCustomHtmlViewerContent();
+          return;
+        }
+        delete iframe.dataset.loadingUrlKey;
+        esconderCarregando();
+        if (window.activeCustomHtmlSlot !== 'workload') {
           window.syncClubePlusPermissionsToIframe();
         }
       };
@@ -14666,18 +14700,39 @@
         frameWrapper.classList.remove('hidden');
         const targetUrl = !isWorkloadSlot ? appendAuthHashToUrl(activeUrl, authPayload) : activeUrl;
         const urlKey = `url:${window.activeCustomHtmlSlot || 'primary'}:${loggedName}:${targetUrl}`;
-        if (iframe.dataset.lastLoadedCode !== urlKey) {
+        let targetPath = '';
+        try { targetPath = new URL(targetUrl, window.location.href).pathname; } catch (err) {}
+        iframe.dataset.expectedPath = targetPath;
+        const atualPath = caminhoAtualIframe();
+        const conteudoDesencontrado = Boolean(targetPath && atualPath && atualPath !== targetPath);
+        const jaCarregandoEsta = iframe.dataset.loadingUrlKey === urlKey;
+        if ((iframe.dataset.lastLoadedCode !== urlKey || conteudoDesencontrado) && !jaCarregandoEsta) {
+          /* Cobre a página anterior na hora: o título já mudou, então
+             o conteúdo antigo não pode continuar aparecendo embaixo. */
+          mostrarCarregando();
+          iframe.dataset.loadingUrlKey = urlKey;
           iframe.removeAttribute('srcdoc');
-          iframe.src = targetUrl;
+          let navegou = false;
+          try {
+            const hrefAtual = iframe.contentWindow && iframe.contentWindow.location.href;
+            if (hrefAtual && hrefAtual !== 'about:blank') {
+              iframe.contentWindow.location.replace(targetUrl);
+              navegou = true;
+            }
+          } catch (err) {}
+          if (!navegou) iframe.src = targetUrl;
           iframe.dataset.lastLoadedCode = urlKey;
-        } else if (!isWorkloadSlot) {
-          window.syncClubePlusPermissionsToIframe();
+        } else if (!conteudoDesencontrado) {
+          esconderCarregando();
+          if (!isWorkloadSlot) window.syncClubePlusPermissionsToIframe();
         }
       } else if (hasCode) {
         emptyEl.classList.add('hidden');
         frameWrapper.classList.remove('hidden');
         const guardKey = `${window.activeCustomHtmlSlot || 'primary'}:${canManageManagers ? '1' : '0'}:${canBatchOrDelete ? '1' : '0'}:${loggedName}:${activeCode}`;
+        iframe.dataset.expectedPath = '';
         if (iframe.dataset.lastLoadedCode !== guardKey) {
+          mostrarCarregando();
           iframe.removeAttribute('src');
           const guardScript = isPrimarySlot ? buildClubePlusGuardScript(authPayload) : '';
           const responsiveHead = '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -14704,9 +14759,12 @@
       } else {
         frameWrapper.classList.add('hidden');
         emptyEl.classList.remove('hidden');
+        esconderCarregando();
         iframe.removeAttribute('src');
         iframe.removeAttribute('srcdoc');
         delete iframe.dataset.lastLoadedCode;
+        delete iframe.dataset.loadingUrlKey;
+        delete iframe.dataset.expectedPath;
       }
       window.fitCustomHtmlFrame();
     };
@@ -14717,6 +14775,8 @@
       }
       closeMenu();
       if (currentView === 'custom_html' && window.activeCustomHtmlSlot === 'primary') {
+        window.syncCustomHtmlViewerContent();
+        window.updateHeaderSubtitle();
         return;
       }
       window.activeCustomHtmlSlot = 'primary';
@@ -14734,6 +14794,8 @@
       }
       closeMenu();
       if (currentView === 'custom_html' && window.activeCustomHtmlSlot === 'workload') {
+        window.syncCustomHtmlViewerContent();
+        window.updateHeaderSubtitle();
         return;
       }
       window.activeCustomHtmlSlot = 'workload';
@@ -14751,6 +14813,8 @@
       }
       closeMenu();
       if (currentView === 'custom_html' && window.activeCustomHtmlSlot === 'products') {
+        window.syncCustomHtmlViewerContent();
+        window.updateHeaderSubtitle();
         return;
       }
       window.activeCustomHtmlSlot = 'products';
