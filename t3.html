@@ -6009,7 +6009,17 @@
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
 
-            const imgToSave = (siteBgDraftImage || '').trim();
+            let imgToSave = (siteBgDraftImage || '').trim();
+            /* Vídeo de fundo escolhido no aparelho vai pra pasta Fundos
+               do Supabase e o perfil guarda só o link, que é o que a
+               tela usa pra exibir. Se o upload falhar, mantém o vídeo
+               dentro do banco, como antes. */
+            if (/^data:video\//i.test(imgToSave)) {
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando vídeo...';
+                const hostedBgUrl = await window.uploadProfileBgVideoHosted(siteBgSelectedDocId, imgToSave);
+                if (hostedBgUrl) imgToSave = hostedBgUrl;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+            }
             if (new Blob([imgToSave]).size > 650000) {
                 showModal("Arquivo acima do limite", "O vídeo/imagem comprimido ficou maior que 650 KB. Use um vídeo mais curto (até 5s) ou cole a URL direta (.mp4/.gif).", true);
                 return;
@@ -7104,27 +7114,55 @@
         updateSettingsPreview();
     };
 
-    /* Sobe a foto de perfil pro Supabase Storage (bucket "Escala", pasta
-       "Perfis/<id>.jpg") e devolve o link público, ou '' se falhar.
-       Exige policies anon SELECT/INSERT/UPDATE na pasta Perfis. */
-    window.uploadProfilePhotoHosted = async function(docId, dataUrl) {
+    /* Sobe um arquivo pro Supabase Storage (bucket "Escala") e devolve
+       o link público com cache-bust, ou '' se falhar. */
+    window.uploadToSupabaseStorage = async function(path, blob) {
         try {
             const cfg = window.DESPEDIDA_VIT || {};
-            if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !docId) return '';
-            const blob = await (await fetch(dataUrl)).blob();
-            const path = 'Perfis/' + encodeURIComponent(String(docId)) + '.jpg';
+            if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !path || !blob) return '';
             const resp = await fetch(cfg.supabaseUrl + '/storage/v1/object/' + cfg.bucket + '/' + path, {
                 method: 'POST',
                 headers: {
                     'apikey': cfg.supabaseAnonKey,
                     'Authorization': 'Bearer ' + cfg.supabaseAnonKey,
-                    'Content-Type': blob.type || 'image/jpeg',
+                    'Content-Type': blob.type || 'application/octet-stream',
                     'x-upsert': 'true'
                 },
                 body: blob
             });
             if (!resp.ok) return '';
             return cfg.supabaseUrl + '/storage/v1/object/public/' + cfg.bucket + '/' + path + '?v=' + Date.now();
+        } catch (e) {
+            return '';
+        }
+    };
+
+    /* Vídeo de fundo do perfil: sobe pra pasta "Fundos" do bucket
+       Escala ("Fundos/<id>.<ext>") e o perfil guarda só o link, que é
+       o que a tela usa pra exibir. Exige policies anon
+       SELECT/INSERT/UPDATE na pasta Fundos. Se o upload falhar,
+       devolve '' e quem chamou mantém o jeito antigo. */
+    window.uploadProfileBgVideoHosted = async function(docId, dataUrl) {
+        try {
+            if (!docId || !/^data:video\//i.test(dataUrl || '')) return '';
+            const blob = await (await fetch(dataUrl)).blob();
+            const ext = /webm/i.test(blob.type) ? 'webm' : 'mp4';
+            const path = 'Fundos/' + encodeURIComponent(String(docId)) + '.' + ext;
+            return await window.uploadToSupabaseStorage(path, blob);
+        } catch (e) {
+            return '';
+        }
+    };
+
+    /* Sobe a foto de perfil pro Supabase Storage (bucket "Escala", pasta
+       "Perfis/<id>.jpg") e devolve o link público, ou '' se falhar.
+       Exige policies anon SELECT/INSERT/UPDATE na pasta Perfis. */
+    window.uploadProfilePhotoHosted = async function(docId, dataUrl) {
+        try {
+            if (!docId) return '';
+            const blob = await (await fetch(dataUrl)).blob();
+            const path = 'Perfis/' + encodeURIComponent(String(docId)) + '.jpg';
+            return await window.uploadToSupabaseStorage(path, blob);
         } catch (e) {
             return '';
         }
@@ -7139,7 +7177,17 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
 
             const colorToSave = (draftProfileBgColor && draftProfileBgColor.toLowerCase() !== '#ffffff') ? draftProfileBgColor : '';
-            const bgImageToSave = (draftProfileBgImage || '').trim();
+            let bgImageToSave = (draftProfileBgImage || '').trim();
+            /* Vídeo de fundo escolhido no aparelho vai pra pasta Fundos
+               do Supabase e o perfil guarda só o link, que é o que a
+               tela usa pra exibir. Se o upload falhar, mantém o vídeo
+               dentro do banco, como antes. */
+            if (/^data:video\//i.test(bgImageToSave)) {
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando vídeo...';
+                const hostedBgUrl = await window.uploadProfileBgVideoHosted(activeSettingsDocId, bgImageToSave);
+                if (hostedBgUrl) bgImageToSave = hostedBgUrl;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+            }
             let photoToSave = (draftProfilePhoto || '').trim();
             /* Foto nova (imagem) vai pro Supabase Storage (bucket Escala,
                pasta Perfis) e fotoPerfil guarda só o link público: assim a
