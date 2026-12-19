@@ -4611,7 +4611,7 @@
         const norm = normalizeText(fullName);
         const firstName = norm.split(/\s+/)[0] || '';
 
-        if (['vitoria', 'higor'].includes(firstName)) return 'Gerente';
+        if (['vitoria', 'higor', 'cleia'].includes(firstName)) return 'Gerente';
         if (['sabrinna', 'sabrina', 'cassio', 'leticia'].includes(firstName)) return 'Atendimento';
         if (['flavio', 'silvia', 'gabriel'].includes(firstName)) return 'Fitness';
         if (firstName === 'viviane') return 'Corrida';
@@ -4632,7 +4632,7 @@
             return resolveIndividualSectionByName(fallbackName) || 'Geral';
         }
 
-        if (norm.includes('gerent') || norm.includes('gerenc')) return 'Gerente';
+        if (norm === 'mgt' || norm.includes('gerent') || norm.includes('gerenc')) return 'Gerente';
         if (norm.includes('atend') || norm.includes('caixa')) return 'Atendimento';
         if (norm.includes('fitness')) return 'Fitness';
         if (norm.includes('corrida')) return 'Corrida';
@@ -4651,7 +4651,7 @@
         const byName = resolveIndividualSectionByName(fallbackName);
         const effectiveNorm = norm || normalizeText(byName);
 
-        if (effectiveNorm.includes('gerent') || effectiveNorm.includes('gerenc')) {
+        if (effectiveNorm === 'mgt' || effectiveNorm.includes('gerent') || effectiveNorm.includes('gerenc')) {
             return 'Gerente';
         }
         if (effectiveNorm.includes('atend') || effectiveNorm.includes('caixa')) {
@@ -4744,8 +4744,11 @@
         const norm = normalizeText(fullName);
         const firstName = norm.split(/\s+/)[0] || '';
 
-        if (['vitoria', 'higor', 'cleia'].includes(firstName)) {
-            return 'MGT';
+        if (firstName === 'cleia') {
+            return 'DL';
+        }
+        if (['vitoria', 'higor'].includes(firstName)) {
+            return 'Gerente';
         }
         if (['jivanildo', 'whatyson'].includes(firstName)) {
             return 'Vendedor Técnico Pleno';
@@ -4772,7 +4775,7 @@
 
         const cargoNorm = normalizeText(docData.cargo);
         if (cargoNorm) {
-            return cargoNorm === 'mgt' || cargoNorm.includes('gerente') || cargoNorm.includes('pleno') || cargoNorm.includes('senior');
+            return cargoNorm === 'dl' || cargoNorm === 'mgt' || cargoNorm.includes('gerente') || cargoNorm.includes('pleno') || cargoNorm.includes('senior');
         }
 
         const allowedFirstNames = [
@@ -5860,7 +5863,7 @@
 
         if (previewCargoBadge) {
             const cargoRaw = (found && found.cargo) ? String(found.cargo).trim() : (collab ? resolveCargoByName(collab.name) : '');
-            const cargoText = /^gerente$/i.test(cargoRaw) ? 'MGT' : cargoRaw;
+            const cargoText = cargoRaw;
             if (cargoText) {
                 previewCargoBadge.className = isDark
                     ? 'inline-flex items-center gap-1.5 font-semibold text-indigo-100 bg-indigo-500/35 border border-indigo-300/30 px-2.5 py-1 rounded-xl max-w-full leading-snug shadow-2xs'
@@ -10950,7 +10953,7 @@
 
         if (userCargoEl) {
             const cargoRaw = (found && found.cargo) ? String(found.cargo).trim() : '';
-            const cargoText = /^gerente$/i.test(cargoRaw) ? 'MGT' : cargoRaw;
+            const cargoText = cargoRaw;
             if (cargoText) {
                 userCargoEl.innerHTML = `<i class="fa-solid fa-briefcase text-[11px] flex-shrink-0"></i><span class="break-words">${cargoText}</span>`;
                 userCargoEl.className = isDark
