@@ -8608,6 +8608,15 @@
 
     window.syncBgVideoSound = function() {
       updateBgVideoSoundButtons();
+      /* Visualizador do vídeo aberto: ele é a única fonte de som.
+         Fundo fica mudo e a música de Natal pausada, sem o sync
+         desmutar o fundo por cima do vídeo aberto. */
+      if (document.getElementById('bgVideoViewerModal')) {
+        document.querySelectorAll('#userProfileBgVideo, video[data-bg-video="card"]').forEach(v => { v.muted = true; });
+        window.__bgVideoSoundActive = true;
+        setChristmasMusicSuspendedByBgVideo(true);
+        return;
+      }
       const shouldPlay = window.bgVideoSoundShouldPlay();
       let chosen = null;
       const candidates = bgVideoCandidates();
@@ -8679,6 +8688,9 @@
       viewer.muted = !bgVideoSoundPrefOn();
       const close = () => {
         document.removeEventListener('keydown', onKey, true);
+        viewer.pause();
+        viewer.removeAttribute('src');
+        viewer.load();
         modal.remove();
         setChristmasMusicSuspendedByBgVideo(false);
         window.syncBgVideoSound();
