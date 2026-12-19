@@ -1340,6 +1340,25 @@
       <div id="menuAccessLogList" class="space-y-1.5 max-h-72 overflow-y-auto pr-0.5"></div>
     </div>
 
+    <!-- Detalhe dos cliques de um login (Quem logou, só Whatyson) -->
+    <div id="accessLogClicksModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Cliques do login" onclick="if (event.target === this) window.closeAccessLogClicks && window.closeAccessLogClicks()">
+      <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 bg-blue-50/70">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-arrow-pointer"></i>
+            </div>
+            <div class="min-w-0">
+              <h2 id="accessLogClicksTitle" class="text-sm font-extrabold text-slate-900 truncate">Cliques</h2>
+              <p id="accessLogClicksSub" class="text-[11px] text-slate-500 truncate">-</p>
+            </div>
+          </div>
+          <button type="button" onclick="window.closeAccessLogClicks && window.closeAccessLogClicks()" aria-label="Fechar" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-500 flex items-center justify-center text-xs transition shrink-0 border border-slate-200">✕</button>
+        </div>
+        <div id="accessLogClicksList" class="px-5 py-4 space-y-1.5 overflow-y-auto"></div>
+      </div>
+    </div>
+
     <!-- Vingadores: Destino no menu (a partir de 23/12/2026; antes fica no perfil) -->
     <button type="button" id="destinoMenuItem" class="hidden" onclick="openDestinoMenuModal()" aria-label="Abrir Vingadores: Destino">
       <span class="destino-menu-icon"><i class="fa-solid fa-clapperboard"></i></span>
@@ -3528,7 +3547,7 @@
           + '<p class="text-xs font-bold text-slate-900 truncate">' + escapeHtmlDelReq(nome) + '</p>'
           + '<p class="text-[10.5px] text-slate-500 truncate">' + escapeHtmlDelReq(detalhe) + '</p>'
           + '</div>'
-          + (cliques ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-white text-slate-500 border border-slate-200 shrink-0" title="Cliques na sessão">' + cliques + (cliques === 1 ? ' clique' : ' cliques') + '</span>' : '')
+          + (cliques ? '<button type="button" data-access-log-clicks="' + escapeHtmlDelReq(log.logId || '') + '" class="text-[10px] font-bold px-2 py-1 rounded-md bg-white text-blue-700 border border-blue-200 shrink-0 active:scale-95 transition" title="Ver onde clicou">' + cliques + (cliques === 1 ? ' clique' : ' cliques') + '</button>' : '')
           + '</div>';
       }).join('');
     }
@@ -3570,6 +3589,64 @@
     }
     setInterval(syncAccessLogListener, 2000);
     document.addEventListener('DOMContentLoaded', syncAccessLogListener);
+
+    window.closeAccessLogClicks = function() {
+      const modal = document.getElementById('accessLogClicksModal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    function accessLogClickTypeLabel(tipo) {
+      return tipo === 'perfil' ? { icon: 'fa-user', label: 'Perfil' }
+        : tipo === 'link' ? { icon: 'fa-link', label: 'Link' }
+        : { icon: 'fa-file-lines', label: 'Página' };
+    }
+
+    window.openAccessLogClicks = function(logId) {
+      if (!(typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn())) return;
+      const log = accessLogList.find((item) => item.logId === logId);
+      const modal = document.getElementById('accessLogClicksModal');
+      if (!log || !modal) return;
+      const nome = String(log.nome || 'Sem nome');
+      const cliques = (Array.isArray(log.cliques) ? [...log.cliques] : [])
+        .sort((a, b) => (Number(a.em) || 0) - (Number(b.em) || 0));
+      const titleEl = document.getElementById('accessLogClicksTitle');
+      const subEl = document.getElementById('accessLogClicksSub');
+      const listEl = document.getElementById('accessLogClicksList');
+      if (titleEl) titleEl.textContent = 'Cliques de ' + nome;
+      if (subEl) {
+        subEl.textContent = [accessLogWhenLabel(log), accessLogMethodLabel(log.metodo), log.dispositivo || '']
+          .filter(Boolean).join(' • ');
+      }
+      if (listEl) {
+        listEl.innerHTML = cliques.length ? cliques.map((clique) => {
+          const tipo = accessLogClickTypeLabel(clique.tipo);
+          const hora = String(clique.hora || '').trim().slice(0, 5);
+          const link = clique.link
+            ? '<p class="text-[10.5px] text-blue-600 truncate">' + escapeHtmlDelReq(clique.link) + '</p>'
+            : '';
+          return '<div class="flex items-center gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/70 px-3 py-2">'
+            + '<div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i class="fa-solid ' + tipo.icon + ' text-xs"></i></div>'
+            + '<div class="min-w-0 flex-1">'
+            + '<p class="text-xs font-bold text-slate-900 truncate">' + escapeHtmlDelReq(clique.nome || '-') + '</p>'
+            + '<p class="text-[10.5px] text-slate-500">' + tipo.label + (hora ? ' • ' + escapeHtmlDelReq(hora) : '') + '</p>'
+            + link
+            + '</div></div>';
+        }).join('')
+          : '<p class="text-xs text-slate-500 text-center py-6">Nenhum clique registrado nesta sessão.</p>';
+      }
+      modal.classList.remove('hidden');
+    };
+
+    document.addEventListener('click', function(e) {
+      const btn = e.target.closest ? e.target.closest('[data-access-log-clicks]') : null;
+      if (!btn) return;
+      window.openAccessLogClicks(btn.getAttribute('data-access-log-clicks'));
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'Escape') return;
+      const modal = document.getElementById('accessLogClicksModal');
+      if (modal && !modal.classList.contains('hidden')) window.closeAccessLogClicks();
+    });
 
     function formatDeleteRequestRecord(p) {
       const isPlus = p.category === 'plus';
