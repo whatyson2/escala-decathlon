@@ -4375,6 +4375,34 @@
         const m = document.getElementById('forcePasswordModal');
         if (m) { m.classList.remove('hidden'); setTimeout(() => { const i = document.getElementById('forceNewPass'); if (i) i.focus(); }, 100); }
     };
+    // Voltar sem trocar a senha: fecha a janela, encerra a sessão
+    // recém-aberta e retorna pra tela de login. A senha padrão
+    // continua valendo e a troca é pedida de novo no próximo acesso.
+    window.cancelForcedPassword = function() {
+        window.__forcePassDocId = null;
+        ['forceNewPass', 'forceConfirmPass'].forEach(id => {
+            const i = document.getElementById(id);
+            if (i) i.value = '';
+        });
+        const err = document.getElementById('forcePassError');
+        if (err) err.classList.add('hidden');
+        const m = document.getElementById('forcePasswordModal');
+        if (m) m.classList.add('hidden');
+        window.currentAdminUser = null;
+        window.isSuperAdmin = false;
+        window.loggedInProfileName = null;
+        if (window.verifiedProfileCollabIds) window.verifiedProfileCollabIds.clear();
+        window.verifiedProfileDocs = {};
+        if (typeof window.endAccessLogSession === 'function') window.endAccessLogSession();
+        if (typeof window.clearAuthSession === 'function') window.clearAuthSession();
+        window.guestMode = false;
+        document.body.classList.remove('guest-viewing-other');
+        if (typeof updateAuthUI === 'function') updateAuthUI();
+        if (typeof window.renderExclusiveProfileBlocks === 'function') window.renderExclusiveProfileBlocks();
+        if (typeof window.updateLoggedUserHeaderBadge === 'function') window.updateLoggedUserHeaderBadge();
+        if (typeof window.showLoginGate === 'function') window.showLoginGate();
+    };
+
     window.saveForcedPassword = async function() {
         const docId = window.__forcePassDocId;
         const newPass = (document.getElementById('forceNewPass') || {}).value || '';
@@ -15523,6 +15551,7 @@
         <p id="forcePassError" class="hidden text-xs font-bold text-rose-600"></p>
       </div>
       <button type="button" id="btnForcePassSave" onclick="saveForcedPassword()" class="w-full py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold rounded-2xl text-sm transition">Salvar nova senha</button>
+      <button type="button" id="btnForcePassBack" onclick="cancelForcedPassword()" class="w-full py-3 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold rounded-2xl text-sm transition">Voltar</button>
     </div>
   </div>
 
