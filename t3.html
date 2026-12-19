@@ -8671,29 +8671,16 @@
     });
 
     /* Som do vídeo de fundo (perfil e card personalizado).
-       Padrão: mudo. Cada pessoa ativa no botão "Som" se quiser; a
-       preferência fica salva neste aparelho, separada por quem está
-       logado, sem afetar os outros. Com o som do vídeo ligado, a
-       música de Natal pausa (sem mudar a preferência dela) e volta
-       ao desativar o vídeo ou sair do perfil/card. */
-    const bgVideoSoundState = { userInteracted: false, observer: null };
-
-    function bgVideoSoundPrefKey() {
-      let who = '';
-      try {
-        const auth = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
-        who = String((auth && (auth.loggedInProfileName || auth.currentAdminUser)) || '')
-          .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/)[0] || '';
-      } catch (e) {}
-      return 'escala_bg_video_sound_v1' + (who ? '_' + who : '');
-    }
+       Sempre mudo, até a pessoa clicar no ícone de áudio (botão
+       "Som"). Não fica salvo: ao recarregar a página ou sair e
+       voltar, o som volta a ficar mudo e só toca com novo clique.
+       Com o som do vídeo ligado, a música de Natal pausa (sem mudar
+       a preferência dela) e volta ao desativar o vídeo ou sair do
+       perfil/card. */
+    const bgVideoSoundState = { userInteracted: false, observer: null, soundOn: false };
 
     function bgVideoSoundPrefOn() {
-      try {
-        return localStorage.getItem(bgVideoSoundPrefKey()) === 'on';
-      } catch (e) {
-        return false;
-      }
+      return bgVideoSoundState.soundOn === true;
     }
 
     // 'yes' tem áudio, 'no' com certeza não tem, 'unknown' o navegador
@@ -8822,8 +8809,7 @@
       if (event) { event.preventDefault(); event.stopPropagation(); }
       bgVideoSoundState.userInteracted = true;
       christmasMusicState.userInteracted = true;
-      const nextOn = !bgVideoSoundPrefOn();
-      try { localStorage.setItem(bgVideoSoundPrefKey(), nextOn ? 'on' : 'off'); } catch (e) {}
+      bgVideoSoundState.soundOn = !bgVideoSoundState.soundOn;
       window.syncBgVideoSound();
     };
 
