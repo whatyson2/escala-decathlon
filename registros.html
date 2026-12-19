@@ -2089,6 +2089,26 @@
   <!-- ===================================================================== -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
+  <!-- Notificação: Plus acima de R$ 270,00 = tentativa no campo minado -->
+  <div id="campo-minado-modal" class="hidden fixed inset-0 z-[70] items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="campo-minado-titulo">
+    <div class="absolute inset-0 bg-slate-950/60" data-campo-minado-fechar></div>
+    <div class="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-amber-300 overflow-hidden">
+      <div class="bg-amber-400 px-5 py-4 flex items-center gap-3">
+        <span class="text-3xl" aria-hidden="true">💣</span>
+        <div>
+          <div id="campo-minado-titulo" class="font-extrabold text-slate-950 text-lg leading-tight">Campo minado!</div>
+          <div class="text-xs font-semibold text-amber-900">Plus acima de R$ 270,00</div>
+        </div>
+        <button type="button" data-campo-minado-fechar aria-label="Fechar" class="ml-auto w-9 h-9 rounded-full bg-white/70 hover:bg-white text-slate-800 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div class="px-5 py-4 space-y-2">
+        <p id="campo-minado-texto" class="text-sm text-slate-800 font-semibold"></p>
+        <p class="text-sm text-slate-600">Procurar <strong>Cleia</strong> ou <strong>Higor</strong> (alguém do MGT).</p>
+        <button type="button" data-campo-minado-fechar class="w-full mt-2 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">Entendi</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================================================================== -->
   <!-- LÓGICA PRINCIPAL DA APLICAÇÃO                                         -->
   <!-- ===================================================================== -->
@@ -8662,6 +8682,28 @@ function handleThemePostRequest_(e) {
       }
     });
 
+
+    function showCampoMinadoNotification(collaboratorName, saleValue) {
+      const modal = document.getElementById("campo-minado-modal");
+      const texto = document.getElementById("campo-minado-texto");
+      if (!modal || !texto) return;
+      texto.textContent = `${collaboratorName} tem uma tentativa no campo minado! Plus de ${formatCurrencyBRL(saleValue)} cadastrado.`;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+    function hideCampoMinadoNotification() {
+      const modal = document.getElementById("campo-minado-modal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+    document.querySelectorAll("[data-campo-minado-fechar]").forEach((el) => {
+      el.addEventListener("click", hideCampoMinadoNotification);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") hideCampoMinadoNotification();
+    });
+
     // =========================================================================
     // SUBMISSÃO DO FORMULÁRIO PRINCIPAL COM ANIMAÇÃO ESPORTIVA DE PORCENTAGEM
     // =========================================================================
@@ -8830,6 +8872,10 @@ function handleThemePostRequest_(e) {
           isPlus ? "Venda do Plus registrada com sucesso!" : "Cadastro do Clube registrado com sucesso!",
           "success"
         );
+
+        if (isPlus && saleValue > 270) {
+          showCampoMinadoNotification(collaboratorName, saleValue);
+        }
 
         setTimeout(() => {
           sportProgressWrapper.classList.add("hidden");
