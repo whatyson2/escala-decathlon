@@ -1155,7 +1155,7 @@
     <div class="app-header-inner max-w-4xl lg:max-w-[1680px] mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
       <div id="headerLeftGroup" class="flex items-center space-x-2.5 min-w-0">
         <!-- Logo com Gorro de Natal opcional -->
-        <button type="button" id="headerLogoBtn" onclick="goToHomeScreen(true)" title="Voltar à tela inicial" class="relative flex-shrink-0 cursor-pointer active:scale-95 transition">
+        <button type="button" id="headerLogoBtn" onclick="reloadAppClearingCache()" title="Atualizar a página e limpar o cache" class="relative flex-shrink-0 cursor-pointer active:scale-95 transition">
           <svg id="christmasLogoHat" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg" class="hidden pointer-events-none absolute -top-3.5 -left-2.5 w-9 h-7 -rotate-12 z-10 drop-shadow">
             <path d="M12 31C14 14 29 5 48 11C42 15 39 22 41 31H12Z" fill="#dc2626"/>
             <path d="M15 28C18 16 29 9 44 12" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/>
@@ -14160,6 +14160,33 @@
       }
       if (typeof window.updateHeaderUserPhoto === 'function') window.updateHeaderUserPhoto();
       if (typeof window.updateHeaderPageName === 'function') window.updateHeaderPageName();
+    };
+
+    // Clique no ícone da Decathlon: atualiza a página inteira limpando
+    // o cache do app (bloco de setores, foto do cabeçalho, Cache Storage
+    // e sessionStorage), sem deslogar ninguém. O parâmetro com a hora
+    // força o navegador a buscar a página nova em vez da guardada.
+    window.reloadAppClearingCache = async function() {
+      try { localStorage.removeItem('escala_first_block_cache_v1'); } catch (e) {}
+      try { localStorage.removeItem('escala_header_photo_v1'); } catch (e) {}
+      window.__firstBlockCacheSnapshot = null;
+      try { sessionStorage.clear(); } catch (e) {}
+      try {
+        if (window.caches && caches.keys) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (e) {}
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update().catch(() => {})));
+        }
+      } catch (e) {}
+      const url = new URL(window.location.href);
+      url.searchParams.set('atualizar', String(Date.now()));
+      url.hash = '';
+      window.location.replace(url.toString());
     };
 
     window.goToHomeScreen = function(fromClick) {
