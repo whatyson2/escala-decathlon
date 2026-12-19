@@ -33,6 +33,8 @@ button:disabled{opacity:.5}
 .car-mini img{width:100%;height:100%;object-fit:contain;border-radius:7px;display:block}
 .item{display:flex;gap:12px}.item img{display:block;width:72px;height:72px;object-fit:contain;border-radius:8px;background:var(--bg);flex:none}
 .t{font-weight:600}.desc{font-size:14px;color:var(--mut)}
+.selo-esporte{display:inline-flex;align-items:center;gap:6px;margin:7px 0 2px;padding:5px 11px;border-radius:999px;background:rgba(0,130,195,.12);color:var(--ac);border:1px solid rgba(0,130,195,.35);font-size:13.5px;font-weight:700;line-height:1.25}
+.selo-esporte.mini{margin:5px 0 1px;padding:3px 9px;font-size:12.5px}
 .carac-titulo{font-size:20px;font-weight:700;margin:18px 0 10px}
 .carac{background:var(--bg);border-radius:12px;padding:16px;margin-bottom:10px}
 .carac .cab{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:700}
@@ -255,6 +257,80 @@ function ponteUrl(){
   if(/^https:\/\/script\.google\.com\//.test(daUrl))localStorage.setItem("ponteDecathlonUrl",daUrl);
   return PONTE_EMBUTIDA||localStorage.getItem("ponteDecathlonUrl")||"";
 }
+
+function valoresSpecProduto(p,nomes){
+  if(!p)return [];
+  const alvo=nomes.map(normTxt);
+  const coletar=v=>{
+    if(Array.isArray(v))return v.flatMap(coletar);
+    if(v&&typeof v==="object")return coletar(v.value||v.values||v.name||"");
+    const t=String(v||"").trim();return t?[t]:[];
+  };
+  for(const chave of Object.keys(p)){
+    if(alvo.includes(normTxt(chave))){
+      const vals=[...new Set(coletar(p[chave]))];
+      if(vals.length)return vals;
+    }
+  }
+  const grupos=p.allSpecificationsGroups||p.specificationGroups||[];
+  for(const grupo of grupos){
+    const specs=(grupo&&grupo.specifications)||[];
+    for(const spec of specs){
+      if(spec&&alvo.includes(normTxt(spec.name||spec.Name||""))){
+        const vals=[...new Set(coletar(spec.values||spec.Values||spec.value||spec.Value||""))];
+        if(vals.length)return vals;
+      }
+    }
+  }
+  return [];
+}
+function esporteDasCategorias(categorias){
+  const genericos=["esporte","esportes","masculino","feminino","infantil","adulto","roupas","roupa","calcados","calcado","acessorios","equipamentos","equipamento","todos","home","decathlon"];
+  for(const caminho of (categorias||[])){
+    const partes=String(caminho||"").split("/").map(x=>x.trim()).filter(Boolean);
+    for(const parte of partes){
+      if(!genericos.includes(normTxt(parte)))return parte;
+    }
+  }
+  return "";
+}
+function inferirEsporteProduto(p){
+  const txt=normTxt([p&&p.name,p&&p.nome,p&&p.description,p&&p.descricao,p&&p.url].filter(Boolean).join(" "));
+  const regras=[
+    [/trilha|trekking|montanhismo|escalada|bota.*neve|caminhada.*montanha/,"Trilha e Trekking","Montanha"],
+    [/camping|barraca|acampamento/,"Camping","Montanha"],
+    [/beach tennis/,"Beach Tennis","Raquetes"],
+    [/natacao|mergulho|piscina|\bmaio\b|\bsunga\b|oculos de natacao/,"Natação","Água"],
+    [/surf|stand up paddle|caiaque|esportes aquaticos/,"Esportes Aquáticos","Água"],
+    [/futebol|futsal|chuteira|society/,"Futebol","Coletivos"],
+    [/volei|basquete|handebol|rugby|beisebol/,"Esportes Coletivos","Coletivos"],
+    [/bicicleta|ciclismo|bike|mtb|patins|skate|patinete/,"Ciclismo e Rodas","Rodas"],
+    [/tenis de mesa|ping pong/,"Tênis de Mesa","Raquetes"],
+    [/raquete|padel|beach tennis|badminton|squash|bola de tenis/,"Esportes de Raquete","Raquetes"],
+    [/corrida|running|maratona|tenis de corrida/,"Corrida","Corrida"],
+    [/musculacao|halter|academia|fitness|yoga|pilates|cross training/,"Fitness","Fitness"]
+  ];
+  for(const [re,esporte,grupo] of regras)if(re.test(txt))return{esporte:esporte,grupoEsporte:grupo};
+  return{esporte:"",grupoEsporte:""};
+}
+function dadosEsporteProduto(p){
+  const esporte=(valoresSpecProduto(p,["Esporte","Modalidade","Esporte principal"])[0]||p.esporte||"").trim();
+  const grupo=(valoresSpecProduto(p,["Grupo de Esporte","Grupo Esporte","Universo","Departamento"])[0]||p.grupoEsporte||p.grupo||"").trim();
+  const categorias=p.categorias||p.categories||[];
+  if(esporte||grupo)return{esporte:esporte||esporteDasCategorias(categorias),grupoEsporte:grupo,categorias:categorias};
+  const daCategoria=esporteDasCategorias(categorias);
+  if(daCategoria)return{esporte:daCategoria,grupoEsporte:"",categorias:categorias};
+  return Object.assign(inferirEsporteProduto(p),{categorias:categorias});
+}
+function seloEsporteHtml(p,mini){
+  const esporte=String((p&&(p.esporte||p.grupoEsporte||p.section||p.secao))||"").trim();
+  const grupo=String((p&&p.grupoEsporte)||"").trim();
+  if(!esporte)return "";
+  const chaveIcone=Object.keys(ICONES).find(k=>normTxt(grupo).indexOf(normTxt(k))>-1||normTxt(esporte).indexOf(normTxt(k))>-1);
+  const icone=ICONES[grupo]||ICONES[esporte]||(chaveIcone?ICONES[chaveIcone]:"🏅");
+  const texto=grupo&&normTxt(grupo)!==normTxt(esporte)?esporte+" · "+grupo:esporte;
+  return '<div><span class="selo-esporte'+(mini?' mini':'')+'" title="Esporte do item">'+icone+' '+esc(texto)+'</span></div>';
+}
 async function buscarViaPonte(code){
   const ponte=ponteUrl();if(!ponte)return null;
   try{
@@ -266,7 +342,11 @@ async function buscarViaPonte(code){
     const comEstoque=lista.filter(x=>x.disponivel!==false&&(!x.tamanhos||x.tamanhos.length));
     if(!comEstoque.length)return null;
     const p=comEstoque.find(x=>String(x.codigo||"")===code)||comEstoque[0];
+    const esporteInfo=dadosEsporteProduto(p);
     return {
+      esporte:esporteInfo.esporte,
+      grupoEsporte:esporteInfo.grupoEsporte,
+      categorias:esporteInfo.categorias,
       code:String(p.codigo||code),
       name:p.nome||"",
       description:p.descricao||"",
@@ -343,7 +423,11 @@ function montarProduto(p,code){
     const titulo=limparCarac(mCarac[2]);
     if(titulo)caracteristicas.push({titulo:titulo,texto:limparCarac(mCarac[3]),icone:mCarac[1]||""});
   }
+  const esporteInfo=dadosEsporteProduto(p);
   return {
+    esporte:esporteInfo.esporte,
+    grupoEsporte:esporteInfo.grupoEsporte,
+    categorias:esporteInfo.categorias,
     caracteristicas:caracteristicas,
     sizes:sizes,
     code:String(p.productReference||code),
@@ -515,7 +599,7 @@ function renderResult(p){
   mostrarLimpar();
   $("result").innerHTML='<div class="card produto-card"><div class="produto-layout'+(imagensProduto(p).length?'':' sem-foto')+'"><div class="produto-media">'+
     carrosselHtml(p)+
-    '</div><div class="produto-info"><div class="t">'+esc(p.name)+'</div>'+
+    '</div><div class="produto-info"><div class="t">'+esc(p.name)+'</div>'+seloEsporteHtml(p)+
     '<div class="price">'+precoHtml(p)+'</div>'+tamanhosHtml(p)+
     '<p class="desc">'+esc(p.description)+'</p>'+
     '<div class="codigo-linha"><span class="mut codigo-txt">Código '+esc(p.code)+'</span><button id="qrBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Gerar QR Code</button><button id="copyBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Copiar código</button><a class="ver-deca" href="'+esc(p.url)+'" target="_blank" rel="noopener">Ver na Decathlon</a></div>'+
@@ -603,7 +687,7 @@ function itensSecaoHtml(sec){
     if(!lista.length)return '<div class="card mut">Nenhum produto salvo em '+esc(sec)+' ainda.</div>';
     return '<div class="lista-grade">'+lista.map(p=>
       '<div class="card item" data-open="'+esc(p.codigo)+'" style="cursor:pointer">'+(p.imagem?'<img src="'+esc(p.imagem)+'" alt="">':"")+
-      '<div style="flex:1;min-width:0"><div class="t">'+esc(p.produto)+'</div><div class="mut">Código '+esc(p.codigo)+'</div>'+
+      '<div style="flex:1;min-width:0"><div class="t">'+esc(p.produto)+'</div>'+seloEsporteHtml({esporte:sec,grupoEsporte:sec},true)+'<div class="mut">Código '+esc(p.codigo)+'</div>'+
       '<div class="mut">Salvo por '+esc(p.quemSalvou||"")+(p.dataHora?" · "+esc(p.dataHora):"")+'</div>'+
       (podeExcluir(sec)?'<div class="mut"><a href="#" class="del-link" data-del-planilha="'+esc(p.codigo)+'" data-sec="'+esc(sec)+'" data-quem="'+esc(p.quemSalvou||"")+'" data-nome="'+esc(p.produto||"")+'">excluir</a></div>':"")+'</div></div>').join("")+'</div>';
   }
@@ -611,7 +695,7 @@ function itensSecaoHtml(sec){
   if(!lista.length)return '<div class="card mut">Nenhum produto salvo em '+esc(sec)+' ainda.</div>';
   return '<div class="lista-grade">'+lista.map(p=>
     '<div class="card item" data-open="'+esc(p.code)+'" style="cursor:pointer">'+(p.image?'<img src="'+esc(p.image)+'" alt="">':"")+
-    '<div style="flex:1;min-width:0"><div class="t">'+esc(p.name)+'</div><div class="mut">Código '+esc(p.code)+'</div>'+
+    '<div style="flex:1;min-width:0"><div class="t">'+esc(p.name)+'</div>'+seloEsporteHtml(p,true)+'<div class="mut">Código '+esc(p.code)+'</div>'+
     (p.quemSalvou?'<div class="mut">Salvo por '+esc(p.quemSalvou)+'</div>':"")+
     (podeExcluir(sec)?'<div class="mut"><a href="#" class="del-link" data-del="'+esc(p.code)+'" data-sec="'+esc(sec)+'" data-nome="'+esc(p.name||"")+'">excluir</a></div>':"")+'</div></div>').join("")+'</div>';
 }

@@ -168,7 +168,11 @@ function montarProduto_(p, estoque) {
     .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   if (descricao.length > 500) descricao = descricao.slice(0, 497).trim() + '…';
 
+  var esporteInfo = esporteProduto_(p);
   return {
+    esporte: esporteInfo.esporte,
+    grupoEsporte: esporteInfo.grupoEsporte,
+    categorias: esporteInfo.categorias,
     tamanhos: tamanhos,
     entrega: entrega,
     retirada: retirada,
@@ -183,6 +187,54 @@ function montarProduto_(p, estoque) {
     imagens: imagens,
     url: 'https://www.decathlon.com.br/' + (p.linkText || '') + '/p'
   };
+}
+
+
+// Esporte do item: o VTEX guarda em especificações como "Esporte" e
+// "Grupo de Esporte" (ex.: Trilha e Trekking / Montanha). As categorias
+// vão junto como reserva para a página montar o selo.
+function esporteProduto_(p) {
+  var valores = function (nomes) {
+    var alvo = nomes.map(function (n) { return normalizarTexto_(n); });
+    var coletar = function (v) {
+      if (Array.isArray(v)) {
+        var out = [];
+        v.forEach(function (x) { out = out.concat(coletar(x)); });
+        return out;
+      }
+      if (v && typeof v === 'object') return coletar(v.value || v.values || v.name || '');
+      var txt = String(v || '').trim();
+      return txt ? [txt] : [];
+    };
+    var chaves = Object.keys(p || {});
+    for (var i = 0; i < chaves.length; i++) {
+      if (alvo.indexOf(normalizarTexto_(chaves[i])) > -1) {
+        var vals = coletar(p[chaves[i]]);
+        if (vals.length) return vals;
+      }
+    }
+    var grupos = (p && (p.allSpecificationsGroups || p.specificationGroups)) || [];
+    for (var j = 0; j < grupos.length; j++) {
+      var specs = (grupos[j] && grupos[j].specifications) || [];
+      for (var k = 0; k < specs.length; k++) {
+        var spec = specs[k] || {};
+        if (alvo.indexOf(normalizarTexto_(spec.name || spec.Name || '')) > -1) {
+          var vals2 = coletar(spec.values || spec.Values || spec.value || spec.Value || '');
+          if (vals2.length) return vals2;
+        }
+      }
+    }
+    return [];
+  };
+  return {
+    esporte: valores(['Esporte', 'Modalidade', 'Esporte principal'])[0] || '',
+    grupoEsporte: valores(['Grupo de Esporte', 'Grupo Esporte', 'Universo', 'Departamento'])[0] || '',
+    categorias: (p && p.categories) || []
+  };
+}
+
+function normalizarTexto_(v) {
+  return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
 // Características do produto (cards "Características" do site):
