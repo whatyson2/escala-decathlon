@@ -3533,19 +3533,18 @@
       const veCampo = canSeeCampoMinado();
       section.classList.toggle('hidden', !veCampo);
       if (!veCampo) return;
-      if (!campoMinadoList.length) {
+      // Marcada (feita ou não feita), a tentativa some da lista:
+      // aqui só ficam as pendentes de marcação.
+      const pendentes = campoMinadoList.filter((a) => (a.status || 'pendente') === 'pendente');
+      if (!pendentes.length) {
         listEl.innerHTML = `<div class="text-center py-6 space-y-1">
           <p class="text-sm font-bold text-slate-800">Nenhuma tentativa pendente</p>
           <p class="text-xs text-slate-500">Quando um Plus acima de R$ 270,00 for cadastrado, o aviso aparece aqui para o MGT marcar.</p>
         </div>`;
         return;
       }
-      const ordenados = [...campoMinadoList].sort((a, b) => {
-        const pa = (a.status || 'pendente') === 'pendente' ? 0 : 1;
-        const pb = (b.status || 'pendente') === 'pendente' ? 0 : 1;
-        if (pa !== pb) return pa - pb;
-        return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
-      });
+      const ordenados = [...pendentes].sort((a, b) =>
+        String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
       listEl.innerHTML = ordenados.map((a) => {
         const busy = campoMinadoBusy.has(a.avisoId);
         const status = a.status || 'pendente';
