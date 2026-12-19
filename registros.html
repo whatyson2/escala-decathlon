@@ -2391,7 +2391,7 @@
             when ? `em ${when}` : "",
           ].filter(Boolean).join(" ");
           throw new Error(
-            `Este identificador já foi cadastrado${details ? " " + details : ""}. Confira o número antes de salvar de novo.`
+            `Este cliente já foi cadastrado${details ? " " + details : ""}. Confira o número antes de salvar de novo.`
           );
         }
       }
@@ -8715,7 +8715,7 @@ function handleThemePostRequest_(e) {
             batchItems: [],
           });
         } catch (err) {
-          formErrorText.textContent = err.message || "Este identificador já foi cadastrado.";
+          formErrorText.textContent = err.message || "Este cliente já foi cadastrado.";
           formError.classList.remove("hidden");
           formError.classList.add("flex");
           identifierInput.focus();
