@@ -5293,6 +5293,8 @@
         const val = String(url || '').trim().toLowerCase();
         if (!val) return false;
         if (val.startsWith('data:video/')) return true;
+        /* Prévia local do vídeo de fundo escolhido (arquivo original) */
+        if (window.pendingBgVideoObjectUrl && val === window.pendingBgVideoObjectUrl.toLowerCase()) return true;
         return /\.(mp4|webm|ogg|mov)(?:[?#].*)?$/i.test(val);
     };
 
@@ -5929,6 +5931,7 @@
     };
 
     window.handleSiteCollabBgUrlChange = function(val) {
+        if (window.clearPendingBgVideoFile) window.clearPendingBgVideoFile();
         siteBgDraftImage = (val || '').trim();
         updateSiteCollabBgPreview();
     };
@@ -5941,10 +5944,10 @@
         const isGif = file.type === 'image/gif';
 
         if (isVideo) {
-            compressAndCutVideoFile(file, 480, 270, 5, (dataUrl) => {
-                siteBgDraftImage = dataUrl;
-                updateSiteCollabBgPreview();
-            });
+            /* Sem compressão: o arquivo original sobe pra pasta Fundos
+               ao salvar; aqui fica só a prévia local. */
+            siteBgDraftImage = window.setPendingBgVideoFile(file);
+            updateSiteCollabBgPreview();
             event.target.value = '';
             return;
         }
@@ -5993,6 +5996,7 @@
     };
 
     window.removeSiteCollabBgImage = function() {
+        if (window.clearPendingBgVideoFile) window.clearPendingBgVideoFile();
         siteBgDraftImage = '';
         updateSiteCollabBgPreview();
     };
@@ -6010,18 +6014,27 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
 
             let imgToSave = (siteBgDraftImage || '').trim();
-            /* Vídeo de fundo escolhido no aparelho vai pra pasta Fundos
-               do Supabase e o perfil guarda só o link, que é o que a
-               tela usa pra exibir. Se o upload falhar, mantém o vídeo
-               dentro do banco, como antes. */
-            if (/^data:video\//i.test(imgToSave)) {
+            /* Vídeo de fundo escolhido no aparelho vai original, sem
+               compressão, pra pasta Fundos do Supabase e o perfil guarda
+               só o link, que é o que a tela usa pra exibir. */
+            if (window.pendingBgVideoFile) {
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando vídeo...';
+                const hostedBgUrl = await window.uploadProfileBgVideoHosted(siteBgSelectedDocId, window.pendingBgVideoFile);
+                if (!hostedBgUrl) {
+                    showModal("Falha ao Enviar Vídeo", "Não foi possível enviar o vídeo pra pasta Fundos do Supabase. Confira a internet e tente salvar de novo.", true);
+                    return;
+                }
+                imgToSave = hostedBgUrl;
+                window.clearPendingBgVideoFile();
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+            } else if (/^data:video\//i.test(imgToSave)) {
                 btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando vídeo...';
                 const hostedBgUrl = await window.uploadProfileBgVideoHosted(siteBgSelectedDocId, imgToSave);
                 if (hostedBgUrl) imgToSave = hostedBgUrl;
                 btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
             }
             if (new Blob([imgToSave]).size > 650000) {
-                showModal("Arquivo acima do limite", "O vídeo/imagem comprimido ficou maior que 650 KB. Use um vídeo mais curto (até 5s) ou cole a URL direta (.mp4/.gif).", true);
+                showModal("Arquivo acima do limite", "A imagem de fundo ficou maior que 650 KB. Use uma imagem mais leve ou cole a URL direta (.mp4/.gif).", true);
                 return;
             }
 
@@ -7033,6 +7046,7 @@
     };
 
     window.handleSelfBgUrlChange = function(val) {
+        if (window.clearPendingBgVideoFile) window.clearPendingBgVideoFile();
         draftProfileBgImage = (val || '').trim();
         updateSettingsPreview();
     };
@@ -7045,12 +7059,12 @@
         const isGif = file.type === 'image/gif';
 
         if (isVideo) {
-            compressAndCutVideoFile(file, 480, 270, 5, (dataUrl) => {
-                draftProfileBgImage = dataUrl;
-                const urlInput = document.getElementById('settingsSelfBgUrlInput');
-                if (urlInput) urlInput.value = '';
-                updateSettingsPreview();
-            });
+            /* Sem compressão: o arquivo original sobe pra pasta Fundos
+               ao salvar; aqui fica só a prévia local. */
+            draftProfileBgImage = window.setPendingBgVideoFile(file);
+            const urlInput = document.getElementById('settingsSelfBgUrlInput');
+            if (urlInput) urlInput.value = '';
+            updateSettingsPreview();
             event.target.value = '';
             return;
         }
@@ -7103,6 +7117,7 @@
     };
 
     window.removeSelfProfileBgImage = function() {
+        if (window.clearPendingBgVideoFile) window.clearPendingBgVideoFile();
         draftProfileBgImage = '';
         const urlInput = document.getElementById('settingsSelfBgUrlInput');
         if (urlInput) urlInput.value = '';
@@ -7141,17 +7156,44 @@
        Escala ("Fundos/<id>.<ext>") e o perfil guarda só o link, que é
        o que a tela usa pra exibir. Exige policies anon
        SELECT/INSERT/UPDATE na pasta Fundos. Se o upload falhar,
-       devolve '' e quem chamou mantém o jeito antigo. */
-    window.uploadProfileBgVideoHosted = async function(docId, dataUrl) {
+       devolve '' e quem chamou mantém o jeito antigo.
+       Aceita o arquivo original (File/Blob, sem compressão) ou um
+       data URL de vídeo. */
+    window.uploadProfileBgVideoHosted = async function(docId, source) {
         try {
-            if (!docId || !/^data:video\//i.test(dataUrl || '')) return '';
-            const blob = await (await fetch(dataUrl)).blob();
-            const ext = /webm/i.test(blob.type) ? 'webm' : 'mp4';
+            if (!docId || !source) return '';
+            let blob;
+            if (typeof source === 'string') {
+                if (!/^data:video\//i.test(source)) return '';
+                blob = await (await fetch(source)).blob();
+            } else {
+                blob = source;
+            }
+            const ext = /webm/i.test(blob.type) ? 'webm'
+                : /quicktime|mov/i.test(blob.type) ? 'mov' : 'mp4';
             const path = 'Fundos/' + encodeURIComponent(String(docId)) + '.' + ext;
             return await window.uploadToSupabaseStorage(path, blob);
         } catch (e) {
             return '';
         }
+    };
+
+    /* Arquivo de vídeo de fundo escolhido e ainda não enviado: fica
+       guardado aqui (original, sem compressão) e só sobe pra pasta
+       Fundos ao salvar. A prévia usa uma URL local do arquivo. */
+    window.pendingBgVideoFile = null;
+    window.pendingBgVideoObjectUrl = '';
+    window.setPendingBgVideoFile = function(file) {
+        window.pendingBgVideoFile = file || null;
+        if (window.pendingBgVideoObjectUrl) {
+            URL.revokeObjectURL(window.pendingBgVideoObjectUrl);
+            window.pendingBgVideoObjectUrl = '';
+        }
+        if (file) window.pendingBgVideoObjectUrl = URL.createObjectURL(file);
+        return window.pendingBgVideoObjectUrl;
+    };
+    window.clearPendingBgVideoFile = function() {
+        window.setPendingBgVideoFile(null);
     };
 
     /* Sobe a foto de perfil pro Supabase Storage (bucket "Escala", pasta
@@ -7178,11 +7220,20 @@
 
             const colorToSave = (draftProfileBgColor && draftProfileBgColor.toLowerCase() !== '#ffffff') ? draftProfileBgColor : '';
             let bgImageToSave = (draftProfileBgImage || '').trim();
-            /* Vídeo de fundo escolhido no aparelho vai pra pasta Fundos
-               do Supabase e o perfil guarda só o link, que é o que a
-               tela usa pra exibir. Se o upload falhar, mantém o vídeo
-               dentro do banco, como antes. */
-            if (/^data:video\//i.test(bgImageToSave)) {
+            /* Vídeo de fundo escolhido no aparelho vai original, sem
+               compressão, pra pasta Fundos do Supabase e o perfil guarda
+               só o link, que é o que a tela usa pra exibir. */
+            if (window.pendingBgVideoFile) {
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando vídeo...';
+                const hostedBgUrl = await window.uploadProfileBgVideoHosted(activeSettingsDocId, window.pendingBgVideoFile);
+                if (!hostedBgUrl) {
+                    showModal("Falha ao Enviar Vídeo", "Não foi possível enviar o vídeo pra pasta Fundos do Supabase. Confira a internet e tente salvar de novo.", true);
+                    return;
+                }
+                bgImageToSave = hostedBgUrl;
+                window.clearPendingBgVideoFile();
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+            } else if (/^data:video\//i.test(bgImageToSave)) {
                 btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando vídeo...';
                 const hostedBgUrl = await window.uploadProfileBgVideoHosted(activeSettingsDocId, bgImageToSave);
                 if (hostedBgUrl) bgImageToSave = hostedBgUrl;
