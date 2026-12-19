@@ -2198,7 +2198,7 @@
 
   <!-- Modal de Carrossel de Avisos Diários -->
   <div id="avisoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden transform scale-100 transition-all border border-slate-200">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md lg:max-w-2xl overflow-hidden transform scale-100 transition-all border border-slate-200">
       <div class="bg-blue-600 px-4 py-3 flex items-center justify-between text-white shadow-sm">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-bullhorn text-sm"></i>
@@ -2228,8 +2228,8 @@
             <span id="avisoModalShirtName" class="text-sm font-extrabold text-slate-900 truncate block">-</span>
           </div>
         </div>
-        <div id="avisoModalImageWrapper" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-50 max-h-72 flex justify-center shadow-inner">
-          <img id="avisoModalImage" src="" alt="Imagem do Aviso" class="object-contain max-h-72 rounded-xl">
+        <div id="avisoModalImageWrapper" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex justify-center shadow-inner">
+          <img id="avisoModalImage" src="" alt="Imagem do Aviso" class="object-contain w-full max-h-[55vh] lg:max-h-[70vh] rounded-xl">
         </div>
         <div id="avisoModalDocWrapper" class="hidden p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs flex items-center justify-between gap-2">
           <span class="font-bold text-slate-700 flex items-center gap-1.5 truncate">
@@ -7720,8 +7720,8 @@
             if (item.mediaUrl) {
                 if (item.mediaUrl.startsWith('data:image') || item.mediaUrl.match(/\.(jpeg|jpg|gif|png)$/i) || item.mediaUrl.includes('base64') || item.mediaUrl.includes('googleusercontent.com')) {
                     mediaHtml = `
-                        <div class="mt-4 rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-50 max-h-80 flex justify-center shadow-inner cursor-pointer" onclick="openImageViewer('${formatDriveUrl(item.mediaUrl)}')">
-                            <img src="${formatDriveUrl(item.mediaUrl)}" alt="Mídia do aviso" class="object-contain max-h-80 rounded-xl hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/400x200/1e293b/ffffff?text=Erro+ao+carregar+imagem'">
+                        <div class="mt-4 rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-50 flex justify-center shadow-inner cursor-pointer" onclick="openImageViewer('${formatDriveUrl(item.mediaUrl)}')">
+                            <img src="${formatDriveUrl(item.mediaUrl)}" alt="Mídia do aviso" class="object-contain w-full max-h-[70vh] lg:max-h-[80vh] rounded-xl hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/400x200/1e293b/ffffff?text=Erro+ao+carregar+imagem'">
                         </div>
                     `;
                 } else {
@@ -7954,12 +7954,12 @@
                 if (e.target === modal) modal.remove();
             };
             modal.innerHTML = `
-                <div class="relative flex flex-col items-center justify-center max-w-md w-full animate-in fade-in zoom-in duration-200">
+                <div class="relative flex flex-col items-center justify-center w-full animate-in fade-in zoom-in duration-200">
                     <button onclick="document.getElementById('imageViewerModal').remove()" aria-label="Fechar imagem" class="self-end mb-2.5 w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 active:scale-95 text-white flex items-center justify-center transition border border-white/20 shadow-lg">
                         <i class="fa-solid fa-xmark text-base"></i>
                     </button>
                     <div class="p-2 rounded-3xl bg-slate-900/70 border border-white/15 shadow-2xl">
-                        <img id="modalZoomImg" src="" alt="Visualização ampliada" class="w-72 h-72 sm:w-96 sm:h-96 max-w-[82vw] max-h-[75vh] object-contain rounded-2xl bg-slate-950 block">
+                        <img id="modalZoomImg" src="" alt="Visualização ampliada" class="max-w-[92vw] max-h-[82vh] w-auto h-auto object-contain rounded-2xl bg-slate-950 block">
                     </div>
                     <p id="modalZoomCaption" class="hidden mt-3 px-4 py-1.5 rounded-full bg-white/15 border border-white/15 text-white text-xs font-bold tracking-wide text-center"></p>
                 </div>
