@@ -708,6 +708,8 @@
     .pf-plus .qty .num { font-size: 24px; font-weight: 800; color: #c8102e; line-height: 1.05; }
     .pf-plus .qty .sub { font-size: 11px; font-weight: 500; color: #0b2a6b; }
     .pf-club .chev, .pf-plus .chev { font-size: 14px; color: #0b2a6b; flex-shrink: 0; }
+    .pf-club, .pf-plus { cursor: pointer; }
+    .pf-club:active, .pf-plus:active { transform: scale(.98); }
     @media (max-width: 520px) { .pf-plus .chev { display: none; } .pf-plus { padding: 12px 9px; gap: 6px; } .pf-plus .ico { width: 34px; height: 34px; font-size: 15px; } .pf-plus .val { font-size: clamp(13px, 3.9vw, 17px); } }
     @media (max-width: 400px) { .pf-club .chev { display: none; } }
 
@@ -1329,6 +1331,34 @@
       </div>
     </div>
 
+    <!-- Quem logou (logs_acesso): só aparece com o Whatyson logado -->
+    <div id="menuAccessLogSection" class="hidden mb-3 pb-3 border-b border-slate-100">
+      <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5 mb-2.5">
+        <i class="fa-solid fa-right-to-bracket text-blue-600"></i><span>Quem logou</span>
+        <span id="menuAccessLogCount" class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70 normal-case tracking-normal"></span>
+      </p>
+      <div id="menuAccessLogList" class="space-y-1.5 max-h-72 overflow-y-auto pr-0.5"></div>
+    </div>
+
+    <!-- Detalhe dos cliques de um login (Quem logou, só Whatyson) -->
+    <div id="accessLogClicksModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Cliques do login" onclick="if (event.target === this) window.closeAccessLogClicks && window.closeAccessLogClicks()">
+      <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 bg-blue-50/70">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-arrow-pointer"></i>
+            </div>
+            <div class="min-w-0">
+              <h2 id="accessLogClicksTitle" class="text-sm font-extrabold text-slate-900 truncate">Cliques</h2>
+              <p id="accessLogClicksSub" class="text-[11px] text-slate-500 truncate">-</p>
+            </div>
+          </div>
+          <button type="button" onclick="window.closeAccessLogClicks && window.closeAccessLogClicks()" aria-label="Fechar" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-500 flex items-center justify-center text-xs transition shrink-0 border border-slate-200">✕</button>
+        </div>
+        <div id="accessLogClicksList" class="px-5 py-4 space-y-1.5 overflow-y-auto"></div>
+      </div>
+    </div>
+
     <!-- Vingadores: Destino no menu (a partir de 23/12/2026; antes fica no perfil) -->
     <button type="button" id="destinoMenuItem" class="hidden" onclick="openDestinoMenuModal()" aria-label="Abrir Vingadores: Destino">
       <span class="destino-menu-icon"><i class="fa-solid fa-clapperboard"></i></span>
@@ -1934,7 +1964,7 @@
             </div>
             <div class="pf-duo">
               <!-- Card Clube -->
-              <div class="pf-club">
+              <div class="pf-club" role="button" tabindex="0" title="Ver os clubes feitos" onclick="window.openProfileClubePlusRecords && window.openProfileClubePlusRecords('clube')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openProfileClubePlusRecords && window.openProfileClubePlusRecords('clube');}">
                 <span class="ico"><i class="fa-solid fa-award"></i></span>
                 <div class="txt">
                   <span class="lbl">Clube</span>
@@ -1944,7 +1974,7 @@
                 <i class="fa-solid fa-chevron-right chev"></i>
               </div>
               <!-- Card Plus -->
-              <div class="pf-plus">
+              <div class="pf-plus" role="button" tabindex="0" title="Ver os plus feitos" onclick="window.openProfileClubePlusRecords && window.openProfileClubePlusRecords('plus')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openProfileClubePlusRecords && window.openProfileClubePlusRecords('plus');}">
                 <span class="ico"><i class="fa-solid fa-star"></i></span>
                 <div class="main">
                   <span class="lbl">Plus</span>
@@ -2542,6 +2572,53 @@
     </div>
   </div>
 
+  <!-- Modal com os clubes/plus feitos pela pessoa do perfil aberto -->
+  <div id="profileClubePlusModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden" onclick="if(event.target===this) window.closeProfileClubePlusRecords && window.closeProfileClubePlusRecords();">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] flex flex-col animate-in fade-in zoom-in duration-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="profileClubePlusIcon" class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-inner flex-shrink-0">
+            <i class="fa-solid fa-award text-sm"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="profileClubePlusTitle" class="font-bold text-slate-900 text-base leading-tight truncate">Clubes feitos</h3>
+            <p id="profileClubePlusSub" class="text-xs text-slate-500 truncate">-</p>
+          </div>
+        </div>
+        <button type="button" onclick="window.closeProfileClubePlusRecords && window.closeProfileClubePlusRecords()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition active:scale-95 flex-shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div id="profileClubePlusList" class="space-y-2 overflow-y-auto pr-0.5"></div>
+      <p id="profileClubePlusFooter" class="text-xs font-bold text-slate-600 pt-2 border-t border-slate-100"></p>
+    </div>
+  </div>
+
+  <!-- Miniatura da foto do registro (Clube/Plus) -->
+  <div id="profileRecordPhotoModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden" onclick="if(event.target===this) window.closeProfileRecordPhoto && window.closeProfileRecordPhoto();">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[92vh]">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50 shrink-0">
+        <div class="min-w-0 pr-3">
+          <h3 id="profileRecordPhotoTitle" class="font-bold text-slate-900 text-sm sm:text-base truncate">Foto do Registro</h3>
+          <p id="profileRecordPhotoSub" class="text-xs text-slate-500 truncate"></p>
+        </div>
+        <button type="button" onclick="window.closeProfileRecordPhoto && window.closeProfileRecordPhoto()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200 transition cursor-pointer shrink-0" aria-label="Fechar foto">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+      <div class="bg-slate-950 flex items-center justify-center overflow-auto flex-1 p-2">
+        <img id="profileRecordPhotoImg" src="" alt="Foto do registro" class="max-w-full max-h-[65vh] object-contain rounded-lg" />
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <p id="profileRecordPhotoNotes" class="text-xs text-slate-600 truncate min-w-0"></p>
+        <a id="profileRecordPhotoDrive" href="#" target="_blank" rel="noopener noreferrer" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition shrink-0">
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          <span>Abrir no Drive</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal de Configurações do Perfil -->
   <div id="profileSettingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
@@ -3118,7 +3195,7 @@
   <!-- ========================================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs, query, orderBy, limit, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { getMessaging, getToken, onMessage, isSupported as isMessagingSupported } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-messaging.js";
 
     const firebaseConfig = {
@@ -3400,6 +3477,199 @@
     // O login pode mudar a qualquer momento: confere periodicamente quem está logado
     setInterval(syncDeleteRequestsListener, 2000);
     document.addEventListener('DOMContentLoaded', syncDeleteRequestsListener);
+
+    /* --------------------------------------------------------------------- */
+    /* Quem logou: lista os logins de logs_acesso no menu, abaixo das        */
+    /* páginas. Só com o Whatyson logado; os outros não veem a seção.        */
+    /* --------------------------------------------------------------------- */
+    let accessLogList = [];
+    let accessLogUnsub = null;
+    let accessLogPhotoSig = '';
+
+    function accessLogTimestampMs(v) {
+      if (!v) return 0;
+      if (typeof v.toMillis === 'function') return v.toMillis();
+      if (typeof v.seconds === 'number') return v.seconds * 1000;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function accessLogMethodLabel(metodo) {
+      return metodo === 'biometria' ? 'biometria'
+        : metodo === 'senha-perfil' ? 'senha no perfil'
+        : metodo === 'sessao-restaurada' ? 'sessão restaurada'
+        : 'senha';
+    }
+
+    function accessLogWhenLabel(log) {
+      const dia = String(log.dia || '').trim();
+      const hora = String(log.hora || '').trim().slice(0, 5);
+      const hoje = accessLogNowParts().dia;
+      const ontemDate = new Date(Date.now() - 86400000);
+      const ontem = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' }).format(ontemDate);
+      const diaLabel = dia === hoje ? 'Hoje' : dia === ontem ? 'Ontem' : dia;
+      return [diaLabel, hora].filter(Boolean).join(' • ');
+    }
+
+    function renderAccessLogList() {
+      const section = document.getElementById('menuAccessLogSection');
+      const listEl = document.getElementById('menuAccessLogList');
+      const countEl = document.getElementById('menuAccessLogCount');
+      if (!section || !listEl) return;
+      const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      section.classList.toggle('hidden', !isWhatyson);
+      if (!isWhatyson) return;
+      if (countEl) countEl.textContent = accessLogList.length >= 30 ? '30 mais recentes' : accessLogList.length === 1 ? '1 login' : accessLogList.length + ' logins';
+      if (!accessLogList.length) {
+        listEl.innerHTML = '<p class="text-[11px] text-slate-400 py-2 text-center">Nenhum login registrado ainda.</p>';
+        return;
+      }
+      const photos = {};
+      (window.cachedColaboradores || []).forEach((d) => {
+        if (!d || !d.fotoPerfil || /^data:video/i.test(String(d.fotoPerfil))) return;
+        if (d.id) photos['id:' + d.id] = d.fotoPerfil;
+        const nome = d.nomeCompleto || d.name || '';
+        if (nome) photos['nome:' + accessLogFirstToken(nome)] = d.fotoPerfil;
+      });
+      listEl.innerHTML = accessLogList.slice(0, 30).map((log) => {
+        const nome = String(log.nome || 'Sem nome');
+        const foto = photos['id:' + (log.docId || '')] || photos['nome:' + accessLogFirstToken(nome)] || '';
+        const inicial = escapeHtmlDelReq(nome.trim().charAt(0).toUpperCase() || '?');
+        const avatar = foto
+          ? '<img src="' + escapeHtmlDelReq(foto) + '" alt="" class="w-full h-full object-cover" onerror="this.remove()">'
+          : inicial;
+        const cliques = Array.isArray(log.cliques) ? log.cliques.length : 0;
+        const detalhe = [accessLogWhenLabel(log), accessLogMethodLabel(log.metodo), log.dispositivo || '']
+          .filter(Boolean).join(' • ');
+        return '<div data-access-log-detail="' + escapeHtmlDelReq(log.logId || '') + '" role="button" tabindex="0" title="Ver todas as informações" class="flex items-center gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/70 px-2.5 py-2 cursor-pointer active:scale-[.99] transition">'
+          + '<div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">' + avatar + '</div>'
+          + '<div class="min-w-0 flex-1">'
+          + '<p class="text-xs font-bold text-slate-900 truncate">' + escapeHtmlDelReq(nome) + '</p>'
+          + '<p class="text-[10.5px] text-slate-500 truncate">' + escapeHtmlDelReq(detalhe) + '</p>'
+          + '</div>'
+          + (cliques ? '<button type="button" data-access-log-clicks="' + escapeHtmlDelReq(log.logId || '') + '" class="text-[10px] font-bold px-2 py-1 rounded-md bg-white text-blue-700 border border-blue-200 shrink-0 active:scale-95 transition" title="Ver onde clicou">' + cliques + (cliques === 1 ? ' clique' : ' cliques') + '</button>' : '')
+          + '</div>';
+      }).join('');
+    }
+
+    function syncAccessLogListener() {
+      const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      if (isWhatyson && !accessLogUnsub) {
+        try {
+          accessLogUnsub = onSnapshot(
+            query(collection(db, 'logs_acesso'), orderBy('criadoEm', 'desc'), limit(30)),
+            (snap) => {
+              accessLogList = [];
+              snap.forEach((docSnap) => {
+                accessLogList.push({ logId: docSnap.id, ...(docSnap.data() || {}) });
+              });
+              accessLogList.sort((a, b) =>
+                accessLogTimestampMs(b.criadoEm) - accessLogTimestampMs(a.criadoEm));
+              renderAccessLogList();
+            },
+            (err) => console.warn('Aviso ao escutar logs de acesso:', err)
+          );
+        } catch (err) {
+          console.warn('Aviso ao escutar logs de acesso:', err);
+        }
+      } else if (!isWhatyson && accessLogUnsub) {
+        try { accessLogUnsub(); } catch (_) {}
+        accessLogUnsub = null;
+        accessLogList = [];
+      }
+      const sig = (window.cachedColaboradores || [])
+        .map((d) => String(d.id || '') + ':' + (d.fotoPerfil ? '1' : '0')).join('|');
+      if (sig !== accessLogPhotoSig) {
+        accessLogPhotoSig = sig;
+        renderAccessLogList();
+      } else {
+        const section = document.getElementById('menuAccessLogSection');
+        if (section && section.classList.contains('hidden') === isWhatyson) renderAccessLogList();
+      }
+    }
+    setInterval(syncAccessLogListener, 2000);
+    document.addEventListener('DOMContentLoaded', syncAccessLogListener);
+
+    window.closeAccessLogClicks = function() {
+      const modal = document.getElementById('accessLogClicksModal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    function accessLogClickTypeLabel(tipo) {
+      return tipo === 'perfil' ? { icon: 'fa-user', label: 'Perfil' }
+        : tipo === 'link' ? { icon: 'fa-link', label: 'Link' }
+        : { icon: 'fa-file-lines', label: 'Página' };
+    }
+
+    window.openAccessLogClicks = function(logId) {
+      if (!(typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn())) return;
+      const log = accessLogList.find((item) => item.logId === logId);
+      const modal = document.getElementById('accessLogClicksModal');
+      if (!log || !modal) return;
+      const nome = String(log.nome || 'Sem nome');
+      const cliques = (Array.isArray(log.cliques) ? [...log.cliques] : [])
+        .sort((a, b) => (Number(a.em) || 0) - (Number(b.em) || 0));
+      const titleEl = document.getElementById('accessLogClicksTitle');
+      const subEl = document.getElementById('accessLogClicksSub');
+      const listEl = document.getElementById('accessLogClicksList');
+      if (titleEl) titleEl.textContent = 'Login de ' + nome;
+      if (subEl) {
+        subEl.textContent = [accessLogWhenLabel(log), accessLogMethodLabel(log.metodo), log.dispositivo || '']
+          .filter(Boolean).join(' • ');
+      }
+      const infoRows = [
+        ['Nome', nome],
+        ['Matrícula', log.docId || '-'],
+        ['Dia', log.dia || '-'],
+        ['Hora', log.hora || '-'],
+        ['Como logou', accessLogMethodLabel(log.metodo)],
+        ['Aparelho', log.dispositivo || '-'],
+        ['Tela', log.tela || '-'],
+        ['Idioma', log.idioma || '-'],
+        ['Navegador', log.userAgent || '-']
+      ];
+      const infoHtml = '<div class="rounded-2xl border border-slate-100 bg-slate-50/70 px-3.5 py-3 space-y-1.5 mb-1">'
+        + infoRows.map(([label, value]) =>
+          '<div class="flex items-start gap-2 text-xs">'
+          + '<span class="font-bold text-slate-500 w-24 shrink-0">' + escapeHtmlDelReq(label) + '</span>'
+          + '<span class="text-slate-800 break-all min-w-0">' + escapeHtmlDelReq(value) + '</span>'
+          + '</div>').join('')
+        + '</div>'
+        + '<p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 pt-1">Onde clicou (' + cliques.length + ')</p>';
+      if (listEl) {
+        listEl.innerHTML = infoHtml + (cliques.length ? cliques.map((clique) => {
+          const tipo = accessLogClickTypeLabel(clique.tipo);
+          const hora = String(clique.hora || '').trim().slice(0, 5);
+          const link = clique.link
+            ? '<p class="text-[10.5px] text-blue-600 truncate">' + escapeHtmlDelReq(clique.link) + '</p>'
+            : '';
+          return '<div class="flex items-center gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/70 px-3 py-2">'
+            + '<div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i class="fa-solid ' + tipo.icon + ' text-xs"></i></div>'
+            + '<div class="min-w-0 flex-1">'
+            + '<p class="text-xs font-bold text-slate-900 truncate">' + escapeHtmlDelReq(clique.nome || '-') + '</p>'
+            + '<p class="text-[10.5px] text-slate-500">' + tipo.label + (hora ? ' • ' + escapeHtmlDelReq(hora) : '') + '</p>'
+            + link
+            + '</div></div>';
+        }).join('')
+          : '<p class="text-xs text-slate-500 text-center py-4">Nenhum clique registrado nesta sessão.</p>');
+      }
+      modal.classList.remove('hidden');
+    };
+
+    document.addEventListener('click', function(e) {
+      const btn = e.target.closest ? e.target.closest('[data-access-log-clicks]') : null;
+      if (btn) {
+        window.openAccessLogClicks(btn.getAttribute('data-access-log-clicks'));
+        return;
+      }
+      const row = e.target.closest ? e.target.closest('[data-access-log-detail]') : null;
+      if (row) window.openAccessLogClicks(row.getAttribute('data-access-log-detail'));
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'Escape') return;
+      const modal = document.getElementById('accessLogClicksModal');
+      if (modal && !modal.classList.contains('hidden')) window.closeAccessLogClicks();
+    });
 
     function formatDeleteRequestRecord(p) {
       const isPlus = p.category === 'plus';
@@ -12378,11 +12648,11 @@
           });
           return;
         }
-        records.push({ category: 'clube', name: nomeLinha, matricula: String(r[9] || '').trim(), qty: num(r[8]) || 1, value: 0, ...when });
+        records.push({ category: 'clube', name: nomeLinha, matricula: String(r[9] || '').trim(), qty: num(r[8]) || 1, value: 0, identifier: String(r[3] || '').trim(), obs: String(r[4] || '').trim(), photo: String(r[5] || '').trim(), date: String(r[7] || '').trim(), time: String(r[1] || '').trim(), ...when });
       });
       plusRows.slice(1).forEach(r => {
         const when = monthOf(r); if (!when || !r[7]) return;
-        records.push({ category: 'plus', name: String(r[7]).trim(), matricula: String(r[10] || '').trim(), qty: 1, value: num(r[4]), ...when });
+        records.push({ category: 'plus', name: String(r[7]).trim(), matricula: String(r[10] || '').trim(), qty: 1, value: num(r[4]), identifier: String(r[3] || '').trim(), obs: String(r[5] || '').trim(), photo: String(r[6] || '').trim(), date: String(r[8] || '').trim(), time: String(r[1] || '').trim(), ...when });
       });
       window.__clubePlusSheetCache = records;
       return records;
@@ -12439,6 +12709,153 @@
         });
       } catch (e) { console.warn('Falha ao ler Clube/Plus dos cards da planilha:', e); }
     };
+    /* Clique no card Clube/Plus do perfil: lista os registros feitos
+       pela pessoa do perfil aberto, no mês exibido, vindos da mesma
+       planilha Registros Clube e Plus que alimenta os totais. */
+    window.closeProfileClubePlusRecords = function() {
+      const modal = document.getElementById('profileClubePlusModal');
+      if (modal) modal.classList.add('hidden');
+    };
+    /* Miniatura da foto do registro, igual à de registros.html: foto do
+       Drive vira thumbnail dentro da página, sem sair pro Drive. */
+    window.closeProfileRecordPhoto = function() {
+      const modal = document.getElementById('profileRecordPhotoModal');
+      const img = document.getElementById('profileRecordPhotoImg');
+      if (modal) modal.classList.add('hidden');
+      if (img) img.src = '';
+    };
+    window.openProfileRecordPhoto = function(photoUrl, title, sub, notes) {
+      const modal = document.getElementById('profileRecordPhotoModal');
+      const img = document.getElementById('profileRecordPhotoImg');
+      if (!modal || !img || !photoUrl) return;
+      const clean = String(photoUrl).trim();
+      const driveMatch = clean.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      img.src = driveMatch && driveMatch[1]
+        ? 'https://drive.google.com/thumbnail?id=' + driveMatch[1] + '&sz=w1000'
+        : clean;
+      const titleEl = document.getElementById('profileRecordPhotoTitle');
+      const subEl = document.getElementById('profileRecordPhotoSub');
+      const notesEl = document.getElementById('profileRecordPhotoNotes');
+      const driveEl = document.getElementById('profileRecordPhotoDrive');
+      if (titleEl) titleEl.textContent = title || 'Foto do Registro';
+      if (subEl) subEl.textContent = sub || '';
+      if (notesEl) notesEl.textContent = notes ? 'Obs: ' + notes : 'Sem observações adicionais';
+      if (driveEl) {
+        if (/^https?:\/\//i.test(clean)) {
+          driveEl.href = clean;
+          driveEl.classList.remove('hidden');
+          driveEl.classList.add('inline-flex');
+        } else {
+          driveEl.classList.add('hidden');
+          driveEl.classList.remove('inline-flex');
+        }
+      }
+      modal.classList.remove('hidden');
+    };
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'Escape') return;
+      const photoModal = document.getElementById('profileRecordPhotoModal');
+      if (photoModal && !photoModal.classList.contains('hidden')) { window.closeProfileRecordPhoto(); return; }
+      const listModal = document.getElementById('profileClubePlusModal');
+      if (listModal && !listModal.classList.contains('hidden')) window.closeProfileClubePlusRecords();
+    });
+    window.openProfileClubePlusRecords = async function(category) {
+      const collab = (window.collaborators || collaborators || []).find(c => c.id === window.currentCollaboratorId);
+      const modal = document.getElementById('profileClubePlusModal');
+      if (!collab || !modal) return;
+      const isPlus = category === 'plus';
+      const monthIdx = MONTH_INDEXES[currentMonth];
+      const year = new Date().getFullYear();
+      const monthLabel = currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase();
+      const titleEl = document.getElementById('profileClubePlusTitle');
+      const subEl = document.getElementById('profileClubePlusSub');
+      const iconEl = document.getElementById('profileClubePlusIcon');
+      const listEl = document.getElementById('profileClubePlusList');
+      const footerEl = document.getElementById('profileClubePlusFooter');
+      if (titleEl) titleEl.textContent = (isPlus ? 'Plus feitos • ' : 'Clubes feitos • ') + (collab.name || '');
+      if (subEl) subEl.textContent = monthLabel + ' de ' + year;
+      if (iconEl) {
+        iconEl.className = 'w-10 h-10 rounded-2xl flex items-center justify-center shadow-inner flex-shrink-0 ' + (isPlus ? 'bg-rose-50 text-rose-600' : 'bg-blue-50 text-blue-600');
+        iconEl.innerHTML = '<i class="fa-solid ' + (isPlus ? 'fa-star' : 'fa-award') + ' text-sm"></i>';
+      }
+      if (listEl) listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Carregando registros...</p>';
+      if (footerEl) footerEl.textContent = '';
+      modal.classList.remove('hidden');
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      const isNovoClube = identifier => {
+        const digits = String(identifier ?? '').trim().replace(/[\s.\-/]/g, '');
+        return /^\d{13}$/.test(digits) && Number(digits.slice(0, 4)) >= 2094;
+      };
+      const dayKey = rec => {
+        const m = String(rec.date || rec.time || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        const h = String(rec.time || '').match(/(\d{1,2}):(\d{2})/);
+        if (!m) return 0;
+        return Number(m[3]) * 1e8 + Number(m[2]) * 1e6 + Number(m[1]) * 1e4 + (h ? Number(h[1]) * 100 + Number(h[2]) : 0);
+      };
+      const whenLabel = rec => {
+        const d = String(rec.date || '').trim();
+        const h = String(rec.time || '').match(/(\d{1,2}:\d{2})/);
+        return [d, h ? h[1] : ''].filter(Boolean).join(' • ');
+      };
+      try {
+        const records = await window.loadClubePlusFromSheet();
+        if (modal.classList.contains('hidden')) return;
+        const first = window.__cpNorm((collab.name || '').split(' ')[0]);
+        const mat = String(collab.matricula || '').trim();
+        const mine = records.filter(rec => {
+          if (rec.category !== category || rec.month !== monthIdx || rec.year !== year) return false;
+          const sameMat = mat && mat !== '-' && mat !== '00000' && rec.matricula === mat;
+          const sameName = window.__cpNorm(rec.name) === window.__cpNorm(collab.name || '')
+            || window.__cpNorm(rec.name.split(' ')[0]) === first;
+          return sameMat || sameName;
+        }).sort((a, b) => dayKey(b) - dayKey(a));
+        if (!mine.length) {
+          if (listEl) listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">' + (isPlus ? 'Nenhum plus feito neste mês.' : 'Nenhum clube feito neste mês.') + '</p>';
+          return;
+        }
+        if (listEl) {
+          listEl.innerHTML = mine.map(rec => {
+            const novo = !isPlus && isNovoClube(rec.identifier);
+            const main = isPlus
+              ? rec.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+              : (rec.identifier ? 'ID: ' + esc(rec.identifier) : (rec.qty !== 1 ? rec.qty + ' cadastros' : 'Cadastro do clube'));
+            const photoLink = rec.photo
+              ? '<button type="button" data-record-photo="' + esc(rec.photo) + '" data-record-title="' + esc((collab.name || '') + (rec.identifier ? ' • ID: ' + rec.identifier : '')) + '" data-record-sub="' + esc((isPlus ? 'Venda do Plus' : 'Cadastro do Clube') + ' • ' + (whenLabel(rec) || '-')) + '" data-record-notes="' + esc(rec.obs || '') + '" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 flex-shrink-0 cursor-pointer">Ver foto</button>'
+              : '';
+            return '<div class="rounded-2xl border ' + (isPlus ? 'border-rose-100 bg-rose-50/50' : 'border-blue-100 bg-blue-50/50') + ' px-3.5 py-2.5">'
+              + '<div class="flex items-center justify-between gap-2">'
+              + '<p class="text-sm font-bold text-slate-900 truncate">' + main + '</p>'
+              + photoLink
+              + '</div>'
+              + '<div class="flex items-center gap-1.5 flex-wrap mt-0.5">'
+              + '<span class="text-[11px] text-slate-500">' + esc(whenLabel(rec) || '-') + '</span>'
+              + (novo ? '<span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md border bg-emerald-50 text-emerald-700 border-emerald-200/80"><i class="fa-solid fa-wand-magic-sparkles text-[9px]"></i> Clube novo</span>' : '')
+              + (isPlus && rec.identifier ? '<span class="text-[11px] text-slate-400 font-mono">ID: ' + esc(rec.identifier) + '</span>' : '')
+              + '</div>'
+              + (rec.obs ? '<p class="text-[11px] text-slate-500 mt-1 leading-relaxed">' + esc(rec.obs) + '</p>' : '')
+              + '</div>';
+          }).join('');
+        }
+        if (footerEl) {
+          if (isPlus) {
+            const total = mine.reduce((sum, rec) => sum + rec.value, 0);
+            footerEl.textContent = mine.length + (mine.length === 1 ? ' plus' : ' plus') + ' • ' + total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' no mês';
+          } else {
+            const total = mine.reduce((sum, rec) => sum + rec.qty, 0);
+            const novos = mine.filter(rec => isNovoClube(rec.identifier)).length;
+            footerEl.textContent = Math.round(total) + (Math.round(total) === 1 ? ' cadastro' : ' cadastros') + ' no mês' + (novos ? ' • ' + novos + (novos === 1 ? ' clube novo' : ' clubes novos') : '');
+          }
+        }
+      } catch (e) {
+        console.warn('Falha ao listar Clube/Plus do perfil:', e);
+        if (listEl) listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Não consegui carregar os registros agora. Tente de novo.</p>';
+      }
+    };
+    document.addEventListener('click', function(e) {
+      const btn = e.target.closest('[data-record-photo]');
+      if (!btn) return;
+      window.openProfileRecordPhoto(btn.getAttribute('data-record-photo'), btn.getAttribute('data-record-title'), btn.getAttribute('data-record-sub'), btn.getAttribute('data-record-notes'));
+    });
     function displayScheduleFor(id) {
       if (id) {
         const __c = collaborators.find(c => c.id === id);
@@ -13766,9 +14183,20 @@
     }
 
     function appendAuthHashToUrl(rawUrl, authPayload) {
-      if (!rawUrl || !authPayload || !authPayload.loggedIn || !authPayload.user) return rawUrl;
+      if (!rawUrl) return rawUrl;
       try {
         const parsedUrl = new URL(rawUrl, window.location.href);
+        /* Páginas embutidas do próprio site (registros, produtos,
+           calculadora) ganham a data do dia na URL, pra uma atualização
+           publicada aparecer no mesmo dia sem depender do cache do
+           celular. O hash de login continua igual. */
+        if (/(^|\/)(registros|produtos|calculadora)\.html$/i.test(parsedUrl.pathname)) {
+          const hoje = new Date();
+          parsedUrl.searchParams.set('v', hoje.getFullYear()
+            + String(hoje.getMonth() + 1).padStart(2, '0')
+            + String(hoje.getDate()).padStart(2, '0'));
+        }
+        if (!authPayload || !authPayload.loggedIn || !authPayload.user) return parsedUrl.toString();
         const safeData = {
           loggedIn: true,
           user: authPayload.user,

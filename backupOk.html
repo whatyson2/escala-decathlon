@@ -274,6 +274,21 @@
     }
     #profileCardsGrid:not(:has(> :not(.hidden))) { display: none; }
 
+    /* Cards de preferência no celular: cabeçalho em duas linhas, ícone
+       e título com a largura toda e contador + Mostrar/Ocultar embaixo,
+       alinhados à direita. Sem isso o título quebra palavra por palavra
+       e a descrição vira uma coluna estreita. */
+    @media (max-width: 767px) {
+      #profileCardsGrid > div:not(#destinoBannerSlotBelow) > div:first-child {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      #profileCardsGrid > div:not(#destinoBannerSlotBelow) > div:first-child > div:last-child {
+        align-self: flex-end;
+      }
+    }
+
     /* Perfil individual responsivo em telas grandes */
     @media (min-width: 1024px) {
       #collaboratorList, #sectorFilterContainer { flex-wrap: wrap; overflow-x: visible; }
@@ -693,6 +708,8 @@
     .pf-plus .qty .num { font-size: 24px; font-weight: 800; color: #c8102e; line-height: 1.05; }
     .pf-plus .qty .sub { font-size: 11px; font-weight: 500; color: #0b2a6b; }
     .pf-club .chev, .pf-plus .chev { font-size: 14px; color: #0b2a6b; flex-shrink: 0; }
+    .pf-club, .pf-plus { cursor: pointer; }
+    .pf-club:active, .pf-plus:active { transform: scale(.98); }
     @media (max-width: 520px) { .pf-plus .chev { display: none; } .pf-plus { padding: 12px 9px; gap: 6px; } .pf-plus .ico { width: 34px; height: 34px; font-size: 15px; } .pf-plus .val { font-size: clamp(13px, 3.9vw, 17px); } }
     @media (max-width: 400px) { .pf-club .chev { display: none; } }
 
@@ -753,7 +770,9 @@
     .bg-video-sound-btn.is-on { background: rgba(22,163,74,.94); border-color: rgba(187,247,208,.7); }
     .bg-video-sound-btn.is-on:hover { background: rgba(21,128,61,.96); }
     #btnProfileBgVideoSound { top: 12px; right: 12px; height: 38px; padding: 0 14px; font-size: 13px; }
+    #btnProfileBgVideoView { top: 58px; right: 12px; height: 38px; padding: 0 14px; font-size: 13px; }
     .bg-video-sound-btn-card { top: 8px; right: 8px; height: 32px; padding: 0 11px; font-size: 11px; }
+    .bg-video-view-btn-card { top: 46px; right: 8px; height: 32px; padding: 0 11px; font-size: 11px; }
     #userProfileCard.pf-has-bg-video .pf-ident { padding-right: 94px; }
     #userProfileCard.pf-has-bg-media .pf-bottom-wave, #userProfileCard.pf-has-bg-media .pf-wave { display: none; }
 
@@ -1056,7 +1075,7 @@
        abertura em prévia do navegador, o bloco de setores em cache pinta antes
        de o Tailwind gerar os utilitários e o cabeçalho aparecia deslocado,
        abaixo do bloco de setores. */
-    #mainHeader { position: sticky; top: 0; z-index: 30; }
+    #mainHeader { position: sticky; top: 0; z-index: 45; }
     #escalaFiltersCard { position: relative; z-index: 0; }
     #mainHeader .app-header-inner { transition: padding .25s ease; }
     #headerPageName, #headerUserPhotoBtn { display: none; }
@@ -1312,6 +1331,34 @@
       </div>
     </div>
 
+    <!-- Quem logou (logs_acesso): só aparece com o Whatyson logado -->
+    <div id="menuAccessLogSection" class="hidden mb-3 pb-3 border-b border-slate-100">
+      <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5 mb-2.5">
+        <i class="fa-solid fa-right-to-bracket text-blue-600"></i><span>Quem logou</span>
+        <span id="menuAccessLogCount" class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70 normal-case tracking-normal"></span>
+      </p>
+      <div id="menuAccessLogList" class="space-y-1.5 max-h-72 overflow-y-auto pr-0.5"></div>
+    </div>
+
+    <!-- Detalhe dos cliques de um login (Quem logou, só Whatyson) -->
+    <div id="accessLogClicksModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Cliques do login" onclick="if (event.target === this) window.closeAccessLogClicks && window.closeAccessLogClicks()">
+      <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 bg-blue-50/70">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-arrow-pointer"></i>
+            </div>
+            <div class="min-w-0">
+              <h2 id="accessLogClicksTitle" class="text-sm font-extrabold text-slate-900 truncate">Cliques</h2>
+              <p id="accessLogClicksSub" class="text-[11px] text-slate-500 truncate">-</p>
+            </div>
+          </div>
+          <button type="button" onclick="window.closeAccessLogClicks && window.closeAccessLogClicks()" aria-label="Fechar" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-500 flex items-center justify-center text-xs transition shrink-0 border border-slate-200">✕</button>
+        </div>
+        <div id="accessLogClicksList" class="px-5 py-4 space-y-1.5 overflow-y-auto"></div>
+      </div>
+    </div>
+
     <!-- Vingadores: Destino no menu (a partir de 23/12/2026; antes fica no perfil) -->
     <button type="button" id="destinoMenuItem" class="hidden" onclick="openDestinoMenuModal()" aria-label="Abrir Vingadores: Destino">
       <span class="destino-menu-icon"><i class="fa-solid fa-clapperboard"></i></span>
@@ -1451,7 +1498,7 @@
         </div>
         <h3 class="text-base font-extrabold text-slate-900">Nenhum conteúdo configurado</h3>
         <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-          Para adicionar ou atualizar o link ou arquivo HTML exibido aqui, acesse as <strong>Configurações do Site</strong> no perfil Whatyson.
+          Para adicionar ou atualizar o link ou arquivo HTML exibido aqui, acesse as <strong>Configurações do Site</strong> no menu, com o Whatyson logado.
         </p>
         <div class="pt-1">
           <button type="button" onclick="openWhatysonHtmlSettings()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-500/20 transition inline-flex items-center gap-2">
@@ -1760,6 +1807,9 @@
       <button type="button" id="btnProfileBgVideoSound" data-bg-video-sound-btn onclick="toggleBgVideoSound(event)" title="Som do vídeo: ativar" aria-label="Som do vídeo: ativar" aria-pressed="false" class="bg-video-sound-btn hidden">
         <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>Som</span>
       </button>
+      <button type="button" id="btnProfileBgVideoView" onclick="openProfileBgVideoViewer(event)" title="Ver o vídeo de fundo" aria-label="Ver o vídeo de fundo" class="bg-video-sound-btn hidden">
+        <i class="fa-solid fa-play" aria-hidden="true"></i><span>Vídeo</span>
+      </button>
       <!-- Onda decorativa inferior -->
       <svg class="pf-bottom-wave" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0,40 C90,10 170,60 260,38 S360,0 400,20 L400,120 L0,120 Z" fill="#a9c8fb" fill-opacity=".55"></path>
@@ -1914,7 +1964,7 @@
             </div>
             <div class="pf-duo">
               <!-- Card Clube -->
-              <div class="pf-club">
+              <div class="pf-club" role="button" tabindex="0" title="Ver os clubes feitos" onclick="window.openProfileClubePlusRecords && window.openProfileClubePlusRecords('clube')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openProfileClubePlusRecords && window.openProfileClubePlusRecords('clube');}">
                 <span class="ico"><i class="fa-solid fa-award"></i></span>
                 <div class="txt">
                   <span class="lbl">Clube</span>
@@ -1924,7 +1974,7 @@
                 <i class="fa-solid fa-chevron-right chev"></i>
               </div>
               <!-- Card Plus -->
-              <div class="pf-plus">
+              <div class="pf-plus" role="button" tabindex="0" title="Ver os plus feitos" onclick="window.openProfileClubePlusRecords && window.openProfileClubePlusRecords('plus')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openProfileClubePlusRecords && window.openProfileClubePlusRecords('plus');}">
                 <span class="ico"><i class="fa-solid fa-star"></i></span>
                 <div class="main">
                   <span class="lbl">Plus</span>
@@ -2272,7 +2322,7 @@
           </div>
           <div>
             <h3 class="font-bold text-slate-900 text-base leading-tight">Configurações do Site</h3>
-            <p class="text-xs text-slate-500">Exclusivo do perfil Whatyson</p>
+            <p class="text-xs text-slate-500">Exclusivo do Whatyson logado</p>
           </div>
         </div>
         <button type="button" onclick="closeSiteSettingsModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition active:scale-95">
@@ -2518,6 +2568,53 @@
           <span id="modalClubePlusCountBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200/70">0</span>
         </div>
         <div id="modalClubePlusMembersList" class="space-y-2 max-h-64 overflow-y-auto pr-0.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal com os clubes/plus feitos pela pessoa do perfil aberto -->
+  <div id="profileClubePlusModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden" onclick="if(event.target===this) window.closeProfileClubePlusRecords && window.closeProfileClubePlusRecords();">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] flex flex-col animate-in fade-in zoom-in duration-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="profileClubePlusIcon" class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-inner flex-shrink-0">
+            <i class="fa-solid fa-award text-sm"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="profileClubePlusTitle" class="font-bold text-slate-900 text-base leading-tight truncate">Clubes feitos</h3>
+            <p id="profileClubePlusSub" class="text-xs text-slate-500 truncate">-</p>
+          </div>
+        </div>
+        <button type="button" onclick="window.closeProfileClubePlusRecords && window.closeProfileClubePlusRecords()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition active:scale-95 flex-shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div id="profileClubePlusList" class="space-y-2 overflow-y-auto pr-0.5"></div>
+      <p id="profileClubePlusFooter" class="text-xs font-bold text-slate-600 pt-2 border-t border-slate-100"></p>
+    </div>
+  </div>
+
+  <!-- Miniatura da foto do registro (Clube/Plus) -->
+  <div id="profileRecordPhotoModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden" onclick="if(event.target===this) window.closeProfileRecordPhoto && window.closeProfileRecordPhoto();">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[92vh]">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50 shrink-0">
+        <div class="min-w-0 pr-3">
+          <h3 id="profileRecordPhotoTitle" class="font-bold text-slate-900 text-sm sm:text-base truncate">Foto do Registro</h3>
+          <p id="profileRecordPhotoSub" class="text-xs text-slate-500 truncate"></p>
+        </div>
+        <button type="button" onclick="window.closeProfileRecordPhoto && window.closeProfileRecordPhoto()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200 transition cursor-pointer shrink-0" aria-label="Fechar foto">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+      <div class="bg-slate-950 flex items-center justify-center overflow-auto flex-1 p-2">
+        <img id="profileRecordPhotoImg" src="" alt="Foto do registro" class="max-w-full max-h-[65vh] object-contain rounded-lg" />
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <p id="profileRecordPhotoNotes" class="text-xs text-slate-600 truncate min-w-0"></p>
+        <a id="profileRecordPhotoDrive" href="#" target="_blank" rel="noopener noreferrer" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition shrink-0">
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          <span>Abrir no Drive</span>
+        </a>
       </div>
     </div>
   </div>
@@ -3098,7 +3195,7 @@
   <!-- ========================================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs, query, orderBy, limit, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { getMessaging, getToken, onMessage, isSupported as isMessagingSupported } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-messaging.js";
 
     const firebaseConfig = {
@@ -3380,6 +3477,199 @@
     // O login pode mudar a qualquer momento: confere periodicamente quem está logado
     setInterval(syncDeleteRequestsListener, 2000);
     document.addEventListener('DOMContentLoaded', syncDeleteRequestsListener);
+
+    /* --------------------------------------------------------------------- */
+    /* Quem logou: lista os logins de logs_acesso no menu, abaixo das        */
+    /* páginas. Só com o Whatyson logado; os outros não veem a seção.        */
+    /* --------------------------------------------------------------------- */
+    let accessLogList = [];
+    let accessLogUnsub = null;
+    let accessLogPhotoSig = '';
+
+    function accessLogTimestampMs(v) {
+      if (!v) return 0;
+      if (typeof v.toMillis === 'function') return v.toMillis();
+      if (typeof v.seconds === 'number') return v.seconds * 1000;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function accessLogMethodLabel(metodo) {
+      return metodo === 'biometria' ? 'biometria'
+        : metodo === 'senha-perfil' ? 'senha no perfil'
+        : metodo === 'sessao-restaurada' ? 'sessão restaurada'
+        : 'senha';
+    }
+
+    function accessLogWhenLabel(log) {
+      const dia = String(log.dia || '').trim();
+      const hora = String(log.hora || '').trim().slice(0, 5);
+      const hoje = accessLogNowParts().dia;
+      const ontemDate = new Date(Date.now() - 86400000);
+      const ontem = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' }).format(ontemDate);
+      const diaLabel = dia === hoje ? 'Hoje' : dia === ontem ? 'Ontem' : dia;
+      return [diaLabel, hora].filter(Boolean).join(' • ');
+    }
+
+    function renderAccessLogList() {
+      const section = document.getElementById('menuAccessLogSection');
+      const listEl = document.getElementById('menuAccessLogList');
+      const countEl = document.getElementById('menuAccessLogCount');
+      if (!section || !listEl) return;
+      const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      section.classList.toggle('hidden', !isWhatyson);
+      if (!isWhatyson) return;
+      if (countEl) countEl.textContent = accessLogList.length >= 30 ? '30 mais recentes' : accessLogList.length === 1 ? '1 login' : accessLogList.length + ' logins';
+      if (!accessLogList.length) {
+        listEl.innerHTML = '<p class="text-[11px] text-slate-400 py-2 text-center">Nenhum login registrado ainda.</p>';
+        return;
+      }
+      const photos = {};
+      (window.cachedColaboradores || []).forEach((d) => {
+        if (!d || !d.fotoPerfil || /^data:video/i.test(String(d.fotoPerfil))) return;
+        if (d.id) photos['id:' + d.id] = d.fotoPerfil;
+        const nome = d.nomeCompleto || d.name || '';
+        if (nome) photos['nome:' + accessLogFirstToken(nome)] = d.fotoPerfil;
+      });
+      listEl.innerHTML = accessLogList.slice(0, 30).map((log) => {
+        const nome = String(log.nome || 'Sem nome');
+        const foto = photos['id:' + (log.docId || '')] || photos['nome:' + accessLogFirstToken(nome)] || '';
+        const inicial = escapeHtmlDelReq(nome.trim().charAt(0).toUpperCase() || '?');
+        const avatar = foto
+          ? '<img src="' + escapeHtmlDelReq(foto) + '" alt="" class="w-full h-full object-cover" onerror="this.remove()">'
+          : inicial;
+        const cliques = Array.isArray(log.cliques) ? log.cliques.length : 0;
+        const detalhe = [accessLogWhenLabel(log), accessLogMethodLabel(log.metodo), log.dispositivo || '']
+          .filter(Boolean).join(' • ');
+        return '<div data-access-log-detail="' + escapeHtmlDelReq(log.logId || '') + '" role="button" tabindex="0" title="Ver todas as informações" class="flex items-center gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/70 px-2.5 py-2 cursor-pointer active:scale-[.99] transition">'
+          + '<div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">' + avatar + '</div>'
+          + '<div class="min-w-0 flex-1">'
+          + '<p class="text-xs font-bold text-slate-900 truncate">' + escapeHtmlDelReq(nome) + '</p>'
+          + '<p class="text-[10.5px] text-slate-500 truncate">' + escapeHtmlDelReq(detalhe) + '</p>'
+          + '</div>'
+          + (cliques ? '<button type="button" data-access-log-clicks="' + escapeHtmlDelReq(log.logId || '') + '" class="text-[10px] font-bold px-2 py-1 rounded-md bg-white text-blue-700 border border-blue-200 shrink-0 active:scale-95 transition" title="Ver onde clicou">' + cliques + (cliques === 1 ? ' clique' : ' cliques') + '</button>' : '')
+          + '</div>';
+      }).join('');
+    }
+
+    function syncAccessLogListener() {
+      const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      if (isWhatyson && !accessLogUnsub) {
+        try {
+          accessLogUnsub = onSnapshot(
+            query(collection(db, 'logs_acesso'), orderBy('criadoEm', 'desc'), limit(30)),
+            (snap) => {
+              accessLogList = [];
+              snap.forEach((docSnap) => {
+                accessLogList.push({ logId: docSnap.id, ...(docSnap.data() || {}) });
+              });
+              accessLogList.sort((a, b) =>
+                accessLogTimestampMs(b.criadoEm) - accessLogTimestampMs(a.criadoEm));
+              renderAccessLogList();
+            },
+            (err) => console.warn('Aviso ao escutar logs de acesso:', err)
+          );
+        } catch (err) {
+          console.warn('Aviso ao escutar logs de acesso:', err);
+        }
+      } else if (!isWhatyson && accessLogUnsub) {
+        try { accessLogUnsub(); } catch (_) {}
+        accessLogUnsub = null;
+        accessLogList = [];
+      }
+      const sig = (window.cachedColaboradores || [])
+        .map((d) => String(d.id || '') + ':' + (d.fotoPerfil ? '1' : '0')).join('|');
+      if (sig !== accessLogPhotoSig) {
+        accessLogPhotoSig = sig;
+        renderAccessLogList();
+      } else {
+        const section = document.getElementById('menuAccessLogSection');
+        if (section && section.classList.contains('hidden') === isWhatyson) renderAccessLogList();
+      }
+    }
+    setInterval(syncAccessLogListener, 2000);
+    document.addEventListener('DOMContentLoaded', syncAccessLogListener);
+
+    window.closeAccessLogClicks = function() {
+      const modal = document.getElementById('accessLogClicksModal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    function accessLogClickTypeLabel(tipo) {
+      return tipo === 'perfil' ? { icon: 'fa-user', label: 'Perfil' }
+        : tipo === 'link' ? { icon: 'fa-link', label: 'Link' }
+        : { icon: 'fa-file-lines', label: 'Página' };
+    }
+
+    window.openAccessLogClicks = function(logId) {
+      if (!(typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn())) return;
+      const log = accessLogList.find((item) => item.logId === logId);
+      const modal = document.getElementById('accessLogClicksModal');
+      if (!log || !modal) return;
+      const nome = String(log.nome || 'Sem nome');
+      const cliques = (Array.isArray(log.cliques) ? [...log.cliques] : [])
+        .sort((a, b) => (Number(a.em) || 0) - (Number(b.em) || 0));
+      const titleEl = document.getElementById('accessLogClicksTitle');
+      const subEl = document.getElementById('accessLogClicksSub');
+      const listEl = document.getElementById('accessLogClicksList');
+      if (titleEl) titleEl.textContent = 'Login de ' + nome;
+      if (subEl) {
+        subEl.textContent = [accessLogWhenLabel(log), accessLogMethodLabel(log.metodo), log.dispositivo || '']
+          .filter(Boolean).join(' • ');
+      }
+      const infoRows = [
+        ['Nome', nome],
+        ['Matrícula', log.docId || '-'],
+        ['Dia', log.dia || '-'],
+        ['Hora', log.hora || '-'],
+        ['Como logou', accessLogMethodLabel(log.metodo)],
+        ['Aparelho', log.dispositivo || '-'],
+        ['Tela', log.tela || '-'],
+        ['Idioma', log.idioma || '-'],
+        ['Navegador', log.userAgent || '-']
+      ];
+      const infoHtml = '<div class="rounded-2xl border border-slate-100 bg-slate-50/70 px-3.5 py-3 space-y-1.5 mb-1">'
+        + infoRows.map(([label, value]) =>
+          '<div class="flex items-start gap-2 text-xs">'
+          + '<span class="font-bold text-slate-500 w-24 shrink-0">' + escapeHtmlDelReq(label) + '</span>'
+          + '<span class="text-slate-800 break-all min-w-0">' + escapeHtmlDelReq(value) + '</span>'
+          + '</div>').join('')
+        + '</div>'
+        + '<p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 pt-1">Onde clicou (' + cliques.length + ')</p>';
+      if (listEl) {
+        listEl.innerHTML = infoHtml + (cliques.length ? cliques.map((clique) => {
+          const tipo = accessLogClickTypeLabel(clique.tipo);
+          const hora = String(clique.hora || '').trim().slice(0, 5);
+          const link = clique.link
+            ? '<p class="text-[10.5px] text-blue-600 truncate">' + escapeHtmlDelReq(clique.link) + '</p>'
+            : '';
+          return '<div class="flex items-center gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/70 px-3 py-2">'
+            + '<div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i class="fa-solid ' + tipo.icon + ' text-xs"></i></div>'
+            + '<div class="min-w-0 flex-1">'
+            + '<p class="text-xs font-bold text-slate-900 truncate">' + escapeHtmlDelReq(clique.nome || '-') + '</p>'
+            + '<p class="text-[10.5px] text-slate-500">' + tipo.label + (hora ? ' • ' + escapeHtmlDelReq(hora) : '') + '</p>'
+            + link
+            + '</div></div>';
+        }).join('')
+          : '<p class="text-xs text-slate-500 text-center py-4">Nenhum clique registrado nesta sessão.</p>');
+      }
+      modal.classList.remove('hidden');
+    };
+
+    document.addEventListener('click', function(e) {
+      const btn = e.target.closest ? e.target.closest('[data-access-log-clicks]') : null;
+      if (btn) {
+        window.openAccessLogClicks(btn.getAttribute('data-access-log-clicks'));
+        return;
+      }
+      const row = e.target.closest ? e.target.closest('[data-access-log-detail]') : null;
+      if (row) window.openAccessLogClicks(row.getAttribute('data-access-log-detail'));
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'Escape') return;
+      const modal = document.getElementById('accessLogClicksModal');
+      if (modal && !modal.classList.contains('hidden')) window.closeAccessLogClicks();
+    });
 
     function formatDeleteRequestRecord(p) {
       const isPlus = p.category === 'plus';
@@ -5288,6 +5578,8 @@
         const val = String(url || '').trim().toLowerCase();
         if (!val) return false;
         if (val.startsWith('data:video/')) return true;
+        /* Prévia local do vídeo de fundo escolhido (arquivo original) */
+        if (window.pendingBgVideoObjectUrl && val === window.pendingBgVideoObjectUrl.toLowerCase()) return true;
         return /\.(mp4|webm|ogg|mov)(?:[?#].*)?$/i.test(val);
     };
 
@@ -5924,6 +6216,7 @@
     };
 
     window.handleSiteCollabBgUrlChange = function(val) {
+        if (window.clearPendingBgVideoFile) window.clearPendingBgVideoFile();
         siteBgDraftImage = (val || '').trim();
         updateSiteCollabBgPreview();
     };
@@ -5936,10 +6229,10 @@
         const isGif = file.type === 'image/gif';
 
         if (isVideo) {
-            compressAndCutVideoFile(file, 480, 270, 5, (dataUrl) => {
-                siteBgDraftImage = dataUrl;
-                updateSiteCollabBgPreview();
-            });
+            /* Sem compressão: o arquivo original sobe pra pasta Fundos
+               ao salvar; aqui fica só a prévia local. */
+            siteBgDraftImage = window.setPendingBgVideoFile(file);
+            updateSiteCollabBgPreview();
             event.target.value = '';
             return;
         }
@@ -5988,6 +6281,7 @@
     };
 
     window.removeSiteCollabBgImage = function() {
+        if (window.clearPendingBgVideoFile) window.clearPendingBgVideoFile();
         siteBgDraftImage = '';
         updateSiteCollabBgPreview();
     };
@@ -6004,9 +6298,28 @@
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
 
-            const imgToSave = (siteBgDraftImage || '').trim();
+            let imgToSave = (siteBgDraftImage || '').trim();
+            /* Vídeo de fundo escolhido no aparelho vai original, sem
+               compressão, pra pasta Fundos do Supabase e o perfil guarda
+               só o link, que é o que a tela usa pra exibir. */
+            if (window.pendingBgVideoFile) {
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando vídeo...';
+                const hostedBgUrl = await window.uploadProfileBgVideoHosted(siteBgSelectedDocId, window.pendingBgVideoFile);
+                if (!hostedBgUrl) {
+                    showModal("Falha ao Enviar Vídeo", "Não foi possível enviar o vídeo pra pasta Fundos do Supabase. Confira a internet e tente salvar de novo.", true);
+                    return;
+                }
+                imgToSave = hostedBgUrl;
+                window.clearPendingBgVideoFile();
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+            } else if (/^data:video\//i.test(imgToSave)) {
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando vídeo...';
+                const hostedBgUrl = await window.uploadProfileBgVideoHosted(siteBgSelectedDocId, imgToSave);
+                if (hostedBgUrl) imgToSave = hostedBgUrl;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+            }
             if (new Blob([imgToSave]).size > 650000) {
-                showModal("Arquivo acima do limite", "O vídeo/imagem comprimido ficou maior que 650 KB. Use um vídeo mais curto (até 5s) ou cole a URL direta (.mp4/.gif).", true);
+                showModal("Arquivo acima do limite", "A imagem de fundo ficou maior que 650 KB. Use uma imagem mais leve ou cole a URL direta (.mp4/.gif).", true);
                 return;
             }
 
@@ -6028,6 +6341,7 @@
                 window.renderCustomizedProfilesBlock();
             }
 
+            closeSiteSettingsModal();
             showModal("Fundo Atualizado", "A mídia de fundo do perfil foi salva com sucesso!");
         } catch (err) {
             console.error("Erro ao salvar imagem de fundo do colaborador:", err);
@@ -6098,14 +6412,14 @@
     };
 
     window.openSiteSettingsModal = function(initialTab = 'collabBg', initialHtmlSlot = 'primary') {
-        const activeCollab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
-
-        if (!window.isWhatysonLoggedIn() || !activeCollab || !normalizeText(activeCollab.name || '').includes('whatyson')) {
-            showModal("Acesso Restrito", "As Preferências do Site ficam somente no perfil do Whatyson logado. Abra o perfil do Whatyson para acessar.", true);
+        /* Só Whatyson logado, de qualquer página ou perfil aberto. */
+        if (!window.isWhatysonLoggedIn()) {
+            showModal("Acesso Restrito", "As Configurações do Site são exclusivas do Whatyson logado.", true);
             return;
         }
 
-        const whatysonDoc = findCachedColaboradorDoc(activeCollab) ||
+        const whatysonCollab = (window.collaborators || []).find(c => normalizeText(c.name || '').includes('whatyson'));
+        const whatysonDoc = (whatysonCollab && findCachedColaboradorDoc(whatysonCollab)) ||
             (window.cachedColaboradores || []).find(d => normalizeText(d.nomeCompleto || d.name || d.id).includes('whatyson'));
 
         draftCustomHtmlMode = whatysonDoc && whatysonDoc.customHtmlMode === 'link' ? 'link' : 'html';
@@ -6355,15 +6669,9 @@
         document.getElementById('clubePlusListModal').classList.add('hidden');
     };
     window.openWhatysonHtmlSettings = function(slot = null) {
-        const whatysonCollab = (window.collaborators || []).find(c => normalizeText(c.name).includes('whatyson'));
         const targetSlot = slot || window.activeCustomHtmlSlot || 'primary';
-        if (window.isWhatysonLoggedIn() && whatysonCollab) {
-            if (window.currentCollaboratorId !== whatysonCollab.id && typeof selectCollaborator === 'function') {
-                selectCollaborator(whatysonCollab.id);
-            }
-            if (typeof window.closeCustomHtmlView === 'function' && currentView === 'custom_html') {
-                window.closeCustomHtmlView();
-            }
+        if (window.isWhatysonLoggedIn()) {
+            /* Abre direto, sem trocar pro perfil do Whatyson */
             window.openSiteSettingsModal('collabBg', targetSlot);
         } else {
             openAuthModal();
@@ -7023,6 +7331,7 @@
     };
 
     window.handleSelfBgUrlChange = function(val) {
+        if (window.clearPendingBgVideoFile) window.clearPendingBgVideoFile();
         draftProfileBgImage = (val || '').trim();
         updateSettingsPreview();
     };
@@ -7035,12 +7344,12 @@
         const isGif = file.type === 'image/gif';
 
         if (isVideo) {
-            compressAndCutVideoFile(file, 480, 270, 5, (dataUrl) => {
-                draftProfileBgImage = dataUrl;
-                const urlInput = document.getElementById('settingsSelfBgUrlInput');
-                if (urlInput) urlInput.value = '';
-                updateSettingsPreview();
-            });
+            /* Sem compressão: o arquivo original sobe pra pasta Fundos
+               ao salvar; aqui fica só a prévia local. */
+            draftProfileBgImage = window.setPendingBgVideoFile(file);
+            const urlInput = document.getElementById('settingsSelfBgUrlInput');
+            if (urlInput) urlInput.value = '';
+            updateSettingsPreview();
             event.target.value = '';
             return;
         }
@@ -7093,6 +7402,7 @@
     };
 
     window.removeSelfProfileBgImage = function() {
+        if (window.clearPendingBgVideoFile) window.clearPendingBgVideoFile();
         draftProfileBgImage = '';
         const urlInput = document.getElementById('settingsSelfBgUrlInput');
         if (urlInput) urlInput.value = '';
@@ -7104,27 +7414,82 @@
         updateSettingsPreview();
     };
 
-    /* Sobe a foto de perfil pro Supabase Storage (bucket "Escala", pasta
-       "Perfis/<id>.jpg") e devolve o link público, ou '' se falhar.
-       Exige policies anon SELECT/INSERT/UPDATE na pasta Perfis. */
-    window.uploadProfilePhotoHosted = async function(docId, dataUrl) {
+    /* Sobe um arquivo pro Supabase Storage (bucket "Escala") e devolve
+       o link público com cache-bust, ou '' se falhar. */
+    window.uploadToSupabaseStorage = async function(path, blob) {
         try {
             const cfg = window.DESPEDIDA_VIT || {};
-            if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !docId) return '';
-            const blob = await (await fetch(dataUrl)).blob();
-            const path = 'Perfis/' + encodeURIComponent(String(docId)) + '.jpg';
+            if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !path || !blob) return '';
             const resp = await fetch(cfg.supabaseUrl + '/storage/v1/object/' + cfg.bucket + '/' + path, {
                 method: 'POST',
                 headers: {
                     'apikey': cfg.supabaseAnonKey,
                     'Authorization': 'Bearer ' + cfg.supabaseAnonKey,
-                    'Content-Type': blob.type || 'image/jpeg',
+                    'Content-Type': blob.type || 'application/octet-stream',
                     'x-upsert': 'true'
                 },
                 body: blob
             });
             if (!resp.ok) return '';
             return cfg.supabaseUrl + '/storage/v1/object/public/' + cfg.bucket + '/' + path + '?v=' + Date.now();
+        } catch (e) {
+            return '';
+        }
+    };
+
+    /* Vídeo de fundo do perfil: sobe pra pasta "Fundos" do bucket
+       Escala ("Fundos/<id>.<ext>") e o perfil guarda só o link, que é
+       o que a tela usa pra exibir. Exige policies anon
+       SELECT/INSERT/UPDATE na pasta Fundos. Se o upload falhar,
+       devolve '' e quem chamou mantém o jeito antigo.
+       Aceita o arquivo original (File/Blob, sem compressão) ou um
+       data URL de vídeo. */
+    window.uploadProfileBgVideoHosted = async function(docId, source) {
+        try {
+            if (!docId || !source) return '';
+            let blob;
+            if (typeof source === 'string') {
+                if (!/^data:video\//i.test(source)) return '';
+                blob = await (await fetch(source)).blob();
+            } else {
+                blob = source;
+            }
+            const ext = /webm/i.test(blob.type) ? 'webm'
+                : /quicktime|mov/i.test(blob.type) ? 'mov' : 'mp4';
+            const path = 'Fundos/' + encodeURIComponent(String(docId)) + '.' + ext;
+            return await window.uploadToSupabaseStorage(path, blob);
+        } catch (e) {
+            return '';
+        }
+    };
+
+    /* Arquivo de vídeo de fundo escolhido e ainda não enviado: fica
+       guardado aqui (original, sem compressão) e só sobe pra pasta
+       Fundos ao salvar. A prévia usa uma URL local do arquivo. */
+    window.pendingBgVideoFile = null;
+    window.pendingBgVideoObjectUrl = '';
+    window.setPendingBgVideoFile = function(file) {
+        window.pendingBgVideoFile = file || null;
+        if (window.pendingBgVideoObjectUrl) {
+            URL.revokeObjectURL(window.pendingBgVideoObjectUrl);
+            window.pendingBgVideoObjectUrl = '';
+        }
+        if (file) window.pendingBgVideoObjectUrl = URL.createObjectURL(file);
+        return window.pendingBgVideoObjectUrl;
+    };
+    window.clearPendingBgVideoFile = function() {
+        window.setPendingBgVideoFile(null);
+    };
+
+    /* Sobe a foto de perfil pro Supabase Storage (bucket "Escala", pasta
+       "Perfis/<id>.jpg") e devolve o link público, ou '' se falhar.
+       Exige policies anon SELECT/INSERT/UPDATE na pasta Perfis. */
+    window.uploadProfilePhotoHosted = async function(docId, dataUrl) {
+        try {
+            if (!docId) return '';
+            const blob = await (await fetch(dataUrl)).blob();
+            const path = 'Perfis/' + encodeURIComponent(String(docId)) + '.jpg';
+            return await window.uploadToSupabaseStorage(path, blob);
         } catch (e) {
             return '';
         }
@@ -7139,7 +7504,26 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
 
             const colorToSave = (draftProfileBgColor && draftProfileBgColor.toLowerCase() !== '#ffffff') ? draftProfileBgColor : '';
-            const bgImageToSave = (draftProfileBgImage || '').trim();
+            let bgImageToSave = (draftProfileBgImage || '').trim();
+            /* Vídeo de fundo escolhido no aparelho vai original, sem
+               compressão, pra pasta Fundos do Supabase e o perfil guarda
+               só o link, que é o que a tela usa pra exibir. */
+            if (window.pendingBgVideoFile) {
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando vídeo...';
+                const hostedBgUrl = await window.uploadProfileBgVideoHosted(activeSettingsDocId, window.pendingBgVideoFile);
+                if (!hostedBgUrl) {
+                    showModal("Falha ao Enviar Vídeo", "Não foi possível enviar o vídeo pra pasta Fundos do Supabase. Confira a internet e tente salvar de novo.", true);
+                    return;
+                }
+                bgImageToSave = hostedBgUrl;
+                window.clearPendingBgVideoFile();
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+            } else if (/^data:video\//i.test(bgImageToSave)) {
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando vídeo...';
+                const hostedBgUrl = await window.uploadProfileBgVideoHosted(activeSettingsDocId, bgImageToSave);
+                if (hostedBgUrl) bgImageToSave = hostedBgUrl;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+            }
             let photoToSave = (draftProfilePhoto || '').trim();
             /* Foto nova (imagem) vai pro Supabase Storage (bucket Escala,
                pasta Perfis) e fotoPerfil guarda só o link público: assim a
@@ -7272,6 +7656,30 @@
 
         showModal("Processando Vídeo", `Cortando (até ${maxSeconds}s) e comprimindo o vídeo automaticamente. Aguarde...`, false);
 
+        /* Rede de segurança: se algo travar no meio, o aviso de
+           processando não fica eterno; fecha com erro claro. */
+        let finished = false;
+        const watchdog = setTimeout(() => {
+            if (finished) return;
+            finished = true;
+            URL.revokeObjectURL(objectUrl);
+            showModal("Vídeo demorou demais", "O processamento do vídeo travou. Tente de novo ou escolha outro vídeo.", true);
+        }, (maxSeconds + 15) * 1000);
+        const finishOk = (dataUrl) => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(watchdog);
+            closeModal();
+            onSuccess(dataUrl);
+        };
+        const finishErr = (title, msg) => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(watchdog);
+            URL.revokeObjectURL(objectUrl);
+            showModal(title, msg, true);
+        };
+
         video.onloadedmetadata = () => {
             const duration = Math.min(video.duration || maxSeconds, maxSeconds);
             const canvas = document.createElement('canvas');
@@ -7279,38 +7687,81 @@
             canvas.height = targetH;
             const ctx = canvas.getContext('2d');
 
-            const mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+            const mimeTypes = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
             const supportedMime = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
             const stream = canvas.captureStream(18);
-            const recorder = new MediaRecorder(stream, supportedMime ? { mimeType: supportedMime, videoBitsPerSecond: 320000 } : { videoBitsPerSecond: 320000 });
+            /* Áudio do vídeo original entra na gravação (senão o fundo
+               sobe mudo): captureStream do elemento, com reserva pro
+               WebAudio. O vídeo continua mudo na tela, sem tocar alto. */
+            try {
+                const elStream = (video.captureStream || video.mozCaptureStream)
+                    ? (video.captureStream || video.mozCaptureStream).call(video)
+                    : null;
+                const audioTracks = elStream ? elStream.getAudioTracks() : [];
+                if (audioTracks.length) {
+                    audioTracks.forEach(t => stream.addTrack(t));
+                } else if (window.AudioContext || window.webkitAudioContext) {
+                    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const source = audioCtx.createMediaElementSource(video);
+                    const dest = audioCtx.createMediaStreamDestination();
+                    source.connect(dest);
+                    dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+                    video.muted = false;
+                    video.volume = 0;
+                }
+            } catch (e) { /* sem áudio, segue só com a imagem */ }
+            let recorder;
+            try {
+                recorder = new MediaRecorder(stream, supportedMime ? { mimeType: supportedMime, videoBitsPerSecond: 320000, audioBitsPerSecond: 64000 } : { videoBitsPerSecond: 320000, audioBitsPerSecond: 64000 });
+            } catch (e) {
+                finishErr("Erro no Vídeo", "Não foi possível processar este vídeo neste navegador. Tente outro vídeo ou cole o link direto (.mp4).");
+                return;
+            }
             const chunks = [];
 
             recorder.ondataavailable = (ev) => {
                 if (ev.data && ev.data.size > 0) chunks.push(ev.data);
             };
 
+            recorder.onerror = () => {
+                finishErr("Erro no Vídeo", "Não foi possível processar este vídeo. Tente de novo ou escolha outro vídeo.");
+            };
+
             recorder.onstop = () => {
-                URL.revokeObjectURL(objectUrl);
                 const blob = new Blob(chunks, { type: supportedMime || 'video/webm' });
+                if (!blob.size) {
+                    finishErr("Erro no Vídeo", "O vídeo processado ficou vazio. Tente de novo ou escolha outro vídeo.");
+                    return;
+                }
                 if (blob.size > 520000) {
-                    showModal("Vídeo ainda grande", "Mesmo comprimido, o vídeo passou do limite do banco (520 KB). Escolha um vídeo mais leve ou cole o link direto (.mp4).", true);
+                    finishErr("Vídeo ainda grande", "Mesmo comprimido, o vídeo passou do limite (520 KB). Escolha um vídeo mais leve ou cole o link direto (.mp4).");
                     return;
                 }
                 const reader = new FileReader();
                 reader.onload = (e) => {
-                    closeModal();
-                    onSuccess(String(e.target.result || ''));
+                    URL.revokeObjectURL(objectUrl);
+                    finishOk(String(e.target.result || ''));
+                };
+                reader.onerror = () => {
+                    finishErr("Erro no Vídeo", "Não foi possível ler o vídeo processado. Tente de novo.");
                 };
                 reader.readAsDataURL(blob);
             };
 
-            video.currentTime = 0;
-            video.onseeked = () => {
-                recorder.start();
+            let started = false;
+            const startRecording = () => {
+                if (started || finished) return;
+                started = true;
+                try { recorder.start(); } catch (e) {
+                    finishErr("Erro no Vídeo", "Não foi possível iniciar o processamento do vídeo. Tente de novo.");
+                    return;
+                }
                 video.play().catch(() => {});
-
+                const startedAt = Date.now();
                 const drawFrame = () => {
-                    if (video.paused || video.ended || video.currentTime >= duration) {
+                    if (finished) return;
+                    const elapsed = (Date.now() - startedAt) / 1000;
+                    if (video.ended || video.currentTime >= duration || elapsed >= duration + 2) {
                         video.pause();
                         if (recorder.state === 'recording') recorder.stop();
                         return;
@@ -7325,11 +7776,15 @@
                 };
                 requestAnimationFrame(drawFrame);
             };
+            /* Começa no seek pro início; se o seek não responder (alguns
+               vídeos do celular), começa mesmo assim após 1,5s. */
+            video.onseeked = startRecording;
+            video.currentTime = 0;
+            setTimeout(startRecording, 1500);
         };
 
         video.onerror = () => {
-            URL.revokeObjectURL(objectUrl);
-            showModal("Erro no Vídeo", "Não foi possível ler este formato de vídeo. Use MP4 ou WebM.", true);
+            finishErr("Erro no Vídeo", "Não foi possível ler este formato de vídeo. Use MP4 ou WebM.");
         };
     }
 
@@ -8045,6 +8500,11 @@
       const month = now.getMonth();
       const todayDay = now.getDate();
       const lastDayOfMonth = new Date(year, month + 1, 0).getDate();
+      /* Regra geral: seletor do próximo mês aparece faltando até 7
+         dias pro fim do mês. Exceção só em dezembro de 2026, a pedido
+         dele: a partir do dia 19 já mostra janeiro, pra ver a
+         primeira semana. */
+      if (year === 2026 && month === 11) return todayDay >= 19;
       return (lastDayOfMonth - todayDay) <= 7;
     }
 
@@ -8501,29 +8961,16 @@
     });
 
     /* Som do vídeo de fundo (perfil e card personalizado).
-       Padrão: mudo. Cada pessoa ativa no botão "Som" se quiser; a
-       preferência fica salva neste aparelho, separada por quem está
-       logado, sem afetar os outros. Com o som do vídeo ligado, a
-       música de Natal pausa (sem mudar a preferência dela) e volta
-       ao desativar o vídeo ou sair do perfil/card. */
-    const bgVideoSoundState = { userInteracted: false, observer: null };
-
-    function bgVideoSoundPrefKey() {
-      let who = '';
-      try {
-        const auth = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
-        who = String((auth && (auth.loggedInProfileName || auth.currentAdminUser)) || '')
-          .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/)[0] || '';
-      } catch (e) {}
-      return 'escala_bg_video_sound_v1' + (who ? '_' + who : '');
-    }
+       Sempre mudo, até a pessoa clicar no ícone de áudio (botão
+       "Som"). Não fica salvo: ao recarregar a página ou sair e
+       voltar, o som volta a ficar mudo e só toca com novo clique.
+       Com o som do vídeo ligado, a música de Natal pausa (sem mudar
+       a preferência dela) e volta ao desativar o vídeo ou sair do
+       perfil/card. */
+    const bgVideoSoundState = { userInteracted: false, observer: null, soundOn: false };
 
     function bgVideoSoundPrefOn() {
-      try {
-        return localStorage.getItem(bgVideoSoundPrefKey()) === 'on';
-      } catch (e) {
-        return false;
-      }
+      return bgVideoSoundState.soundOn === true;
     }
 
     // 'yes' tem áudio, 'no' com certeza não tem, 'unknown' o navegador
@@ -8532,8 +8979,6 @@
     function bgVideoAudioState(video) {
       if (!video || !video.getAttribute('src')) return 'no';
       const src = video.currentSrc || video.src || '';
-      // Vídeo enviado pelo app é comprimido no canvas, sem trilha de áudio
-      if (src.indexOf('data:video/') === 0) return 'no';
       if (video.mozHasAudio) return 'yes';
       if (video.audioTracks && video.audioTracks.length > 0) return 'yes';
       if (video.webkitAudioDecodedByteCount > 0) return 'yes';
@@ -8582,6 +9027,14 @@
           bgVideoAudioState(profileVideo) !== 'no');
         profileBtn.classList.toggle('hidden', !show);
       }
+      const profileViewBtn = document.getElementById('btnProfileBgVideoView');
+      if (profileViewBtn) {
+        const showView = Boolean(profileVideo && profileVideo.getAttribute('src') &&
+          !profileVideo.classList.contains('hidden'));
+        profileViewBtn.classList.toggle('hidden', !showView);
+        // Sem botão de som (vídeo sem áudio), o Vídeo sobe pro lugar dele
+        profileViewBtn.style.top = (profileBtn && !profileBtn.classList.contains('hidden')) ? '58px' : '12px';
+      }
       document.querySelectorAll('[data-bg-video-sound-btn]').forEach(btn => {
         btn.classList.toggle('is-on', on);
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -8600,6 +9053,15 @@
 
     window.syncBgVideoSound = function() {
       updateBgVideoSoundButtons();
+      /* Visualizador do vídeo aberto: ele é a única fonte de som.
+         Fundo fica mudo e a música de Natal pausada, sem o sync
+         desmutar o fundo por cima do vídeo aberto. */
+      if (document.getElementById('bgVideoViewerModal')) {
+        document.querySelectorAll('#userProfileBgVideo, video[data-bg-video="card"]').forEach(v => { v.muted = true; });
+        window.__bgVideoSoundActive = true;
+        setChristmasMusicSuspendedByBgVideo(true);
+        return;
+      }
       const shouldPlay = window.bgVideoSoundShouldPlay();
       let chosen = null;
       const candidates = bgVideoCandidates();
@@ -8637,9 +9099,65 @@
       if (event) { event.preventDefault(); event.stopPropagation(); }
       bgVideoSoundState.userInteracted = true;
       christmasMusicState.userInteracted = true;
-      const nextOn = !bgVideoSoundPrefOn();
-      try { localStorage.setItem(bgVideoSoundPrefKey(), nextOn ? 'on' : 'off'); } catch (e) {}
+      bgVideoSoundState.soundOn = !bgVideoSoundState.soundOn;
       window.syncBgVideoSound();
+    };
+
+    /* Botão "Vídeo": abre o vídeo de fundo do perfil em tela cheia,
+       com controles (pausar, avançar, volume). Fecha no X, tocando
+       fora ou com Esc. Enquanto aberto, o vídeo de fundo fica mudo
+       e a música de Natal pausa; ao fechar, tudo volta ao normal. */
+    window.openBgVideoViewer = function(event, src) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      if (!src) return;
+      bgVideoSoundState.userInteracted = true;
+      christmasMusicState.userInteracted = true;
+      const old = document.getElementById('bgVideoViewerModal');
+      if (old) old.remove();
+      const modal = document.createElement('div');
+      modal.id = 'bgVideoViewerModal';
+      modal.className = 'fixed inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4';
+      modal.style.zIndex = '90';
+      modal.innerHTML = `
+        <div class="relative flex flex-col items-center justify-center w-full">
+          <button type="button" data-close aria-label="Fechar vídeo" class="self-end mb-2.5 w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 active:scale-95 text-white flex items-center justify-center transition border border-white/20 shadow-lg">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
+          <div class="p-2 rounded-3xl bg-slate-900/70 border border-white/15 shadow-2xl">
+            <video data-viewer controls autoplay loop playsinline class="max-w-[92vw] max-h-[82vh] w-auto h-auto object-contain rounded-2xl bg-slate-950 block"></video>
+          </div>
+        </div>`;
+      const viewer = modal.querySelector('video[data-viewer]');
+      viewer.src = src;
+      viewer.muted = !bgVideoSoundPrefOn();
+      const close = () => {
+        document.removeEventListener('keydown', onKey, true);
+        viewer.pause();
+        viewer.removeAttribute('src');
+        viewer.load();
+        modal.remove();
+        setChristmasMusicSuspendedByBgVideo(false);
+        window.syncBgVideoSound();
+      };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal || e.target.closest('[data-close]')) close();
+      });
+      document.addEventListener('keydown', onKey, true);
+      document.body.appendChild(modal);
+      // Fundo mudo e Natal pausado enquanto o visualizador está aberto
+      document.querySelectorAll('#userProfileBgVideo, video[data-bg-video="card"]').forEach(v => { v.muted = true; });
+      setChristmasMusicSuspendedByBgVideo(true);
+      const playPromise = viewer.play();
+      if (playPromise && playPromise.catch) {
+        playPromise.catch(() => { viewer.muted = true; viewer.play().catch(() => {}); });
+      }
+    };
+
+    window.openProfileBgVideoViewer = function(event) {
+      const video = document.getElementById('userProfileBgVideo');
+      const src = video ? (video.currentSrc || video.getAttribute('src') || '') : '';
+      window.openBgVideoViewer(event, src);
     };
 
     window.registerBgVideoSoundVideos = function() {
@@ -10054,12 +10572,9 @@
             || (window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.size > 0));
         if (logoutBtn) logoutBtn.classList.toggle('hidden', !isLoggedIn);
 
-        /* Preferências do Site: somente no perfil do Whatyson, com ele logado e o perfil dele aberto */
-        const selectedCollab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
-        const isWhatysonProfileOpen = Boolean(selectedCollab
-            && typeof window.normalizeText === 'function'
-            && window.normalizeText(selectedCollab.name || '').includes('whatyson'));
-        if (siteBtn) siteBtn.classList.toggle('hidden', !(canManageAsWhatyson && isWhatysonProfileOpen));
+        /* Preferências do Site: só com Whatyson logado, em qualquer
+           página ou perfil aberto. */
+        if (siteBtn) siteBtn.classList.toggle('hidden', !canManageAsWhatyson);
 
         if (gearBtn) {
             /* Engrenagem sempre no menu pra quem está logado, em qualquer tela:
@@ -10557,6 +11072,16 @@
       return true;
     }
 
+    /* Cards de preferência (folgas/turnos juntos etc.): oculta os dias
+       que já passaram. No mês atual, só hoje em diante; mês passado
+       fica vazio; mês futuro mostra tudo. */
+    function exclusiveCardStartDay(monthIndex) {
+      const now = new Date();
+      if (monthIndex < now.getMonth()) return 32;
+      if (monthIndex === now.getMonth()) return now.getDate();
+      return 1;
+    }
+
     window.renderSharedClosingCard = function() {
       const card = document.getElementById('sharedClosingCard');
       const listEl = document.getElementById('sharedClosingList');
@@ -10600,7 +11125,7 @@
       const closingShifts = ['F', 'PF'];
       const matches = [];
 
-      for (let day = 1; day <= monthDaysCount; day++) {
+      for (let day = exclusiveCardStartDay(monthIndex); day <= monthDaysCount; day++) {
         const wShift = wSched[day - 1] || '-';
         const sShift = sSched[day - 1] || '-';
         if (closingShifts.includes(wShift) && closingShifts.includes(sShift)) {
@@ -10691,7 +11216,7 @@
       const openShifts = ['A', 'A1', 'A2', 'PA'];
       const matches = [];
 
-      for (let day = 1; day < monthDaysCount; day++) {
+      for (let day = exclusiveCardStartDay(monthIndex); day < monthDaysCount; day++) {
         const shiftToday = silviaSched[day - 1] || '-';
         const shiftTomorrow = silviaSched[day] || '-';
         if (lateShifts.includes(shiftToday) && openShifts.includes(shiftTomorrow)) {
@@ -10705,7 +11230,7 @@
         }
       }
 
-      if (monthDaysCount >= 28 && allData && allData.sched) {
+      if (monthDaysCount >= 28 && monthDaysCount >= exclusiveCardStartDay(monthIndex) && allData && allData.sched) {
         const nextMonthIdx = (monthIndex + 1) % 12;
         const nextMonthName = MONTH_NAMES[nextMonthIdx];
         const nextMonthSched = allData.sched[nextMonthName] && allData.sched[nextMonthName][silvia.id];
@@ -10818,7 +11343,7 @@
       const dayOffShifts = ['FG', 'FF'];
       const matches = [];
 
-      for (let day = 1; day <= monthDaysCount; day++) {
+      for (let day = exclusiveCardStartDay(monthIndex); day <= monthDaysCount; day++) {
         const wShift = wSched[day - 1] || '-';
         const sShift = sSched[day - 1] || '-';
         if (dayOffShifts.includes(wShift) && dayOffShifts.includes(sShift)) {
@@ -10910,7 +11435,7 @@
       const dayOffShifts = ['FG', 'FF'];
       const matches = [];
 
-      for (let day = 1; day <= monthDaysCount; day++) {
+      for (let day = exclusiveCardStartDay(monthIndex); day <= monthDaysCount; day++) {
         const wShift = wSched[day - 1] || '-';
         const vShift = vSched[day - 1] || '-';
         if (dayOffShifts.includes(wShift) && dayOffShifts.includes(vShift)) {
@@ -11003,7 +11528,7 @@
       const closingShifts = ['F', 'PF'];
       const matches = [];
 
-      for (let day = 1; day <= monthDaysCount; day++) {
+      for (let day = exclusiveCardStartDay(monthIndex); day <= monthDaysCount; day++) {
         const wShift = wSched[day - 1] || '-';
         const vShift = vSched[day - 1] || '-';
         const isSameExactShift = !nonWorkShifts.includes(wShift) && !nonWorkShifts.includes(vShift) && wShift === vShift;
@@ -11100,7 +11625,7 @@
       const dayOffShifts = ['FG', 'FF'];
       const matches = [];
 
-      for (let day = 1; day <= monthDaysCount; day++) {
+      for (let day = exclusiveCardStartDay(monthIndex); day <= monthDaysCount; day++) {
         const wShift = wSched[day - 1] || '-';
         const sShift = sSched[day - 1] || '-';
         const sbShift = sbSched[day - 1] || '-';
@@ -11849,7 +12374,8 @@
           : '';
 
         const bgVideoSoundBtnHtml = isBgVid
-          ? `<button type="button" data-bg-video-sound-btn onclick="toggleBgVideoSound(event)" title="Som do vídeo: ativar" aria-label="Som do vídeo: ativar" aria-pressed="false" class="bg-video-sound-btn bg-video-sound-btn-card"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>Som</span></button>`
+          ? `<button type="button" data-bg-video-sound-btn onclick="toggleBgVideoSound(event)" title="Som do vídeo: ativar" aria-label="Som do vídeo: ativar" aria-pressed="false" class="bg-video-sound-btn bg-video-sound-btn-card"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>Som</span></button>
+             <button type="button" onclick="openBgVideoViewer(event, '${item.imagemFundo}')" title="Ver o vídeo de fundo" aria-label="Ver o vídeo de fundo" class="bg-video-sound-btn bg-video-view-btn-card"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Vídeo</span></button>`
           : '';
 
         const bgOverlayHtml = item.hasCustomBgImage
@@ -12122,11 +12648,11 @@
           });
           return;
         }
-        records.push({ category: 'clube', name: nomeLinha, matricula: String(r[9] || '').trim(), qty: num(r[8]) || 1, value: 0, ...when });
+        records.push({ category: 'clube', name: nomeLinha, matricula: String(r[9] || '').trim(), qty: num(r[8]) || 1, value: 0, identifier: String(r[3] || '').trim(), obs: String(r[4] || '').trim(), photo: String(r[5] || '').trim(), date: String(r[7] || '').trim(), time: String(r[1] || '').trim(), ...when });
       });
       plusRows.slice(1).forEach(r => {
         const when = monthOf(r); if (!when || !r[7]) return;
-        records.push({ category: 'plus', name: String(r[7]).trim(), matricula: String(r[10] || '').trim(), qty: 1, value: num(r[4]), ...when });
+        records.push({ category: 'plus', name: String(r[7]).trim(), matricula: String(r[10] || '').trim(), qty: 1, value: num(r[4]), identifier: String(r[3] || '').trim(), obs: String(r[5] || '').trim(), photo: String(r[6] || '').trim(), date: String(r[8] || '').trim(), time: String(r[1] || '').trim(), ...when });
       });
       window.__clubePlusSheetCache = records;
       return records;
@@ -12183,6 +12709,153 @@
         });
       } catch (e) { console.warn('Falha ao ler Clube/Plus dos cards da planilha:', e); }
     };
+    /* Clique no card Clube/Plus do perfil: lista os registros feitos
+       pela pessoa do perfil aberto, no mês exibido, vindos da mesma
+       planilha Registros Clube e Plus que alimenta os totais. */
+    window.closeProfileClubePlusRecords = function() {
+      const modal = document.getElementById('profileClubePlusModal');
+      if (modal) modal.classList.add('hidden');
+    };
+    /* Miniatura da foto do registro, igual à de registros.html: foto do
+       Drive vira thumbnail dentro da página, sem sair pro Drive. */
+    window.closeProfileRecordPhoto = function() {
+      const modal = document.getElementById('profileRecordPhotoModal');
+      const img = document.getElementById('profileRecordPhotoImg');
+      if (modal) modal.classList.add('hidden');
+      if (img) img.src = '';
+    };
+    window.openProfileRecordPhoto = function(photoUrl, title, sub, notes) {
+      const modal = document.getElementById('profileRecordPhotoModal');
+      const img = document.getElementById('profileRecordPhotoImg');
+      if (!modal || !img || !photoUrl) return;
+      const clean = String(photoUrl).trim();
+      const driveMatch = clean.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      img.src = driveMatch && driveMatch[1]
+        ? 'https://drive.google.com/thumbnail?id=' + driveMatch[1] + '&sz=w1000'
+        : clean;
+      const titleEl = document.getElementById('profileRecordPhotoTitle');
+      const subEl = document.getElementById('profileRecordPhotoSub');
+      const notesEl = document.getElementById('profileRecordPhotoNotes');
+      const driveEl = document.getElementById('profileRecordPhotoDrive');
+      if (titleEl) titleEl.textContent = title || 'Foto do Registro';
+      if (subEl) subEl.textContent = sub || '';
+      if (notesEl) notesEl.textContent = notes ? 'Obs: ' + notes : 'Sem observações adicionais';
+      if (driveEl) {
+        if (/^https?:\/\//i.test(clean)) {
+          driveEl.href = clean;
+          driveEl.classList.remove('hidden');
+          driveEl.classList.add('inline-flex');
+        } else {
+          driveEl.classList.add('hidden');
+          driveEl.classList.remove('inline-flex');
+        }
+      }
+      modal.classList.remove('hidden');
+    };
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'Escape') return;
+      const photoModal = document.getElementById('profileRecordPhotoModal');
+      if (photoModal && !photoModal.classList.contains('hidden')) { window.closeProfileRecordPhoto(); return; }
+      const listModal = document.getElementById('profileClubePlusModal');
+      if (listModal && !listModal.classList.contains('hidden')) window.closeProfileClubePlusRecords();
+    });
+    window.openProfileClubePlusRecords = async function(category) {
+      const collab = (window.collaborators || collaborators || []).find(c => c.id === window.currentCollaboratorId);
+      const modal = document.getElementById('profileClubePlusModal');
+      if (!collab || !modal) return;
+      const isPlus = category === 'plus';
+      const monthIdx = MONTH_INDEXES[currentMonth];
+      const year = new Date().getFullYear();
+      const monthLabel = currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase();
+      const titleEl = document.getElementById('profileClubePlusTitle');
+      const subEl = document.getElementById('profileClubePlusSub');
+      const iconEl = document.getElementById('profileClubePlusIcon');
+      const listEl = document.getElementById('profileClubePlusList');
+      const footerEl = document.getElementById('profileClubePlusFooter');
+      if (titleEl) titleEl.textContent = (isPlus ? 'Plus feitos • ' : 'Clubes feitos • ') + (collab.name || '');
+      if (subEl) subEl.textContent = monthLabel + ' de ' + year;
+      if (iconEl) {
+        iconEl.className = 'w-10 h-10 rounded-2xl flex items-center justify-center shadow-inner flex-shrink-0 ' + (isPlus ? 'bg-rose-50 text-rose-600' : 'bg-blue-50 text-blue-600');
+        iconEl.innerHTML = '<i class="fa-solid ' + (isPlus ? 'fa-star' : 'fa-award') + ' text-sm"></i>';
+      }
+      if (listEl) listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Carregando registros...</p>';
+      if (footerEl) footerEl.textContent = '';
+      modal.classList.remove('hidden');
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      const isNovoClube = identifier => {
+        const digits = String(identifier ?? '').trim().replace(/[\s.\-/]/g, '');
+        return /^\d{13}$/.test(digits) && Number(digits.slice(0, 4)) >= 2094;
+      };
+      const dayKey = rec => {
+        const m = String(rec.date || rec.time || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        const h = String(rec.time || '').match(/(\d{1,2}):(\d{2})/);
+        if (!m) return 0;
+        return Number(m[3]) * 1e8 + Number(m[2]) * 1e6 + Number(m[1]) * 1e4 + (h ? Number(h[1]) * 100 + Number(h[2]) : 0);
+      };
+      const whenLabel = rec => {
+        const d = String(rec.date || '').trim();
+        const h = String(rec.time || '').match(/(\d{1,2}:\d{2})/);
+        return [d, h ? h[1] : ''].filter(Boolean).join(' • ');
+      };
+      try {
+        const records = await window.loadClubePlusFromSheet();
+        if (modal.classList.contains('hidden')) return;
+        const first = window.__cpNorm((collab.name || '').split(' ')[0]);
+        const mat = String(collab.matricula || '').trim();
+        const mine = records.filter(rec => {
+          if (rec.category !== category || rec.month !== monthIdx || rec.year !== year) return false;
+          const sameMat = mat && mat !== '-' && mat !== '00000' && rec.matricula === mat;
+          const sameName = window.__cpNorm(rec.name) === window.__cpNorm(collab.name || '')
+            || window.__cpNorm(rec.name.split(' ')[0]) === first;
+          return sameMat || sameName;
+        }).sort((a, b) => dayKey(b) - dayKey(a));
+        if (!mine.length) {
+          if (listEl) listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">' + (isPlus ? 'Nenhum plus feito neste mês.' : 'Nenhum clube feito neste mês.') + '</p>';
+          return;
+        }
+        if (listEl) {
+          listEl.innerHTML = mine.map(rec => {
+            const novo = !isPlus && isNovoClube(rec.identifier);
+            const main = isPlus
+              ? rec.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+              : (rec.identifier ? 'ID: ' + esc(rec.identifier) : (rec.qty !== 1 ? rec.qty + ' cadastros' : 'Cadastro do clube'));
+            const photoLink = rec.photo
+              ? '<button type="button" data-record-photo="' + esc(rec.photo) + '" data-record-title="' + esc((collab.name || '') + (rec.identifier ? ' • ID: ' + rec.identifier : '')) + '" data-record-sub="' + esc((isPlus ? 'Venda do Plus' : 'Cadastro do Clube') + ' • ' + (whenLabel(rec) || '-')) + '" data-record-notes="' + esc(rec.obs || '') + '" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 flex-shrink-0 cursor-pointer">Ver foto</button>'
+              : '';
+            return '<div class="rounded-2xl border ' + (isPlus ? 'border-rose-100 bg-rose-50/50' : 'border-blue-100 bg-blue-50/50') + ' px-3.5 py-2.5">'
+              + '<div class="flex items-center justify-between gap-2">'
+              + '<p class="text-sm font-bold text-slate-900 truncate">' + main + '</p>'
+              + photoLink
+              + '</div>'
+              + '<div class="flex items-center gap-1.5 flex-wrap mt-0.5">'
+              + '<span class="text-[11px] text-slate-500">' + esc(whenLabel(rec) || '-') + '</span>'
+              + (novo ? '<span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md border bg-emerald-50 text-emerald-700 border-emerald-200/80"><i class="fa-solid fa-wand-magic-sparkles text-[9px]"></i> Clube novo</span>' : '')
+              + (isPlus && rec.identifier ? '<span class="text-[11px] text-slate-400 font-mono">ID: ' + esc(rec.identifier) + '</span>' : '')
+              + '</div>'
+              + (rec.obs ? '<p class="text-[11px] text-slate-500 mt-1 leading-relaxed">' + esc(rec.obs) + '</p>' : '')
+              + '</div>';
+          }).join('');
+        }
+        if (footerEl) {
+          if (isPlus) {
+            const total = mine.reduce((sum, rec) => sum + rec.value, 0);
+            footerEl.textContent = mine.length + (mine.length === 1 ? ' plus' : ' plus') + ' • ' + total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' no mês';
+          } else {
+            const total = mine.reduce((sum, rec) => sum + rec.qty, 0);
+            const novos = mine.filter(rec => isNovoClube(rec.identifier)).length;
+            footerEl.textContent = Math.round(total) + (Math.round(total) === 1 ? ' cadastro' : ' cadastros') + ' no mês' + (novos ? ' • ' + novos + (novos === 1 ? ' clube novo' : ' clubes novos') : '');
+          }
+        }
+      } catch (e) {
+        console.warn('Falha ao listar Clube/Plus do perfil:', e);
+        if (listEl) listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Não consegui carregar os registros agora. Tente de novo.</p>';
+      }
+    };
+    document.addEventListener('click', function(e) {
+      const btn = e.target.closest('[data-record-photo]');
+      if (!btn) return;
+      window.openProfileRecordPhoto(btn.getAttribute('data-record-photo'), btn.getAttribute('data-record-title'), btn.getAttribute('data-record-sub'), btn.getAttribute('data-record-notes'));
+    });
     function displayScheduleFor(id) {
       if (id) {
         const __c = collaborators.find(c => c.id === id);
@@ -13280,7 +13953,7 @@
       profileCard.style.backgroundImage = '';
       profileCard.style.backgroundColor = '';
       profileCard.style.removeProperty('--pf-user-color');
-      ['userProfileBgVideo', 'userProfileBgOverlay', 'btnProfileBgVideoSound', 'userProfileBirthdayFx',
+      ['userProfileBgVideo', 'userProfileBgOverlay', 'btnProfileBgVideoSound', 'btnProfileBgVideoView', 'userProfileBirthdayFx',
        'userProfileBirthdayBanner', 'userDetailsRow', 'userCargoText',
        'userMetricsWrap', 'userProfileFooterBar', 'destinoBannerSlot',
        'destinoBannerSlotBelow', 'monthSelectorContainer'].forEach(id => {
@@ -13510,9 +14183,20 @@
     }
 
     function appendAuthHashToUrl(rawUrl, authPayload) {
-      if (!rawUrl || !authPayload || !authPayload.loggedIn || !authPayload.user) return rawUrl;
+      if (!rawUrl) return rawUrl;
       try {
         const parsedUrl = new URL(rawUrl, window.location.href);
+        /* Páginas embutidas do próprio site (registros, produtos,
+           calculadora) ganham a data do dia na URL, pra uma atualização
+           publicada aparecer no mesmo dia sem depender do cache do
+           celular. O hash de login continua igual. */
+        if (/(^|\/)(registros|produtos|calculadora)\.html$/i.test(parsedUrl.pathname)) {
+          const hoje = new Date();
+          parsedUrl.searchParams.set('v', hoje.getFullYear()
+            + String(hoje.getMonth() + 1).padStart(2, '0')
+            + String(hoje.getDate()).padStart(2, '0'));
+        }
+        if (!authPayload || !authPayload.loggedIn || !authPayload.user) return parsedUrl.toString();
         const safeData = {
           loggedIn: true,
           user: authPayload.user,
