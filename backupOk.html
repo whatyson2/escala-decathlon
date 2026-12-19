@@ -9844,8 +9844,14 @@
         if (!hasShift) {
           if (isSheetSectorHeader(name)) {
             sectorRole = normalizeSheetSectorLabel(name);
+            continue;
           }
-          continue;
+          // Pessoa sem turno/folga na planilha (ex.: Cleia, DL) continua
+          // sendo colaboradora e aparece no setor dela para todos, desde
+          // que tenha matrícula na linha. Sem matrícula e sem turno, é
+          // linha de apoio da planilha e fica de fora.
+          const matSemTurno = (row[3] || '').trim();
+          if (!/^\d{3,}$/.test(matSemTurno)) continue;
         }
 
         if (upper === 'NOME' || upper === 'COLABORADOR' || upper.startsWith('TOTAL')) continue;
