@@ -274,6 +274,21 @@
     }
     #profileCardsGrid:not(:has(> :not(.hidden))) { display: none; }
 
+    /* Cards de preferência no celular: cabeçalho em duas linhas, ícone
+       e título com a largura toda e contador + Mostrar/Ocultar embaixo,
+       alinhados à direita. Sem isso o título quebra palavra por palavra
+       e a descrição vira uma coluna estreita. */
+    @media (max-width: 767px) {
+      #profileCardsGrid > div:not(#destinoBannerSlotBelow) > div:first-child {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      #profileCardsGrid > div:not(#destinoBannerSlotBelow) > div:first-child > div:last-child {
+        align-self: flex-end;
+      }
+    }
+
     /* Perfil individual responsivo em telas grandes */
     @media (min-width: 1024px) {
       #collaboratorList, #sectorFilterContainer { flex-wrap: wrap; overflow-x: visible; }
@@ -8215,6 +8230,11 @@
       const month = now.getMonth();
       const todayDay = now.getDate();
       const lastDayOfMonth = new Date(year, month + 1, 0).getDate();
+      /* Regra geral: seletor do próximo mês aparece faltando até 7
+         dias pro fim do mês. Exceção só em dezembro de 2026, a pedido
+         dele: a partir do dia 19 já mostra janeiro, pra ver a
+         primeira semana. */
+      if (year === 2026 && month === 11) return todayDay >= 19;
       return (lastDayOfMonth - todayDay) <= 7;
     }
 
@@ -10782,6 +10802,16 @@
       return true;
     }
 
+    /* Cards de preferência (folgas/turnos juntos etc.): oculta os dias
+       que já passaram. No mês atual, só hoje em diante; mês passado
+       fica vazio; mês futuro mostra tudo. */
+    function exclusiveCardStartDay(monthIndex) {
+      const now = new Date();
+      if (monthIndex < now.getMonth()) return 32;
+      if (monthIndex === now.getMonth()) return now.getDate();
+      return 1;
+    }
+
     window.renderSharedClosingCard = function() {
       const card = document.getElementById('sharedClosingCard');
       const listEl = document.getElementById('sharedClosingList');
@@ -10825,7 +10855,7 @@
       const closingShifts = ['F', 'PF'];
       const matches = [];
 
-      for (let day = 1; day <= monthDaysCount; day++) {
+      for (let day = exclusiveCardStartDay(monthIndex); day <= monthDaysCount; day++) {
         const wShift = wSched[day - 1] || '-';
         const sShift = sSched[day - 1] || '-';
         if (closingShifts.includes(wShift) && closingShifts.includes(sShift)) {
@@ -10916,7 +10946,7 @@
       const openShifts = ['A', 'A1', 'A2', 'PA'];
       const matches = [];
 
-      for (let day = 1; day < monthDaysCount; day++) {
+      for (let day = exclusiveCardStartDay(monthIndex); day < monthDaysCount; day++) {
         const shiftToday = silviaSched[day - 1] || '-';
         const shiftTomorrow = silviaSched[day] || '-';
         if (lateShifts.includes(shiftToday) && openShifts.includes(shiftTomorrow)) {
@@ -10930,7 +10960,7 @@
         }
       }
 
-      if (monthDaysCount >= 28 && allData && allData.sched) {
+      if (monthDaysCount >= 28 && monthDaysCount >= exclusiveCardStartDay(monthIndex) && allData && allData.sched) {
         const nextMonthIdx = (monthIndex + 1) % 12;
         const nextMonthName = MONTH_NAMES[nextMonthIdx];
         const nextMonthSched = allData.sched[nextMonthName] && allData.sched[nextMonthName][silvia.id];
@@ -11043,7 +11073,7 @@
       const dayOffShifts = ['FG', 'FF'];
       const matches = [];
 
-      for (let day = 1; day <= monthDaysCount; day++) {
+      for (let day = exclusiveCardStartDay(monthIndex); day <= monthDaysCount; day++) {
         const wShift = wSched[day - 1] || '-';
         const sShift = sSched[day - 1] || '-';
         if (dayOffShifts.includes(wShift) && dayOffShifts.includes(sShift)) {
@@ -11135,7 +11165,7 @@
       const dayOffShifts = ['FG', 'FF'];
       const matches = [];
 
-      for (let day = 1; day <= monthDaysCount; day++) {
+      for (let day = exclusiveCardStartDay(monthIndex); day <= monthDaysCount; day++) {
         const wShift = wSched[day - 1] || '-';
         const vShift = vSched[day - 1] || '-';
         if (dayOffShifts.includes(wShift) && dayOffShifts.includes(vShift)) {
@@ -11228,7 +11258,7 @@
       const closingShifts = ['F', 'PF'];
       const matches = [];
 
-      for (let day = 1; day <= monthDaysCount; day++) {
+      for (let day = exclusiveCardStartDay(monthIndex); day <= monthDaysCount; day++) {
         const wShift = wSched[day - 1] || '-';
         const vShift = vSched[day - 1] || '-';
         const isSameExactShift = !nonWorkShifts.includes(wShift) && !nonWorkShifts.includes(vShift) && wShift === vShift;
@@ -11325,7 +11355,7 @@
       const dayOffShifts = ['FG', 'FF'];
       const matches = [];
 
-      for (let day = 1; day <= monthDaysCount; day++) {
+      for (let day = exclusiveCardStartDay(monthIndex); day <= monthDaysCount; day++) {
         const wShift = wSched[day - 1] || '-';
         const sShift = sSched[day - 1] || '-';
         const sbShift = sbSched[day - 1] || '-';
