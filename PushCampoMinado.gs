@@ -60,6 +60,8 @@ function notifyCampoMinadoPush_(avisoId) {
   if (!tokens.length) return { ok: false, reason: 'sem-token-mgt-ativado' };
 
   var collaboratorName = fsString_(fields, 'collaboratorName') || 'Um colaborador';
+  // Nome curto igual ao perfil: primeiro nome + sobrenome.
+  collaboratorName = collaboratorName.trim().split(/\s+/).slice(0, 2).join(' ');
   var saleValue = fsNumber_(fields, 'saleValue');
   // Plus acima de R$ 270,00 = 1 tentativa; acima de R$ 1.500,00 = 2.
   var tentativas = fsNumber_(fields, 'tentativas') || (saleValue > 1500 ? 2 : 1);

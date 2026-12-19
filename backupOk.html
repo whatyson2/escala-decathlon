@@ -3526,6 +3526,16 @@
       }
     }
 
+    // Nome curto igual ao perfil: primeiro nome + sobrenome
+    // (ex.: Whatyson Duarte, não o nome completo).
+    function nomeCurtoCampo(nome) {
+      const raw = String(nome || '').trim();
+      if (!raw) return raw;
+      return typeof window.formatFirstTwoNames === 'function'
+        ? window.formatFirstTwoNames(raw)
+        : raw.split(/\s+/).slice(0, 2).join(' ');
+    }
+
     function renderCampoMinadoList() {
       const section = document.getElementById('campoMinadoSection');
       const listEl = document.getElementById('campoMinadoList');
@@ -3556,14 +3566,14 @@
           ? new Date(a.createdAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
           : '';
         const selo = status === 'feita'
-          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">✅ ${tentativas > 1 ? 'Tentativas feitas' : 'Tentativa feita'}${a.marcadaPor ? ' • ' + escapeHtmlDelReq(a.marcadaPor) : ''}</span>`
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">✅ ${tentativas > 1 ? 'Tentativas feitas' : 'Tentativa feita'}${a.marcadaPor ? ' • ' + escapeHtmlDelReq(nomeCurtoCampo(a.marcadaPor)) : ''}</span>`
           : status === 'nao-feita'
-            ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold">❌ ${tentativas > 1 ? 'Tentativas não feitas' : 'Tentativa não feita'}${a.marcadaPor ? ' • ' + escapeHtmlDelReq(a.marcadaPor) : ''}</span>`
+            ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold">❌ ${tentativas > 1 ? 'Tentativas não feitas' : 'Tentativa não feita'}${a.marcadaPor ? ' • ' + escapeHtmlDelReq(nomeCurtoCampo(a.marcadaPor)) : ''}</span>`
             : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">⏳ Aguardando marcação</span>`;
         return `<div class="rounded-2xl border ${status === 'pendente' ? 'border-amber-300 bg-amber-50/70' : 'border-slate-200 bg-slate-50/70'} p-3.5 space-y-2.5">
           <div class="min-w-0">
-            <p class="text-[13px] font-bold text-slate-900 leading-snug">💣 ${escapeHtmlDelReq(a.collaboratorName || 'Colaborador')} tem ${escapeHtmlDelReq(tentativasTxt)} no campo minado</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">Plus de <strong class="text-slate-700">${escapeHtmlDelReq(valorTxt)}</strong>${a.registeredBy ? ' • cadastrado por ' + escapeHtmlDelReq(a.registeredBy) : ''}${when ? ' • ' + escapeHtmlDelReq(when) : ''}</p>
+            <p class="text-[13px] font-bold text-slate-900 leading-snug">💣 ${escapeHtmlDelReq(nomeCurtoCampo(a.collaboratorName) || 'Colaborador')} tem ${escapeHtmlDelReq(tentativasTxt)} no campo minado</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Plus de <strong class="text-slate-700">${escapeHtmlDelReq(valorTxt)}</strong>${a.registeredBy ? ' • cadastrado por ' + escapeHtmlDelReq(nomeCurtoCampo(a.registeredBy)) : ''}${when ? ' • ' + escapeHtmlDelReq(when) : ''}</p>
             <p class="mt-1.5">${selo}</p>
           </div>
           <div class="flex gap-2">
