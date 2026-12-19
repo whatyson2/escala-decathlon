@@ -3541,7 +3541,7 @@
         const cliques = Array.isArray(log.cliques) ? log.cliques.length : 0;
         const detalhe = [accessLogWhenLabel(log), accessLogMethodLabel(log.metodo), log.dispositivo || '']
           .filter(Boolean).join(' • ');
-        return '<div class="flex items-center gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/70 px-2.5 py-2">'
+        return '<div data-access-log-detail="' + escapeHtmlDelReq(log.logId || '') + '" role="button" tabindex="0" title="Ver todas as informações" class="flex items-center gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/70 px-2.5 py-2 cursor-pointer active:scale-[.99] transition">'
           + '<div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">' + avatar + '</div>'
           + '<div class="min-w-0 flex-1">'
           + '<p class="text-xs font-bold text-slate-900 truncate">' + escapeHtmlDelReq(nome) + '</p>'
@@ -3612,13 +3612,32 @@
       const titleEl = document.getElementById('accessLogClicksTitle');
       const subEl = document.getElementById('accessLogClicksSub');
       const listEl = document.getElementById('accessLogClicksList');
-      if (titleEl) titleEl.textContent = 'Cliques de ' + nome;
+      if (titleEl) titleEl.textContent = 'Login de ' + nome;
       if (subEl) {
         subEl.textContent = [accessLogWhenLabel(log), accessLogMethodLabel(log.metodo), log.dispositivo || '']
           .filter(Boolean).join(' • ');
       }
+      const infoRows = [
+        ['Nome', nome],
+        ['Matrícula', log.docId || '-'],
+        ['Dia', log.dia || '-'],
+        ['Hora', log.hora || '-'],
+        ['Como logou', accessLogMethodLabel(log.metodo)],
+        ['Aparelho', log.dispositivo || '-'],
+        ['Tela', log.tela || '-'],
+        ['Idioma', log.idioma || '-'],
+        ['Navegador', log.userAgent || '-']
+      ];
+      const infoHtml = '<div class="rounded-2xl border border-slate-100 bg-slate-50/70 px-3.5 py-3 space-y-1.5 mb-1">'
+        + infoRows.map(([label, value]) =>
+          '<div class="flex items-start gap-2 text-xs">'
+          + '<span class="font-bold text-slate-500 w-24 shrink-0">' + escapeHtmlDelReq(label) + '</span>'
+          + '<span class="text-slate-800 break-all min-w-0">' + escapeHtmlDelReq(value) + '</span>'
+          + '</div>').join('')
+        + '</div>'
+        + '<p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 pt-1">Onde clicou (' + cliques.length + ')</p>';
       if (listEl) {
-        listEl.innerHTML = cliques.length ? cliques.map((clique) => {
+        listEl.innerHTML = infoHtml + (cliques.length ? cliques.map((clique) => {
           const tipo = accessLogClickTypeLabel(clique.tipo);
           const hora = String(clique.hora || '').trim().slice(0, 5);
           const link = clique.link
@@ -3632,15 +3651,19 @@
             + link
             + '</div></div>';
         }).join('')
-          : '<p class="text-xs text-slate-500 text-center py-6">Nenhum clique registrado nesta sessão.</p>';
+          : '<p class="text-xs text-slate-500 text-center py-4">Nenhum clique registrado nesta sessão.</p>');
       }
       modal.classList.remove('hidden');
     };
 
     document.addEventListener('click', function(e) {
       const btn = e.target.closest ? e.target.closest('[data-access-log-clicks]') : null;
-      if (!btn) return;
-      window.openAccessLogClicks(btn.getAttribute('data-access-log-clicks'));
+      if (btn) {
+        window.openAccessLogClicks(btn.getAttribute('data-access-log-clicks'));
+        return;
+      }
+      const row = e.target.closest ? e.target.closest('[data-access-log-detail]') : null;
+      if (row) window.openAccessLogClicks(row.getAttribute('data-access-log-detail'));
     });
     document.addEventListener('keydown', function(e) {
       if (e.key !== 'Escape') return;
