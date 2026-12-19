@@ -2566,6 +2566,31 @@
     </div>
   </div>
 
+  <!-- Miniatura da foto do registro (Clube/Plus) -->
+  <div id="profileRecordPhotoModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden" onclick="if(event.target===this) window.closeProfileRecordPhoto && window.closeProfileRecordPhoto();">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[92vh]">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50 shrink-0">
+        <div class="min-w-0 pr-3">
+          <h3 id="profileRecordPhotoTitle" class="font-bold text-slate-900 text-sm sm:text-base truncate">Foto do Registro</h3>
+          <p id="profileRecordPhotoSub" class="text-xs text-slate-500 truncate"></p>
+        </div>
+        <button type="button" onclick="window.closeProfileRecordPhoto && window.closeProfileRecordPhoto()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200 transition cursor-pointer shrink-0" aria-label="Fechar foto">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+      <div class="bg-slate-950 flex items-center justify-center overflow-auto flex-1 p-2">
+        <img id="profileRecordPhotoImg" src="" alt="Foto do registro" class="max-w-full max-h-[65vh] object-contain rounded-lg" />
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <p id="profileRecordPhotoNotes" class="text-xs text-slate-600 truncate min-w-0"></p>
+        <a id="profileRecordPhotoDrive" href="#" target="_blank" rel="noopener noreferrer" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition shrink-0">
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          <span>Abrir no Drive</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal de Configurações do Perfil -->
   <div id="profileSettingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
@@ -12470,6 +12495,49 @@
       const modal = document.getElementById('profileClubePlusModal');
       if (modal) modal.classList.add('hidden');
     };
+    /* Miniatura da foto do registro, igual à de registros.html: foto do
+       Drive vira thumbnail dentro da página, sem sair pro Drive. */
+    window.closeProfileRecordPhoto = function() {
+      const modal = document.getElementById('profileRecordPhotoModal');
+      const img = document.getElementById('profileRecordPhotoImg');
+      if (modal) modal.classList.add('hidden');
+      if (img) img.src = '';
+    };
+    window.openProfileRecordPhoto = function(photoUrl, title, sub, notes) {
+      const modal = document.getElementById('profileRecordPhotoModal');
+      const img = document.getElementById('profileRecordPhotoImg');
+      if (!modal || !img || !photoUrl) return;
+      const clean = String(photoUrl).trim();
+      const driveMatch = clean.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      img.src = driveMatch && driveMatch[1]
+        ? 'https://drive.google.com/thumbnail?id=' + driveMatch[1] + '&sz=w1000'
+        : clean;
+      const titleEl = document.getElementById('profileRecordPhotoTitle');
+      const subEl = document.getElementById('profileRecordPhotoSub');
+      const notesEl = document.getElementById('profileRecordPhotoNotes');
+      const driveEl = document.getElementById('profileRecordPhotoDrive');
+      if (titleEl) titleEl.textContent = title || 'Foto do Registro';
+      if (subEl) subEl.textContent = sub || '';
+      if (notesEl) notesEl.textContent = notes ? 'Obs: ' + notes : 'Sem observações adicionais';
+      if (driveEl) {
+        if (/^https?:\/\//i.test(clean)) {
+          driveEl.href = clean;
+          driveEl.classList.remove('hidden');
+          driveEl.classList.add('inline-flex');
+        } else {
+          driveEl.classList.add('hidden');
+          driveEl.classList.remove('inline-flex');
+        }
+      }
+      modal.classList.remove('hidden');
+    };
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'Escape') return;
+      const photoModal = document.getElementById('profileRecordPhotoModal');
+      if (photoModal && !photoModal.classList.contains('hidden')) { window.closeProfileRecordPhoto(); return; }
+      const listModal = document.getElementById('profileClubePlusModal');
+      if (listModal && !listModal.classList.contains('hidden')) window.closeProfileClubePlusRecords();
+    });
     window.openProfileClubePlusRecords = async function(category) {
       const collab = (window.collaborators || collaborators || []).find(c => c.id === window.currentCollaboratorId);
       const modal = document.getElementById('profileClubePlusModal');
@@ -12530,8 +12598,8 @@
             const main = isPlus
               ? rec.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
               : (rec.identifier ? 'ID: ' + esc(rec.identifier) : (rec.qty !== 1 ? rec.qty + ' cadastros' : 'Cadastro do clube'));
-            const photoLink = /^https?:\/\//i.test(rec.photo || '')
-              ? '<a href="' + esc(rec.photo) + '" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 flex-shrink-0">Ver foto</a>'
+            const photoLink = rec.photo
+              ? '<button type="button" data-record-photo="' + esc(rec.photo) + '" data-record-title="' + esc((collab.name || '') + (rec.identifier ? ' • ID: ' + rec.identifier : '')) + '" data-record-sub="' + esc((isPlus ? 'Venda do Plus' : 'Cadastro do Clube') + ' • ' + (whenLabel(rec) || '-')) + '" data-record-notes="' + esc(rec.obs || '') + '" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 flex-shrink-0 cursor-pointer">Ver foto</button>'
               : '';
             return '<div class="rounded-2xl border ' + (isPlus ? 'border-rose-100 bg-rose-50/50' : 'border-blue-100 bg-blue-50/50') + ' px-3.5 py-2.5">'
               + '<div class="flex items-center justify-between gap-2">'
@@ -12562,6 +12630,11 @@
         if (listEl) listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Não consegui carregar os registros agora. Tente de novo.</p>';
       }
     };
+    document.addEventListener('click', function(e) {
+      const btn = e.target.closest('[data-record-photo]');
+      if (!btn) return;
+      window.openProfileRecordPhoto(btn.getAttribute('data-record-photo'), btn.getAttribute('data-record-title'), btn.getAttribute('data-record-sub'), btn.getAttribute('data-record-notes'));
+    });
     function displayScheduleFor(id) {
       if (id) {
         const __c = collaborators.find(c => c.id === id);
