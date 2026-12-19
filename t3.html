@@ -3433,7 +3433,35 @@
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
       return raw.split(/\s+/)[0] || '';
     }
+    // Gerente/MGT é quem está cadastrado assim no Firebase: cargo
+    // Gerente, DL ou MGT, ou seção/setor Gerente, Gerência ou MGT.
+    // Gerente novo cadastrado desse jeito já entra sem mudar código.
+    function isManagerDocData(docData) {
+      if (!docData) return false;
+      const norm = (v) => String(v || '').normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      const cargo = norm(docData.cargo);
+      if (cargo === 'dl' || cargo === 'mgt' || cargo.includes('gerente') || cargo.includes('gerencia')) return true;
+      const secao = norm(docData.secao || docData.setor);
+      return secao === 'mgt' || secao.includes('gerente') || secao.includes('gerencia');
+    }
+    window.isManagerDocData = isManagerDocData;
+    function loggedManagerDoc() {
+      const first = loggedFirstTokenNorm();
+      const docs = [];
+      Object.values(window.verifiedProfileDocs || {}).forEach((info) => {
+        if (info && info.data) docs.push({ id: info.docId, ...info.data });
+      });
+      (window.cachedColaboradores || []).forEach((d) => docs.push(d));
+      return docs.find((d) => {
+        const cands = [d.nomeCompleto, d.name, d.username, d.usuario]
+          .filter(Boolean)
+          .map((v) => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim());
+        return first && cands.some((c) => c.split(/\s+/)[0] === first);
+      }) || null;
+    }
     function isMgtLoggedIn() {
+      if (isManagerDocData(loggedManagerDoc())) return true;
       const first = loggedFirstTokenNorm();
       return first === 'cleia' || first === 'higor';
     }
@@ -4071,7 +4099,24 @@
           (person.ids || []).some((id) => verifiedIds.includes(id)));
         if (byId) key = byId.key;
       }
-      if (!key) return null;
+      if (!key) {
+        // Gerente/MGT novo (cargo Gerente/DL ou setor MGT no cadastro)
+        // também ativa as notificações, sem precisar entrar em lista.
+        const managerDoc = (typeof window.isManagerDocData === 'function' &&
+          window.isManagerDocData(loggedManagerDoc())) ? loggedManagerDoc() : null;
+        if (!managerDoc) return null;
+        const managerName = managerDoc.nomeCompleto || managerDoc.name || loggedName;
+        const managerKey = normalizePushName(managerDoc.username || managerName).split(' ')[0];
+        if (!managerKey) return null;
+        return {
+          key: managerKey,
+          nome: String(managerName).split(/\s+/)[0],
+          ids: [],
+          fullName: managerName,
+          docId: String(managerDoc.id || ''),
+          matricula: String(managerDoc.matricula || managerDoc.mat || '').trim(),
+        };
+      }
       const base = PUSH_CARD_PEOPLE.find((person) => person.key === key);
       const docs = [];
       verifiedDocs.forEach((info) => {
@@ -4873,7 +4918,7 @@
             const individualSection = normalizeIndividualSection(rawCurrentSection, displayName);
             const fieldsToUpdate = {};
 
-            if (data.cargo !== expectedCargo) {
+            if (!String(data.cargo || '').trim() && expectedCargo) {
                 data.cargo = expectedCargo;
                 fieldsToUpdate.cargo = expectedCargo;
             }
@@ -14327,6 +14372,7 @@
         matricula: matchedDoc ? String(matchedDoc.matricula || matchedDoc.mat || '').trim() : '',
         secao: matchedDoc ? (typeof window.normalizeIndividualSection === 'function' ? window.normalizeIndividualSection(matchedDoc.secao || matchedDoc.setor || '', fullName) : String(matchedDoc.secao || matchedDoc.setor || '').trim()) : '',
         cargo: matchedDoc ? String(matchedDoc.cargo || '').trim() : '',
+        isManager: Boolean(matchedDoc && typeof window.isManagerDocData === 'function' && window.isManagerDocData(matchedDoc)),
         isAdmin: Boolean(matchedDoc && (matchedDoc.admin === true || matchedDoc.superadmin === true || matchedDoc.superAdmin === true)) || Boolean(window.currentAdminUser),
         isSuperAdmin: Boolean(window.isSuperAdmin === true)
       };

@@ -1,5 +1,5 @@
 // ============================================================================
-// Push (FCM) do campo minado para o MGT (Cleia e Higor) e para o Whatyson
+// Push (FCM) do campo minado para o MGT (gerentes/DL) e para o Whatyson
 // ----------------------------------------------------------------------------
 // ONDE COLAR: no projeto Apps Script que já atende o registros.html
 // (RegisClubePlus), como um arquivo novo chamado PushCampoMinado.gs.
@@ -22,14 +22,18 @@
 // COMO FUNCIONA: o registros.html, ao cadastrar um Plus acima de
 // R$ 270,00, cria um aviso na coleção campo_minado do Firestore e chama
 // esta ponte com o avisoId. Aqui conferimos se o aviso existe e ainda não
-// foi avisado (pushNotifiedAt), lemos os tokens de fcm_tokens com
-// owner cleia/higor/whatyson e enviamos pela API FCM HTTP v1. Tocando na
+// foi avisado (pushNotifiedAt), lemos os tokens de fcm_tokens de quem
+// está cadastrado como gerente/DL (cargo Gerente, DL ou MGT, ou
+// seção/setor Gerente, Gerência ou MGT) e do Whatyson, e enviamos pela
+// API FCM HTTP v1. Gerente novo cadastrado assim já recebe, sem mudar
+// este arquivo. Tocando na
 // notificação, o MGT abre o sino do app e marca se a tentativa já foi
 // feita ou não. Aviso repetido não gera push repetido.
 // ============================================================================
 
 var CAMPO_MINADO_APP_URL_ = 'https://whatyson2.github.io/escala-decathlon/index.html?campo-minado=1';
-var CAMPO_MINADO_OWNERS_ = ['cleia', 'higor', 'whatyson'];
+// Whatyson sempre recebe; o MGT vem do cadastro em colaboradores.
+var CAMPO_MINADO_OWNERS_FIXOS_ = ['whatyson'];
 
 function handleNotifyCampoMinado_(payload) {
   try {
@@ -86,8 +90,45 @@ function notifyCampoMinadoPush_(avisoId) {
   return { ok: true, sent: sent };
 }
 
-// Tokens ativados do MGT (Cleia e Higor) e do Whatyson em fcm_tokens.
+function campoMinadoNorm_(value) {
+  return String(value || '').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+// Donos que recebem o push: Whatyson + quem está cadastrado como
+// gerente/DL em colaboradores (cargo Gerente, DL ou MGT, ou
+// seção/setor Gerente, Gerência ou MGT). Gerente novo entra sozinho.
+function campoMinadoOwners_(accessToken, projectId) {
+  var owners = CAMPO_MINADO_OWNERS_FIXOS_.slice();
+  var url = 'https://firestore.googleapis.com/v1/projects/' + projectId +
+    '/databases/(default)/documents/colaboradores?pageSize=100';
+  var res = UrlFetchApp.fetch(url, {
+    headers: { Authorization: 'Bearer ' + accessToken },
+    muteHttpExceptions: true,
+  });
+  if (res.getResponseCode() !== 200) return owners;
+  var json = JSON.parse(res.getContentText() || '{}');
+  (json.documents || []).forEach(function (doc) {
+    var fields = doc.fields || {};
+    var cargo = campoMinadoNorm_(fsString_(fields, 'cargo'));
+    var secao = campoMinadoNorm_(fsString_(fields, 'secao') || fsString_(fields, 'setor'));
+    var ehMgt = cargo === 'dl' || cargo === 'mgt' ||
+      cargo.indexOf('gerente') !== -1 || cargo.indexOf('gerencia') !== -1 ||
+      secao === 'mgt' || secao.indexOf('gerente') !== -1 ||
+      secao.indexOf('gerencia') !== -1;
+    if (!ehMgt) return;
+    var username = campoMinadoNorm_(fsString_(fields, 'username'));
+    var nome = campoMinadoNorm_(fsString_(fields, 'nomeCompleto') || fsString_(fields, 'name'));
+    [username, nome.split(/\s+/)[0]].forEach(function (key) {
+      if (key && owners.indexOf(key) === -1) owners.push(key);
+    });
+  });
+  return owners;
+}
+
+// Tokens ativados do MGT e do Whatyson em fcm_tokens.
 function listCampoMinadoTokens_(accessToken, projectId) {
+  var owners = campoMinadoOwners_(accessToken, projectId);
   var url = 'https://firestore.googleapis.com/v1/projects/' + projectId +
     '/databases/(default)/documents/fcm_tokens?pageSize=100';
   var res = UrlFetchApp.fetch(url, {
@@ -100,9 +141,9 @@ function listCampoMinadoTokens_(accessToken, projectId) {
   (json.documents || []).forEach(function (doc) {
     var fields = doc.fields || {};
     var token = fsString_(fields, 'token');
-    var owner = fsString_(fields, 'owner');
+    var owner = campoMinadoNorm_(fsString_(fields, 'owner'));
     var enabled = !(fields.enabled && fields.enabled.booleanValue === false);
-    if (token && CAMPO_MINADO_OWNERS_.indexOf(owner) !== -1 && enabled) {
+    if (token && owners.indexOf(owner) !== -1 && enabled) {
       out.push({ token: token, name: doc.name });
     }
   });
