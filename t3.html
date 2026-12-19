@@ -7320,6 +7320,30 @@
 
         showModal("Processando Vídeo", `Cortando (até ${maxSeconds}s) e comprimindo o vídeo automaticamente. Aguarde...`, false);
 
+        /* Rede de segurança: se algo travar no meio, o aviso de
+           processando não fica eterno; fecha com erro claro. */
+        let finished = false;
+        const watchdog = setTimeout(() => {
+            if (finished) return;
+            finished = true;
+            URL.revokeObjectURL(objectUrl);
+            showModal("Vídeo demorou demais", "O processamento do vídeo travou. Tente de novo ou escolha outro vídeo.", true);
+        }, (maxSeconds + 15) * 1000);
+        const finishOk = (dataUrl) => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(watchdog);
+            closeModal();
+            onSuccess(dataUrl);
+        };
+        const finishErr = (title, msg) => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(watchdog);
+            URL.revokeObjectURL(objectUrl);
+            showModal(title, msg, true);
+        };
+
         video.onloadedmetadata = () => {
             const duration = Math.min(video.duration || maxSeconds, maxSeconds);
             const canvas = document.createElement('canvas');
@@ -7350,35 +7374,58 @@
                     video.volume = 0;
                 }
             } catch (e) { /* sem áudio, segue só com a imagem */ }
-            const recorder = new MediaRecorder(stream, supportedMime ? { mimeType: supportedMime, videoBitsPerSecond: 320000, audioBitsPerSecond: 64000 } : { videoBitsPerSecond: 320000, audioBitsPerSecond: 64000 });
+            let recorder;
+            try {
+                recorder = new MediaRecorder(stream, supportedMime ? { mimeType: supportedMime, videoBitsPerSecond: 320000, audioBitsPerSecond: 64000 } : { videoBitsPerSecond: 320000, audioBitsPerSecond: 64000 });
+            } catch (e) {
+                finishErr("Erro no Vídeo", "Não foi possível processar este vídeo neste navegador. Tente outro vídeo ou cole o link direto (.mp4).");
+                return;
+            }
             const chunks = [];
 
             recorder.ondataavailable = (ev) => {
                 if (ev.data && ev.data.size > 0) chunks.push(ev.data);
             };
 
+            recorder.onerror = () => {
+                finishErr("Erro no Vídeo", "Não foi possível processar este vídeo. Tente de novo ou escolha outro vídeo.");
+            };
+
             recorder.onstop = () => {
-                URL.revokeObjectURL(objectUrl);
                 const blob = new Blob(chunks, { type: supportedMime || 'video/webm' });
+                if (!blob.size) {
+                    finishErr("Erro no Vídeo", "O vídeo processado ficou vazio. Tente de novo ou escolha outro vídeo.");
+                    return;
+                }
                 if (blob.size > 520000) {
-                    showModal("Vídeo ainda grande", "Mesmo comprimido, o vídeo passou do limite do banco (520 KB). Escolha um vídeo mais leve ou cole o link direto (.mp4).", true);
+                    finishErr("Vídeo ainda grande", "Mesmo comprimido, o vídeo passou do limite (520 KB). Escolha um vídeo mais leve ou cole o link direto (.mp4).");
                     return;
                 }
                 const reader = new FileReader();
                 reader.onload = (e) => {
-                    closeModal();
-                    onSuccess(String(e.target.result || ''));
+                    URL.revokeObjectURL(objectUrl);
+                    finishOk(String(e.target.result || ''));
+                };
+                reader.onerror = () => {
+                    finishErr("Erro no Vídeo", "Não foi possível ler o vídeo processado. Tente de novo.");
                 };
                 reader.readAsDataURL(blob);
             };
 
-            video.currentTime = 0;
-            video.onseeked = () => {
-                recorder.start();
+            let started = false;
+            const startRecording = () => {
+                if (started || finished) return;
+                started = true;
+                try { recorder.start(); } catch (e) {
+                    finishErr("Erro no Vídeo", "Não foi possível iniciar o processamento do vídeo. Tente de novo.");
+                    return;
+                }
                 video.play().catch(() => {});
-
+                const startedAt = Date.now();
                 const drawFrame = () => {
-                    if (video.paused || video.ended || video.currentTime >= duration) {
+                    if (finished) return;
+                    const elapsed = (Date.now() - startedAt) / 1000;
+                    if (video.ended || video.currentTime >= duration || elapsed >= duration + 2) {
                         video.pause();
                         if (recorder.state === 'recording') recorder.stop();
                         return;
@@ -7393,11 +7440,15 @@
                 };
                 requestAnimationFrame(drawFrame);
             };
+            /* Começa no seek pro início; se o seek não responder (alguns
+               vídeos do celular), começa mesmo assim após 1,5s. */
+            video.onseeked = startRecording;
+            video.currentTime = 0;
+            setTimeout(startRecording, 1500);
         };
 
         video.onerror = () => {
-            URL.revokeObjectURL(objectUrl);
-            showModal("Erro no Vídeo", "Não foi possível ler este formato de vídeo. Use MP4 ou WebM.", true);
+            finishErr("Erro no Vídeo", "Não foi possível ler este formato de vídeo. Use MP4 ou WebM.");
         };
     }
 
