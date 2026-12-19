@@ -8687,7 +8687,7 @@ function handleThemePostRequest_(e) {
       const modal = document.getElementById("campo-minado-modal");
       const texto = document.getElementById("campo-minado-texto");
       if (!modal || !texto) return;
-      texto.textContent = `${collaboratorName} tem uma tentativa no campo minado! Plus de ${formatCurrencyBRL(saleValue)} cadastrado.`;
+      texto.textContent = `${collaboratorName} tem uma tentativa no campo minado! Plus de ${formatCurrencyBRL(saleValue)} cadastrado. O MGT foi avisado para marcar se a tentativa já foi feita.`;
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
@@ -8703,6 +8703,41 @@ function handleThemePostRequest_(e) {
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") hideCampoMinadoNotification();
     });
+
+
+    // Plus acima de R$ 270,00: cria o aviso do campo minado no Firestore
+    // (coleção campo_minado) e chama a ponte para mandar push ao MGT
+    // (Cleia e Higor), que marca no sino do app se a tentativa já foi feita.
+    async function registrarAvisoCampoMinado(record) {
+      try {
+        const payload = {
+          status: "pendente",
+          recordId: String(record.id || ""),
+          collaboratorName: record.collaboratorName || "",
+          matricula: record.matricula || getCollaboratorMatricula(record.collaboratorName),
+          identifier: record.identifier || "",
+          saleValue: Number(record.saleValue) || 0,
+          notes: record.notes || "",
+          registeredBy: formatCollaboratorName((loggedInUser && (loggedInUser.name || loggedInUser.username)) || ""),
+          registeredById: String((loggedInUser && loggedInUser.id) || ""),
+          registeredByMatricula: String((loggedInUser && loggedInUser.matricula) || "").trim(),
+          dateKey: record.dateKey || getDateKeyFromTimestamp(record.createdAt),
+          createdAt: new Date().toISOString(),
+          tentativaFeita: null,
+        };
+        const ref = await addDoc(collection(firestoreDb, "campo_minado"), payload);
+        try {
+          fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "notifyCampoMinado", avisoId: ref.id }),
+            keepalive: true,
+          }).catch(() => {});
+        } catch (_) {}
+      } catch (err) {
+        console.warn("Aviso ao registrar campo minado:", err);
+      }
+    }
 
     // =========================================================================
     // SUBMISSÃO DO FORMULÁRIO PRINCIPAL COM ANIMAÇÃO ESPORTIVA DE PORCENTAGEM
@@ -8875,6 +8910,7 @@ function handleThemePostRequest_(e) {
 
         if (isPlus && saleValue > 270) {
           showCampoMinadoNotification(collaboratorName, saleValue);
+          registrarAvisoCampoMinado(newRecord);
         }
 
         setTimeout(() => {

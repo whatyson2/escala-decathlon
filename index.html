@@ -1399,13 +1399,19 @@
             <i class="fa-solid fa-bell"></i>
           </div>
           <div class="min-w-0">
-            <h2 class="text-sm font-extrabold text-slate-900">Pedidos de exclusão</h2>
-            <p class="text-[11px] text-slate-500">Clube e Plus • aguardando sua aprovação</p>
+            <h2 id="deleteRequestsModalTitle" class="text-sm font-extrabold text-slate-900">Pedidos de exclusão</h2>
+            <p id="deleteRequestsModalSubtitle" class="text-[11px] text-slate-500">Clube e Plus • aguardando sua aprovação</p>
           </div>
         </div>
         <button type="button" onclick="closeDeleteRequestsModal()" aria-label="Fechar" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-500 flex items-center justify-center text-xs transition shrink-0 border border-slate-200">✕</button>
       </div>
-      <div id="deleteRequestsList" class="p-4 space-y-3 overflow-y-auto"></div>
+      <div class="overflow-y-auto">
+        <div id="campoMinadoSection" class="hidden p-4 pb-0 space-y-3">
+          <p class="text-xs font-extrabold text-slate-800">💣 Campo minado <span class="font-semibold text-slate-500">• Plus acima de R$ 270,00</span></p>
+          <div id="campoMinadoList" class="space-y-3"></div>
+        </div>
+        <div id="deleteRequestsList" class="p-4 space-y-3"></div>
+      </div>
     </div>
   </div>
 
@@ -3418,6 +3424,26 @@
     const REGISTROS_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyqDQLiQgyUbAJmudRxRWva3PRbNkc-asB4uNtGO8LNy0jYrM8ec9_EsBdyA9ts2FoI5g/exec';
     let deleteRequestsList = [];
     let deleteRequestsUnsub = null;
+    let campoMinadoList = [];
+    let campoMinadoUnsub = null;
+    const campoMinadoBusy = new Set();
+
+    function loggedFirstTokenNorm() {
+      const raw = String(window.loggedInProfileName || window.currentAdminUser || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      return raw.split(/\s+/)[0] || '';
+    }
+    function isMgtLoggedIn() {
+      const first = loggedFirstTokenNorm();
+      return first === 'cleia' || first === 'higor';
+    }
+    function canSeeCampoMinado() {
+      return isMgtLoggedIn() ||
+        (typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn());
+    }
+    function campoMinadoPendentes() {
+      return campoMinadoList.filter((a) => (a.status || 'pendente') === 'pendente').length;
+    }
     const deleteRequestsBusy = new Set();
     let deleteRequestsPhotoSig = '';
 
@@ -3431,14 +3457,122 @@
       const badge = document.getElementById('btnDeleteRequestsBadge');
       if (!btn || !badge) return;
       const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
-      btn.classList.toggle('hidden', !isWhatyson);
-      const n = deleteRequestsList.length;
+      const veCampo = canSeeCampoMinado();
+      btn.classList.toggle('hidden', !isWhatyson && !veCampo);
+      const nExclusao = isWhatyson ? deleteRequestsList.length : 0;
+      const nCampo = veCampo ? campoMinadoPendentes() : 0;
+      const n = nExclusao + nCampo;
       badge.textContent = n > 99 ? '99+' : String(n);
       badge.classList.toggle('hidden', n === 0);
       btn.title = n === 0
-        ? 'Pedidos de exclusão (Clube e Plus): nenhum pendente'
-        : `Pedidos de exclusão (Clube e Plus): ${n} aguardando aprovação`;
+        ? 'Avisos: nenhum pendente'
+        : `Avisos: ${nCampo} tentativa(s) do campo minado para marcar` +
+          (isWhatyson ? ` • ${nExclusao} pedido(s) de exclusão` : '');
+      btn.setAttribute('aria-label', btn.title);
     }
+
+    function syncCampoMinadoListener() {
+      const veCampo = canSeeCampoMinado();
+      if (veCampo && !campoMinadoUnsub) {
+        try {
+          campoMinadoUnsub = onSnapshot(
+            query(collection(db, 'campo_minado'), orderBy('createdAt', 'desc'), limit(50)),
+            (snap) => {
+              campoMinadoList = [];
+              snap.forEach((docSnap) => {
+                campoMinadoList.push({ avisoId: docSnap.id, ...(docSnap.data() || {}) });
+              });
+              updateDeleteRequestsButton();
+              const modal = document.getElementById('deleteRequestsModal');
+              if (modal && !modal.classList.contains('hidden')) renderCampoMinadoList();
+            },
+            (err) => console.warn('Aviso ao escutar campo minado:', err)
+          );
+        } catch (err) {
+          console.warn('Aviso ao escutar campo minado:', err);
+        }
+      } else if (!veCampo && campoMinadoUnsub) {
+        try { campoMinadoUnsub(); } catch (_) {}
+        campoMinadoUnsub = null;
+        campoMinadoList = [];
+      }
+    }
+
+    function renderCampoMinadoList() {
+      const section = document.getElementById('campoMinadoSection');
+      const listEl = document.getElementById('campoMinadoList');
+      if (!section || !listEl) return;
+      const veCampo = canSeeCampoMinado();
+      section.classList.toggle('hidden', !veCampo);
+      if (!veCampo) return;
+      if (!campoMinadoList.length) {
+        listEl.innerHTML = `<div class="text-center py-6 space-y-1">
+          <p class="text-sm font-bold text-slate-800">Nenhuma tentativa pendente</p>
+          <p class="text-xs text-slate-500">Quando um Plus acima de R$ 270,00 for cadastrado, o aviso aparece aqui para o MGT marcar.</p>
+        </div>`;
+        return;
+      }
+      const ordenados = [...campoMinadoList].sort((a, b) => {
+        const pa = (a.status || 'pendente') === 'pendente' ? 0 : 1;
+        const pb = (b.status || 'pendente') === 'pendente' ? 0 : 1;
+        if (pa !== pb) return pa - pb;
+        return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+      });
+      listEl.innerHTML = ordenados.map((a) => {
+        const busy = campoMinadoBusy.has(a.avisoId);
+        const status = a.status || 'pendente';
+        const valor = Number(a.saleValue) || 0;
+        const valorTxt = valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const when = a.createdAt
+          ? new Date(a.createdAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+          : '';
+        const selo = status === 'feita'
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">✅ Tentativa feita${a.marcadaPor ? ' • ' + escapeHtmlDelReq(a.marcadaPor) : ''}</span>`
+          : status === 'nao-feita'
+            ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold">❌ Tentativa não feita${a.marcadaPor ? ' • ' + escapeHtmlDelReq(a.marcadaPor) : ''}</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">⏳ Aguardando marcação</span>`;
+        return `<div class="rounded-2xl border ${status === 'pendente' ? 'border-amber-300 bg-amber-50/70' : 'border-slate-200 bg-slate-50/70'} p-3.5 space-y-2.5">
+          <div class="min-w-0">
+            <p class="text-[13px] font-bold text-slate-900 leading-snug">💣 ${escapeHtmlDelReq(a.collaboratorName || 'Colaborador')} tem uma tentativa no campo minado</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Plus de <strong class="text-slate-700">${escapeHtmlDelReq(valorTxt)}</strong>${a.registeredBy ? ' • cadastrado por ' + escapeHtmlDelReq(a.registeredBy) : ''}${when ? ' • ' + escapeHtmlDelReq(when) : ''}</p>
+            <p class="mt-1.5">${selo}</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" ${busy ? 'disabled' : ''} onclick="marcarTentativaCampoMinado('${escapeHtmlDelReq(a.avisoId)}', true)"
+              class="flex-1 py-2.5 rounded-xl ${status === 'feita' ? 'bg-emerald-700 ring-2 ring-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700'} disabled:opacity-50 active:scale-95 text-white text-xs font-bold transition">
+              ✅ Tentativa feita
+            </button>
+            <button type="button" ${busy ? 'disabled' : ''} onclick="marcarTentativaCampoMinado('${escapeHtmlDelReq(a.avisoId)}', false)"
+              class="flex-1 py-2.5 rounded-xl ${status === 'nao-feita' ? 'bg-rose-100 ring-2 ring-rose-300 text-rose-800' : 'bg-white hover:bg-rose-50 text-slate-700'} disabled:opacity-50 active:scale-95 text-xs font-bold border border-slate-200 transition">
+              ❌ Não foi feita
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window.marcarTentativaCampoMinado = async function (avisoId, feita) {
+      if (!canSeeCampoMinado() || campoMinadoBusy.has(avisoId)) return;
+      campoMinadoBusy.add(avisoId);
+      renderCampoMinadoList();
+      try {
+        await updateDoc(doc(db, 'campo_minado', avisoId), {
+          status: feita ? 'feita' : 'nao-feita',
+          tentativaFeita: feita === true,
+          marcadaPor: window.loggedInProfileName || window.currentAdminUser || '',
+          marcadaEm: new Date().toISOString(),
+        });
+      } catch (err) {
+        console.error('Erro ao marcar tentativa do campo minado:', err);
+        if (typeof showModal === 'function') {
+          showModal('Erro', 'Não foi possível marcar a tentativa agora. Tente novamente.', true);
+        }
+      } finally {
+        campoMinadoBusy.delete(avisoId);
+        renderCampoMinadoList();
+        updateDeleteRequestsButton();
+      }
+    };
 
     function syncDeleteRequestsListener() {
       const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
@@ -3467,6 +3601,7 @@
         deleteRequestsUnsub = null;
         deleteRequestsList = [];
       }
+      try { syncCampoMinadoListener(); } catch (_) {}
       try { syncPushTokenIfEnabled(); handlePushDeepLink(); } catch (_) {}
       updateDeleteRequestsButton();
       const modal = document.getElementById('deleteRequestsModal');
@@ -3747,6 +3882,9 @@
     function renderDeleteRequestsList() {
       const listEl = document.getElementById('deleteRequestsList');
       if (!listEl) return;
+      const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      listEl.classList.toggle('hidden', !isWhatyson);
+      if (!isWhatyson) return;
       if (!deleteRequestsList.length) {
         listEl.innerHTML = `<div class="text-center py-8 space-y-2">
           <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto text-xl"><i class="fa-solid fa-circle-check"></i></div>
@@ -3789,8 +3927,16 @@
     }
 
     window.openDeleteRequestsModal = function () {
-      if (!(typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn())) return;
+      const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      if (!isWhatyson && !canSeeCampoMinado()) return;
       syncDeleteRequestsListener();
+      const titleEl = document.getElementById('deleteRequestsModalTitle');
+      const subtitleEl = document.getElementById('deleteRequestsModalSubtitle');
+      if (titleEl) titleEl.textContent = isWhatyson ? 'Avisos' : '💣 Campo minado';
+      if (subtitleEl) subtitleEl.textContent = isWhatyson
+        ? 'Campo minado e pedidos de exclusão de Clube e Plus'
+        : 'Marque se a tentativa já foi feita';
+      renderCampoMinadoList();
       renderDeleteRequestsList();
       document.getElementById('deleteRequestsModal').classList.remove('hidden');
     };
@@ -3885,6 +4031,8 @@
       { key: 'viviane', nome: 'Viviane', ids: ['31734'] },
       { key: 'silvia', nome: 'Silvia', ids: [] },
       { key: 'sabrinna', nome: 'Sabrinna', ids: [] },
+      { key: 'cleia', nome: 'Cleia', ids: [] },
+      { key: 'higor', nome: 'Higor', ids: [] },
     ];
 
     function normalizePushName(value) {
@@ -3903,6 +4051,8 @@
       // nome também vale, outra Sílvia com sobrenome diferente não.
       if (tokens[0] === 'silvia' && (tokens.length === 1 || tokens.includes('nascimento'))) return 'silvia';
       if (tokens[0] === 'sabrinna' || tokens[0] === 'sabrina') return 'sabrinna';
+      if (tokens[0] === 'cleia') return 'cleia';
+      if (tokens[0] === 'higor') return 'higor';
       return '';
     }
 
@@ -4002,19 +4152,22 @@
         onMessage(pushMessaging, async (payload) => {
           const data = (payload && payload.data) || {};
           const isCards = data.tipo === 'folga-turno';
+          const isCampoMinado = data.tipo === 'campo-minado';
           const title = data.title || (payload && payload.notification && payload.notification.title) ||
-            (isCards ? 'Escala Decathlon' : 'Pedido de exclusão');
+            (isCampoMinado ? '💣 Campo minado' : isCards ? 'Escala Decathlon' : 'Pedido de exclusão');
           const body = data.body || (payload && payload.notification && payload.notification.body) ||
-            (isCards
-              ? 'Aviso dos cards de folga e turno da escala.'
-              : 'Novo pedido de exclusão de Clube ou Plus aguardando aprovação.');
+            (isCampoMinado
+              ? 'Um Plus acima de R$ 270,00 foi cadastrado. Toque para marcar se a tentativa já foi feita.'
+              : isCards
+                ? 'Aviso dos cards de folga e turno da escala.'
+                : 'Novo pedido de exclusão de Clube ou Plus aguardando aprovação.');
           updateDeleteRequestsButton();
           try {
             const registration = await navigator.serviceWorker.getRegistration(new URL('./', window.location.href).pathname);
             if (registration && Notification.permission === 'granted') {
               const notifOptions = {
                 body,
-                tag: data.tag || (isCards ? 'folga-turno' : 'pedido-exclusao'),
+                tag: data.tag || (isCampoMinado ? 'campo-minado' : isCards ? 'folga-turno' : 'pedido-exclusao'),
                 // Icon (à direita do título): foto da outra pessoa
                 // envolvida (ou o ícone da escala, se não tiver foto).
                 // Badge: ícone pequeno monocromático da barra de status.
@@ -4023,7 +4176,7 @@
                 // o Chrome. Sem imagem grande.
                 badge: data.badge || 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/badge-escala-96.png',
                 icon: data.icon || 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png',
-                data: { url: data.url || (isCards ? './index.html' : './index.html?pedidos=exclusao') },
+                data: { url: data.url || (isCampoMinado ? './index.html?campo-minado=1' : isCards ? './index.html' : './index.html?pedidos=exclusao') },
               };
               await registration.showNotification(title, notifOptions);
               return;
@@ -4149,14 +4302,19 @@
     // Toque na notificação de exclusão abre o app já na lista de pedidos
     // (só Whatyson; o aviso dos cards abre a página inicial).
     function handlePushDeepLink() {
-      if (pushDeepLinkHandled || !isPushWhatyson()) return;
+      if (pushDeepLinkHandled) return;
       const params = new URLSearchParams(window.location.search);
-      if (params.get('pedidos') !== 'exclusao') return;
+      const querExclusao = params.get('pedidos') === 'exclusao';
+      const querCampo = params.get('campo-minado') === '1';
+      if (!querExclusao && !querCampo) return;
+      if (querExclusao && !isPushWhatyson()) return;
+      if (querCampo && !canSeeCampoMinado()) return;
       pushDeepLinkHandled = true;
       window.openDeleteRequestsModal();
       try {
         const url = new URL(window.location.href);
         url.searchParams.delete('pedidos');
+        url.searchParams.delete('campo-minado');
         window.history.replaceState(null, '', url.href);
       } catch (_) {}
     }
