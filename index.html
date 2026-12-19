@@ -753,7 +753,9 @@
     .bg-video-sound-btn.is-on { background: rgba(22,163,74,.94); border-color: rgba(187,247,208,.7); }
     .bg-video-sound-btn.is-on:hover { background: rgba(21,128,61,.96); }
     #btnProfileBgVideoSound { top: 12px; right: 12px; height: 38px; padding: 0 14px; font-size: 13px; }
+    #btnProfileBgVideoView { top: 58px; right: 12px; height: 38px; padding: 0 14px; font-size: 13px; }
     .bg-video-sound-btn-card { top: 8px; right: 8px; height: 32px; padding: 0 11px; font-size: 11px; }
+    .bg-video-view-btn-card { top: 46px; right: 8px; height: 32px; padding: 0 11px; font-size: 11px; }
     #userProfileCard.pf-has-bg-video .pf-ident { padding-right: 94px; }
     #userProfileCard.pf-has-bg-media .pf-bottom-wave, #userProfileCard.pf-has-bg-media .pf-wave { display: none; }
 
@@ -1451,7 +1453,7 @@
         </div>
         <h3 class="text-base font-extrabold text-slate-900">Nenhum conteúdo configurado</h3>
         <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-          Para adicionar ou atualizar o link ou arquivo HTML exibido aqui, acesse as <strong>Configurações do Site</strong> no perfil Whatyson.
+          Para adicionar ou atualizar o link ou arquivo HTML exibido aqui, acesse as <strong>Configurações do Site</strong> no menu, com o Whatyson logado.
         </p>
         <div class="pt-1">
           <button type="button" onclick="openWhatysonHtmlSettings()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-blue-500/20 transition inline-flex items-center gap-2">
@@ -1759,6 +1761,9 @@
       <div id="userProfileBgOverlay" class="hidden pointer-events-none absolute inset-0 bg-slate-950/55 backdrop-blur-[1px] z-[1]"></div>
       <button type="button" id="btnProfileBgVideoSound" data-bg-video-sound-btn onclick="toggleBgVideoSound(event)" title="Som do vídeo: ativar" aria-label="Som do vídeo: ativar" aria-pressed="false" class="bg-video-sound-btn hidden">
         <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>Som</span>
+      </button>
+      <button type="button" id="btnProfileBgVideoView" onclick="openProfileBgVideoViewer(event)" title="Ver o vídeo de fundo" aria-label="Ver o vídeo de fundo" class="bg-video-sound-btn hidden">
+        <i class="fa-solid fa-play" aria-hidden="true"></i><span>Vídeo</span>
       </button>
       <!-- Onda decorativa inferior -->
       <svg class="pf-bottom-wave" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
@@ -2272,7 +2277,7 @@
           </div>
           <div>
             <h3 class="font-bold text-slate-900 text-base leading-tight">Configurações do Site</h3>
-            <p class="text-xs text-slate-500">Exclusivo do perfil Whatyson</p>
+            <p class="text-xs text-slate-500">Exclusivo do Whatyson logado</p>
           </div>
         </div>
         <button type="button" onclick="closeSiteSettingsModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition active:scale-95">
@@ -6098,14 +6103,14 @@
     };
 
     window.openSiteSettingsModal = function(initialTab = 'collabBg', initialHtmlSlot = 'primary') {
-        const activeCollab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
-
-        if (!window.isWhatysonLoggedIn() || !activeCollab || !normalizeText(activeCollab.name || '').includes('whatyson')) {
-            showModal("Acesso Restrito", "As Preferências do Site ficam somente no perfil do Whatyson logado. Abra o perfil do Whatyson para acessar.", true);
+        /* Só Whatyson logado, de qualquer página ou perfil aberto. */
+        if (!window.isWhatysonLoggedIn()) {
+            showModal("Acesso Restrito", "As Configurações do Site são exclusivas do Whatyson logado.", true);
             return;
         }
 
-        const whatysonDoc = findCachedColaboradorDoc(activeCollab) ||
+        const whatysonCollab = (window.collaborators || []).find(c => normalizeText(c.name || '').includes('whatyson'));
+        const whatysonDoc = (whatysonCollab && findCachedColaboradorDoc(whatysonCollab)) ||
             (window.cachedColaboradores || []).find(d => normalizeText(d.nomeCompleto || d.name || d.id).includes('whatyson'));
 
         draftCustomHtmlMode = whatysonDoc && whatysonDoc.customHtmlMode === 'link' ? 'link' : 'html';
@@ -6355,15 +6360,9 @@
         document.getElementById('clubePlusListModal').classList.add('hidden');
     };
     window.openWhatysonHtmlSettings = function(slot = null) {
-        const whatysonCollab = (window.collaborators || []).find(c => normalizeText(c.name).includes('whatyson'));
         const targetSlot = slot || window.activeCustomHtmlSlot || 'primary';
-        if (window.isWhatysonLoggedIn() && whatysonCollab) {
-            if (window.currentCollaboratorId !== whatysonCollab.id && typeof selectCollaborator === 'function') {
-                selectCollaborator(whatysonCollab.id);
-            }
-            if (typeof window.closeCustomHtmlView === 'function' && currentView === 'custom_html') {
-                window.closeCustomHtmlView();
-            }
+        if (window.isWhatysonLoggedIn()) {
+            /* Abre direto, sem trocar pro perfil do Whatyson */
             window.openSiteSettingsModal('collabBg', targetSlot);
         } else {
             openAuthModal();
@@ -8582,6 +8581,14 @@
           bgVideoAudioState(profileVideo) !== 'no');
         profileBtn.classList.toggle('hidden', !show);
       }
+      const profileViewBtn = document.getElementById('btnProfileBgVideoView');
+      if (profileViewBtn) {
+        const showView = Boolean(profileVideo && profileVideo.getAttribute('src') &&
+          !profileVideo.classList.contains('hidden'));
+        profileViewBtn.classList.toggle('hidden', !showView);
+        // Sem botão de som (vídeo sem áudio), o Vídeo sobe pro lugar dele
+        profileViewBtn.style.top = (profileBtn && !profileBtn.classList.contains('hidden')) ? '58px' : '12px';
+      }
       document.querySelectorAll('[data-bg-video-sound-btn]').forEach(btn => {
         btn.classList.toggle('is-on', on);
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -8640,6 +8647,60 @@
       const nextOn = !bgVideoSoundPrefOn();
       try { localStorage.setItem(bgVideoSoundPrefKey(), nextOn ? 'on' : 'off'); } catch (e) {}
       window.syncBgVideoSound();
+    };
+
+    /* Botão "Vídeo": abre o vídeo de fundo do perfil em tela cheia,
+       com controles (pausar, avançar, volume). Fecha no X, tocando
+       fora ou com Esc. Enquanto aberto, o vídeo de fundo fica mudo
+       e a música de Natal pausa; ao fechar, tudo volta ao normal. */
+    window.openBgVideoViewer = function(event, src) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      if (!src) return;
+      bgVideoSoundState.userInteracted = true;
+      christmasMusicState.userInteracted = true;
+      const old = document.getElementById('bgVideoViewerModal');
+      if (old) old.remove();
+      const modal = document.createElement('div');
+      modal.id = 'bgVideoViewerModal';
+      modal.className = 'fixed inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4';
+      modal.style.zIndex = '90';
+      modal.innerHTML = `
+        <div class="relative flex flex-col items-center justify-center w-full">
+          <button type="button" data-close aria-label="Fechar vídeo" class="self-end mb-2.5 w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 active:scale-95 text-white flex items-center justify-center transition border border-white/20 shadow-lg">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
+          <div class="p-2 rounded-3xl bg-slate-900/70 border border-white/15 shadow-2xl">
+            <video data-viewer controls autoplay loop playsinline class="max-w-[92vw] max-h-[82vh] w-auto h-auto object-contain rounded-2xl bg-slate-950 block"></video>
+          </div>
+        </div>`;
+      const viewer = modal.querySelector('video[data-viewer]');
+      viewer.src = src;
+      viewer.muted = !bgVideoSoundPrefOn();
+      const close = () => {
+        document.removeEventListener('keydown', onKey, true);
+        modal.remove();
+        setChristmasMusicSuspendedByBgVideo(false);
+        window.syncBgVideoSound();
+      };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal || e.target.closest('[data-close]')) close();
+      });
+      document.addEventListener('keydown', onKey, true);
+      document.body.appendChild(modal);
+      // Fundo mudo e Natal pausado enquanto o visualizador está aberto
+      document.querySelectorAll('#userProfileBgVideo, video[data-bg-video="card"]').forEach(v => { v.muted = true; });
+      setChristmasMusicSuspendedByBgVideo(true);
+      const playPromise = viewer.play();
+      if (playPromise && playPromise.catch) {
+        playPromise.catch(() => { viewer.muted = true; viewer.play().catch(() => {}); });
+      }
+    };
+
+    window.openProfileBgVideoViewer = function(event) {
+      const video = document.getElementById('userProfileBgVideo');
+      const src = video ? (video.currentSrc || video.getAttribute('src') || '') : '';
+      window.openBgVideoViewer(event, src);
     };
 
     window.registerBgVideoSoundVideos = function() {
@@ -10054,12 +10115,9 @@
             || (window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.size > 0));
         if (logoutBtn) logoutBtn.classList.toggle('hidden', !isLoggedIn);
 
-        /* Preferências do Site: somente no perfil do Whatyson, com ele logado e o perfil dele aberto */
-        const selectedCollab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
-        const isWhatysonProfileOpen = Boolean(selectedCollab
-            && typeof window.normalizeText === 'function'
-            && window.normalizeText(selectedCollab.name || '').includes('whatyson'));
-        if (siteBtn) siteBtn.classList.toggle('hidden', !(canManageAsWhatyson && isWhatysonProfileOpen));
+        /* Preferências do Site: só com Whatyson logado, em qualquer
+           página ou perfil aberto. */
+        if (siteBtn) siteBtn.classList.toggle('hidden', !canManageAsWhatyson);
 
         if (gearBtn) {
             /* Engrenagem sempre no menu pra quem está logado, em qualquer tela:
@@ -11849,7 +11907,8 @@
           : '';
 
         const bgVideoSoundBtnHtml = isBgVid
-          ? `<button type="button" data-bg-video-sound-btn onclick="toggleBgVideoSound(event)" title="Som do vídeo: ativar" aria-label="Som do vídeo: ativar" aria-pressed="false" class="bg-video-sound-btn bg-video-sound-btn-card"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>Som</span></button>`
+          ? `<button type="button" data-bg-video-sound-btn onclick="toggleBgVideoSound(event)" title="Som do vídeo: ativar" aria-label="Som do vídeo: ativar" aria-pressed="false" class="bg-video-sound-btn bg-video-sound-btn-card"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>Som</span></button>
+             <button type="button" onclick="openBgVideoViewer(event, '${item.imagemFundo}')" title="Ver o vídeo de fundo" aria-label="Ver o vídeo de fundo" class="bg-video-sound-btn bg-video-view-btn-card"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Vídeo</span></button>`
           : '';
 
         const bgOverlayHtml = item.hasCustomBgImage
@@ -13280,7 +13339,7 @@
       profileCard.style.backgroundImage = '';
       profileCard.style.backgroundColor = '';
       profileCard.style.removeProperty('--pf-user-color');
-      ['userProfileBgVideo', 'userProfileBgOverlay', 'btnProfileBgVideoSound', 'userProfileBirthdayFx',
+      ['userProfileBgVideo', 'userProfileBgOverlay', 'btnProfileBgVideoSound', 'btnProfileBgVideoView', 'userProfileBirthdayFx',
        'userProfileBirthdayBanner', 'userDetailsRow', 'userCargoText',
        'userMetricsWrap', 'userProfileFooterBar', 'destinoBannerSlot',
        'destinoBannerSlotBelow', 'monthSelectorContainer'].forEach(id => {
