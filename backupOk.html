@@ -9987,6 +9987,34 @@
       if (typeof window.ensureVitoriaCollaborator === 'function' && window.ensureVitoriaCollaborator()) {
         changed = true;
       }
+      // No MGT aparecem gerente e DL: quem está cadastrado assim no
+      // Firebase entra na lista do setor mesmo sem turno/folga na
+      // planilha (ex.: Cleia), visível para todos. A Vitória segue
+      // com a regra própria dela, restrita.
+      (window.cachedColaboradores || []).forEach((docData) => {
+        if (typeof window.isManagerDocData !== 'function' || !window.isManagerDocData(docData)) return;
+        const fullName = docData.nomeCompleto || docData.name || docData.username || '';
+        const first = stripAccents(normName(fullName)).toLowerCase().split(/\s+/)[0];
+        if (!first || first === 'vitoria' || first === 'convidado') return;
+        const mat = String(docData.matricula || docData.mat || '').trim();
+        const docId = String(docData.id || '').trim();
+        const jaEsta = collaborators.some(c =>
+          (mat && (String(c.id) === mat || String(c.matricula || '') === mat)) ||
+          (docId && String(c.id) === docId) ||
+          stripAccents(normName(c.name || '')).toLowerCase().split(/\s+/)[0] === first);
+        if (jaEsta) return;
+        const setorMgt = (collaborators.find(c => /^(GERENTES?|GERENCIA)$/.test(stripAccents(String(c.sector || '').toUpperCase()).trim())) || {}).sector || 'GERENTES';
+        collaborators.push({
+          id: mat || docId || ('n-' + fullName),
+          name: window.formatFirstTwoNames(fullName),
+          matricula: mat || '-',
+          section: 'Gerente',
+          sector: setorMgt,
+          sheetSector: setorMgt,
+          role: String(docData.cargo || 'Gerente').trim()
+        });
+        changed = true;
+      });
       if (!collaborators.some(c => c.id === '00000')) {
         let guestSaved = {};
         try { guestSaved = JSON.parse(localStorage.getItem('escala_guest_profile_v1') || '{}'); } catch (e) {}
