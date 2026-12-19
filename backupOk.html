@@ -12503,10 +12503,9 @@
           : `bg-white rounded-xl border border-slate-200/80 p-3 transition-all ${isPast ? 'opacity-85' : ''}`;
 
         const shirtAviso = avisosArray ? avisosArray.find(a => a.shirtColor) : null;
-        /* Aviso só da camisa (sem texto nem imagem): fica só a camisa
-           pulando, sem o megafone. Com outro conteúdo, os dois aparecem. */
-        const soCamisa = !!(avisosArray && avisosArray.length > 0
-          && avisosArray.every(a => a.shirtColor && !String(a.text || '').trim() && !String(a.image || '').trim()));
+        /* Tendo cor de camisa no dia, fica só a camisa pulando, sem o
+           megafone, mesmo se houver texto, imagem ou outro aviso. */
+        const soCamisa = !!shirtAviso;
         let shirtBadgeHtml = '';
         if (shirtAviso) {
           const sColor = shirtAviso.shirtColor;
