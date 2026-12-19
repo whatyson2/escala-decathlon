@@ -8215,7 +8215,10 @@
       const month = now.getMonth();
       const todayDay = now.getDate();
       const lastDayOfMonth = new Date(year, month + 1, 0).getDate();
-      return (lastDayOfMonth - todayDay) <= 7;
+      /* Seletor do próximo mês aparece faltando até 12 dias pro fim
+         do mês, pra já dar pra ver a primeira semana do mês seguinte
+         (em dezembro, a partir do dia 19 já mostra janeiro). */
+      return (lastDayOfMonth - todayDay) <= 12;
     }
 
     function updateMonthSelectorVisibility() {
