@@ -1735,7 +1735,7 @@
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'px-3.5 py-1.5 rounded-full transition whitespace-nowrap uppercase tracking-wide text-[11px] ' + String(sec.classes || '');
-          btn.textContent = sec.name;
+          btn.textContent = /^(gerentes?|gerencia)$/.test(norm(sec.name)) ? 'MGT' : sec.name;
           btn.onclick = function () { window.__cacheFirstBlockClick('sector', sec.name); };
           sectorBox.appendChild(btn);
         });
@@ -10392,8 +10392,9 @@
         const active = sec === activeSector;
         const safeSec = sec.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         const pillClasses = getSectorPillClasses(sec, active);
+        const rotuloSec = /^(GERENTES?|GERENCIA)$/.test(stripAccents(sec.toUpperCase()).trim()) ? 'MGT' : sec;
         return `
-          <button onclick="filterSector('${safeSec}')" class="px-3.5 py-1.5 rounded-full transition whitespace-nowrap uppercase tracking-wide text-[11px] ${pillClasses}">${sec}</button>
+          <button onclick="filterSector('${safeSec}')" class="px-3.5 py-1.5 rounded-full transition whitespace-nowrap uppercase tracking-wide text-[11px] ${pillClasses}">${rotuloSec}</button>
         `;
       }).join('');
     }
