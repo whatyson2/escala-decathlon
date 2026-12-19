@@ -3195,7 +3195,7 @@
   <!-- ========================================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs, query, orderBy, limit, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { getMessaging, getToken, onMessage, isSupported as isMessagingSupported } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-messaging.js";
 
     const firebaseConfig = {
@@ -3519,7 +3519,7 @@
       const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
       section.classList.toggle('hidden', !isWhatyson);
       if (!isWhatyson) return;
-      if (countEl) countEl.textContent = accessLogList.length === 1 ? '1 login' : accessLogList.length + ' logins';
+      if (countEl) countEl.textContent = accessLogList.length >= 30 ? '30 mais recentes' : accessLogList.length === 1 ? '1 login' : accessLogList.length + ' logins';
       if (!accessLogList.length) {
         listEl.innerHTML = '<p class="text-[11px] text-slate-400 py-2 text-center">Nenhum login registrado ainda.</p>';
         return;
@@ -3557,7 +3557,7 @@
       if (isWhatyson && !accessLogUnsub) {
         try {
           accessLogUnsub = onSnapshot(
-            collection(db, 'logs_acesso'),
+            query(collection(db, 'logs_acesso'), orderBy('criadoEm', 'desc'), limit(30)),
             (snap) => {
               accessLogList = [];
               snap.forEach((docSnap) => {
