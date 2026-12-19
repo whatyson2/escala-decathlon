@@ -1407,7 +1407,7 @@
       </div>
       <div class="overflow-y-auto">
         <div id="campoMinadoSection" class="hidden p-4 pb-0 space-y-3">
-          <p class="text-xs font-extrabold text-slate-800">💣 Campo minado <span class="font-semibold text-slate-500">• Plus acima de R$ 270,00</span></p>
+          <p class="text-xs font-extrabold text-slate-800">💣 Campo minado <span class="font-semibold text-slate-500">• Plus acima de R$ 270,00 = 1 tentativa • acima de R$ 1.500,00 = 2</span></p>
           <div id="campoMinadoList" class="space-y-3"></div>
         </div>
         <div id="deleteRequestsList" class="p-4 space-y-3"></div>
@@ -3550,29 +3550,31 @@
         const busy = campoMinadoBusy.has(a.avisoId);
         const status = a.status || 'pendente';
         const valor = Number(a.saleValue) || 0;
+        const tentativas = Number(a.tentativas) || (valor > 1500 ? 2 : 1);
+        const tentativasTxt = tentativas > 1 ? tentativas + ' tentativas' : 'uma tentativa';
         const valorTxt = valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const when = a.createdAt
           ? new Date(a.createdAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
           : '';
         const selo = status === 'feita'
-          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">✅ Tentativa feita${a.marcadaPor ? ' • ' + escapeHtmlDelReq(a.marcadaPor) : ''}</span>`
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">✅ ${tentativas > 1 ? 'Tentativas feitas' : 'Tentativa feita'}${a.marcadaPor ? ' • ' + escapeHtmlDelReq(a.marcadaPor) : ''}</span>`
           : status === 'nao-feita'
-            ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold">❌ Tentativa não feita${a.marcadaPor ? ' • ' + escapeHtmlDelReq(a.marcadaPor) : ''}</span>`
+            ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold">❌ ${tentativas > 1 ? 'Tentativas não feitas' : 'Tentativa não feita'}${a.marcadaPor ? ' • ' + escapeHtmlDelReq(a.marcadaPor) : ''}</span>`
             : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">⏳ Aguardando marcação</span>`;
         return `<div class="rounded-2xl border ${status === 'pendente' ? 'border-amber-300 bg-amber-50/70' : 'border-slate-200 bg-slate-50/70'} p-3.5 space-y-2.5">
           <div class="min-w-0">
-            <p class="text-[13px] font-bold text-slate-900 leading-snug">💣 ${escapeHtmlDelReq(a.collaboratorName || 'Colaborador')} tem uma tentativa no campo minado</p>
+            <p class="text-[13px] font-bold text-slate-900 leading-snug">💣 ${escapeHtmlDelReq(a.collaboratorName || 'Colaborador')} tem ${escapeHtmlDelReq(tentativasTxt)} no campo minado</p>
             <p class="text-[11px] text-slate-500 mt-0.5">Plus de <strong class="text-slate-700">${escapeHtmlDelReq(valorTxt)}</strong>${a.registeredBy ? ' • cadastrado por ' + escapeHtmlDelReq(a.registeredBy) : ''}${when ? ' • ' + escapeHtmlDelReq(when) : ''}</p>
             <p class="mt-1.5">${selo}</p>
           </div>
           <div class="flex gap-2">
             <button type="button" ${busy ? 'disabled' : ''} onclick="marcarTentativaCampoMinado('${escapeHtmlDelReq(a.avisoId)}', true)"
               class="flex-1 py-2.5 rounded-xl ${status === 'feita' ? 'bg-emerald-700 ring-2 ring-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700'} disabled:opacity-50 active:scale-95 text-white text-xs font-bold transition">
-              ✅ Tentativa feita
+              ✅ ${tentativas > 1 ? 'Tentativas feitas' : 'Tentativa feita'}
             </button>
             <button type="button" ${busy ? 'disabled' : ''} onclick="marcarTentativaCampoMinado('${escapeHtmlDelReq(a.avisoId)}', false)"
               class="flex-1 py-2.5 rounded-xl ${status === 'nao-feita' ? 'bg-rose-100 ring-2 ring-rose-300 text-rose-800' : 'bg-white hover:bg-rose-50 text-slate-700'} disabled:opacity-50 active:scale-95 text-xs font-bold border border-slate-200 transition">
-              ❌ Não foi feita
+              ❌ ${tentativas > 1 ? 'Não foram feitas' : 'Não foi feita'}
             </button>
           </div>
         </div>`;

@@ -2089,7 +2089,7 @@
   <!-- ===================================================================== -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Notificação: Plus acima de R$ 270,00 = tentativa no campo minado -->
+  <!-- Notificação campo minado: Plus acima de R$ 270,00 = 1 tentativa; acima de R$ 1.500,00 = 2 tentativas -->
   <div id="campo-minado-modal" class="hidden fixed inset-0 z-[70] items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="campo-minado-titulo">
     <div class="absolute inset-0 bg-slate-950/60" data-campo-minado-fechar></div>
     <div class="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-amber-300 overflow-hidden">
@@ -8683,11 +8683,21 @@ function handleThemePostRequest_(e) {
     });
 
 
+    // Plus acima de R$ 270,00 = 1 tentativa; acima de R$ 1.500,00 = 2.
+    function tentativasCampoMinado(saleValue) {
+      const valor = Number(saleValue) || 0;
+      if (valor > 1500) return 2;
+      if (valor > 270) return 1;
+      return 0;
+    }
     function showCampoMinadoNotification(collaboratorName, saleValue) {
       const modal = document.getElementById("campo-minado-modal");
       const texto = document.getElementById("campo-minado-texto");
       if (!modal || !texto) return;
-      texto.textContent = `${collaboratorName} tem uma tentativa no campo minado! Plus de ${formatCurrencyBRL(saleValue)} cadastrado. O MGT foi avisado para marcar se a tentativa já foi feita.`;
+      const tentativas = tentativasCampoMinado(saleValue);
+      texto.textContent = tentativas > 1
+        ? `${collaboratorName} tem ${tentativas} tentativas no campo minado! Plus de ${formatCurrencyBRL(saleValue)} cadastrado. O MGT foi avisado para marcar se as tentativas já foram feitas.`
+        : `${collaboratorName} tem uma tentativa no campo minado! Plus de ${formatCurrencyBRL(saleValue)} cadastrado. O MGT foi avisado para marcar se a tentativa já foi feita.`;
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
@@ -8705,9 +8715,10 @@ function handleThemePostRequest_(e) {
     });
 
 
-    // Plus acima de R$ 270,00: cria o aviso do campo minado no Firestore
-    // (coleção campo_minado) e chama a ponte para mandar push ao MGT
-    // (Cleia e Higor), que marca no sino do app se a tentativa já foi feita.
+    // Plus acima de R$ 270,00 (1 tentativa) ou de R$ 1.500,00
+    // (2 tentativas): cria o aviso do campo minado no Firestore
+    // (coleção campo_minado) e chama a ponte para mandar push ao MGT,
+    // que marca no sino do app se as tentativas já foram feitas.
     async function registrarAvisoCampoMinado(record) {
       try {
         const payload = {
@@ -8717,6 +8728,7 @@ function handleThemePostRequest_(e) {
           matricula: record.matricula || getCollaboratorMatricula(record.collaboratorName),
           identifier: record.identifier || "",
           saleValue: Number(record.saleValue) || 0,
+          tentativas: tentativasCampoMinado(record.saleValue),
           notes: record.notes || "",
           registeredBy: formatCollaboratorName((loggedInUser && (loggedInUser.name || loggedInUser.username)) || ""),
           registeredById: String((loggedInUser && loggedInUser.id) || ""),

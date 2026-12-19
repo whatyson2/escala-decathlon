@@ -61,12 +61,18 @@ function notifyCampoMinadoPush_(avisoId) {
 
   var collaboratorName = fsString_(fields, 'collaboratorName') || 'Um colaborador';
   var saleValue = fsNumber_(fields, 'saleValue');
+  // Plus acima de R$ 270,00 = 1 tentativa; acima de R$ 1.500,00 = 2.
+  var tentativas = fsNumber_(fields, 'tentativas') || (saleValue > 1500 ? 2 : 1);
   var data = {
     tipo: 'campo-minado',
     title: '💣 Campo minado',
-    body: collaboratorName + ' tem uma tentativa no campo minado' +
+    body: collaboratorName + (tentativas > 1
+        ? ' tem ' + tentativas + ' tentativas no campo minado'
+        : ' tem uma tentativa no campo minado') +
       (saleValue > 0 ? ' (Plus de ' + formatBrl_(saleValue) + ')' : '') +
-      '. Toque para marcar se a tentativa já foi feita.',
+      (tentativas > 1
+        ? '. Toque para marcar se as tentativas já foram feitas.'
+        : '. Toque para marcar se a tentativa já foi feita.'),
     tag: 'campo-minado-' + avisoId,
     avisoId: avisoId,
     url: CAMPO_MINADO_APP_URL_,
