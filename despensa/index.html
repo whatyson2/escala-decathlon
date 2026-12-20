@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Leitor de QR Code da nota fiscal -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- OCR pra reconhecer os produtos na foto da nota -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <!-- Google Fonts Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -201,14 +203,14 @@
                         <input type="file" id="camera-photo-input" accept="image/*" capture="environment" class="hidden" onchange="processCameraPhoto(event)">
                         <button type="button" onclick="document.getElementById('camera-photo-input').click()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-xs font-semibold transition cursor-pointer shadow-md shadow-emerald-600/20 text-center flex items-center justify-center space-x-2">
                             <i class="fa-solid fa-camera text-xs"></i>
-                            <span>Tirar Foto da Nota</span>
+                            <span>Tirar Foto e Reconhecer Produtos</span>
                         </button>
 
                         <!-- Botão de Importar Imagem da Galeria/Arquivo -->
                         <input type="file" id="gallery-image-input" accept="image/*" class="hidden" onchange="processCameraPhoto(event)">
                         <button type="button" onclick="document.getElementById('gallery-image-input').click()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl text-xs font-semibold transition cursor-pointer text-center flex items-center justify-center space-x-2">
                             <i class="fa-solid fa-image text-xs"></i>
-                            <span>Importar Imagem da Nota</span>
+                            <span>Importar Foto e Reconhecer Produtos</span>
                         </button>
                     </div>
                 </div>
@@ -1013,81 +1015,98 @@
             }
         }
 
-        // Processar Foto da Nota via IA com Mensagens de Progresso Dinâmicas
+        // Tirar foto da nota e reconhecer os produtos (OCR no aparelho,
+        // sem chave de API): lê o texto do cupom e monta a lista pra revisar.
         async function processCameraPhoto(event) {
             const file = event.target.files[0];
             if (!file) return;
-
             closeScanModal();
             const loadingModal = document.getElementById('loading-modal');
             const statusText = document.getElementById('loading-status-text');
             loadingModal.classList.remove('hidden');
-
             try {
-                statusText.innerText = "Compactando e preparando imagem...";
-                const base64Data = await fileToBase64(file);
-                const cleanBase64 = base64Data.split(',')[1];
-                const mimeType = file.type || 'image/jpeg';
-
-                statusText.innerText = "Enviando para o modelo visual e lendo produtos...";
-
-                const promptText = `Analise esta imagem de nota fiscal ou cupom fiscal e extraia as informações em um JSON válido estruturado exatamente neste formato, sem markdown extra ou blocos de código adicionais:
-{
-  "store": "Nome do Estabelecimento",
-  "date": "YYYY-MM-DD",
-  "totalValue": "R$ 0,00",
-  "items": [
-    {
-      "name": "Nome limpo e claro do produto",
-      "qty": 1,
-      "unit": "un",
-      "category": "Mercearia"
-    }
-  ]
-}
-Categorias permitidas: Mercearia, Laticínios, Hortifrúti, Bebidas, Limpeza, Outros.
-Unidades permitidas: un, kg, g, L, ml, pct, cx.`;
-
-                const apiKey = ""; 
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{
-                            parts: [
-                                { text: promptText },
-                                { inline_data: { mime_type: mimeType, data: cleanBase64 } }
-                            ]
-                        }]
-                    })
+                if (typeof Tesseract === 'undefined') throw new Error('OCR não carregou');
+                statusText.innerText = "Lendo a foto da nota...";
+                const result = await Tesseract.recognize(file, 'por', {
+                    logger: (m) => {
+                        if (m.status === 'recognizing text') {
+                            statusText.innerText = 'Reconhecendo produtos... ' + Math.round((m.progress || 0) * 100) + '%';
+                        }
+                    }
                 });
-
-                statusText.innerText = "Organizando itens extraídos...";
-                const result = await response.json();
-                const textResponse = result.candidates[0].content.parts[0].text;
-                
-                const cleanedJsonStr = textResponse.replace(/```json/g, '').replace(/```/g, '').trim();
-                const parsedData = JSON.parse(cleanedJsonStr);
-
+                const text = (result && result.data && result.data.text) || '';
+                statusText.innerText = "Organizando os produtos encontrados...";
+                const parsed = parseInvoicePhotoText(text);
                 loadingModal.classList.add('hidden');
-
+                if (!parsed.items.length) {
+                    alert('Não reconheci produtos nessa foto. Tente de novo com a nota bem iluminada, reta e ocupando a tela toda.');
+                    return;
+                }
                 window.currentScannedHeader = {
-                    store: parsedData.store || 'Estabelecimento',
-                    date: parsedData.date || new Date().toISOString().split('T')[0],
-                    totalValue: parsedData.totalValue || 'R$ 0,00'
+                    store: parsed.store || 'Estabelecimento',
+                    date: parsed.date || new Date().toISOString().split('T')[0],
+                    totalValue: parsed.totalValue || 'R$ 0,00'
                 };
-                tempScannedItems = parsedData.items || [];
-
+                tempScannedItems = parsed.items;
                 renderReviewItems();
                 openReviewModal();
-
+                showToast(parsed.items.length + ' produto(s) reconhecido(s) na foto! Confira a lista.');
             } catch (error) {
-                console.error("Erro ao processar imagem:", error);
+                console.error("Erro ao reconhecer a foto:", error);
                 loadingModal.classList.add('hidden');
-                alert("Não foi possível ler os itens da imagem. Tente novamente com uma foto mais nítida.");
+                alert("Não foi possível reconhecer os produtos da foto. Confira a internet na primeira leitura e tente de novo.");
             } finally {
                 event.target.value = '';
             }
+        }
+
+        // Texto lido da foto do cupom vira itens: aceita o formato do
+        // DANFE (nome, código, Qtde., UN) e linhas simples nome + valor.
+        function parseInvoicePhotoText(text) {
+            const clean = String(text || '').replace(/\u00a0/g, ' ');
+            const items = [];
+            const danfeRegex = /([^\n()]{3,}?)\s*\(C[óo]digo:\s*[^)]+\)[\s\S]{0,80}?Qtde\.?:?\s*([\d.,]+)\s+UN:?\s*(\S+)/gi;
+            let m;
+            while ((m = danfeRegex.exec(clean)) !== null) {
+                const qtyRaw = parseFloat(m[2].replace('.', '').replace(',', '.'));
+                items.push({
+                    name: m[1].trim(),
+                    qty: isNaN(qtyRaw) ? 1 : Math.max(1, Math.round(qtyRaw)),
+                    unit: (m[3] || 'un').toLowerCase(),
+                    category: 'Mercearia'
+                });
+            }
+            if (!items.length) {
+                clean.split(/\n+/).forEach((line) => {
+                    const row = line.replace(/\s+/g, ' ').trim();
+                    if (row.length < 5) return;
+                    if (/cnpj|cpf|total|troco|desconto|pagamento|forma|chave|consulta|protocolo|autoriza/i.test(row)) return;
+                    const money = row.match(/(\d{1,3}(?:\.\d{3})*,\d{2})\s*$/);
+                    if (!money) return;
+                    let name = row.slice(0, money.index).trim()
+                        .replace(/^\d+\s*[-.)]?\s*/, '')
+                        .replace(/\s+\d{6,}\s*$/, '')
+                        .replace(/\s+\d+(?:[.,]\d+)?\s*(UN|KG|G|L|ML|PCT|CX)\s*$/i, '')
+                        .trim();
+                    const qtyMatch = row.match(/\b(\d+(?:[.,]\d+)?)\s*(UN|KG|G|L|ML|PCT|CX)\b/i);
+                    if (name.length < 3 || !/[A-Za-zÀ-ÿ]{3}/.test(name)) return;
+                    items.push({
+                        name: name,
+                        qty: qtyMatch ? Math.max(1, Math.round(parseFloat(qtyMatch[1].replace(',', '.')))) : 1,
+                        unit: qtyMatch ? qtyMatch[2].toLowerCase() : 'un',
+                        category: 'Mercearia'
+                    });
+                });
+            }
+            const totalMatch = clean.match(/(?:valor\s*(?:total|a pagar)|total)\D{0,20}([\d.]+,\d{2})/i);
+            const dateMatch = clean.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+            const storeMatch = clean.match(/([^\n]{3,})\n[^\n]*CNPJ/i);
+            return {
+                store: storeMatch ? storeMatch[1].trim() : '',
+                date: dateMatch ? dateMatch[3] + '-' + dateMatch[2] + '-' + dateMatch[1] : '',
+                totalValue: totalMatch ? 'R$ ' + totalMatch[1] : '',
+                items: items
+            };
         }
 
         function fileToBase64(file) {
