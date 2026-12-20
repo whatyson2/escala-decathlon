@@ -34,6 +34,7 @@ function consultarNota_(body) {
   var host = url.replace(/^https?:\/\//i, '').split('/')[0].toLowerCase();
   if (!/\.gov\.br$/.test(host)) return json_({ ok: false, error: 'host-nao-permitido', host: host });
 
+  url = url.replace(/\|/g, '%7C');
   var resp = UrlFetchApp.fetch(url, {
     method: 'get',
     followRedirects: true,
