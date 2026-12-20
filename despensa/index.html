@@ -393,7 +393,7 @@
             try {
                 const hash = window.location.hash || '';
                 if (!hash.startsWith('#sefaz=')) return;
-                const texto = decodeURIComponent(escape(atob(hash.slice(7))));
+                const texto = decodeURIComponent(escape(atob(decodeURIComponent(hash.slice(7)))));
                 history.replaceState(null, '', window.location.pathname + window.location.search);
                 const parsed = parseInvoicePhotoText(texto);
                 if (!parsed.items.length) { alert('Recebi o texto da tela, mas não achei produtos nele. Confira se os itens da nota estavam aparecendo antes de tocar no favorito.'); return; }
@@ -406,7 +406,7 @@
                 renderReviewItems();
                 openReviewModal();
                 showToast(parsed.items.length + ' produto(s) puxado(s) da SEFAZ!');
-            } catch (e) { /* endereço sem itens: segue normal */ }
+            } catch (e) { alert('Chegou um texto da SEFAZ, mas não consegui abrir. Toca no favorito de novo na tela dos itens.'); }
         }
 
         function saveToStorage() {
