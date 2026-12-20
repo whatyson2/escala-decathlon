@@ -1150,7 +1150,7 @@
         function parseInvoicePhotoText(text) {
             const clean = String(text || '').replace(/\u00a0/g, ' ');
             const items = [];
-            const danfeRegex = /([^\n()]{3,}?)\s*\(C[óo]digo:\s*[^)]+\)[\s\S]{0,80}?Qtde\.?:?\s*([\d.,]+)\s+UN:?\s*(\S+)/gi;
+            const danfeRegex = /([^\n()]{3,}?)\s*\(C[óo]digo:\s*[^)]+\)[\s\S]{0,160}?Qtde\.?\s*:?\s*([\d.,]+)[\s\S]{0,40}?UN\s*:?\s*([A-Za-z]{1,4})/gi;
             let m;
             while ((m = danfeRegex.exec(clean)) !== null) {
                 const qtyRaw = parseFloat(m[2].replace('.', '').replace(',', '.'));
