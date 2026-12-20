@@ -819,7 +819,20 @@ $("secaoModal").addEventListener("click",e=>{if(e.target===$("secaoModal"))fecha
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&secaoAberta)fecharSecaoModal()});
 function extrairCodigo(txt){
   txt=String(txt||"").trim();
+  // Link da Decathlon: o código vem em vários formatos conforme a página
+  // (...-8738058/p, /p/8738058, ?sku=..., mcId=...). Aceita todos.
   const link=txt.match(/-(\d{7})(?:\/|\?|#|$)/);if(link)return link[1];
+  const noCaminho=txt.match(/\/(?:p|produto)\/(\d{6,8})(?:\/|\?|#|$)/i);if(noCaminho)return noCaminho[1];
+  const noParametro=txt.match(/[?&](?:sku|mcId|productId|codigo|refId)=(\d{6,13})/i);if(noParametro)return noParametro[1];
+  if(/^https?:\/\//i.test(txt)){
+    const seteDigitos=txt.match(/(\d{7})/);if(seteDigitos)return seteDigitos[1];
+    // Link sem código: busca pelo nome que está no endereço
+    try{
+      const caminho=new URL(txt).pathname.split("/").filter(Boolean);
+      const slug=(caminho.find(parte=>parte.indexOf("-")>-1)||"").replace(/-/g," ").trim();
+      if(slug)return slug;
+    }catch(e){}
+  }
   const digitos=txt.replace(/\D/g,"");
   return digitos||txt;
 }
