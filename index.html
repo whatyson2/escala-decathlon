@@ -3845,6 +3845,7 @@
         : tipo === 'som' ? { icon: 'fa-volume-high', label: 'Som do vídeo' }
         : tipo === 'video' ? { icon: 'fa-play', label: 'Vídeo' }
         : tipo === 'filme' ? { icon: 'fa-film', label: 'Filme' }
+        : tipo === 'configuracao' ? { icon: 'fa-gear', label: 'Configuração' }
         : { icon: 'fa-file-lines', label: 'Página' };
     }
 
@@ -7189,6 +7190,9 @@
             return;
         }
         window.activeSettingsCollabId = collab.id;
+        if (typeof window.logSessionClick === 'function') {
+            window.logSessionClick({ tipo: 'configuracao', nome: 'Configurações do perfil' + (collab.name ? ' de ' + collab.name : '') });
+        }
 
         const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(collab.id);
         const verifiedInfo = window.verifiedProfileDocs ? window.verifiedProfileDocs[collab.id] : null;
