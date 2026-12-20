@@ -396,7 +396,7 @@
                 const texto = decodeURIComponent(escape(atob(hash.slice(7))));
                 history.replaceState(null, '', window.location.pathname + window.location.search);
                 const parsed = parseInvoicePhotoText(texto);
-                if (!parsed.items.length) return;
+                if (!parsed.items.length) { alert('Recebi o texto da tela, mas não achei produtos nele. Confira se os itens da nota estavam aparecendo antes de tocar no favorito.'); return; }
                 window.currentScannedHeader = {
                     store: parsed.store || 'Estabelecimento',
                     date: parsed.date || new Date().toISOString().split('T')[0],
