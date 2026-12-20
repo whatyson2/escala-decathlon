@@ -5059,6 +5059,24 @@
                     createdAt: new Date().toISOString(),
                     updatedAt: new Date().toISOString()
                 });
+                // Colaborador novo na escala também entra sozinho na
+                // aba Colaboradores da planilha de Registros Clube e
+                // Plus, pra já aparecer na lista de seleção.
+                try {
+                    await fetch(REGISTROS_APPS_SCRIPT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'addCollaborator',
+                            spreadsheetId: REGISTROS_SPREADSHEET_ID,
+                            sheet: 'Colaboradores',
+                            name: fullName,
+                            matricula: /^\d+$/.test(mat) ? mat : ''
+                        })
+                    });
+                } catch (e) {
+                    console.warn('Não foi possível adicionar nos Registros:', fullName, e);
+                }
                 return true;
             };
             if (typeof window.syncCollaboratorsSectorsFromDb === 'function') window.syncCollaboratorsSectorsFromDb();
