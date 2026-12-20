@@ -800,6 +800,13 @@
     .bg-video-sound-btn-card { top: 8px; right: 8px; height: 32px; padding: 0 11px; font-size: 11px; }
     .bg-video-view-btn-card { top: 46px; right: 8px; height: 32px; padding: 0 11px; font-size: 11px; }
     #userProfileCard.pf-has-bg-video .pf-ident { padding-right: 94px; }
+    /* Celular: Som/Vídeo embaixo da foto, pra não espremer os balões
+       de cargo e esporte paixão. */
+    @media (max-width: 767px) {
+      #btnProfileBgVideoSound { top: 98px; left: 18px; right: auto; width: 76px; justify-content: center; padding: 0 6px; }
+      #btnProfileBgVideoView { top: 144px; left: 18px; right: auto; width: 76px; justify-content: center; padding: 0 6px; }
+      #userProfileCard.pf-has-bg-video .pf-ident { padding-right: 0; }
+    }
     #userProfileCard.pf-has-bg-media .pf-bottom-wave, #userProfileCard.pf-has-bg-media .pf-wave { display: none; }
 
     .pf-wave path:nth-child(1) { fill: rgba(255,255,255,.55); }
