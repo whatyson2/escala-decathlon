@@ -743,6 +743,10 @@
            acesso de 44 dígitos. Lemos a chave, tentamos buscar a página
            da nota e extrair os itens; se a SEFAZ bloquear a leitura
            automática, mostramos a chave e o botão pra abrir a nota lá. */
+        // Ponte Apps Script que busca a nota no servidor (sem bloqueio de
+        // CORS do navegador). Cole aqui a URL implantada do
+        // scripts/ConsultaNotaFiscal.gs quando ele estiver no ar.
+        const NOTA_FISCAL_BRIDGE_URL = '';
         let qrScanner = null;
         let qrBusy = false;
 
@@ -804,9 +808,9 @@
 
         function invoiceConsultUrl(text, key) {
             const raw = String(text || '').trim();
-            // Goiás: o link direto do QR cai em "Sessão Expirada" sem passar
-            // pela verificação; a entrada da consulta é onde marca a caixa.
-            if (key && key.startsWith('52')) return 'https://nfeweb.sefaz.go.gov.br/nfeweb/sites/nfe/consulta-completa';
+            // Link completo do QR (com o código de validação) abre a nota
+            // direto. Só a chave digitada, sem esse código, cai na entrada
+            // da consulta, onde marca a caixa de verificação.
             if (/^https?:\/\//i.test(raw)) return raw;
             // Goiás (52): consulta oficial da NFC-e
             return 'https://nfeweb.sefaz.go.gov.br/nfeweb/sites/nfe/consulta-completa';
@@ -854,6 +858,32 @@
                 'https://api.allorigins.win/raw?url=' + encodeURIComponent(consultUrl),
                 'https://corsproxy.io/?url=' + encodeURIComponent(consultUrl)
             ];
+            if (NOTA_FISCAL_BRIDGE_URL) {
+                try {
+                    const bridgeResp = await fetch(NOTA_FISCAL_BRIDGE_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'consultarNota', url: consultUrl, chave: key })
+                    });
+                    const bridgeData = await bridgeResp.json();
+                    if (bridgeData && bridgeData.ok && bridgeData.html) {
+                        const parsedBridge = parseInvoiceHtml(bridgeData.html);
+                        if (parsedBridge && parsedBridge.items.length) {
+                            window.currentScannedHeader = {
+                                store: parsedBridge.store || 'Estabelecimento',
+                                date: parsedBridge.date || new Date().toISOString().split('T')[0],
+                                totalValue: parsedBridge.totalValue || 'R$ 0,00'
+                            };
+                            tempScannedItems = parsedBridge.items;
+                            closeScanModal();
+                            renderReviewItems();
+                            openReviewModal();
+                            showToast('Nota encontrada pelo QR Code! Confira os itens.');
+                            return;
+                        }
+                    }
+                } catch (e) { /* segue pros outros caminhos */ }
+            }
             for (const proxyUrl of proxies) {
                 try {
                     const resp = await fetch(proxyUrl);
