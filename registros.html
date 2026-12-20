@@ -2539,7 +2539,7 @@
     let isLoginPasswordVisible = false;
 
     const SESSION_STORAGE_KEY = "registrofacil_logged_user";
-    const COLLABORATORS_CACHE_KEY = "registrofacil_sheet_collaborators_v1";
+    const COLLABORATORS_CACHE_KEY = "registrofacil_sheet_collaborators_v2";
     const COLLABORATORS_CACHE_TTL_MS = 1000 * 60 * 60 * 6; // 6 horas de cache no localStorage
 
     // Rotação de 8 esportes orientados para avançar da esquerda para a direita
@@ -6806,7 +6806,7 @@ function handleThemePostRequest_(e) {
     }
 
     async function fetchSheetCollaboratorsDirectCSV(sheetName = "Colaboradores") {
-      const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(
+      const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(
         sheetName
       )}&_ts=${Date.now()}`;
       const res = await fetch(url);
