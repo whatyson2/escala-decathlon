@@ -705,7 +705,7 @@ function estadoListaHtml(){
 }
 function esporteDoItemSalvo(p){
   if(p&&p.esporte)return String(p.esporte).trim();
-  const inf=inferirEsporte({name:(p&&(p.produto||p.name))||"",url:(p&&(p.link||p.url))||""});
+  const inf=inferirEsporteProduto({name:(p&&(p.produto||p.name))||"",url:(p&&(p.link||p.url))||""});
   return inf.esporte||"";
 }
 function listaBrutaSecao(sec){
