@@ -3842,6 +3842,9 @@
     function accessLogClickTypeLabel(tipo) {
       return tipo === 'perfil' ? { icon: 'fa-user', label: 'Perfil' }
         : tipo === 'link' ? { icon: 'fa-link', label: 'Link' }
+        : tipo === 'som' ? { icon: 'fa-volume-high', label: 'Som do vídeo' }
+        : tipo === 'video' ? { icon: 'fa-play', label: 'Vídeo' }
+        : tipo === 'filme' ? { icon: 'fa-film', label: 'Filme' }
         : { icon: 'fa-file-lines', label: 'Página' };
     }
 
@@ -9449,8 +9452,26 @@
       }
     };
 
+    // Clique em Som/Vídeo entra no log de acesso (Quem logou), com o
+    // nome de quem é o vídeo e onde foi: perfil ou card personalizado.
+    function logBgVideoClick(tipo, event) {
+      try {
+        if (typeof window.logSessionClick !== 'function') return;
+        const btn = event && event.currentTarget;
+        let dono = btn && btn.dataset ? String(btn.dataset.bgOwner || '').trim() : '';
+        let onde = dono ? 'card personalizado' : 'perfil';
+        if (!dono) {
+          const nameEl = document.getElementById('userName');
+          dono = nameEl ? String(nameEl.textContent || '').trim() : '';
+        }
+        const rotulo = tipo === 'som' ? 'Som do vídeo' : 'Vídeo';
+        window.logSessionClick({ tipo: tipo, nome: rotulo + (dono ? ' de ' + dono : '') + ' (' + onde + ')' });
+      } catch (e) {}
+    }
+
     window.toggleBgVideoSound = function(event) {
       if (event) { event.preventDefault(); event.stopPropagation(); }
+      logBgVideoClick('som', event);
       bgVideoSoundState.userInteracted = true;
       christmasMusicState.userInteracted = true;
       bgVideoSoundState.soundOn = !bgVideoSoundState.soundOn;
@@ -9464,6 +9485,7 @@
     window.openBgVideoViewer = function(event, src) {
       if (event) { event.preventDefault(); event.stopPropagation(); }
       if (!src) return;
+      logBgVideoClick('video', event);
       bgVideoSoundState.userInteracted = true;
       christmasMusicState.userInteracted = true;
       const old = document.getElementById('bgVideoViewerModal');
@@ -12763,8 +12785,8 @@
           : '';
 
         const bgVideoSoundBtnHtml = isBgVid
-          ? `<button type="button" data-bg-video-sound-btn onclick="toggleBgVideoSound(event)" title="Som do vídeo: ativar" aria-label="Som do vídeo: ativar" aria-pressed="false" class="bg-video-sound-btn bg-video-sound-btn-card"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>Som</span></button>
-             <button type="button" onclick="openBgVideoViewer(event, '${item.imagemFundo}')" title="Ver o vídeo de fundo" aria-label="Ver o vídeo de fundo" class="bg-video-sound-btn bg-video-view-btn-card"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Vídeo</span></button>`
+          ? `<button type="button" data-bg-video-sound-btn data-bg-owner="${shortName}" onclick="toggleBgVideoSound(event)" title="Som do vídeo: ativar" aria-label="Som do vídeo: ativar" aria-pressed="false" class="bg-video-sound-btn bg-video-sound-btn-card"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i><span>Som</span></button>
+             <button type="button" data-bg-owner="${shortName}" onclick="openBgVideoViewer(event, '${item.imagemFundo}')" title="Ver o vídeo de fundo" aria-label="Ver o vídeo de fundo" class="bg-video-sound-btn bg-video-view-btn-card"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Vídeo</span></button>`
           : '';
 
         const bgOverlayHtml = item.hasCustomBgImage
@@ -15690,6 +15712,13 @@
       if (event.data && event.data.type === 'COLLAB_PHOTOS_REQUEST' &&
           typeof window.syncClubePlusPermissionsToIframe === 'function') {
         window.syncClubePlusPermissionsToIframe();
+      }
+      if (event.data && event.data.type === 'destino:filme-clique' &&
+          typeof window.logSessionClick === 'function') {
+        const titulo = String(event.data.titulo || '').trim();
+        if (titulo) {
+          window.logSessionClick({ tipo: 'filme', nome: titulo + (event.data.acao ? ' (' + event.data.acao + ')' : '') });
+        }
       }
       if (event.data && event.data.type === 'PRODUTOS_BUSCA_POPUP') {
         document.body.classList.toggle('produtos-buscando', !!event.data.open);

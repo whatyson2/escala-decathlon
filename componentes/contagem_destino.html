@@ -2507,16 +2507,28 @@
       }).join("");
     }
 
+    // Clique em filme avisa a página pai (app da escala), que registra
+    // no log de acesso de quem está logado. Sozinho, sem pai, não faz nada.
+    function reportMovieClick(id, acao) {
+      try {
+        if (window.parent === window) return;
+        const item = (typeof CATALOG !== "undefined" ? CATALOG : []).find(i => i.id === id);
+        window.parent.postMessage({ type: "destino:filme-clique", titulo: item ? item.title : id, acao: acao }, "*");
+      } catch (err) {}
+    }
+
     // Delegated click handler strictly separating Poster/Checkbox vs Title/Subtitle
     gridEl.addEventListener("click", (e) => {
       const watchTarget = e.target.closest('[data-action="toggle-watch"]');
       if (watchTarget) {
         e.stopPropagation();
+        reportMovieClick(watchTarget.dataset.id, watchedSet.has(watchTarget.dataset.id) ? "desmarcou" : "marcou assistido");
         toggleWatched(watchTarget.dataset.id);
         return;
       }
       const descTarget = e.target.closest('[data-action="toggle-desc"]');
       if (descTarget) {
+        reportMovieClick(descTarget.dataset.id, "abriu descrição");
         toggleExpand(descTarget.dataset.id);
       }
     });
