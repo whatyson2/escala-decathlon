@@ -1418,6 +1418,38 @@
       <p class="text-[11px] text-slate-400">Planilha vinculada: aba <i>Backup Atualizado</i>.</p>
     </div>
   </div>
+  <script>
+    /* Botões superiores do menu sem esperar o módulo do Firebase baixar:
+       pinta já pela sessão salva no aparelho; quando o módulo carrega, as
+       rotinas normais conferem e corrigem qualquer diferença. */
+    (function () {
+      try {
+        var auth = JSON.parse(localStorage.getItem('escala_decathlon_saved_auth_v1') || 'null');
+        var name = String((auth && (auth.loggedInProfileName || auth.currentAdminUser)) || '')
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        if (!name) return;
+        var first = name.split(/\s+/)[0] || '';
+        var show = function (id, yes) {
+          var el = document.getElementById(id);
+          if (el && yes) el.classList.remove('hidden');
+        };
+        show('btnCollabSettings', true);
+        show('btnMenuLogout', true);
+        show('btnSiteSettings', name.indexOf('whatyson') !== -1);
+        show('btnDeleteRequests', name.indexOf('whatyson') !== -1 || first === 'cleia' || first === 'higor');
+        show('btnPushNotifications', ['whatyson', 'viviane', 'silvia', 'sabrinna', 'cleia', 'higor'].indexOf(first) !== -1);
+        /* Volume da música de Natal: no celular já nasce no menu, antes do Sair */
+        var musicBtn = document.getElementById('btnChristmasMusic');
+        if (musicBtn && window.matchMedia('(max-width: 767px)').matches) {
+          var actions = document.querySelector('#menuPanel .menu-profile-actions');
+          var logoutBtn = document.getElementById('btnMenuLogout');
+          if (actions && musicBtn.parentElement !== actions) actions.insertBefore(musicBtn, logoutBtn);
+          musicBtn.classList.remove('hidden');
+          musicBtn.classList.add('flex');
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Pedidos de exclusão de Clube/Plus aguardando aprovação (só Whatyson) -->
   <div id="deleteRequestsModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Pedidos de exclusão" onclick="if (event.target === this) closeDeleteRequestsModal()">
@@ -3530,6 +3562,8 @@
       btn.setAttribute('aria-label', btn.title);
     }
 
+    window.updateDeleteRequestsButton = updateDeleteRequestsButton;
+
     function syncCampoMinadoListener() {
       const veCampo = canSeeCampoMinado();
       if (veCampo && !campoMinadoUnsub) {
@@ -4214,6 +4248,8 @@
             : 'Ativar notificações neste aparelho para ' + person.nome;
       btn.setAttribute('aria-label', btn.title);
     }
+
+    window.updatePushNotificationsButton = updatePushNotificationsButton;
 
     async function registerPushServiceWorker() {
       // O SW fica na mesma pasta da página (ex.: /escala-decathlon/), então o
@@ -9112,6 +9148,7 @@
        junto dos botões do topo (antes do Sair); em telas grandes fica no
        cabeçalho, ao lado do atualizar. É o mesmo botão movido de lugar
        conforme a largura da tela, sem duplicar. */
+    window.updateChristmasMusicUI = updateChristmasMusicUI;
     const christmasMusicMobileQuery = window.matchMedia('(max-width: 767px)');
     function placeChristmasMusicButton() {
       const btn = document.getElementById('btnChristmasMusic');
@@ -15510,6 +15547,9 @@
       if (!p.classList.contains('hidden')) {
         renderLinks();
         if (typeof window.updateCollabSettingsGear === 'function') window.updateCollabSettingsGear();
+        if (typeof window.updateDeleteRequestsButton === 'function') window.updateDeleteRequestsButton();
+        if (typeof window.updatePushNotificationsButton === 'function') window.updatePushNotificationsButton();
+        if (typeof window.updateChristmasMusicUI === 'function') window.updateChristmasMusicUI();
         if (typeof window.updateDestinoMenuItem === 'function') window.updateDestinoMenuItem();
         const page = currentView === 'avisos' ? 'avisos'
           : currentView === 'custom_html' ? (window.activeCustomHtmlSlot === 'workload' ? 'carga' : window.activeCustomHtmlSlot === 'products' ? 'produtos' : 'clube')
