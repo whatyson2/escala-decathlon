@@ -159,7 +159,7 @@ digitação direta em HH:MM, com teclado numérico e dois-pontos automáticos.
 
 ---
 
-## `componentes/Contagem_Regressiva_-_Vingadores_Destino.html`
+## `componentes/contagem_destino.html`
 
 Contagem regressiva para a estreia de **Vingadores: Destino (16/12/2026)**,
 com guia de filmes/séries para assistir antes e checklist de progresso.
