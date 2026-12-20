@@ -536,17 +536,16 @@
     .color-picker-btn {
       position: relative; display: inline-flex; align-items: center; gap: 7px;
       height: 32px; padding: 0 12px 0 5px; border-radius: 12px;
-      border: 2px solid #e2e8f0; background: #fff; cursor: pointer;
+      border: 2px dashed #94a3b8; background: #f8fafc; cursor: pointer;
       font-size: 11px; font-weight: 800; color: #334155;
       transition: border-color .15s ease, transform .15s ease;
     }
     .color-picker-btn:hover { border-color: #60a5fa; transform: scale(1.04); }
     .color-picker-btn .wheel {
       width: 22px; height: 22px; border-radius: 9999px; flex-shrink: 0;
-      background: conic-gradient(#ef4444, #f59e0b, #facc15, #22c55e, #06b6d4, #2563eb, #7c3aed, #db2777, #ef4444);
-      border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.18);
+      background: #fff; border: 1px solid #e2e8f0;
       display: flex; align-items: center; justify-content: center;
-      color: #fff; font-size: 10px; text-shadow: 0 1px 2px rgba(0,0,0,.45);
+      color: #2563eb; font-size: 12px;
     }
     .color-picker-btn input[type="color"] {
       position: absolute; inset: 0; width: 100%; height: 100%;
@@ -1623,7 +1622,7 @@
                         <button type="button" onclick="selectNoticeShirtColor('#7c3aed', 'Roxa')" class="w-8 h-8 rounded-xl border-2 border-purple-900/20 bg-[#7c3aed] shadow-2xs hover:scale-105 transition" title="Roxa"></button>
                         <button type="button" onclick="selectNoticeShirtColor('#64748b', 'Cinza')" class="w-8 h-8 rounded-xl border-2 border-slate-600/30 bg-[#64748b] shadow-2xs hover:scale-105 transition" title="Cinza"></button>
                         <label class="color-picker-btn" title="Escolher outra cor">
-                            <span class="wheel"><i class="fa-solid fa-plus"></i></span>Outra cor
+                            <span class="wheel"><i class="fa-solid fa-palette"></i></span>Escolher cor
                             <input type="color" id="noticeShirtColorPicker" value="#2563eb" oninput="selectNoticeShirtColor(this.value, '')">
                         </label>
                     </div>
@@ -2845,7 +2844,7 @@
               <button type="button" onclick="selectProfileBgColor('#facc15')" class="w-8 h-8 rounded-xl border-2 border-yellow-600/30 bg-[#facc15] shadow-2xs hover:scale-105 transition" title="Amarelo"></button>
               <button type="button" onclick="selectProfileBgColor('#db2777')" class="w-8 h-8 rounded-xl border-2 border-pink-900/30 bg-[#db2777] shadow-2xs hover:scale-105 transition" title="Rosa"></button>
               <label class="color-picker-btn" title="Escolher outra cor">
-                <span class="wheel"><i class="fa-solid fa-plus"></i></span>Outra cor
+                <span class="wheel"><i class="fa-solid fa-palette"></i></span>Escolher cor
                 <input type="color" id="settingsBgColorPicker" value="#ffffff" oninput="selectProfileBgColor(this.value)">
               </label>
             </div>
