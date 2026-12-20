@@ -976,7 +976,7 @@
                 const items = [];
                 // Formato DANFE NFC-e da SEFAZ-GO: cada item vem como
                 // "NOME (Código: X) Qtde.:1 UN: UN Vl. Unit.: 4,79 Vl. Total 4,79"
-                const itemRegex = /([^\n()]{3,}?)\s*\(Código:\s*[^)]+\)\s*Qtde\.:\s*([\d.,]+)\s+UN:\s*(\S+)\s+Vl\.\s*Unit\.:\s*[\d.,]+\s+Vl\.\s*Total\s*[\d.,]+/gi;
+                const itemRegex = /([^\n()]{3,}?)\s*\(Código:\s*[^)]+\)[\s\S]{0,80}?Qtde\.:\s*([\d.,]+)\s+UN:\s*(\S+)/gi;
                 let m;
                 while ((m = itemRegex.exec(text)) !== null) {
                     const qtyRaw = parseFloat(m[2].replace('.', '').replace(',', '.'));
