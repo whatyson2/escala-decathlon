@@ -3830,9 +3830,7 @@
         ['Hora', log.hora || '-'],
         ['Como logou', accessLogMethodLabel(log.metodo)],
         ['Aparelho', log.dispositivo || '-'],
-        ['Tela', log.tela || '-'],
-        ['Idioma', log.idioma || '-'],
-        ['Navegador', log.userAgent || '-']
+        ['Tela', log.tela || '-']
       ];
       const infoHtml = '<div class="rounded-2xl border border-slate-100 bg-slate-50/70 px-3.5 py-3 space-y-1.5 mb-1">'
         + infoRows.map(([label, value]) =>
