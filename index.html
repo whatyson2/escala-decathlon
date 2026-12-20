@@ -3809,6 +3809,9 @@
       const log = accessLogList.find((item) => item.logId === logId);
       const modal = document.getElementById('accessLogClicksModal');
       if (!log || !modal) return;
+      // O modal nasce dentro do menu, que tem rolagem própria: a barra
+      // de rolagem do menu pintava por cima dele. Mover pro body.
+      if (modal.parentElement !== document.body) document.body.appendChild(modal);
       const nome = String(log.nome || 'Sem nome');
       const cliques = (Array.isArray(log.cliques) ? [...log.cliques] : [])
         .sort((a, b) => (Number(a.em) || 0) - (Number(b.em) || 0));
