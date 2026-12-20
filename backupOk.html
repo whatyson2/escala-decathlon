@@ -9345,8 +9345,12 @@
         const showView = Boolean(profileVideo && profileVideo.getAttribute('src') &&
           !profileVideo.classList.contains('hidden'));
         profileViewBtn.classList.toggle('hidden', !showView);
-        // Sem botão de som (vídeo sem áudio), o Vídeo sobe pro lugar dele
-        profileViewBtn.style.top = (profileBtn && !profileBtn.classList.contains('hidden')) ? '58px' : '12px';
+        // Sem botão de som (vídeo sem áudio), o Vídeo sobe pro lugar dele.
+        // No celular os dois ficam embaixo da foto: Som em 98px, Vídeo em 144px.
+        const soundVisible = profileBtn && !profileBtn.classList.contains('hidden');
+        profileViewBtn.style.top = window.innerWidth < 768
+          ? (soundVisible ? '144px' : '98px')
+          : (soundVisible ? '58px' : '12px');
       }
       document.querySelectorAll('[data-bg-video-sound-btn]').forEach(btn => {
         btn.classList.toggle('is-on', on);
