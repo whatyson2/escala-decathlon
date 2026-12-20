@@ -221,6 +221,15 @@
                             <span>Importar PDF da SEFAZ (Imprimir)</span>
                         </button>
                         <p class="text-[11px] text-slate-500">Na tela da SEFAZ, toque em Imprimir, salve como PDF e importe o arquivo aqui. Os produtos vêm direto pra lista.</p>
+                        <!-- Colar o texto todo da página da SEFAZ -->
+                        <div class="border-t border-slate-100 pt-3 space-y-2">
+                            <p class="text-[11px] font-semibold text-slate-700">Colar texto da página da SEFAZ</p>
+                            <textarea id="sefaz-paste-text" rows="4" placeholder="Na tela da SEFAZ, selecione tudo, copie e cole aqui o texto todo da página..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                            <button type="button" onclick="importSefazPastedText()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl text-xs font-semibold transition cursor-pointer text-center flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-paste text-xs"></i>
+                                <span>Pegar Produtos do Texto Colado</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1047,6 +1056,30 @@
             }
         }
 
+
+
+        // Texto todo da página da SEFAZ colado no app vira lista de
+        // produtos pra revisar, com loja, data e total quando vierem.
+        function importSefazPastedText() {
+            const area = document.getElementById('sefaz-paste-text');
+            const raw = area ? area.value.trim() : '';
+            if (!raw) { alert('Cole primeiro o texto todo da página da SEFAZ.'); return; }
+            const parsed = parseInvoicePhotoText(raw);
+            if (!parsed.items.length) {
+                alert('Não achei produtos nesse texto. Confira se colou a página toda, com os itens aparecendo.');
+                return;
+            }
+            closeScanModal();
+            window.currentScannedHeader = {
+                store: parsed.store || 'Estabelecimento',
+                date: parsed.date || new Date().toISOString().split('T')[0],
+                totalValue: parsed.totalValue || 'R$ 0,00'
+            };
+            tempScannedItems = parsed.items;
+            renderReviewItems();
+            openReviewModal();
+            showToast(parsed.items.length + ' produto(s) pego(s) do texto colado!');
+        }
 
         // PDF salvo no botão Imprimir da SEFAZ: extrai o texto do DANFE
         // e monta a lista de produtos pra revisar.
