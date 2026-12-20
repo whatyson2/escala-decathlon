@@ -5062,6 +5062,13 @@
                 // Colaborador novo na escala também entra sozinho na
                 // aba Colaboradores da planilha de Registros Clube e
                 // Plus, pra já aparecer na lista de seleção.
+                // Exceções: Vitória e o perfil Convidado nunca entram.
+                const nomeNorm = String(fullName || '').normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+                if (docId === '00000' || nomeNorm === 'convidado' ||
+                    nomeNorm.indexOf('vitoria') === 0) {
+                    return true;
+                }
                 try {
                     await fetch(REGISTROS_APPS_SCRIPT_URL, {
                         method: 'POST',
