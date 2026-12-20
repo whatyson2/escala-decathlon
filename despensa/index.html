@@ -804,9 +804,12 @@
 
         function invoiceConsultUrl(text, key) {
             const raw = String(text || '').trim();
+            // Goiás: o link direto do QR cai em "Sessão Expirada" sem passar
+            // pela verificação; a entrada da consulta é onde marca a caixa.
+            if (key && key.startsWith('52')) return 'https://nfeweb.sefaz.go.gov.br/nfeweb/sites/nfe/consulta-completa';
             if (/^https?:\/\//i.test(raw)) return raw;
             // Goiás (52): consulta oficial da NFC-e
-            return 'https://nfeweb.sefaz.go.gov.br/nfeweb/sites/nfce/danfeNFCe?p=' + key + '|2|1';
+            return 'https://nfeweb.sefaz.go.gov.br/nfeweb/sites/nfe/consulta-completa';
         }
 
         function formatInvoiceKey(key) {
@@ -877,21 +880,62 @@
             showQrResult(
                 '<p class="text-[11px] font-bold text-slate-800">Nota identificada</p>'
                 + '<p class="text-[11px] text-slate-500 break-all">Chave: ' + formatInvoiceKey(key) + '</p>'
-                + '<p class="text-[11px] text-slate-500">A SEFAZ não liberou a leitura automática dos itens. Abra a nota no site oficial ou importe pela foto do cupom aqui embaixo.</p>'
+                + '<p class="text-[11px] text-slate-500">A SEFAZ de Goiás pede marcar a caixa de verificação pra mostrar a nota, então os itens não vêm sozinhos. Toque em <b>Abrir consulta</b> (a chave vai copiada), cole a chave, marque a caixa, abra <b>Produtos e Serviços</b>, copie o texto dos itens e cole aqui embaixo.</p>'
                 + '<div class="flex gap-2">'
-                + '<a href="' + consultUrl + '" target="_blank" rel="noopener" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-semibold">Abrir nota na SEFAZ</a>'
+                + '<a href="' + consultUrl + '" target="_blank" rel="noopener" onclick="copyInvoiceKey(\'' + key + '\', true)" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-semibold">Abrir consulta na SEFAZ</a>'
                 + '<button type="button" onclick="copyInvoiceKey(\'' + key + '\')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 rounded-xl text-xs font-semibold cursor-pointer">Copiar chave</button>'
                 + '</div>'
+                + '<textarea id="qr-paste-items" rows="4" placeholder="Cole aqui o texto dos itens copiado da SEFAZ..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>'
+                + '<button type="button" onclick="importPastedInvoiceItems()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-xl text-xs font-semibold cursor-pointer">Importar itens colados</button>'
             );
         }
 
-        async function copyInvoiceKey(key) {
+        async function copyInvoiceKey(key, silent) {
             try {
                 await navigator.clipboard.writeText(key);
-                showToast('Chave da nota copiada!');
+                if (!silent) showToast('Chave da nota copiada!');
             } catch (e) {
-                alert('Chave da nota: ' + formatInvoiceKey(key));
+                if (!silent) alert('Chave da nota: ' + formatInvoiceKey(key));
             }
+        }
+
+        // Texto copiado da página da SEFAZ (Produtos e Serviços) vira itens
+        // pra revisar: cada linha com nome e valor, quantidade quando vier.
+        function importPastedInvoiceItems() {
+            const area = document.getElementById('qr-paste-items');
+            const raw = area ? area.value : '';
+            const items = [];
+            raw.split(/\n+/).forEach((line) => {
+                const clean = line.replace(/\s+/g, ' ').trim();
+                if (clean.length < 4) return;
+                if (/^(código|descricao|descrição|produto|quantidade|valor|total|item)\b/i.test(clean)) return;
+                const money = clean.match(/(\d{1,3}(?:\.\d{3})*,\d{2})\s*$/);
+                let name = money ? clean.slice(0, money.index).trim() : clean;
+                name = name.replace(/^\d+\s*[-.)]?\s*/, '').replace(/\s+\d{6,}\s*$/, '').trim();
+                const qtyMatch = clean.match(/\b(\d+(?:[.,]\d+)?)\s*(UN|KG|G|L|ML|PCT|CX)\b/i);
+                if (name.length < 3 || /total|desconto|troco|pagamento/i.test(name)) return;
+                items.push({
+                    name: name,
+                    qty: qtyMatch ? Math.max(1, Math.round(parseFloat(qtyMatch[1].replace(',', '.')))) : 1,
+                    unit: qtyMatch ? qtyMatch[2].toLowerCase() : 'un',
+                    category: 'Mercearia'
+                });
+            });
+            if (!items.length) {
+                alert('Não achei itens nesse texto. Copie a parte de Produtos e Serviços da nota e cole de novo.');
+                return;
+            }
+            const totalMatch = raw.match(/Valor\s*(?:total|a pagar)[^\d]{0,30}([\d.]+,\d{2})/i);
+            window.currentScannedHeader = {
+                store: 'Nota fiscal (QR Code)',
+                date: new Date().toISOString().split('T')[0],
+                totalValue: totalMatch ? 'R$ ' + totalMatch[1] : 'R$ 0,00'
+            };
+            tempScannedItems = items;
+            closeScanModal();
+            renderReviewItems();
+            openReviewModal();
+            showToast('Itens colados! Confira antes de enviar pra despensa.');
         }
 
         function parseInvoiceHtml(html) {
