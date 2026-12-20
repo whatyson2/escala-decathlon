@@ -28,7 +28,7 @@ function consultarNota_(body) {
   var chave = String(body.chave || '').replace(/\D/g, '');
   if (!/^https?:\/\//i.test(url)) {
     if (chave.length !== 44) return json_({ ok: false, error: 'sem-url-nem-chave' });
-    url = 'https://nfeweb.sefaz.go.gov.br/nfeweb/sites/nfce/danfeNFCe?p=' + chave + '|2|1';
+    url = 'https://nfeweb.sefaz.go.gov.br/nfeweb/sites/nfce/danfeNFCe?p=' + encodeURIComponent(chave + '|2|1');
   }
   // Só busca em site de SEFAZ (gov.br), nada de endereço qualquer.
   var host = url.replace(/^https?:\/\//i, '').split('/')[0].toLowerCase();

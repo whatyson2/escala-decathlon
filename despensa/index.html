@@ -974,7 +974,20 @@
                 const text = (doc.body ? doc.body.innerText : '').replace(/\u00a0/g, ' ');
                 if (!/NFC-?e|Nota Fiscal|DANFE/i.test(text)) return null;
                 const items = [];
-                doc.querySelectorAll('table tr').forEach((row) => {
+                // Formato DANFE NFC-e da SEFAZ-GO: cada item vem como
+                // "NOME (Código: X) Qtde.:1 UN: UN Vl. Unit.: 4,79 Vl. Total 4,79"
+                const itemRegex = /([^\n()]{3,}?)\s*\(Código:\s*[^)]+\)\s*Qtde\.:\s*([\d.,]+)\s+UN:\s*(\S+)\s+Vl\.\s*Unit\.:\s*[\d.,]+\s+Vl\.\s*Total\s*[\d.,]+/gi;
+                let m;
+                while ((m = itemRegex.exec(text)) !== null) {
+                    const qtyRaw = parseFloat(m[2].replace('.', '').replace(',', '.'));
+                    items.push({
+                        name: m[1].trim(),
+                        qty: isNaN(qtyRaw) ? 1 : Math.max(1, Math.round(qtyRaw)),
+                        unit: (m[3] || 'un').toLowerCase(),
+                        category: 'Mercearia'
+                    });
+                }
+                if (!items.length) doc.querySelectorAll('table tr').forEach((row) => {
                     const cells = [...row.querySelectorAll('td')].map(c => c.innerText.trim().replace(/\s+/g, ' '));
                     if (cells.length < 3) return;
                     const moneyIdx = cells.findIndex(c => /^R?\$?\s*\d{1,3}(\.\d{3})*,\d{2}$/.test(c));
@@ -988,8 +1001,9 @@
                 const totalMatch = text.match(/Valor\s*(?:total|a pagar)[^R\d]{0,30}R?\$?\s*([\d.]+,\d{2})/i);
                 const dateMatch = text.match(/(\d{2})\/(\d{2})\/(\d{4})/);
                 const storeEl = doc.querySelector('h1, h2, .nome, #nome, [class*="emitente"]');
+                const cnpjMatch = text.match(/([^\n]{3,})\n\s*CNPJ:/);
                 return {
-                    store: storeEl ? storeEl.innerText.trim().split('\n')[0] : '',
+                    store: cnpjMatch ? cnpjMatch[1].trim() : (storeEl ? storeEl.innerText.trim().split('\n')[0] : ''),
                     date: dateMatch ? dateMatch[3] + '-' + dateMatch[2] + '-' + dateMatch[1] : '',
                     totalValue: totalMatch ? 'R$ ' + totalMatch[1] : '',
                     items: items
