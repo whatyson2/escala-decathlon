@@ -5,11 +5,11 @@ Aplicação web da equipe, publicada no GitHub Pages:
 
 É um conjunto de páginas HTML independentes (sem build), que leem planilhas do
 Google Sheets e usam o Firebase (Firestore) para login, perfis, avisos e
-progresso de filmes. A página principal é o `index.html`.
+progresso de filmes. A página principal é o `vitPerfil.html`.
 
 ---
 
-## Página principal — `index.html`
+## Página principal — `vitPerfil.html`
 
 É a aplicação em si. O que ela faz:
 
@@ -66,7 +66,7 @@ progresso de filmes. A página principal é o `index.html`.
 - Perfil de teste, matrícula `00000`, aparece **somente no filtro Todos**,
   depois de todos os usuários, e só é visível para o Whatyson logado e para
   o próprio Convidado.
-- Usa a escala de outro colaborador, tem as mesmas configurações de um perfil normal
+- Usa a escala da Viviane, tem as mesmas configurações de um perfil normal
   (incluindo trocar o nome) e o banner de Vingadores: Destino liberado, com
   progresso próprio.
 - Logado como Convidado, pode ver o perfil dos outros colaboradores, mas
@@ -98,8 +98,8 @@ progresso de filmes. A página principal é o `index.html`.
   publicar. Não há comentários nos avisos.
 
 ### Páginas internas (iframe)
-- **Clube e Plus (Registro):** abre `registros.html` dentro da página.
-- **Carga Horária:** abre `calculadora.html` dentro da página.
+- **Clube e Plus (Registro):** abre `componentes/registros.html` dentro da página.
+- **Carga Horária:** abre `componentes/calculadora.html` dentro da página.
 - **Vingadores: Destino:** banner no perfil abre a contagem regressiva
   dentro da página, com altura automática.
 
@@ -110,10 +110,10 @@ dados: Projeto Escala e Registros Clube e Plus).
 
 ---
 
-## `registros.html` — Cadastros do Clube & Vendas do Plus
+## `componentes/registros.html` — Cadastros do Clube & Vendas do Plus
 
 Página de registro e histórico de Clube e Plus, usada dentro do
-`index.html` (aba Clube e Plus) e também acessível direto.
+`vitPerfil.html` (aba Clube e Plus) e também acessível direto.
 
 - **Cabeçalho:** botão **Entrar** (só aparece quando ninguém está logado;
   logado, o botão com nome/Sair não aparece) e o seletor **Cadastros do
@@ -151,7 +151,7 @@ manualmente na planilha.
 
 ---
 
-## `calculadora.html` — Calculadora de Ponto & Interjornada
+## `componentes/calculadora.html` — Calculadora de Ponto & Interjornada
 
 Calculadora de ponto usada na aba Carga Horária: horários de entrada,
 intervalo e saída, interjornada e projeções. Os campos de hora são de
@@ -159,12 +159,12 @@ digitação direta em HH:MM, com teclado numérico e dois-pontos automáticos.
 
 ---
 
-## `Contagem_Regressiva_-_Vingadores_Destino.html`
+## `componentes/Contagem_Regressiva_-_Vingadores_Destino.html`
 
 Contagem regressiva para a estreia de **Vingadores: Destino (16/12/2026)**,
 com guia de filmes/séries para assistir antes e checklist de progresso.
 
-- Dentro do `index.html`, aparece como banner no perfil de cada
+- Dentro do `vitPerfil.html`, aparece como banner no perfil de cada
   colaborador, mostrando **o progresso do dono daquele perfil**.
 - Só o dono do perfil (logado) pode marcar/desmarcar filmes; nos outros
   perfis é somente leitura.
@@ -175,10 +175,10 @@ com guia de filmes/séries para assistir antes e checklist de progresso.
 
 ## Outras páginas do repositório
 
-- `index.html` — cópia da aplicação (versão do index enviada pelo
-  Whatyson); a página oficial em uso é o `index.html`.
-- `despedidaVit.html` — página de despedida da Vitória ("Até logo, Vitória").
-- `indexTeste.html` — cópia de teste do index (inclui o design de
+- `index.html` — cópia da aplicação (versão do vitPerfil enviada pelo
+  Whatyson); a página oficial em uso é o `vitPerfil.html`.
+- `componentes/despedidaVit.html` — página de despedida da Vitória ("Até logo, Vitória").
+- `vitPerfilTeste.html` — cópia de teste do vitPerfil (inclui o design de
   perfil em teste; o oficial não usa esse design ainda).
 - `testeDesign.html` — teste do novo design do perfil, abre direto num
   colaborador para avaliar o visual.

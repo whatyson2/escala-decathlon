@@ -9177,7 +9177,7 @@
       modal.classList.remove('hidden');
     };
 
-    window.DESTINO_BANNER_SRC = 'Contagem_Regressiva_-_Vingadores_Destino.html';
+    window.DESTINO_BANNER_SRC = 'componentes/Contagem_Regressiva_-_Vingadores_Destino.html';
     /* Perfil da Vitória: visível só para ela e para o Whatyson */
     function __firstNameNorm(v) {
       return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/)[0] || '';
@@ -10954,18 +10954,18 @@
     }
 
     function getStoredWhatysonCustomHtml() {
-      return { mode: 'link', code: '', url: 'registros.html', title: 'Cadastro de Clube e Vendas PLUS' };
+      return { mode: 'link', code: '', url: 'componentes/registros.html', title: 'Cadastro de Clube e Vendas PLUS' };
     }
 
     function getStoredWhatysonWorkloadConfig() {
       const whatysonDoc = getWhatysonDbDoc();
       if (!whatysonDoc) {
-        return { mode: 'link', title: 'Carga Horária e Interjornada', url: 'calculadora.html', code: '' };
+        return { mode: 'link', title: 'Carga Horária e Interjornada', url: 'componentes/calculadora.html', code: '' };
       }
       return {
         mode: 'link',
         title: 'Carga Horária e Interjornada',
-        url: 'calculadora.html',
+        url: 'componentes/calculadora.html',
         code: ''
       };
     }

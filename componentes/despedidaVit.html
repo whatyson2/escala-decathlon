@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Até logo, Vitória</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bd-ink:#0B2B5B;
+    --bd-blue:#0082C3;
+    --bd-sun:#FFD23F;
+    --bd-paper:#F5F8FC;
+    --bd-sky:#DCEBF7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bd-sky);font-family:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--bd-ink)}
+
+  /* ===== Banner (tudo com prefixo .bd para colar no app sem conflito) ===== */
+  .bd{max-width:1080px;margin:0 auto;padding:16px}
+  .bd-card{display:grid;grid-template-columns:1fr;background:var(--bd-paper);border-radius:28px;overflow:hidden;border:1px solid rgba(11,43,91,.12)}
+  @media (min-width:860px){.bd-card{grid-template-columns:1.1fr 1fr}}
+
+  /* Galeria */
+  .bd-gallery{padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .bd-stage{position:relative;aspect-ratio:4/5;max-height:72vh;width:100%;border-radius:18px;overflow:hidden;background:var(--bd-ink);touch-action:pan-y;outline-offset:3px}
+  .bd-slide{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;pointer-events:none}
+  .bd-slide.is-active{opacity:1}
+  .bd-slide img{position:absolute;inset:0;width:100%;height:100%}
+  .bd-slide .bg{object-fit:cover;filter:blur(26px) brightness(.75);transform:scale(1.25)}
+  .bd-slide .fg{object-fit:contain}
+
+  .bd-meta{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+  .bd-chip{background:var(--bd-sun);color:var(--bd-ink);font-weight:600;font-size:.85rem;padding:6px 12px;border-radius:999px}
+  .bd-count{background:rgba(11,43,91,.82);color:#fff;font-size:.85rem;padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+
+  .bd-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--bd-ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(11,43,91,.3)}
+  .bd-nav:hover{background:var(--bd-sun)}
+  .bd-nav.prev{left:10px}
+  .bd-nav.next{right:10px}
+  .bd-nav svg{width:22px;height:22px}
+
+  .bd-thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
+  .bd-thumb{flex:0 0 auto;width:56px;height:56px;border-radius:12px;border:0;padding:0;overflow:hidden;cursor:pointer;opacity:.6;outline:3px solid transparent;outline-offset:2px;background:var(--bd-sky)}
+  .bd-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .bd-thumb:hover{opacity:1}
+  .bd-thumb[aria-current="true"]{opacity:1;outline-color:var(--bd-sun)}
+
+  /* Mensagem */
+  .bd-text{background:var(--bd-ink);color:#fff;padding:36px 28px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+  @media (min-width:860px){.bd-text{padding:56px 48px}}
+  .bd-title{font-family:'Bricolage Grotesque','Figtree',sans-serif;font-weight:800;font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.02;letter-spacing:-.02em;margin:0}
+  .bd-text p{margin:0;font-size:1.0625rem;line-height:1.65;max-width:46ch;color:rgba(255,255,255,.9)}
+  .bd-sign{font-weight:600;color:var(--bd-sun)}
+
+  .bd button:focus-visible,.bd-stage:focus-visible{outline:3px solid var(--bd-sun)}
+  .bd-nav:focus-visible{outline-color:var(--bd-blue)}
+  @media (prefers-reduced-motion:reduce){.bd-slide{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="bd" id="banner-despedida" aria-label="Despedida da Vitória">
+  <div class="bd-card">
+
+    <div class="bd-gallery">
+      <div class="bd-stage" id="bdStage" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="Fotos da Vitória">
+        <div id="bdSlides"></div>
+        <div class="bd-meta">
+          <span class="bd-chip" id="bdDate"></span>
+          <span class="bd-count" id="bdCount"></span>
+        </div>
+        <button class="bd-nav prev" id="bdPrev" aria-label="Foto anterior">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button class="bd-nav next" id="bdNext" aria-label="Próxima foto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="bd-thumbs" id="bdThumbs"></div>
+    </div>
+
+    <!-- ✏️ EDITE A MENSAGEM AQUI -->
+    <div class="bd-text">
+      <h1 class="bd-title">Até logo, Vitória</h1>
+      <p>Mais de 10 anos de Decathlon e 5 deles fundando e construindo esta loja com a gente. Você não está dizendo adeus, está só mudando de loja, e tudo o que você plantou aqui continua vivo em cada um de nós.</p>
+      <p>Obrigado pela parceria e por tudo que aprendemos com você. Nos dias bons e nos difíceis, foi você quem sempre nos motivou a ir um pouco além.</p>
+      <p>Com a sua dedicação aos treinos, você sempre mostrou que a casa do futuro é o nosso corpo, e que ela se constrói um dia de cada vez. Continue construindo a sua. Vai com tudo, Vit. Isso não é um adeus, é um até logo.</p>
+      <p class="bd-sign">Com carinho, equipe</p>
+    </div>
+
+  </div>
+</section>
+
+<script>
+(function(){
+  var BASE = 'https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Vit/';
+  var FOTOS = [
+    'IMG-20250227-WA0008.jpg','IMG-20250312-WA0016.jpg','IMG-20250413-WA0026.jpg',
+    'IMG-20250813-WA0040.jpg','IMG-20250813-WA0047.jpg','IMG-20250913-WA0012.jpg',
+    'IMG-20250921-WA0014.jpg','IMG-20251022-WA0053.jpg','IMG-20251130-WA0039.jpg',
+    'IMG-20251229-WA0085.jpg','IMG-20260311-WA0090.jpg','IMG-20260311-WA0091.jpg',
+    'IMG-20260311-WA0120.jpg','IMG-20261209-WA0022.jpg','IMG-20261209-WA0024.jpg'
+  ];
+  var INTERVALO = 5000;
+  var MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+  var slidesEl = document.getElementById('bdSlides');
+  var thumbsEl = document.getElementById('bdThumbs');
+  var stage = document.getElementById('bdStage');
+  var dateEl = document.getElementById('bdDate');
+  var countEl = document.getElementById('bdCount');
+  var atual = 0, timer = null, pausado = false;
+
+  function rotulo(nome){
+    var m = /IMG-(\d{4})(\d{2})/.exec(nome);
+    return m ? MESES[parseInt(m[2],10)-1] + ' ' + m[1] : '';
+  }
+
+  FOTOS.forEach(function(nome, i){
+    var url = BASE + nome;
+    var s = document.createElement('div');
+    s.className = 'bd-slide';
+    s.setAttribute('aria-hidden', 'true');
+    var bg = new Image(); bg.className = 'bg'; bg.alt = ''; bg.src = url; bg.loading = i < 2 ? 'eager' : 'lazy';
+    var fg = new Image(); fg.className = 'fg'; fg.alt = 'Foto ' + (i+1) + ' de ' + FOTOS.length + ' da Vitória'; fg.src = url; fg.loading = i < 2 ? 'eager' : 'lazy';
+    s.appendChild(bg); s.appendChild(fg);
+    slidesEl.appendChild(s);
+
+    var t = document.createElement('button');
+    t.type = 'button';
+    t.className = 'bd-thumb';
+    t.setAttribute('aria-label', 'Ir para a foto ' + (i+1));
+    var ti = new Image(); ti.alt = ''; ti.src = url; ti.loading = 'lazy';
+    t.appendChild(ti);
+    t.addEventListener('click', function(){ ir(i); reiniciar(); });
+    thumbsEl.appendChild(t);
+  });
+
+  function ir(n){
+    var slides = slidesEl.children, thumbs = thumbsEl.children;
+    atual = (n + FOTOS.length) % FOTOS.length;
+    for (var i = 0; i < slides.length; i++){
+      var ativo = i === atual;
+      slides[i].classList.toggle('is-active', ativo);
+      slides[i].setAttribute('aria-hidden', ativo ? 'false' : 'true');
+      if (ativo) thumbs[i].setAttribute('aria-current', 'true'); else thumbs[i].removeAttribute('aria-current');
+    }
+    dateEl.textContent = rotulo(FOTOS[atual]);
+    dateEl.style.display = dateEl.textContent ? '' : 'none';
+    countEl.textContent = (atual + 1) + ' / ' + FOTOS.length;
+    var th = thumbs[atual];
+    if (th && th.scrollIntoView) th.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'});
+  }
+
+  var reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function iniciar(){ if (reduzir || timer) return; timer = setInterval(function(){ if (!pausado && !document.hidden) ir(atual + 1); }, INTERVALO); }
+  function parar(){ clearInterval(timer); timer = null; }
+  function reiniciar(){ parar(); iniciar(); }
+
+  document.getElementById('bdPrev').addEventListener('click', function(){ ir(atual - 1); reiniciar(); });
+  document.getElementById('bdNext').addEventListener('click', function(){ ir(atual + 1); reiniciar(); });
+
+  stage.addEventListener('mouseenter', function(){ pausado = true; });
+  stage.addEventListener('mouseleave', function(){ pausado = false; });
+  stage.addEventListener('focusin', function(){ pausado = true; });
+  stage.addEventListener('focusout', function(){ pausado = false; });
+  stage.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft'){ ir(atual - 1); reiniciar(); }
+    if (e.key === 'ArrowRight'){ ir(atual + 1); reiniciar(); }
+  });
+
+  var x0 = null;
+  stage.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; pausado = true; }, {passive:true});
+  stage.addEventListener('touchend', function(e){
+    pausado = false;
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40){ ir(atual + (dx < 0 ? 1 : -1)); reiniciar(); }
+  });
+
+  ir(0);
+  iniciar();
+})();
+</script>
+</body>
+</html>
