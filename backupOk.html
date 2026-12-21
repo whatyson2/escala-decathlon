@@ -1775,7 +1775,7 @@
           return;
         }
         var viewerFirst = viewerKey.split(/\s+/)[0] || '';
-        var canSeeVitoria = ['whatyson', 'vitoria', 'sabrinna', 'silvia'].indexOf(viewerFirst) !== -1;
+        var canSeeVitoria = ['whatyson', 'vitoria', 'sabrinna', 'silvia', 'jivanildo'].indexOf(viewerFirst) !== -1;
         var canSeeGuest = ['whatyson', 'convidado'].indexOf(viewerFirst) !== -1;
         var people = snap.people.filter(function (p) {
           if (!p || !p.id || !p.name) return false;
@@ -12177,7 +12177,7 @@
     window.canViewVitoriaProfile = function() {
       const whatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
       const viewer = __firstNameNorm(window.loggedInProfileName || window.currentAdminUser);
-      return whatyson || ['vitoria', 'sabrinna', 'silvia'].includes(viewer);
+      return whatyson || ['vitoria', 'sabrinna', 'silvia', 'jivanildo'].includes(viewer);
     };
     window.isCollabHiddenFromViewer = function(collab) {
       return window.isVitoriaCollab(collab) && !window.canViewVitoriaProfile();
