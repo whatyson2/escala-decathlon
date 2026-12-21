@@ -79,10 +79,14 @@ a{color:var(--ac)}
 @keyframes girar{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s}}
 .del-link{color:#c5221f;font-weight:600}
-.codigo-linha{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:6px}
-.codigo-linha .codigo-txt{white-space:nowrap}
-.codigo-linha #qrBtn,.codigo-linha #copyBtn{padding:9px 14px;min-height:42px;white-space:nowrap}
-.codigo-linha .ver-deca{display:inline-flex;align-items:center;min-height:42px;white-space:nowrap;font-weight:600}
+.codigo-linha{margin-top:8px}
+.codigo-linha .codigo-txt{display:block;font-size:14px;margin-bottom:8px}
+.codigo-acoes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.codigo-acoes #qrBtn,.codigo-acoes #copyBtn,.codigo-acoes .ver-deca{display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 6px;min-height:44px;font-size:14px;line-height:1.2;border-radius:10px;white-space:normal}
+.codigo-acoes .ver-deca{border:1px solid var(--bd);font-weight:600;text-decoration:none;color:var(--ac);background:transparent}
+.salvar-linha{display:flex;gap:8px;margin-top:10px}
+.salvar-linha select{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+.salvar-linha #save{flex:1;padding:11px 8px;font-size:15px;white-space:nowrap}
 .lista-carregando{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;color:var(--mut);font-weight:600;text-align:center}
 .spinner.mini{width:22px;height:22px;margin:0;border-width:3px;flex:none}
 ".lista-erro{margin-top:14px;color:var(--mut)}
@@ -636,9 +640,9 @@ function renderResult(p){
     '</div><div class="produto-info"><div class="t">'+esc(p.name)+'</div>'+seloEsporteHtml(p)+
     '<div class="price">'+precoHtml(p)+'</div>'+tamanhosHtml(p)+
     '<p class="desc">'+esc(p.description)+'</p>'+
-    '<div class="codigo-linha"><span class="mut codigo-txt">Código '+esc(p.code)+'</span><button id="qrBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Gerar QR Code</button><button id="copyBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Copiar código</button><a class="ver-deca" href="'+esc(p.url)+'" target="_blank" rel="noopener">Ver na Decathlon</a></div>'+
+    '<div class="codigo-linha"><span class="mut codigo-txt">Código '+esc(p.code)+'</span><div class="codigo-acoes"><button id="qrBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Gerar QR Code</button><button id="copyBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Copiar código</button><a class="ver-deca" href="'+esc(p.url)+'" target="_blank" rel="noopener">Ver na Decathlon</a></div></div>'+
     '<div id="qrBox" style="display:none;text-align:center;margin-top:12px"><div id="qrImg" style="display:inline-block;background:#fff;padding:12px;border-radius:12px"></div><div class="mut" style="margin-top:6px">Aponte a câmera pro QR Code pra abrir no Cube.</div></div>'+
-    '<div class="row" style="margin-top:10px"><select id="sec" style="flex:1;min-width:0;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit">'+[...new Set(['Montanha','Água','Coletivos','Rodas','Raquetes','Fitness','Corrida',...items.map(x=>x.section).filter(Boolean)])].map(x=>'<option value="'+esc(x)+'"'+(x===(secaoDoProduto(p)||localStorage.getItem('produtosDecathlonSecao')||'Montanha')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><button id="save">Salvar na seção</button></div></div></div>'+caracteristicasHtml(p)+'</div>';
+    '<div class="salvar-linha"><select id="sec">'+[...new Set(['Montanha','Água','Coletivos','Rodas','Raquetes','Fitness','Corrida',...items.map(x=>x.section).filter(Boolean)])].map(x=>'<option value="'+esc(x)+'"'+(x===(secaoDoProduto(p)||localStorage.getItem('produtosDecathlonSecao')||'Montanha')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><button id="save">Salvar na seção</button></div></div></div>'+caracteristicasHtml(p)+'</div>';
   ligarCarrossel(p);
   atualizarBotaoSalvar();
   $("sec").onchange=atualizarBotaoSalvar;
