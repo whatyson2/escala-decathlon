@@ -7664,6 +7664,7 @@ function handleThemePostRequest_(e) {
         openScannerBtn.classList.remove("flex");
         scanBadge.classList.add("hidden");
         if (!scannerModal.classList.contains("hidden")) closeBarcodeScanner();
+        aplicarTravaIdentificadorMobile();
       } else {
         tabClubeBtn.className =
           "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-blue-700 shadow-sm";
@@ -8362,6 +8363,41 @@ function handleThemePostRequest_(e) {
       saleValueInput.value = numeric > 0 ? formatCurrencyBRL(numeric) : "";
     });
 
+    // Clube no celular: identificador só colando ou escaneando, sem digitar
+    const identificadorSomenteColarOuEscanear = () =>
+      window.matchMedia("(max-width: 767px)").matches;
+    function aplicarTravaIdentificadorMobile() {
+      const travar = identificadorSomenteColarOuEscanear() && activeTab === "clube";
+      identifierInput.readOnly = travar;
+      identifierInput.setAttribute("inputmode", travar ? "none" : "text");
+      identifierInput.placeholder = travar
+        ? "Cole ou escaneie o código"
+        : "Ex: 7891234567890...";
+      identifierInput.classList.toggle("bg-slate-100", travar);
+    }
+    identifierInput.addEventListener("beforeinput", (e) => {
+      if (!identifierInput.readOnly) return;
+      if (e.inputType === "insertFromPaste") return;
+      e.preventDefault();
+    });
+    identifierInput.addEventListener("paste", (e) => {
+      if (!identifierInput.readOnly) return;
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+      if (text.trim()) {
+        identifierInput.value = text.trim();
+        scanBadge.classList.add("hidden");
+        showToast("Número colado!", "info");
+      }
+    });
+    identifierInput.addEventListener("click", () => {
+      if (identifierInput.readOnly && !identifierInput.value) {
+        showToast("No celular, cole ou escaneie o código de barras.", "info");
+      }
+    });
+    window.addEventListener("resize", aplicarTravaIdentificadorMobile);
+    aplicarTravaIdentificadorMobile();
+
     pasteIdentifierBtn.addEventListener("click", async () => {
       try {
         if (navigator.clipboard && navigator.clipboard.readText) {
@@ -8374,7 +8410,7 @@ function handleThemePostRequest_(e) {
         }
       } catch (_) {}
       identifierInput.focus();
-      showToast("Toque no campo e selecione Colar.", "info");
+      showToast(identifierInput.readOnly ? "Não consegui colar. Copie o número e toque em Colar de novo, ou escaneie." : "Toque no campo e selecione Colar.", "info");
     });
 
     // =========================================================================
