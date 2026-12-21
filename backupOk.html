@@ -464,6 +464,11 @@
       .card-oculto .card-ocultavel-titulo .seta{transform:rotate(-90deg)}
       .card-oculto .card-ocultavel-corpo{display:none!important}
       .card-ocultavel-corpo{margin-top:10px}
+      .destino-card{background:linear-gradient(135deg,#0B2B5B,#123f7d);border-radius:18px;padding:8px;box-shadow:0 4px 14px rgba(11,43,91,.22)}
+      .destino-card .card-ocultavel-titulo{background:transparent;box-shadow:none;padding:6px 8px 10px;border-radius:0}
+      .destino-card .card-ocultavel-corpo{margin-top:0}
+      .destino-card.card-oculto{padding-bottom:8px}
+      .destino-card.card-oculto .card-ocultavel-titulo{padding-bottom:6px}
       .mini-car{padding:0;border:0;background:transparent;box-shadow:none}
       .mini-car .card-ocultavel-corpo{background:#fff;border:1px solid rgba(11,43,91,.12);border-radius:20px;padding:14px}
     }
@@ -4777,8 +4782,10 @@
         frame.loading = 'lazy';
         frame.title = 'Vingadores: Destino';
         frame.style.cssText = 'width:100%;border:0;border-radius:16px;height:220px;display:block;';
-        const ocultoDestino = localStorage.getItem('escala_card_oculto_destino') === '1';
+        const noPerfil = container.id !== 'destinoMenuBannerSlot';
+        const ocultoDestino = noPerfil && localStorage.getItem('escala_card_oculto_destino') === '1';
         container.classList.toggle('card-oculto', ocultoDestino);
+        container.classList.toggle('destino-card', noPerfil && window.innerWidth < 768);
         const tituloDestino = document.createElement('button');
         tituloDestino.type = 'button';
         tituloDestino.className = 'card-ocultavel-titulo';
@@ -4792,7 +4799,7 @@
         const corpoDestino = document.createElement('div');
         corpoDestino.className = 'card-ocultavel-corpo';
         corpoDestino.appendChild(frame);
-        container.appendChild(tituloDestino);
+        if (noPerfil) container.appendChild(tituloDestino);
         container.appendChild(corpoDestino);
     };
 
