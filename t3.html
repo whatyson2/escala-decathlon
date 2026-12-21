@@ -12937,7 +12937,7 @@
           if (!resp.ok) throw new Error('list ' + resp.status);
           const itens = await resp.json();
           fotos = (Array.isArray(itens) ? itens : []).map(it => it && it.name)
-            .filter(nome => nome && nome.startsWith(prefixo) && /\.(jpe?g|png|webp|gif|avif)$/i.test(nome)).sort();
+            .filter(nome => nome && /\.(jpe?g|png|webp|gif|avif)$/i.test(nome)).sort(); /* álbum compartilhado: todas as fotos dos 4 em qualquer perfil */
         } catch (e) { fotos = []; }
         montar(0); iniciar();
       })();
