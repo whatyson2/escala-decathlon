@@ -12536,10 +12536,11 @@
         });
       }
 
-      q('download').addEventListener('click', async (ev) => {
+      const downloadBtn = q('download');
+      if (downloadBtn) downloadBtn.addEventListener('click', async (ev) => {
         ev.stopPropagation();
         const nome = fotos[atual]; if (!nome) return;
-        const btn = q('download'); btn.disabled = true;
+        const btn = downloadBtn; btn.disabled = true;
         try {
           const resp = await fetch(cfg.base + encodeURIComponent(nome));
           if (!resp.ok) throw new Error('download ' + resp.status);
@@ -12761,7 +12762,7 @@
           '<div class="card-ocultavel-corpo">' +
           '<div class="mini-stage" data-mini="stage">' +
             '<div data-mini="slides"></div>' +
-            '<button type="button" class="mini-download" data-mini="download" aria-label="Baixar esta foto" title="Baixar esta foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></button>' +
+            (podeEditar ? '<button type="button" class="mini-download" data-mini="download" aria-label="Baixar esta foto" title="Baixar esta foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></button>' : '') +
             '<button type="button" class="mini-nav mini-prev" data-mini="prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
             '<button type="button" class="mini-nav mini-next" data-mini="next" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
             '<span class="mini-count" data-mini="count"></span>' +
