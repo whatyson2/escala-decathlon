@@ -532,7 +532,7 @@ async function carregarSalvosPlanilha(){
     if(d&&d.ok&&Array.isArray(d.salvos)){salvosPlanilha=d.salvos;return true}
     salvosPlanilha=null;erroCarregarSalvos=true;return false;
   }finally{
-    if(req===salvosReq){carregandoSalvos=false;renderList()}
+    if(req===salvosReq){carregandoSalvos=false;renderList();if(typeof atualizarBotaoSalvar==="function")atualizarBotaoSalvar()}
   }
 }
 function iconeCarac(titulo){
@@ -616,6 +616,18 @@ function ligarCarrossel(p){
   },{passive:true});
   img.onerror=()=>{if(imgs.length>1)mostrar(idx+1)};
 }
+
+function produtoJaSalvo(codigo,sec){
+  const cod=String(codigo||"");
+  if(Array.isArray(salvosPlanilha))return salvosPlanilha.some(x=>String(x.codigo||"")===cod&&(!sec||(x.secao||"Sem seção")===sec));
+  return items.some(x=>String(x.code||"")===cod&&(!sec||x.section===sec));
+}
+function atualizarBotaoSalvar(){
+  const b=$("save");if(!b||!cur)return;
+  const sec=$("sec")?$("sec").value.trim():"";
+  if(produtoJaSalvo(cur.code,sec)){b.textContent="Salvo ✓";b.disabled=true;b.style.background="#1a9e54";b.style.color="#fff";b.style.borderColor="#1a9e54"}
+  else{b.textContent="Salvar na seção";b.disabled=false;b.style.background="";b.style.color="";b.style.borderColor=""}
+}
 function renderResult(p){
   cur=p;
   mostrarLimpar();
@@ -628,6 +640,8 @@ function renderResult(p){
     '<div id="qrBox" style="display:none;text-align:center;margin-top:12px"><div id="qrImg" style="display:inline-block;background:#fff;padding:12px;border-radius:12px"></div><div class="mut" style="margin-top:6px">Aponte a câmera pro QR Code pra abrir no Cube.</div></div>'+
     '<div class="row" style="margin-top:10px"><select id="sec" style="flex:1;min-width:0;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit">'+[...new Set(['Montanha','Água','Coletivos','Rodas','Raquetes','Fitness','Corrida',...items.map(x=>x.section).filter(Boolean)])].map(x=>'<option value="'+esc(x)+'"'+(x===(secaoDoProduto(p)||localStorage.getItem('produtosDecathlonSecao')||'Montanha')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><button id="save">Salvar na seção</button></div></div></div>'+caracteristicasHtml(p)+'</div>';
   ligarCarrossel(p);
+  atualizarBotaoSalvar();
+  $("sec").onchange=atualizarBotaoSalvar;
   $("qrBtn").onclick=()=>{
     const box=$("qrBox");
     if(box.style.display!=="none"){box.style.display="none";$("qrBtn").textContent="Gerar QR Code";return}
@@ -666,7 +680,7 @@ function renderResult(p){
       items=items.filter(x=>x.code!==cur.code);
       items.push(Object.assign({},cur,{section:sec}));
       localStorage.setItem("produtosDecathlon",JSON.stringify(items));
-      renderList();
+      renderList();atualizarBotaoSalvar();
       toast("Produto salvo neste aparelho — "+sec,true);
       msg("Salvo só neste aparelho em "+sec+". Abra dentro da Escala Decathlon pra salvar na planilha com o seu nome.");
       return;
@@ -682,12 +696,12 @@ function renderResult(p){
     if(d&&d.ok){
       toast("✅ Produto salvo na lista — "+sec);
       msg("Produto salvo na lista de "+sec+" por "+nomeLogado+".");
-      await carregarSalvosPlanilha();
+      await carregarSalvosPlanilha();atualizarBotaoSalvar();
     }else{
       items=items.filter(x=>x.code!==cur.code);
       items.push(Object.assign({},cur,{section:sec,quemSalvou:nomeLogado}));
       localStorage.setItem("produtosDecathlon",JSON.stringify(items));
-      renderList();
+      renderList();atualizarBotaoSalvar();
       toast("Produto salvo neste aparelho — "+sec,true);
       msg("A ponte ainda não tem a versão nova, então salvei só neste aparelho em "+sec+". Atualize o scripts/PonteDecathlon.gs no Apps Script (nova versão) pra salvar na planilha.");
     }
