@@ -442,6 +442,10 @@
     .bd-nav.prev{left:10px}
     .bd-nav.next{right:10px}
     .bd-nav svg{width:22px;height:22px}
+    .bd-download{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#0B2B5B;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(11,43,91,.3);z-index:2}
+    .bd-download:hover{background:#FFD23F}
+    .bd-download:disabled{opacity:.55;cursor:wait}
+    .bd-download svg{width:22px;height:22px}
     .bd-thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 8px 6px;scrollbar-width:thin}
     .bd-thumb-wrap{position:relative;flex:0 0 auto}
     .bd-thumb{display:block;width:56px;height:56px;border-radius:12px;border:0;padding:0;overflow:hidden;cursor:pointer;opacity:.6;outline:3px solid transparent;outline-offset:2px;background:#DCEBF7}
@@ -12218,7 +12222,9 @@
     /* Quem pode enviar foto pro carrossel: Vitória, Sabrinna, Sílvia e Whatyson logados. */
     window.canUploadDespedidaFoto = function() {
       if (typeof window.isGuestLoggedIn === 'function' && window.isGuestLoggedIn()) return false;
-      return typeof window.canViewVitoriaProfile === 'function' && window.canViewVitoriaProfile();
+      const whatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      const viewer = __firstNameNorm(window.loggedInProfileName || window.currentAdminUser);
+      return whatyson || ['vitoria', 'sabrinna', 'silvia'].includes(viewer);
     };
 
     /* Quem pode excluir foto do carrossel: só o Whatyson logado. */
@@ -12256,6 +12262,7 @@
             '<div class="bd-stage" data-bd="stage" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="Fotos da Vitória">' +
               '<div data-bd="slides"></div>' +
               '<div class="bd-meta"><span class="bd-chip" data-bd="date"></span><span class="bd-count" data-bd="count"></span></div>' +
+              '<button type="button" class="bd-download" data-bd="download" aria-label="Baixar esta foto" title="Baixar esta foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></button>' +
               '<button type="button" class="bd-nav prev" data-bd="prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
               '<button type="button" class="bd-nav next" data-bd="next" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
             '</div>' +
@@ -12476,6 +12483,23 @@
         });
       }
 
+      q('download').addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        const nome = fotos[atual]; if (!nome) return;
+        const btn = q('download'); btn.disabled = true;
+        try {
+          const resp = await fetch(cfg.base + encodeURIComponent(nome));
+          if (!resp.ok) throw new Error('download ' + resp.status);
+          const blob = await resp.blob();
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = nome;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        } catch (e) {
+          window.open(cfg.base + encodeURIComponent(nome), '_blank');
+        } finally { btn.disabled = false; }
+      });
       q('prev').addEventListener('click', () => { ir(atual - 1); reiniciar(); });
       q('next').addEventListener('click', () => { ir(atual + 1); reiniciar(); });
       stage.addEventListener('mouseenter', () => { pausado = true; });
