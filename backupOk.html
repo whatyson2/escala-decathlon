@@ -12222,9 +12222,7 @@
     /* Quem pode enviar foto pro carrossel: Vitória, Sabrinna, Sílvia e Whatyson logados. */
     window.canUploadDespedidaFoto = function() {
       if (typeof window.isGuestLoggedIn === 'function' && window.isGuestLoggedIn()) return false;
-      const whatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
-      const viewer = __firstNameNorm(window.loggedInProfileName || window.currentAdminUser);
-      return whatyson || ['vitoria', 'sabrinna', 'silvia'].includes(viewer);
+      return typeof window.canViewVitoriaProfile === 'function' && window.canViewVitoriaProfile();
     };
 
     /* Quem pode excluir foto do carrossel: só o Whatyson logado. */
