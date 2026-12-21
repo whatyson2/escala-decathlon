@@ -12754,8 +12754,11 @@
       const hide = () => { clearInterval(window.__miniTimer); window.__miniTimer = null; slot.classList.add('hidden'); slot.innerHTML = ''; slot.dataset.key = ''; };
       const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
       const dono = collab ? __firstNameNorm(collab.name) : '';
+      const viewerMini = __firstNameNorm(window.loggedInProfileName || window.currentAdminUser);
+      const viewerEhUmDos4 = window.MINI_CARROSSEL_PERFIS.includes(viewerMini)
+        || (typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn());
       if (isMaintenanceMode || currentView === 'avisos' || currentView === 'custom_html' || !collab
-          || !window.MINI_CARROSSEL_PERFIS.includes(dono)
+          || !window.MINI_CARROSSEL_PERFIS.includes(dono) || !viewerEhUmDos4
           || window.isCollabHiddenFromViewer(collab)) { hide(); return; }
       slot.classList.remove('hidden');
       if (slot.dataset.key === collab.id && slot.firstChild) return;
