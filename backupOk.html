@@ -11610,7 +11610,7 @@
       const sSched = scheduleData[sabrinna.id] || [];
       const monthIndex = MONTH_INDEXES[currentMonth] ?? (new Date().getMonth());
       const now = new Date();
-      const curYear = now.getFullYear();
+      const curYear = now.getFullYear() + (monthIndex < now.getMonth() ? 1 : 0); /* jan visto em dez é do ano seguinte */
       const isCurrentRealMonth = (now.getMonth() === monthIndex);
       const currentRealDay = isCurrentRealMonth ? now.getDate() : -1;
       const monthDisplay = currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase();
@@ -11700,7 +11700,7 @@
       const silviaSched = scheduleData[silvia.id] || [];
       const monthIndex = MONTH_INDEXES[currentMonth] ?? (new Date().getMonth());
       const now = new Date();
-      const curYear = now.getFullYear();
+      const curYear = now.getFullYear() + (monthIndex < now.getMonth() ? 1 : 0); /* jan visto em dez é do ano seguinte */
       const isCurrentRealMonth = (now.getMonth() === monthIndex);
       const currentRealDay = isCurrentRealMonth ? now.getDate() : -1;
       const monthDisplay = currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase();
@@ -11828,7 +11828,7 @@
       const sSched = scheduleData[silvia.id] || [];
       const monthIndex = MONTH_INDEXES[currentMonth] ?? (new Date().getMonth());
       const now = new Date();
-      const curYear = now.getFullYear();
+      const curYear = now.getFullYear() + (monthIndex < now.getMonth() ? 1 : 0); /* jan visto em dez é do ano seguinte */
       const isCurrentRealMonth = (now.getMonth() === monthIndex);
       const currentRealDay = isCurrentRealMonth ? now.getDate() : -1;
       const monthDisplay = currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase();
@@ -11920,7 +11920,7 @@
       const vSched = scheduleData[viviane.id] || [];
       const monthIndex = MONTH_INDEXES[currentMonth] ?? (new Date().getMonth());
       const now = new Date();
-      const curYear = now.getFullYear();
+      const curYear = now.getFullYear() + (monthIndex < now.getMonth() ? 1 : 0); /* jan visto em dez é do ano seguinte */
       const isCurrentRealMonth = (now.getMonth() === monthIndex);
       const currentRealDay = isCurrentRealMonth ? now.getDate() : -1;
       const monthDisplay = currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase();
@@ -12012,7 +12012,7 @@
       const vSched = scheduleData[viviane.id] || [];
       const monthIndex = MONTH_INDEXES[currentMonth] ?? (new Date().getMonth());
       const now = new Date();
-      const curYear = now.getFullYear();
+      const curYear = now.getFullYear() + (monthIndex < now.getMonth() ? 1 : 0); /* jan visto em dez é do ano seguinte */
       const isCurrentRealMonth = (now.getMonth() === monthIndex);
       const currentRealDay = isCurrentRealMonth ? now.getDate() : -1;
       const monthDisplay = currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase();
@@ -12110,7 +12110,7 @@
       const sbSched = scheduleData[sabrinna.id] || [];
       const monthIndex = MONTH_INDEXES[currentMonth] ?? (new Date().getMonth());
       const now = new Date();
-      const curYear = now.getFullYear();
+      const curYear = now.getFullYear() + (monthIndex < now.getMonth() ? 1 : 0); /* jan visto em dez é do ano seguinte */
       const isCurrentRealMonth = (now.getMonth() === monthIndex);
       const currentRealDay = isCurrentRealMonth ? now.getDate() : -1;
       const monthDisplay = currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase();
@@ -13648,7 +13648,7 @@
 
         const monthIndex = MONTH_INDEXES[currentMonth] ?? (new Date().getMonth());
         const today = new Date();
-        const curYear = today.getFullYear();
+        const curYear = today.getFullYear() + (monthIndex < today.getMonth() ? 1 : 0);
         const targetDay = getEffectiveSummaryDay();
         const isCurrentRealMonth = (today.getMonth() === monthIndex);
         const isTargetToday = isCurrentRealMonth && (targetDay === today.getDate());
@@ -13910,7 +13910,7 @@
       const now = new Date();
       const isCurrentMonthReal = (now.getMonth() === monthIndex);
       const currentRealDay = isCurrentMonthReal ? now.getDate() : -1;
-      const curYear = now.getFullYear();
+      const curYear = now.getFullYear() + (monthIndex < now.getMonth() ? 1 : 0); /* jan visto em dez é do ano seguinte */
       const hasPastDays = isCurrentMonthReal && currentRealDay > 1 && currentRealDay <= monthDaysCount;
 
       const renderWeekHeader = (dateObj) => {
@@ -14047,7 +14047,7 @@
       const grid = document.getElementById('calDaysGrid');
       const monthIndex = MONTH_INDEXES[currentMonth] ?? (new Date().getMonth());
       const now = new Date();
-      const curYear = now.getFullYear();
+      const curYear = now.getFullYear() + (monthIndex < now.getMonth() ? 1 : 0); /* jan visto em dez é do ano seguinte */
       const monthDisplayName = currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase();
       document.getElementById('calMonthTitle').textContent = `${monthDisplayName} ${curYear}`;
 
@@ -14331,7 +14331,7 @@
       if (!modal || !bodyEl) return;
 
       const monthIndex = MONTH_INDEXES[currentMonth] ?? (new Date().getMonth());
-      const curYear = new Date().getFullYear();
+      const curYear = new Date().getFullYear() + (monthIndex < new Date().getMonth() ? 1 : 0);
       const targetDay = getEffectiveSummaryDay();
       const dateObj = new Date(curYear, monthIndex, targetDay);
       const weekday = WEEKDAYS_SHORT[dateObj.getDay()];
