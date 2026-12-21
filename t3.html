@@ -13012,8 +13012,8 @@
     /* Clube/Plus do perfil: total MENSAL da planilha Registros Clube e Plus (abas Clube e Plus), não do Firebase */
     window.__clubePlusSheetCache = null;
     window.__cpNorm = function(str) { return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
-    window.loadClubePlusFromSheet = async function() {
-      if (window.__clubePlusSheetCache) return window.__clubePlusSheetCache;
+    window.loadClubePlusFromSheet = async function(forceFresh) {
+      if (!forceFresh && window.__clubePlusSheetCache && Date.now() - (window.__clubePlusSheetCacheAt || 0) < 60000) return window.__clubePlusSheetCache;
       const parseCsv = text => {
         const rows = []; let row = [], cell = '', inQuotes = false;
         for (let i = 0; i < text.length; i++) {
@@ -13070,6 +13070,7 @@
         records.push({ category: 'plus', name: String(r[7]).trim(), matricula: String(r[10] || '').trim(), qty: 1, value: num(r[4]), identifier: String(r[3] || '').trim(), obs: String(r[5] || '').trim(), photo: String(r[6] || '').trim(), date: String(r[8] || '').trim(), time: String(r[1] || '').trim(), ...when });
       });
       window.__clubePlusSheetCache = records;
+      window.__clubePlusSheetCacheAt = Date.now();
       return records;
     };
     window.updateClubePlusStatsFromSheet = async function(collab) {
@@ -13213,7 +13214,7 @@
         return [d, h ? h[1] : ''].filter(Boolean).join(' • ');
       };
       try {
-        const records = await window.loadClubePlusFromSheet();
+        const records = await window.loadClubePlusFromSheet(true);
         if (modal.classList.contains('hidden')) return;
         const first = window.__cpNorm((collab.name || '').split(' ')[0]);
         const mat = String(collab.matricula || '').trim();
