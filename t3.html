@@ -4579,7 +4579,12 @@
     const FIRESTORE_CACHE_TTL_MS = 5 * 60 * 1000;
     const deletingExpiredNoticeIds = new Set();
     window.manualMaintenanceMode = false;
-    window.christmasThemeEnabled = true;
+    /* Modo Natal desliga sozinho em 01/01/2027 (America/Sao_Paulo). */
+    window.christmasThemeExpired = function() {
+      const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      return hoje >= '2027-01-01';
+    };
+    window.christmasThemeEnabled = !window.christmasThemeExpired();
 
     const AUTH_STORAGE_KEY = 'escala_decathlon_saved_auth_v1';
 
@@ -5238,7 +5243,7 @@
                 if (frange) frange.value = window.snowFillSeconds;
                 if (flabel) flabel.textContent = window.snowFillSeconds + 's';
             }
-            window.christmasThemeEnabled = dbChristmasTheme;
+            window.christmasThemeEnabled = dbChristmasTheme && !window.christmasThemeExpired();
             if (typeof window.applyChristmasTheme === 'function') {
                 window.applyChristmasTheme();
             }
@@ -5340,7 +5345,7 @@
         }
 
         const prevState = Boolean(window.christmasThemeEnabled);
-        window.christmasThemeEnabled = Boolean(enabled);
+        window.christmasThemeEnabled = Boolean(enabled) && !window.christmasThemeExpired();
         if (typeof window.applyChristmasTheme === 'function') {
             window.applyChristmasTheme();
         }
