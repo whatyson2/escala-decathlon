@@ -438,7 +438,8 @@
     .bd-slide .bg{object-fit:cover;filter:blur(26px) brightness(.75);transform:scale(1.25)}
     .bd-slide .fg{object-fit:contain}
     .bd-meta{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
-    .bd-chip{background:#FFD23F;color:#0B2B5B;font-weight:600;font-size:.85rem;padding:6px 12px;border-radius:999px}
+    .bd-chip{background:#FFD23F;color:#0B2B5B;font-weight:600;font-size:.85rem;padding:6px 12px;border-radius:999px;border:0;cursor:pointer;pointer-events:auto;font-family:inherit}
+    .bd-chip:hover{background:#ffe27a}
     .bd-count{background:rgba(11,43,91,.82);color:#fff;font-size:.85rem;padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
     .bd-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#0B2B5B;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(11,43,91,.3)}
     .bd-nav:hover{background:#FFD23F}
@@ -12266,7 +12267,7 @@
           '<div class="bd-gallery">' +
             '<div class="bd-stage" data-bd="stage" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="Fotos da Vitória">' +
               '<div data-bd="slides"></div>' +
-              '<div class="bd-meta"><span class="bd-chip" data-bd="date"></span><span class="bd-count" data-bd="count"></span></div>' +
+              '<div class="bd-meta"><button type="button" class="bd-chip" data-bd="date" title="Alterar a data desta foto" aria-label="Alterar a data desta foto"></button><span class="bd-count" data-bd="count"></span></div>' +
               '<button type="button" class="bd-download" data-bd="download" aria-label="Baixar esta foto" title="Baixar esta foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></button>' +
               '<button type="button" class="bd-nav prev" data-bd="prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
               '<button type="button" class="bd-nav next" data-bd="next" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
@@ -12301,7 +12302,7 @@
       };
       const ir = (n) => {
         if (!fotos.length) {
-          dateEl.textContent = ''; dateEl.style.display = 'none';
+          dateEl.textContent = 'sem data'; dateEl.style.display = '';
           countEl.textContent = '0 / 0';
           return;
         }
@@ -12314,8 +12315,8 @@
           const tb = thumbs[i] && thumbs[i].querySelector('.bd-thumb');
           if (tb) { if (ativo) tb.setAttribute('aria-current', 'true'); else tb.removeAttribute('aria-current'); }
         }
-        dateEl.textContent = rotulo(fotos[atual]);
-        dateEl.style.display = dateEl.textContent ? '' : 'none';
+        dateEl.textContent = rotulo(fotos[atual]) || 'sem data';
+        dateEl.style.display = '';
         countEl.textContent = (atual + 1) + ' / ' + fotos.length;
         const th = thumbs[atual];
         if (th && th.scrollTo) th.parentNode.scrollTo({ left: th.offsetLeft - (th.parentNode.clientWidth - th.clientWidth) / 2, behavior: 'smooth' });
@@ -12504,6 +12505,36 @@
         } catch (e) {
           window.open(cfg.base + encodeURIComponent(nome), '_blank');
         } finally { btn.disabled = false; }
+      });
+      dateEl.addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        const nome = fotos[atual]; if (!nome) return;
+        const m = /IMG-(\d{4})(\d{2})/.exec(nome);
+        const atualLabel = m ? m[2] + '/' + m[1] : '';
+        const entrada = window.prompt('Data desta foto (mês/ano):', atualLabel);
+        if (!entrada) return;
+        const mm = entrada.trim().match(/^(\d{1,2})\/(\d{4})$/);
+        if (!mm || Number(mm[1]) < 1 || Number(mm[1]) > 12) { window.alert('Use o formato mês/ano, ex.: 03/2025'); return; }
+        const ano = mm[2], mes = String(Number(mm[1])).padStart(2, '0');
+        let novoNome;
+        if (/^IMG-\d{8}/.test(nome)) novoNome = nome.replace(/^IMG-\d{4}\d{2}/, 'IMG-' + ano + mes);
+        else novoNome = 'IMG-' + ano + mes + '01-' + nome;
+        if (novoNome === nome) return;
+        dateEl.disabled = true;
+        try {
+          const resp = await fetch(cfg.supabaseUrl + '/storage/v1/object/move', {
+            method: 'POST',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, supabaseHeaders()),
+            body: JSON.stringify({ bucketId: cfg.bucket, sourceKey: cfg.pasta + '/' + nome, destinationKey: cfg.pasta + '/' + novoNome })
+          });
+          if (!resp.ok) throw new Error('move ' + resp.status);
+          fotos[atual] = novoNome;
+          fotos.sort();
+          montar(fotos.indexOf(novoNome));
+          reiniciar();
+        } catch (e) {
+          window.alert('Não consegui alterar a data. Falta liberar renomear no Supabase: policy UPDATE (anon) no bucket Escala, pasta Vit.');
+        } finally { dateEl.disabled = false; }
       });
       stage.addEventListener('click', (ev) => {
         if (ev.target.closest('button')) return;
