@@ -899,7 +899,7 @@ $("scan").onclick=async()=>{
     video.srcObject=stream;video.style.display="block";await video.play();
     msg("Aponte a câmera para o código de barras ou QR code.");
     if("BarcodeDetector" in window){
-      const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","qr_code"]});
+      const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","qr_code"]});
       const tick=async()=>{
         if(video.style.display==="none")return;
         try{const codes=await det.detect(video);
@@ -915,8 +915,15 @@ $("scan").onclick=async()=>{
         pararCam();video.style.display="none";
         const div=document.createElement("div");div.id="reader";div.style.marginTop="10px";
         video.parentNode.appendChild(div);
-        const qr=new Html5Qrcode("reader");
-        qr.start({facingMode:"environment"},{fps:10,qrbox:250},
+        const formatos=(window.Html5QrcodeSupportedFormats)?[
+          Html5QrcodeSupportedFormats.QR_CODE,Html5QrcodeSupportedFormats.EAN_13,
+          Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,
+          Html5QrcodeSupportedFormats.UPC_E,Html5QrcodeSupportedFormats.CODE_128,
+          Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.ITF
+        ]:undefined;
+        const qr=new Html5Qrcode("reader",formatos?{formatsToSupport:formatos,verbose:false}:undefined);
+        msg("Aponte a câmera para o código de barras ou QR code.");
+        qr.start({facingMode:"environment"},{fps:10,qrbox:{width:300,height:180},aspectRatio:1.6},
           txt=>{qr.stop();div.remove();$("code").value=txt;$("go").click()},
           ()=>{}).catch(()=>msg("Não consegui abrir a câmera."));
       };
