@@ -457,12 +457,15 @@
 
     .card-ocultavel-titulo{display:none}
     @media (max-width:767px){
-      .card-ocultavel-titulo{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:#0B2B5B;color:#fff;border:0;border-radius:14px;padding:12px 16px;font-weight:700;font-size:.95rem;cursor:pointer;font-family:inherit;text-align:left}
-      .card-ocultavel-titulo .seta{transition:transform .25s}
+      .card-ocultavel-titulo{display:flex;align-items:center;gap:10px;width:100%;background:linear-gradient(135deg,#0B2B5B,#123f7d);color:#fff;border:0;border-radius:16px;padding:13px 16px;font-weight:700;font-size:.95rem;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 4px 14px rgba(11,43,91,.22)}
+      .card-ocultavel-titulo .rotulo{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .card-ocultavel-titulo .acao{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.16);border-radius:999px;padding:5px 11px;font-size:.78rem;font-weight:700;flex:0 0 auto}
+      .card-ocultavel-titulo .seta{display:inline-block;transition:transform .25s;font-size:.85rem;line-height:1}
       .card-oculto .card-ocultavel-titulo .seta{transform:rotate(-90deg)}
       .card-oculto .card-ocultavel-corpo{display:none!important}
-      .mini-car .card-ocultavel-titulo{background:transparent;color:#0B2B5B;padding:0 0 4px;border-radius:0}
-      .mini-car.card-oculto{padding-bottom:10px}
+      .card-ocultavel-corpo{margin-top:10px}
+      .mini-car{padding:0;border:0;background:transparent;box-shadow:none}
+      .mini-car .card-ocultavel-corpo{background:#fff;border:1px solid rgba(11,43,91,.12);border-radius:20px;padding:14px}
     }
     .mini-car{margin-top:16px;background:#fff;border:1px solid rgba(11,43,91,.12);border-radius:20px;padding:14px}
     .mini-car h3{margin:0 0 10px;font-size:1rem;color:#0B2B5B}
@@ -4779,10 +4782,12 @@
         const tituloDestino = document.createElement('button');
         tituloDestino.type = 'button';
         tituloDestino.className = 'card-ocultavel-titulo';
-        tituloDestino.innerHTML = '<span>🦸 Vingadores: Destino</span><span class="seta">▾</span>';
+        tituloDestino.innerHTML = '<span class="rotulo">🦸 Vingadores: Destino</span><span class="acao"><span class="acao-texto">' + (ocultoDestino ? 'Mostrar' : 'Ocultar') + '</span><span class="seta">▾</span></span>';
         tituloDestino.addEventListener('click', () => {
           const agora = container.classList.toggle('card-oculto');
           localStorage.setItem('escala_card_oculto_destino', agora ? '1' : '0');
+          const txt = tituloDestino.querySelector('.acao-texto');
+          if (txt) txt.textContent = agora ? 'Mostrar' : 'Ocultar';
         });
         const corpoDestino = document.createElement('div');
         corpoDestino.className = 'card-ocultavel-corpo';
@@ -12757,7 +12762,7 @@
       const primeiroNome = (collab.name || '').split(' ')[0];
       slot.innerHTML =
         '<section class="mini-car' + (localStorage.getItem('escala_card_oculto_mini') === '1' ? ' card-oculto' : '') + '" aria-label="Fotos de ' + primeiroNome + '">' +
-          '<button type="button" class="card-ocultavel-titulo" data-mini="toggleTitulo"><span>📸 Fotos de ' + primeiroNome + '</span><span class="seta">▾</span></button>' +
+          '<button type="button" class="card-ocultavel-titulo" data-mini="toggleTitulo"><span class="rotulo">📸 Fotos de ' + primeiroNome + '</span><span class="acao"><span class="acao-texto">' + (localStorage.getItem('escala_card_oculto_mini') === '1' ? 'Mostrar' : 'Ocultar') + '</span><span class="seta">▾</span></span></button>' +
           '<h3 class="mini-titulo-desktop">📸 Fotos de ' + primeiroNome + '</h3>' +
           '<div class="card-ocultavel-corpo">' +
           '<div class="mini-stage" data-mini="stage">' +
@@ -12841,6 +12846,8 @@
         const secao = slot.querySelector('.mini-car');
         const agora = secao.classList.toggle('card-oculto');
         localStorage.setItem('escala_card_oculto_mini', agora ? '1' : '0');
+        const txt = toggleTitulo.querySelector('.acao-texto');
+        if (txt) txt.textContent = agora ? 'Mostrar' : 'Ocultar';
       });
       q('prev').addEventListener('click', (ev) => { ev.stopPropagation(); ir(atual - 1); reiniciar(); });
       q('next').addEventListener('click', (ev) => { ev.stopPropagation(); ir(atual + 1); reiniciar(); });
