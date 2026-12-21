@@ -12705,9 +12705,9 @@
 
 
     /* Mini carrossel nos perfis de Jivanildo, Sabrinna, Sílvia e Whatyson.
-       Fotos na pasta Vit do Supabase com prefixo mini-<nome>- (a policy da
-       pasta já permite listar/enviar/excluir); o carrossel da Vitória
-       filtra esse prefixo pra não misturar. Qualquer um dos 4 adiciona
+       Fotos na pasta MiniCarrossel do Supabase, prefixo <nome>- por perfil.
+       Precisa de policies anon SELECT/INSERT/DELETE nessa pasta.
+       Qualquer um dos 4 adiciona
        e exclui; todo mundo que abre o perfil vê, abre e baixa. */
     window.MINI_CARROSSEL_PERFIS = ['jivanildo', 'sabrinna', 'silvia', 'whatyson'];
     window.renderMiniCarrossel = function() {
@@ -12723,8 +12723,8 @@
       if (slot.dataset.key === collab.id && slot.firstChild) return;
       slot.dataset.key = collab.id;
       clearInterval(window.__miniTimer); window.__miniTimer = null;
-      const cfg = window.DESPEDIDA_VIT;
-      const prefixo = 'mini-' + dono + '-';
+      const cfg = Object.assign({}, window.DESPEDIDA_VIT, { pasta: 'MiniCarrossel', base: window.DESPEDIDA_VIT.supabaseUrl + '/storage/v1/object/public/Escala/MiniCarrossel/' });
+      const prefixo = dono + '-';
       const viewer = __firstNameNorm(window.loggedInProfileName || window.currentAdminUser);
       const podeEditar = window.MINI_CARROSSEL_PERFIS.includes(viewer)
         || (typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn());
