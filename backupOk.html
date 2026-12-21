@@ -453,6 +453,27 @@
     .bd-stage{cursor:zoom-in}
     .bd-lightbox{position:fixed;inset:0;background:rgba(3,10,24,.94);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
     .bd-lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+
+    .mini-car{margin-top:16px;background:#fff;border:1px solid rgba(11,43,91,.12);border-radius:20px;padding:14px}
+    .mini-car h3{margin:0 0 10px;font-size:1rem;color:#0B2B5B}
+    .mini-stage{position:relative;aspect-ratio:16/10;max-height:340px;width:100%;border-radius:16px;overflow:hidden;background:#0B2B5B;cursor:zoom-in}
+    .mini-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+    .mini-vazio{display:flex;align-items:center;justify-content:center;height:100%;color:#fff;font-size:.9rem;padding:20px;text-align:center}
+    .mini-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#0B2B5B;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(11,43,91,.3);z-index:2}
+    .mini-nav svg{width:20px;height:20px}
+    .mini-prev{left:8px}.mini-next{right:8px}
+    .mini-download{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#0B2B5B;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(11,43,91,.3);z-index:2}
+    .mini-download svg{width:20px;height:20px}
+    .mini-count{position:absolute;right:10px;bottom:10px;background:rgba(11,43,91,.82);color:#fff;font-size:.8rem;padding:5px 10px;border-radius:999px}
+    .mini-thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 4px 4px}
+    .mini-thumb-wrap{position:relative;flex:0 0 auto}
+    .mini-thumb{display:block;width:52px;height:52px;border-radius:10px;border:0;padding:0;overflow:hidden;cursor:pointer;opacity:.6;outline:3px solid transparent}
+    .mini-thumb[aria-current="true"]{opacity:1;outline-color:#FFD23F}
+    .mini-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .mini-del{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:#DC2626;color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2;padding:0}
+    .mini-del svg{width:12px;height:12px}
+    .mini-add{display:inline-flex;align-items:center;gap:8px;background:#0082C3;color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:.88rem;cursor:pointer;margin-top:8px}
+    .mini-status{font-size:.85rem;color:#0B2B5B;font-weight:600;margin-left:10px}
     .bd-lightbox-close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#0B2B5B;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)}
     .bd-thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 8px 6px;scrollbar-width:thin}
     .bd-thumb-wrap{position:relative;flex:0 0 auto}
@@ -2328,6 +2349,7 @@
 
     <!-- Banner de despedida da Vitória (largura cheia, abaixo das duas metades) -->
     <div id="despedidaBannerSlotBelow" class="hidden"></div>
+    <div id="miniCarrosselSlot" class="hidden"></div>
 
   </main>
 
@@ -12348,7 +12370,7 @@
         const itens = await resp.json();
         return (Array.isArray(itens) ? itens : [])
           .map(it => it && it.name)
-          .filter(nome => nome && /\.(jpe?g|png|webp|gif|avif)$/i.test(nome))
+          .filter(nome => nome && !nome.startsWith('mini-') && /\.(jpe?g|png|webp|gif|avif)$/i.test(nome))
           .sort();
       };
 
@@ -12681,8 +12703,191 @@
       if (modal && !modal.classList.contains('hidden')) window.closeDestinoMenuModal();
     });
 
+
+    /* Mini carrossel nos perfis de Jivanildo, Sabrinna, Sílvia e Whatyson.
+       Fotos na pasta Vit do Supabase com prefixo mini-<nome>- (a policy da
+       pasta já permite listar/enviar/excluir); o carrossel da Vitória
+       filtra esse prefixo pra não misturar. Qualquer um dos 4 adiciona
+       e exclui; todo mundo que abre o perfil vê, abre e baixa. */
+    window.MINI_CARROSSEL_PERFIS = ['jivanildo', 'sabrinna', 'silvia', 'whatyson'];
+    window.renderMiniCarrossel = function() {
+      const slot = document.getElementById('miniCarrosselSlot');
+      if (!slot) return;
+      const hide = () => { clearInterval(window.__miniTimer); window.__miniTimer = null; slot.classList.add('hidden'); slot.innerHTML = ''; slot.dataset.key = ''; };
+      const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+      const dono = collab ? __firstNameNorm(collab.name) : '';
+      if (isMaintenanceMode || currentView === 'avisos' || currentView === 'custom_html' || !collab
+          || !window.MINI_CARROSSEL_PERFIS.includes(dono)
+          || window.isCollabHiddenFromViewer(collab)) { hide(); return; }
+      slot.classList.remove('hidden');
+      if (slot.dataset.key === collab.id && slot.firstChild) return;
+      slot.dataset.key = collab.id;
+      clearInterval(window.__miniTimer); window.__miniTimer = null;
+      const cfg = window.DESPEDIDA_VIT;
+      const prefixo = 'mini-' + dono + '-';
+      const viewer = __firstNameNorm(window.loggedInProfileName || window.currentAdminUser);
+      const podeEditar = window.MINI_CARROSSEL_PERFIS.includes(viewer)
+        || (typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn());
+      const primeiroNome = (collab.name || '').split(' ')[0];
+      slot.innerHTML =
+        '<section class="mini-car" aria-label="Fotos de ' + primeiroNome + '">' +
+          '<h3>📸 Fotos de ' + primeiroNome + '</h3>' +
+          '<div class="mini-stage" data-mini="stage">' +
+            '<div data-mini="slides"></div>' +
+            '<button type="button" class="mini-download" data-mini="download" aria-label="Baixar esta foto" title="Baixar esta foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></button>' +
+            '<button type="button" class="mini-nav mini-prev" data-mini="prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+            '<button type="button" class="mini-nav mini-next" data-mini="next" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
+            '<span class="mini-count" data-mini="count"></span>' +
+          '</div>' +
+          '<div class="mini-thumbs" data-mini="thumbs"></div>' +
+          (podeEditar
+            ? '<button type="button" class="mini-add" data-mini="addBtn">+ Adicionar foto</button>' +
+              '<input type="file" data-mini="addInput" accept="image/*" multiple hidden>' +
+              '<span class="mini-status" data-mini="status" role="status"></span>'
+            : '') +
+        '</section>';
+      const q = (k) => slot.querySelector('[data-mini="' + k + '"]');
+      const stage = q('stage'), slidesEl = q('slides'), thumbsEl = q('thumbs'), countEl = q('count');
+      let fotos = [], atual = 0, pausado = false;
+      const headers = () => ({ 'apikey': cfg.supabaseAnonKey, 'Authorization': 'Bearer ' + cfg.supabaseAnonKey });
+      const status = (msg) => { const el = q('status'); if (el) el.textContent = msg; };
+      const ir = (n) => {
+        if (!fotos.length) { countEl.textContent = '0 / 0'; return; }
+        atual = (n + fotos.length) % fotos.length;
+        [...slidesEl.children].forEach((el, i) => { el.style.display = i === atual ? '' : 'none'; });
+        [...thumbsEl.children].forEach((wrap, i) => {
+          const tb = wrap.querySelector('.mini-thumb');
+          if (tb) { if (i === atual) tb.setAttribute('aria-current', 'true'); else tb.removeAttribute('aria-current'); }
+        });
+        countEl.textContent = (atual + 1) + ' / ' + fotos.length;
+      };
+      const montar = (irPara) => {
+        slidesEl.innerHTML = ''; thumbsEl.innerHTML = '';
+        if (!fotos.length) {
+          slidesEl.innerHTML = '<div class="mini-vazio">Nenhuma foto ainda' + (podeEditar ? '. Toque em Adicionar foto.' : '.') + '</div>';
+          ir(0); return;
+        }
+        fotos.forEach((nome, i) => {
+          const url = cfg.base + encodeURIComponent(nome);
+          const img = new Image(); img.src = url; img.alt = 'Foto de ' + primeiroNome; img.loading = i < 2 ? 'eager' : 'lazy';
+          slidesEl.appendChild(img);
+          const wrap = document.createElement('div'); wrap.className = 'mini-thumb-wrap';
+          const t = document.createElement('button'); t.type = 'button'; t.className = 'mini-thumb';
+          t.setAttribute('aria-label', 'Ir para a foto ' + (i + 1));
+          const ti = new Image(); ti.alt = ''; ti.src = url; ti.loading = 'lazy'; t.appendChild(ti);
+          t.addEventListener('click', () => { ir(i); reiniciar(); });
+          wrap.appendChild(t);
+          if (podeEditar) {
+            const del = document.createElement('button'); del.type = 'button'; del.className = 'mini-del';
+            del.setAttribute('aria-label', 'Excluir foto ' + (i + 1)); del.title = 'Excluir foto';
+            del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+            del.addEventListener('click', async (ev) => {
+              ev.stopPropagation();
+              if (!window.confirm('Excluir esta foto?')) return;
+              del.disabled = true; status('Excluindo…');
+              try {
+                const resp = await fetch(cfg.supabaseUrl + '/storage/v1/object/' + cfg.bucket, {
+                  method: 'DELETE',
+                  headers: Object.assign({ 'Content-Type': 'application/json' }, headers()),
+                  body: JSON.stringify({ prefixes: [cfg.pasta + '/' + nome] })
+                });
+                let apagadas = null; try { apagadas = await resp.json(); } catch (e) {}
+                if (!resp.ok || !Array.isArray(apagadas) || !apagadas.length) throw new Error('delete ' + resp.status);
+                fotos = fotos.filter(n => n !== nome);
+                montar(Math.min(i, fotos.length - 1)); reiniciar(); status('Foto excluída.');
+              } catch (e) { del.disabled = false; status('Não consegui excluir.'); }
+            });
+            wrap.appendChild(del);
+          }
+          thumbsEl.appendChild(wrap);
+        });
+        ir(typeof irPara === 'number' ? irPara : 0);
+      };
+      const iniciar = () => {
+        if (window.__miniTimer) return;
+        window.__miniTimer = setInterval(() => { if (!pausado && !document.hidden && fotos.length > 1) ir(atual + 1); }, 5000);
+      };
+      const reiniciar = () => { clearInterval(window.__miniTimer); window.__miniTimer = null; iniciar(); };
+      q('prev').addEventListener('click', (ev) => { ev.stopPropagation(); ir(atual - 1); reiniciar(); });
+      q('next').addEventListener('click', (ev) => { ev.stopPropagation(); ir(atual + 1); reiniciar(); });
+      q('download').addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        const nome = fotos[atual]; if (!nome) return;
+        const btn = q('download'); btn.disabled = true;
+        try {
+          const resp = await fetch(cfg.base + encodeURIComponent(nome));
+          if (!resp.ok) throw new Error('download ' + resp.status);
+          const blob = await resp.blob();
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob); a.download = nome.replace(prefixo, '');
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        } catch (e) { window.open(cfg.base + encodeURIComponent(nome), '_blank'); }
+        finally { btn.disabled = false; }
+      });
+      stage.addEventListener('click', (ev) => {
+        if (ev.target.closest('button')) return;
+        const nome = fotos[atual]; if (!nome) return;
+        pausado = true;
+        const box = document.createElement('div');
+        box.className = 'bd-lightbox'; box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-label', 'Foto de ' + primeiroNome + ' em tela cheia');
+        const img = new Image(); img.src = cfg.base + encodeURIComponent(nome); img.alt = 'Foto de ' + primeiroNome;
+        const fechar = document.createElement('button');
+        fechar.type = 'button'; fechar.className = 'bd-lightbox-close';
+        fechar.setAttribute('aria-label', 'Fechar foto'); fechar.textContent = '✕';
+        const fecharBox = () => { box.remove(); document.removeEventListener('keydown', esc); pausado = false; };
+        const esc = (e) => { if (e.key === 'Escape') fecharBox(); };
+        fechar.addEventListener('click', fecharBox);
+        box.addEventListener('click', (e) => { if (e.target === box) fecharBox(); });
+        document.addEventListener('keydown', esc);
+        box.appendChild(img); box.appendChild(fechar);
+        document.body.appendChild(box);
+      });
+      if (podeEditar) {
+        const input = q('addInput');
+        q('addBtn').addEventListener('click', () => input.click());
+        input.addEventListener('change', async () => {
+          const files = [...input.files]; input.value = '';
+          if (!files.length) return;
+          status('Enviando…');
+          let ok = 0;
+          for (const file of files) {
+            const ext = ((file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')) || 'jpg';
+            const nome = prefixo + Date.now() + '-' + Math.random().toString(36).slice(2, 6) + '.' + ext;
+            try {
+              const resp = await fetch(cfg.supabaseUrl + '/storage/v1/object/' + cfg.bucket + '/' + cfg.pasta + '/' + encodeURIComponent(nome), {
+                method: 'POST',
+                headers: Object.assign({ 'Content-Type': file.type || 'image/jpeg', 'x-upsert': 'false' }, headers()),
+                body: file
+              });
+              if (!resp.ok) throw new Error('upload ' + resp.status);
+              fotos.push(nome); ok++;
+            } catch (e) {}
+          }
+          fotos.sort(); montar(fotos.length - 1); reiniciar();
+          status(ok ? 'Foto adicionada.' : 'Não consegui enviar.');
+        });
+      }
+      (async () => {
+        try {
+          const resp = await fetch(cfg.supabaseUrl + '/storage/v1/object/list/' + cfg.bucket, {
+            method: 'POST',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, headers()),
+            body: JSON.stringify({ prefix: cfg.pasta, limit: 1000, sortBy: { column: 'name', order: 'asc' } })
+          });
+          if (!resp.ok) throw new Error('list ' + resp.status);
+          const itens = await resp.json();
+          fotos = (Array.isArray(itens) ? itens : []).map(it => it && it.name)
+            .filter(nome => nome && nome.startsWith(prefixo) && /\.(jpe?g|png|webp|gif|avif)$/i.test(nome)).sort();
+        } catch (e) { fotos = []; }
+        montar(0); iniciar();
+      })();
+    };
+
     window.renderDestinoBanner = function() {
       if (typeof window.renderDespedidaBanner === 'function') window.renderDespedidaBanner();
+      if (typeof window.renderMiniCarrossel === 'function') window.renderMiniCarrossel();
       if (typeof window.isDestinoInMenu === 'function' && window.isDestinoInMenu()) {
         // A partir de 23/12/2026: o banner de Destino sai do perfil e fica só no menu.
         if (typeof window.syncVitoriaMode === 'function') window.syncVitoriaMode();
