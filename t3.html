@@ -13068,6 +13068,7 @@
         card.innerHTML = '<h3 style="margin:0 0 14px;font-size:17px;font-weight:800;color:#0f172a"></h3>' +
           (opcoes.campo ? '<input type="text" style="width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px 14px;font-size:15px;outline:none;margin-bottom:12px">' : '') +
           (opcoes.checks ? '<div data-checks style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px"></div>' : '') +
+          (opcoes.acoes ? '<div data-acoes style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px"></div>' : '') +
           '<div style="display:flex;gap:10px"><button type="button" data-cancelar style="flex:1;padding:12px;border-radius:14px;border:1.5px solid #e2e8f0;background:#fff;font-weight:800;color:#334155;cursor:pointer">Cancelar</button>' +
           '<button type="button" data-confirmar style="flex:1;padding:12px;border-radius:14px;border:none;background:#2563eb;font-weight:800;color:#fff;cursor:pointer">Confirmar</button></div>';
         card.querySelector('h3').textContent = titulo;
@@ -13086,6 +13087,13 @@
           checksEl.appendChild(b);
         });
         const fechar = (valor) => { box.remove(); resolve(valor); };
+        const acoesEl = card.querySelector('[data-acoes]');
+        if (acoesEl) (opcoes.acoes || []).forEach(acao => {
+          const b = document.createElement('button'); b.type='button'; b.textContent = acao.rotulo;
+          b.style.cssText = 'padding:12px;border-radius:14px;cursor:pointer;font-weight:800;font-size:14px;border:1.5px solid '+(acao.perigo?'#fecdd3':'#e2e8f0')+';background:'+(acao.perigo?'#fff1f2':'#fff')+';color:'+(acao.perigo?'#be123c':'#0f172a');
+          b.onclick = () => fechar({ acao: acao.id });
+          acoesEl.appendChild(b);
+        });
         card.querySelector('[data-cancelar]').onclick = () => fechar(null);
         card.querySelector('[data-confirmar]').onclick = () => fechar({ texto: input ? input.value.trim() : '', marcados: [...marcados] });
         box.onclick = (e) => { if (e.target === box) fechar(null); };
@@ -13156,7 +13164,55 @@
           if (!r || !slug(r.texto)) return;
           enviar(slug(r.texto));
         });
-        slot.querySelectorAll('[data-dest="album"]').forEach(btn => btn.addEventListener('click', () => {
+        slot.querySelectorAll('[data-dest="album"]').forEach(btn => {
+          let segurarTimer = null, segurou = false;
+          btn.addEventListener('pointerdown', () => {
+            if (!podeEditar) return;
+            segurou = false;
+            segurarTimer = setTimeout(async () => {
+              segurou = true;
+              const album = btn.dataset.album;
+              const r = await window.__caixaPergunta(bonito(album), { acoes: [
+                { id:'renomear', rotulo:'Alterar nome' },
+                { id:'excluir', rotulo:'Excluir destaque', perigo:true }
+              ]});
+              if (!r || !r.acao) return;
+              const st = slot.querySelector('[data-dest="status"]');
+              if (r.acao === 'excluir') {
+                const conf = await window.__caixaPergunta('Excluir o destaque ' + bonito(album) + '? As fotos dele serão apagadas.', {});
+                if (!conf) return;
+                st.textContent = 'Excluindo…';
+                try {
+                  const resp = await fetch(cfg.supabaseUrl+'/storage/v1/object/'+cfg.bucket, {
+                    method:'DELETE', headers:Object.assign({'Content-Type':'application/json'},headers()),
+                    body: JSON.stringify({ prefixes: (albuns[album]||[]).map(n=>'MiniCarrossel/'+n) })
+                  });
+                  if (!resp.ok) throw new Error(resp.status);
+                  delete albuns[album]; desenhar();
+                } catch(e) { st.textContent = 'Não consegui excluir.'; }
+              } else {
+                const novoNome = await window.__caixaPergunta('Novo nome do destaque', { campo:'Nome', valor: bonito(album) });
+                if (!novoNome || !slug(novoNome.texto) || slug(novoNome.texto) === album) return;
+                st.textContent = 'Renomeando…';
+                const novoSlug = slug(novoNome.texto);
+                for (const foto of (albuns[album]||[])) {
+                  const destino = foto.replace(new RegExp('^destaque-'+dono+'-'+album+'(?=-)'), 'destaque-'+dono+'-'+novoSlug);
+                  if (destino === foto) continue;
+                  try {
+                    await fetch(cfg.supabaseUrl+'/storage/v1/object/move', {
+                      method:'POST', headers:Object.assign({'Content-Type':'application/json'},headers()),
+                      body: JSON.stringify({ bucketId: cfg.bucket, sourceKey:'MiniCarrossel/'+foto, destinationKey:'MiniCarrossel/'+destino })
+                    });
+                    albuns[novoSlug] = albuns[novoSlug]||[]; albuns[novoSlug].push(destino);
+                  } catch(e) {}
+                }
+                delete albuns[album]; desenhar();
+              }
+            }, 550);
+          });
+          ['pointerup','pointerleave','pointercancel'].forEach(ev => btn.addEventListener(ev, () => clearTimeout(segurarTimer)));
+          btn.addEventListener('contextmenu', (e) => e.preventDefault());
+          btn.addEventListener('click', (ev) => { if (segurou) { ev.stopPropagation(); return; }
           const album = btn.dataset.album; const fotos = albuns[album]||[]; let i = 0, timer = null;
           const box = document.createElement('div');
           box.style.cssText = 'position:fixed;inset:0;z-index:90;background:#000;display:flex;align-items:center;justify-content:center';
@@ -13199,7 +13255,8 @@
             box.appendChild(add);
           }
           document.body.appendChild(box); mostrar();
-        }));
+          });
+        });
       };
       desenhar();
       (async () => {
