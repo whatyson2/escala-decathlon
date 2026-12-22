@@ -173,7 +173,7 @@ let carregandoSalvos=false;
 let textoCarregandoSalvos="Carregando produtos salvos…";
 let erroCarregarSalvos=false;
 let salvosReq=0;
-let items=JSON.parse(localStorage.getItem("produtosDecathlon")||"[]");
+let items=[];localStorage.removeItem("produtosDecathlon"); /* produtos salvos só na planilha, nunca no aparelho */
 let secaoAberta=null;
 let filtroEsporteSecao="";
 const SECOES=["Montanha","Água","Coletivos","Rodas","Raquetes","Fitness","Corrida"];
@@ -703,12 +703,7 @@ function renderResult(p){
     if(!podeCadastrar(sec)){msg("Você não pode cadastrar produtos na seção "+sec+".");return}
     localStorage.setItem("produtosDecathlonSecao",sec);secaoAberta=sec;
     if(!nomeLogado){
-      items=items.filter(x=>x.code!==cur.code);
-      items.push(Object.assign({},cur,{section:sec}));
-      localStorage.setItem("produtosDecathlon",JSON.stringify(items));
-      renderList();atualizarBotaoSalvar();
-      toast("Produto salvo neste aparelho — "+sec,true);
-      msg("Salvo só neste aparelho em "+sec+". Abra dentro da Escala Decathlon pra salvar na planilha com o seu nome.");
+      msg("Abra dentro da Escala Decathlon, logado, pra salvar na planilha com o seu nome.");
       return;
     }
     $("save").disabled=true;msg("Salvando na planilha…");
@@ -724,12 +719,7 @@ function renderResult(p){
       msg("Produto salvo na lista de "+sec+" por "+nomeLogado+".");
       await carregarSalvosPlanilha();atualizarBotaoSalvar();
     }else{
-      items=items.filter(x=>x.code!==cur.code);
-      items.push(Object.assign({},cur,{section:sec,quemSalvou:nomeLogado}));
-      localStorage.setItem("produtosDecathlon",JSON.stringify(items));
-      renderList();atualizarBotaoSalvar();
-      toast("Produto salvo neste aparelho — "+sec,true);
-      msg("A ponte ainda não tem a versão nova, então salvei só neste aparelho em "+sec+". Atualize o scripts/PonteDecathlon.gs no Apps Script (nova versão) pra salvar na planilha.");
+      msg("Não consegui salvar na planilha agora. Tente de novo em instantes.");
     }
   };
 }
@@ -740,7 +730,7 @@ function precoSalvoHtml(p){
 }
 function estadoListaHtml(){
   if(carregandoSalvos)return '<div class="card lista-carregando" role="status" aria-live="polite"><div class="spinner mini" aria-hidden="true"></div><div>'+esc(textoCarregandoSalvos)+'</div></div>';
-  if(erroCarregarSalvos)return '<div class="card lista-erro" role="status">Não consegui carregar a lista da planilha agora. Mostrando os salvos deste aparelho.</div>';
+  if(erroCarregarSalvos)return '<div class="card lista-erro" role="status">Não consegui carregar a lista da planilha agora. Recarregue pra tentar de novo.</div>';
   return "";
 }
 function esporteDoItemSalvo(p){
