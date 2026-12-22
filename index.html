@@ -5713,6 +5713,27 @@
                     window.saveAuthSession();
                     if (typeof window.syncCollaboratorsSectorsFromDb === 'function') window.syncCollaboratorsSectorsFromDb();
                     if (typeof renderCollaboratorChips === 'function') renderCollaboratorChips();
+                    /* Configurações do Convidado vinculadas ao nome:
+                       coleção convidados/<nome>, carregadas no login. */
+                    window.__guestSlug = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+                    window.__loadGuestSettingsByName = async (guestName) => {
+                        const slug = window.__guestSlug(guestName);
+                        if (!slug) return;
+                        try {
+                            const snap = await getDoc(doc(db, 'convidados', slug));
+                            if (snap.exists()) {
+                                const dados = snap.data() || {};
+                                await updateDoc(doc(db, 'colaboradores', '00000'), { ...dados, nomeCompleto: guestName, name: guestName });
+                                if (window.verifiedProfileDocs['00000']) Object.assign(window.verifiedProfileDocs['00000'].data, dados, { nomeCompleto: guestName, name: guestName });
+                            } else {
+                                await setDoc(doc(db, 'convidados', slug), { nomeCompleto: guestName, name: guestName, updatedAt: new Date().toISOString() }, { merge: true });
+                            }
+                            if (typeof window.syncCollaboratorsSectorsFromDb === 'function') window.syncCollaboratorsSectorsFromDb();
+                            if (typeof selectCollaborator === 'function') selectCollaborator('00000');
+                        } catch (err) { console.warn('Erro ao carregar configurações do Convidado:', err); }
+                    };
+                    const guestCachedName = localStorage.getItem('escala_convidado_nome');
+                    if (guestCachedName) setTimeout(() => window.__loadGuestSettingsByName(guestCachedName), 400);
                     /* Convidado em aparelho novo (sem nome no cache):
                        pede o nome e salva na matrícula 00000. */
                     if (!localStorage.getItem('escala_convidado_nome')) {
@@ -5722,6 +5743,7 @@
                                 localStorage.setItem('escala_convidado_nome', nomeInformado);
                                 try {
                                     await updateDoc(doc(db, 'colaboradores', '00000'), { nomeCompleto: nomeInformado, name: nomeInformado });
+                                    if (window.__loadGuestSettingsByName) await window.__loadGuestSettingsByName(nomeInformado);
                                     if (window.verifiedProfileDocs['00000']) {
                                         window.verifiedProfileDocs['00000'].data.nomeCompleto = nomeInformado;
                                         window.verifiedProfileDocs['00000'].data.name = nomeInformado;
@@ -8120,6 +8142,15 @@
                 if (guestCollab) guestCollab.name = guestName;
             }
             await updateDoc(doc(db, "colaboradores", activeSettingsDocId), updatePayload);
+            if (activeSettingsDocId === '00000') {
+                const guestNameSave = updatePayload.nomeCompleto || localStorage.getItem('escala_convidado_nome') || '';
+                const slugSave = typeof window.__guestSlug === 'function' ? window.__guestSlug(guestNameSave)
+                    : String(guestNameSave).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
+                if (slugSave) {
+                    localStorage.setItem('escala_convidado_nome', guestNameSave);
+                    try { await setDoc(doc(db, 'convidados', slugSave), updatePayload, { merge: true }); } catch (err) { console.warn('Erro ao salvar configurações do Convidado pelo nome:', err); }
+                }
+            }
 
             const cachedIdx = (window.cachedColaboradores || []).findIndex(c => c.id === activeSettingsDocId);
             if (cachedIdx !== -1) {
