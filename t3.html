@@ -3796,12 +3796,7 @@
       campoMinadoBusy.add(avisoId);
       renderCampoMinadoList();
       try {
-        await updateDoc(doc(db, 'campo_minado', avisoId), {
-          status: feita ? 'feita' : 'nao-feita',
-          tentativaFeita: feita === true,
-          marcadaPor: window.loggedInProfileName || window.currentAdminUser || '',
-          marcadaEm: new Date().toISOString(),
-        });
+        await deleteDoc(doc(db, 'campo_minado', avisoId));
       } catch (err) {
         console.error('Erro ao marcar tentativa do campo minado:', err);
         if (typeof showModal === 'function') {
