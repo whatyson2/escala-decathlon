@@ -13093,6 +13093,7 @@
       const base = cfg.supabaseUrl + '/storage/v1/object/public/Escala/MiniCarrossel/';
       const headers = () => ({ 'apikey': cfg.supabaseAnonKey, 'Authorization': 'Bearer ' + cfg.supabaseAnonKey });
       const podeEditar = viewer === dono && window.MINI_CARROSSEL_PERFIS.includes(dono);
+      const ehSuper = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
       const slug = (t) => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
       const bonito = (s) => s.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
       let albuns = {};
@@ -13142,13 +13143,15 @@
         slot.querySelectorAll('[data-dest="album"]').forEach(btn => {
           let segurarTimer = null, segurou = false;
           btn.addEventListener('pointerdown', () => {
-            if (!podeEditar) return;
+            if (!podeEditar && !ehSuper) return;
             segurou = false;
             segurarTimer = setTimeout(async () => {
               segurou = true;
               const album = btn.dataset.album;
-              const r = await window.__caixaPergunta(bonito(album), { acoes: [
+              const r = await window.__caixaPergunta(bonito(album), { acoes: podeEditar ? [
                 { id:'renomear', rotulo:'Alterar nome' },
+                { id:'excluir', rotulo:'Excluir destaque', perigo:true }
+              ] : [
                 { id:'excluir', rotulo:'Excluir destaque', perigo:true }
               ]});
               if (!r || !r.acao) return;
@@ -13217,7 +13220,7 @@
             img.src = base+encodeURIComponent(fotos[i]);
             nomeEl.textContent = bonito(album);
             dataEl.textContent = dataFoto(fotos[i]);
-            excluir.style.display = viewer === quemPostou() ? '' : 'none';
+            excluir.style.display = (viewer === quemPostou() || ehSuper) ? '' : 'none';
             barras.innerHTML = fotos.map((_,k) =>
               '<span style="flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,'+(k<=i?'1':'.35')+')"></span>').join('');
             clearTimeout(timer);
