@@ -2441,7 +2441,8 @@
             { id: "mcu", label: "MCU" },
             { id: "xmen", label: "X-Men" },
             { id: "spider", label: "Homem-Aranha" },
-            { id: "series", label: "📺 Séries" }
+            { id: "series", label: "📺 Séries" },
+            { id: "animacao", label: "🎨 Animação" }
           ];
 
       filterPillsEl.innerHTML = filters.map(f => `
@@ -2470,6 +2471,7 @@
           if (activeFilter === "xmen" && item.universe !== "xmen") return false;
           if (activeFilter === "spider" && item.universe !== "spider") return false;
           if (activeFilter === "series" && item.type === "Filme") return false;
+          if (activeFilter === "animacao" && item.type !== "Animação") return false;
         }
 
         if (searchQuery) {
