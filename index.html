@@ -1522,8 +1522,8 @@
       </div>
       <div class="overflow-y-auto">
         <div id="campoMinadoSection" class="hidden p-4 pb-0 space-y-3">
-          <p class="text-xs font-extrabold text-slate-800">💣 Campo minado <span class="font-semibold text-slate-500">• Plus acima de R$ 270,00 = 1 tentativa • acima de R$ 1.500,00 = 2</span></p>
-          <div id="campoMinadoList" class="space-y-3"></div>
+          <button type="button" id="campoMinadoToggle" onclick="toggleCampoMinadoSection()" class="w-full flex items-center justify-between gap-2 text-left"><span class="text-xs font-extrabold text-slate-800">💣 Campo minado <span class="font-semibold text-slate-500">• Plus acima de R$ 270,00 = 1 tentativa • acima de R$ 1.500,00 = 2</span></span><span id="campoMinadoToggleIcon" class="text-slate-400 text-xs">▾</span></button>
+          <div id="campoMinadoList" class="space-y-3 hidden"></div>
         </div>
         <div id="pedidosProdutoSection" class="hidden p-4 pb-0 space-y-3">
           <p class="text-xs font-extrabold text-slate-800">🛒 Produtos do Convidado <span class="font-semibold text-slate-500">• aguardando sua permissão pra salvar</span></p>
@@ -3682,6 +3682,14 @@
         : raw.split(/\s+/).slice(0, 2).join(' ');
     }
 
+    window.toggleCampoMinadoSection = function () {
+      const listEl = document.getElementById('campoMinadoList');
+      const icon = document.getElementById('campoMinadoToggleIcon');
+      if (!listEl) return;
+      const abrir = listEl.classList.contains('hidden');
+      listEl.classList.toggle('hidden', !abrir);
+      if (icon) icon.textContent = abrir ? '▴' : '▾';
+    };
     function renderCampoMinadoList() {
       const section = document.getElementById('campoMinadoSection');
       const listEl = document.getElementById('campoMinadoList');
