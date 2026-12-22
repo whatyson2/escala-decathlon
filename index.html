@@ -13225,8 +13225,12 @@
           };
           const fecharBox = () => { clearTimeout(timer); box.remove(); document.body.style.overflow=''; };
           fechar.onclick = (e) => { e.stopPropagation(); fecharBox(); };
-          zonaE.onclick = () => { if (i>0) { i--; mostrar(); } };
-          zonaD.onclick = () => { if (i<fotos.length-1) { i++; mostrar(); } else fecharBox(); };
+          const tocar = (e) => {
+            if (e.target.closest('button')) return;
+            if (e.clientX < window.innerWidth * 0.35) { if (i>0) { i--; mostrar(); } }
+            else if (i<fotos.length-1) { i++; mostrar(); } else fecharBox();
+          };
+          zonaE.onclick = tocar; zonaD.onclick = tocar; img.onclick = tocar; box.onclick = tocar;
           const excluir = document.createElement('button'); excluir.textContent='🗑';
           excluir.title='Excluir esta foto';
           excluir.style.cssText='position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));right:16px;z-index:2;background:rgba(255,255,255,.92);border:none;border-radius:999px;width:44px;height:44px;font-size:18px;cursor:pointer';
