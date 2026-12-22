@@ -1214,12 +1214,12 @@
     #badgeActiveMonth { white-space: nowrap; flex: 0 0 auto; }
     /* As páginas principais ficam sempre no topo do menu gaveta (CSS do drawer) */
     /* Cabeçalho celular: menu à esquerda, logo + página, foto do logado à direita */
-    #mainHeader .app-header-inner { flex-wrap: wrap; row-gap: 8px; column-gap: 8px; }
+    #mainHeader .app-header-inner { flex-wrap: nowrap; row-gap: 8px; column-gap: 8px; }
     #headerLeftGroup, #headerRightGroup, #headerActionsRow { display: contents; }
     #btnMenu { order: 1; width: 40px; height: 40px; flex: 0 0 40px; font-size: 18px; }
     #headerLogoBtn { order: 2; flex: 0 0 auto; }
     #mainHeader img[alt="Decathlon Logo"] { width: 42px; height: 42px; }
-    #headerTitleGroup { order: 3; flex: 1 1 auto; min-width: 0; }
+    #headerTitleGroup { order: 3; flex: 1 1 0; min-width: 0; overflow: hidden; }
     #headerMainTitle { display: none; }
     #headerPageName { display: block; font-size: 16px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* Atalhos de Clube/Carga já estão na gaveta; no celular ficam fora do cabeçalho */
