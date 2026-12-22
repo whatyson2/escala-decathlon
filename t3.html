@@ -13264,7 +13264,14 @@
             dataEl.textContent = dataFoto(fotos[i]);
             excluir.style.display = (viewer === quemPostou() || ehSuper) ? '' : 'none';
             barras.innerHTML = fotos.map((_,k) =>
-              '<span style="flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,'+(k<=i?'1':'.35')+')"></span>').join('');
+              '<span style="flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden;display:block">' +
+              (k<i ? '<span style="display:block;height:100%;width:100%;background:#fff"></span>'
+               : k===i ? '<span style="display:block;height:100%;width:0;background:#fff;transition:width 5s linear" data-barra-atual></span>' : '') +
+              '</span>').join('');
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              const atual = barras.querySelector('[data-barra-atual]');
+              if (atual) atual.style.width = '100%';
+            }));
             clearTimeout(timer);
             timer = setTimeout(() => { if (i < fotos.length-1) { i++; mostrar(); } else fecharBox(); }, 5000);
           };
