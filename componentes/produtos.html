@@ -50,7 +50,17 @@ button:disabled{opacity:.5}
 .prod-linha.aberta .prod-seta{transform:rotate(180deg)}
 .prod-extra{display:none;background:var(--bg);padding:12px 14px;cursor:pointer}
 .prod-linha.aberta .prod-extra{display:block}
-.prod-extra .del-link{display:inline-flex;align-items:center;gap:6px;background:#c5221f;color:#fff;font-weight:700;padding:9px 18px;border-radius:10px;text-decoration:none}
+.prod-acoes{display:flex;gap:10px;margin-top:12px}
+.prod-acoes .del-link,.prod-acoes .qr-link{display:inline-flex;align-items:center;gap:7px;font-weight:700;padding:9px 16px;border-radius:999px;text-decoration:none;font-size:14px}
+.prod-acoes .del-link{background:rgba(197,34,31,.1);color:#c5221f;border:1px solid rgba(197,34,31,.4)}
+.prod-acoes .qr-link{background:rgba(0,130,195,.1);color:var(--ac);border:1px solid rgba(0,130,195,.4);cursor:pointer;font:inherit}
+.prod-acoes svg{width:17px;height:17px;flex:none}
+@media (max-width:767px){.prod-acoes .del-txt{display:none}.prod-acoes .del-link{padding:10px 12px}}
+#qrModal{position:fixed;inset:0;background:rgba(10,14,20,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:1000}
+#qrModal.show{display:flex}
+.qr-box{background:var(--card);color:var(--tx);border-radius:18px;padding:20px;text-align:center;position:relative;max-width:320px;width:100%}
+.qr-fechar{position:absolute;top:8px;right:8px;width:36px;height:36px;padding:0;border-radius:50%;background:transparent;color:var(--tx);font-size:18px}
+#qrModalImg{display:inline-block;background:#fff;padding:12px;border-radius:12px;margin-top:8px}
 .prod-nome-completo{font-weight:700;margin-bottom:8px;display:none}
 @media (max-width:767px){.prod-nome{display:none}.prod-nome-completo{display:block}.prod-codigo{font-size:16px;color:var(--tx);font-weight:600;margin-top:0}}
 .item{display:flex;gap:12px}.item img{display:block;width:72px;height:72px;object-fit:contain;border-radius:8px;background:var(--bg);flex:none}
@@ -172,6 +182,7 @@ a{color:var(--ac)}
 <div id="list"></div>
 </main>
 <div id="secaoModal" role="dialog" aria-modal="true" aria-label="Produtos da seção"><div class="secao-box"><div class="secao-cab"><div><div class="secao-titulo" id="secaoModalTitulo"></div><div class="secao-qtd" id="secaoModalQtd"></div></div><button type="button" class="secao-fechar" id="secaoModalFechar" aria-label="Fechar">✕</button></div><div class="secao-filtro"><label for="secaoModalFiltroEsporte">Esporte</label><select id="secaoModalFiltroEsporte"><option value="">Todos os esportes</option></select></div><div class="secao-itens" id="secaoModalItens"></div></div></div>
+<div id="qrModal" role="dialog" aria-modal="true" aria-label="QR Code do produto"><div class="qr-box"><button type="button" class="qr-fechar" id="qrModalFechar" aria-label="Fechar">✕</button><div class="t" id="qrModalTitulo">QR Code</div><div id="qrModalImg"></div><div class="mut" style="margin-top:8px">Aponte a câmera pro QR Code pra abrir no Cube.</div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="buscaPop" role="alertdialog" aria-live="polite" aria-label="Buscando produto"><div class="busca-box"><div class="spinner" aria-hidden="true"></div><div class="t">Buscando produto…</div><div class="mut" style="margin-top:4px">Conferindo preço e estoque na Decathlon.</div></div></div>
 <script>
@@ -787,7 +798,8 @@ function itensSecaoHtml(sec){
       '<div class="prod-extra" data-open="'+esc(p.codigo)+'"><div class="prod-nome-completo">'+esc(p.produto)+'</div>'+seloEsporteHtml({esporte:esp||sec,grupoEsporte:p.grupoEsporte||sec},true)+
       '<div class="mut" style="margin-top:6px">Salvo por '+esc(p.quemSalvou||"")+'</div>'+
       (p.dataHora?'<div class="mut">'+esc(p.dataHora)+'</div>':"")+
-      (podeExcluir(sec)?'<div style="margin-top:10px"><a href="#" class="del-link" data-del-planilha="'+esc(p.codigo)+'" data-sec="'+esc(sec)+'" data-quem="'+esc(p.quemSalvou||"")+'" data-nome="'+esc(p.produto||"")+'">🗑️ Excluir</a></div>':"")+
+      '<div class="prod-acoes"><button type="button" class="qr-link" data-qr="'+esc(p.link||"")+'" data-codigo="'+esc(p.codigo)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>QR Code</button>'+
+      (podeExcluir(sec)?'<a href="#" class="del-link" data-del-planilha="'+esc(p.codigo)+'" data-sec="'+esc(sec)+'" data-quem="'+esc(p.quemSalvou||"")+'" data-nome="'+esc(p.produto||"")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg><span class="del-txt">Excluir</span></a>':"")+'</div>'+
       '</div></div>';
     }).join("")+'</div>';
   }
@@ -857,6 +869,8 @@ async function cliqueLista(e){
     localStorage.setItem("produtosDecathlon",JSON.stringify(items));renderList();
     toast("Produto excluído da lista — "+(ds.sec||""));return;
   }
+  const qrBtn=e.target.closest?e.target.closest("[data-qr]"):null;
+  if(qrBtn){e.preventDefault();abrirQrProduto(qrBtn.dataset.qr,qrBtn.dataset.codigo);return}
   const toggle=e.target.closest?e.target.closest("[data-toggle-prod]"):null;
   if(toggle){const linha=toggle.closest(".prod-linha");if(linha)linha.classList.toggle("aberta");return}
   const card=e.target.closest?e.target.closest("[data-open]"):null;
@@ -868,6 +882,21 @@ async function cliqueLista(e){
     $("go").click();
   }
 }
+function abrirQrProduto(link,codigo){
+  const texto=link||codigo||"";
+  $("qrModalTitulo").textContent="QR Code · "+(codigo||"");
+  $("qrModalImg").innerHTML="";
+  $("qrModal").classList.add("show");
+  const mostrar=()=>{new QRCode($("qrModalImg"),{text:texto,width:220,height:220,correctLevel:QRCode.CorrectLevel.M})};
+  if(window.QRCode){mostrar();return}
+  const sc=document.createElement("script");
+  sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+  sc.onload=mostrar;
+  sc.onerror=()=>{$("qrModalImg").textContent="Não consegui gerar o QR Code."};
+  document.head.appendChild(sc);
+}
+$("qrModalFechar").addEventListener("click",()=>$("qrModal").classList.remove("show"));
+$("qrModal").addEventListener("click",e=>{if(e.target===$("qrModal"))$("qrModal").classList.remove("show")});
 $("list").addEventListener("click",cliqueLista);
 $("secaoModalItens").addEventListener("click",cliqueLista);
 $("secaoModalFechar").addEventListener("click",fecharSecaoModal);
