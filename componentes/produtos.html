@@ -26,6 +26,8 @@ button:disabled{opacity:.5}
 .carrossel .thumb{margin-bottom:0;touch-action:pan-y;user-select:none;-webkit-user-drag:none}
 .car-btn{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;padding:0;border-radius:50%;background:rgba(20,24,31,.55);color:#fff;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2}
 .car-btn.prev{left:8px}.car-btn.next{right:8px}
+.car-download{position:absolute;top:10px;right:10px;width:42px;height:42px;padding:0;border-radius:50%;background:rgba(20,24,31,.55);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3}
+.car-download svg{width:20px;height:20px}
 .car-cont{position:absolute;right:10px;bottom:10px;background:rgba(20,24,31,.65);color:#fff;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;z-index:2;pointer-events:none}
 .car-mini{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px;-webkit-overflow-scrolling:touch}
 .car-mini button{flex:none;width:58px;height:58px;padding:2px;border:2px solid var(--bd);border-radius:10px;background:var(--bg);cursor:pointer}
@@ -569,12 +571,21 @@ function imagensProduto(p){
   if(!unicas.length&&p.image)unicas.push(p.image);
   return unicas;
 }
+function baixarFotoProduto(p,src){
+  const nome=((p.code||"produto")+"").replace(/[^a-z0-9_-]/gi,"")+".jpg";
+  fetch(src).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(blob=>{
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }).catch(()=>window.open(src,"_blank"));
+}
 function carrosselHtml(p){
   const imgs=imagensProduto(p);
   if(!imgs.length)return "";
-  if(imgs.length===1)return '<img class="thumb" src="'+esc(imgs[0])+'" alt="'+esc(p.name||"Produto")+'">';
+  const btnDownload=ehWhatyson?'<button type="button" class="car-download" id="carDownload" aria-label="Baixar a primeira foto" title="Baixar a primeira foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></button>':"";
+  if(imgs.length===1)return '<div class="carrossel"><img class="thumb" src="'+esc(imgs[0])+'" alt="'+esc(p.name||"Produto")+'">'+btnDownload+'</div>';
   return '<div class="carrossel" id="carrossel">'+
-    '<img class="thumb" id="carImg" src="'+esc(imgs[0])+'" alt="'+esc(p.name||"Produto")+' — foto 1 de '+imgs.length+'" draggable="false">'+
+    '<img class="thumb" id="carImg" src="'+esc(imgs[0])+'" alt="'+esc(p.name||"Produto")+' — foto 1 de '+imgs.length+'" draggable="false">'+btnDownload+
     '<button type="button" class="car-btn prev" id="carPrev" aria-label="Foto anterior">‹</button>'+
     '<button type="button" class="car-btn next" id="carNext" aria-label="Próxima foto">›</button>'+
     '<div class="car-cont" id="carCont">1/'+imgs.length+'</div>'+
@@ -584,6 +595,8 @@ function carrosselHtml(p){
 }
 function ligarCarrossel(p){
   const imgs=imagensProduto(p);
+  const btnDl=$("carDownload");
+  if(btnDl)btnDl.onclick=()=>baixarFotoProduto(p,imgs[0]);
   if(imgs.length<2)return;
   const img=$("carImg"),cont=$("carCont"),mini=$("carMini");
   if(!img||!cont||!mini)return;
@@ -593,6 +606,7 @@ function ligarCarrossel(p){
     img.src=imgs[idx];
     img.alt=(p.name||"Produto")+" — foto "+(idx+1)+" de "+imgs.length;
     cont.textContent=(idx+1)+"/"+imgs.length;
+    if(btnDl)btnDl.style.display=idx===0?"":"none";
     mini.querySelectorAll("[data-car-mini]").forEach((b,i)=>{
       b.classList.toggle("ativa",i===idx);
       if(i===idx&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"});
