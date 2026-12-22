@@ -113,8 +113,10 @@ a{color:var(--ac)}
 .codigo-linha{margin-top:8px}
 .codigo-linha .codigo-txt{display:block;font-size:14px;margin-bottom:8px}
 .codigo-acoes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.codigo-acoes #qrBtn,.codigo-acoes #copyBtn,.codigo-acoes .ver-deca{display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 6px;min-height:44px;font-size:14px;line-height:1.2;border-radius:10px;white-space:normal}
+.codigo-acoes #qrBtn,.codigo-acoes #copyBtn,.codigo-acoes .ver-deca{display:flex;gap:6px;align-items:center;justify-content:center;text-align:center;padding:10px 6px;min-height:44px;font-size:14px;line-height:1.2;border-radius:10px;white-space:normal}
 .codigo-acoes .ver-deca{border:1px solid var(--bd);font-weight:600;text-decoration:none;color:var(--ac);background:transparent}
+.codigo-acoes svg{width:18px;height:18px;flex:none}
+.codigo-acoes .deca-ico{width:18px;height:18px;border-radius:4px;flex:none}
 .salvar-linha{display:flex;gap:8px;margin-top:10px}
 .salvar-linha select{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
 .salvar-linha #save{flex:1;padding:11px 8px;font-size:15px;white-space:nowrap}
@@ -690,7 +692,7 @@ function renderResult(p){
     '</div><div class="produto-info"><div class="t">'+esc(p.name)+'</div>'+seloEsporteHtml(p)+
     '<div class="price">'+precoHtml(p)+'</div>'+tamanhosHtml(p)+
     '<p class="desc">'+esc(p.description)+'</p>'+
-    '<div class="codigo-linha"><span class="mut codigo-txt">Código '+esc(p.code)+'</span><div class="codigo-acoes"><button id="qrBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Gerar QR Code</button><button id="copyBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Copiar código</button><a class="ver-deca" href="'+esc(p.url)+'" target="_blank" rel="noopener">Ver na Decathlon</a></div></div>'+
+    '<div class="codigo-linha"><span class="mut codigo-txt">Código '+esc(p.code)+'</span><div class="codigo-acoes"><button id="qrBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg><span>Gerar QR Code</span></button><button id="copyBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar código</span></button><a class="ver-deca" href="'+esc(p.url)+'" target="_blank" rel="noopener"><img class="deca-ico" src="https://www.google.com/s2/favicons?domain=decathlon.com.br&sz=64" alt=""><span>Ver na Decathlon</span></a></div></div>'+
     '<div id="qrBox" style="display:none;text-align:center;margin-top:12px"><div id="qrImg" style="display:inline-block;background:#fff;padding:12px;border-radius:12px"></div><div class="mut" style="margin-top:6px">Aponte a câmera pro QR Code pra abrir no Cube.</div></div>'+
     '<div class="salvar-linha"><select id="sec">'+[...new Set(['Montanha','Água','Coletivos','Rodas','Raquetes','Fitness','Corrida',...items.map(x=>x.section).filter(Boolean)])].map(x=>'<option value="'+esc(x)+'"'+(x===(secaoDoProduto(p)||localStorage.getItem('produtosDecathlonSecao')||'Montanha')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><button id="save">Salvar na seção</button></div></div></div>'+caracteristicasHtml(p)+'</div>';
   ligarCarrossel(p);
@@ -698,11 +700,11 @@ function renderResult(p){
   $("sec").onchange=atualizarBotaoSalvar;
   $("qrBtn").onclick=()=>{
     const box=$("qrBox");
-    if(box.style.display!=="none"){box.style.display="none";$("qrBtn").textContent="Gerar QR Code";return}
+    if(box.style.display!=="none"){box.style.display="none";$("qrBtn").querySelector("span").textContent="Gerar QR Code";return}
     const mostrar=()=>{
       $("qrImg").innerHTML="";
       new QRCode($("qrImg"),{text:cur.url,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
-      box.style.display="block";$("qrBtn").textContent="Ocultar QR Code";
+      box.style.display="block";$("qrBtn").querySelector("span").textContent="Ocultar QR Code";
     };
     if(window.QRCode){mostrar();return}
     $("qrBtn").disabled=true;msg("Gerando QR Code…");
@@ -723,7 +725,7 @@ function renderResult(p){
       try{ok=document.execCommand("copy")}catch(e){}
       ta.remove();
     }
-    if(ok){toast("✅ Código "+codigo+" copiado");$("copyBtn").textContent="Copiado ✓";setTimeout(()=>{const b=$("copyBtn");if(b)b.textContent="Copiar código"},2000)}
+    if(ok){toast("✅ Código "+codigo+" copiado");$("copyBtn").querySelector("span").textContent="Copiado ✓";setTimeout(()=>{const b=$("copyBtn");if(b)b.querySelector("span").textContent="Copiar código"},2000)}
     else msg("Não consegui copiar. Código: "+codigo);
   };
   $("save").onclick=async()=>{
