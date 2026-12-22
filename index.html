@@ -12396,7 +12396,7 @@
           '<div class="bd-gallery">' +
             '<div class="bd-stage" data-bd="stage" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="Fotos da Vitória">' +
               '<div data-bd="slides"></div>' +
-              '<div class="bd-meta"><button type="button" class="bd-chip" data-bd="date" title="Alterar a data desta foto" aria-label="Alterar a data desta foto"></button><span class="bd-count" data-bd="count"></span></div>' +
+              '<div class="bd-meta"><button type="button" class="bd-chip" data-bd="date" title="Alterar a data desta foto" aria-label="Alterar a data desta foto"></button><span class="bd-count" data-bd="uploader"></span><span class="bd-count" data-bd="count"></span></div>' +
               '<button type="button" class="bd-download" data-bd="download" aria-label="Baixar esta foto" title="Baixar esta foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></button>' +
               '<button type="button" class="bd-nav prev" data-bd="prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
               '<button type="button" class="bd-nav next" data-bd="next" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
@@ -12449,7 +12449,8 @@
         countEl.textContent = (atual + 1) + ' / ' + fotos.length;
         const upEl = q('uploader');
         if (upEl) {
-          const quem = String(fotos[atual] || '').split('-')[0];
+          const bruto = String(fotos[atual] || '').split('-')[0];
+          const quem = /^(img|mini)$/i.test(bruto) ? '' : bruto;
           upEl.textContent = quem ? 'Enviada por ' + quem.charAt(0).toUpperCase() + quem.slice(1) : '';
           upEl.style.display = quem ? '' : 'none';
         }
@@ -12562,7 +12563,8 @@
         const agora = new Date();
         const pad = (n) => String(n).padStart(2, '0');
         const ext = ((file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')) || 'jpg';
-        const nome = 'IMG-' + agora.getFullYear() + pad(agora.getMonth() + 1) + pad(agora.getDate())
+        const quemEnvia = __firstNameNorm(window.loggedInProfileName || window.currentAdminUser) || 'equipe';
+        const nome = quemEnvia + '-IMG-' + agora.getFullYear() + pad(agora.getMonth() + 1) + pad(agora.getDate())
           + '-' + pad(agora.getHours()) + pad(agora.getMinutes()) + pad(agora.getSeconds())
           + '-' + Math.random().toString(36).slice(2, 6) + '.' + ext;
         const resp = await fetch(
