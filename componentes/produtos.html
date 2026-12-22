@@ -51,11 +51,11 @@ button:disabled{opacity:.5}
 .prod-extra{display:none;background:var(--bg);padding:12px 14px;cursor:pointer}
 .prod-linha.aberta .prod-extra{display:block}
 .prod-acoes{display:flex;gap:10px;margin-top:12px}
-.prod-acoes .del-link,.prod-acoes .qr-link{display:inline-flex;align-items:center;gap:7px;font-weight:700;padding:9px 16px;border-radius:999px;text-decoration:none;font-size:14px}
+.prod-acoes .del-link,.prod-acoes .qr-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:700;padding:0 16px;min-height:40px;border-radius:999px;text-decoration:none;font-size:14px;line-height:1;box-sizing:border-box;white-space:nowrap}
 .prod-acoes .del-link{background:rgba(197,34,31,.1);color:#c5221f;border:1px solid rgba(197,34,31,.4)}
 .prod-acoes .qr-link{background:rgba(0,130,195,.1);color:var(--ac);border:1px solid rgba(0,130,195,.4);cursor:pointer;font:inherit}
 .prod-acoes svg{width:17px;height:17px;flex:none}
-@media (max-width:767px){.prod-acoes .del-txt{display:none}.prod-acoes .del-link{padding:10px 12px}}
+@media (max-width:767px){.prod-acoes .del-txt{display:none}.prod-acoes .del-link{padding:0 12px}}
 #qrModal{position:fixed;inset:0;background:rgba(10,14,20,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:1000}
 #qrModal.show{display:flex}
 .qr-box{background:var(--card);color:var(--tx);border-radius:18px;padding:20px;text-align:center;position:relative;max-width:320px;width:100%}
