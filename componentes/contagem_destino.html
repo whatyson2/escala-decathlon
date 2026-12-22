@@ -1016,6 +1016,14 @@
       color: #9ca3af;
       line-height: 1.45;
     }
+  
+    body.guerras-secretas { background: radial-gradient(1200px 600px at 50% -10%, #3b0764 0%, #17082e 55%, #07030f 100%) !important; }
+    body.guerras-secretas .release-badge { background: linear-gradient(90deg,#7c3aed,#db2777); color:#fff; border-color:#f0abfc; }
+    body.guerras-secretas .movie-title { background: linear-gradient(90deg,#fde68a,#f59e0b,#fde68a); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
+    body.guerras-secretas .time-val { color:#fde68a; }
+    body.guerras-secretas .time-bar { background: linear-gradient(90deg,#7c3aed,#f59e0b) !important; }
+    body.guerras-secretas .progress-trigger-btn { border-color: rgba(167,139,250,.55); }
+    body.guerras-secretas .trig-fill { background: linear-gradient(90deg,#7c3aed,#db2777,#f59e0b) !important; }
   </style>
 </head>
 <body>
@@ -1117,7 +1125,8 @@
             <div class="title-block">
               <span class="release-badge">⚡ Estreia • 16 de Dezembro de 2026</span>
               <h1 class="movie-title">VINGADORES: DESTINO</h1>
-              <p class="movie-sub">O Multiverso entra em colapso. Marque o que você já assistiu:</p>
+              <p class="movie-sub" id="movie-sub">O Multiverso entra em colapso. Marque o que você já assistiu:</p>
+              <button type="button" id="btn-ja-assisti-destino" class="ctrl-btn" style="margin-top:8px">✅ Já assisti Vingadores: Destino</button>
             </div>
           </div>
 
@@ -2575,11 +2584,38 @@
     // =========================================================================
     // 6. COUNTDOWN TIMER (16/12/2026 00:00 BRT)
     // =========================================================================
-    const TARGET_DATE = new Date("2026-12-16T00:00:00-03:00").getTime();
+    const DATA_DESTINO = new Date("2026-12-16T00:00:00-03:00").getTime();
+    const DATA_GUERRAS = new Date("2027-12-16T00:00:00-03:00").getTime();
+    const VIRADA_GUERRAS = new Date("2027-01-16T00:00:00-03:00").getTime();
+    let modoGuerras = false;
+    function aplicarModoGuerras() {
+      const assistiu = watchedSet.has("avengers-doomsday") || localStorage.getItem("ja_assisti_destino") === "1";
+      modoGuerras = Date.now() >= VIRADA_GUERRAS || assistiu;
+      document.body.classList.toggle("guerras-secretas", modoGuerras);
+      const badge = document.querySelector(".release-badge");
+      const titulo = document.querySelector(".movie-title");
+      const sub = document.getElementById("movie-sub");
+      const btn = document.getElementById("btn-ja-assisti-destino");
+      if (modoGuerras) {
+        if (badge) badge.textContent = "⚔️ Estreia • 16 de Dezembro de 2027";
+        if (titulo) titulo.textContent = "VINGADORES: GUERRAS SECRETAS";
+        if (sub) sub.textContent = "O Mundo Bélico se forma. Continue marcando o que você já assistiu:";
+        document.title = "Vingadores: Guerras Secretas — Contagem Regressiva";
+        if (btn) btn.style.display = "none";
+      } else if (btn) {
+        btn.style.display = "";
+        btn.onclick = () => {
+          localStorage.setItem("ja_assisti_destino", "1");
+          watchedSet.add("avengers-doomsday");
+          aplicarModoGuerras(); refreshAllUI(); updateCountdown();
+        };
+      }
+    }
 
     function updateCountdown() {
       const now = Date.now();
-      const diff = TARGET_DATE - now;
+      aplicarModoGuerras();
+      const diff = (modoGuerras ? DATA_GUERRAS : DATA_DESTINO) - now;
 
       if (diff <= 0) {
         document.getElementById("countdown-zone").innerHTML = `<div class="released-banner">🎬 NOS CINEMAS AGORA!</div>`;
