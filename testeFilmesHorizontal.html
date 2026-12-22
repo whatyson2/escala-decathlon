@@ -13,4 +13,15 @@ const filmes=[['X-Men: O Filme','2000','#111827','X'],['X-Men 2','2003','#1d4ed8
 const html=f=>`<div class="card"><div class="capa" style="background:${f[2]}">${f[3]}</div><div class="nome">${f[0]}</div><div class="ano">${f[1]}</div></div>`;
 t2.innerHTML=filmes.map(html).join('');
 t3.innerHTML=filmes.map(f=>html(f).replace('class="card"','class="card card3"')).join('');
+</script><div id="resumo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:20px;z-index:9">
+<div style="background:#fffdf6;border:2px solid #d6c9a8;border-radius:24px;max-width:420px;width:100%;overflow:hidden">
+<div id="resumoCapa" style="height:220px;display:grid;place-items:center;font-size:90px;font-weight:900;color:#fff"></div>
+<div style="padding:18px"><h3 id="resumoNome" style="margin:0"></h3><p id="resumoAno" style="color:#78716c"></p>
+<p>Resumo do filme aparece aqui, com a capa grande no topo e o botão de marcar como assistido.</p>
+<button onclick="resumo.style.display='none'" style="width:100%;padding:12px;border:none;border-radius:14px;background:linear-gradient(180deg,#f6d47c,#b8860b);font-weight:900;cursor:pointer">Fechar</button>
+</div></div></div>
+<script>
+document.querySelectorAll('.card').forEach((c,i)=>{c.style.cursor='pointer';c.onclick=()=>{const f=filmes[i%filmes.length];
+resumoCapa.style.background=f[2];resumoCapa.textContent=f[3];resumoNome.textContent=f[0];resumoAno.textContent=f[1];
+resumo.style.display='flex'}});
 </script></body></html>
