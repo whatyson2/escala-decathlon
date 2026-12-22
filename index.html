@@ -333,12 +333,12 @@
       #mainContentContainer > #viewAvisos,
       #mainContentContainer > #escalaFiltersCard { order: 0; }
       #profileDestinoRow > #destinoBannerSlot { order: 1; margin-top: 16px; }
-      #profileDestinoRow > #userProfileCard { order: 2; }
+      #mainContentContainer > #miniCarrosselSlot { order: 2; margin-top: 16px; }
+      #profileDestinoRow > #userProfileCard { order: 3; }
       #profileDestinoRow:not(:has(> #destinoBannerSlot:not(.hidden))) > #userProfileCard { margin-top: 16px; }
-      #mainContentContainer > #despedidaBannerSlotBelow { order: 3; }
-      #mainContentContainer > #miniCarrosselSlot { order: 3; }
-      #mainContentContainer > #profileCardsGrid { order: 4; }
-      #mainContentContainer > #profileSideSchedule { order: 5; }
+      #mainContentContainer > #despedidaBannerSlotBelow { order: 4; }
+      #mainContentContainer > #profileCardsGrid { order: 5; }
+      #mainContentContainer > #profileSideSchedule { order: 6; }
     }
     @media (min-width: 1024px) {
       :is(
@@ -1928,6 +1928,7 @@
     </script>
 
     <!-- Perfil + Banner Vingadores: Destino (lado a lado em telas grandes) -->
+    <div id="miniCarrosselSlot" class="hidden"></div>
     <div id="profileDestinoRow">
     <div id="destinoBannerSlot" class="hidden mb-3"></div>
 
@@ -2374,7 +2375,6 @@
 
     <!-- Banner de despedida da Vitória (largura cheia, abaixo das duas metades) -->
     <div id="despedidaBannerSlotBelow" class="hidden"></div>
-    <div id="miniCarrosselSlot" class="hidden"></div>
 
   </main>
 
