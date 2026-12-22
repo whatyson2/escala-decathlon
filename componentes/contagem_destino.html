@@ -2461,7 +2461,7 @@
     }
 
     function getFilteredItems() {
-      const baseList = activeTab === "guia" ? GUIDE_ITEMS : CATALOG;
+      const baseList = (activeTab === "guia" ? GUIDE_ITEMS : CATALOG).slice().sort((a,b)=>String(a.year).localeCompare(String(b.year)));
       return baseList.filter(item => {
         if (activeTab === "guia") {
           if (activeFilter === "quick" && item.guideTier !== "quick") return false;
