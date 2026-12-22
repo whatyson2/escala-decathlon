@@ -3987,9 +3987,18 @@
       const monthEl = document.getElementById('menuAccessMonthCount');
       if (monthEl) {
         const mesAtual = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit' }).format(new Date());
-        getDoc(doc(db, 'acessos_mensais', mesAtual)).then(snap => {
-          const total = snap.exists() ? (snap.data().acessos || 0) : 0;
-          monthEl.textContent = 'Acessos no mês (sem você): ' + total;
+        Promise.all([
+          getDoc(doc(db, 'acessos_mensais', mesAtual)).catch(() => null),
+          getDocs(collection(db, 'logs_acesso')).catch(() => null)
+        ]).then(([snap, logs]) => {
+          const contador = snap && snap.exists() ? (snap.data().acessos || 0) : 0;
+          const [ano, mes] = mesAtual.split('-');
+          let sessoes = 0;
+          if (logs) logs.forEach(d => {
+            const dia = String((d.data() || {}).dia || '');
+            if (dia.endsWith('/' + mes + '/' + ano)) sessoes++;
+          });
+          monthEl.textContent = 'Acessos no mês (sem você): ' + Math.max(contador, sessoes);
         }).catch(() => { monthEl.textContent = ''; });
       }
       if (!accessLogList.length) {
