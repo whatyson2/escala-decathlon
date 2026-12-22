@@ -1128,7 +1128,6 @@
               <span class="release-badge">⚡ Estreia • 16 de Dezembro de 2026</span>
               <h1 class="movie-title">VINGADORES: DESTINO</h1>
               <p class="movie-sub" id="movie-sub">O Multiverso entra em colapso. Marque o que você já assistiu:</p>
-              <button type="button" id="btn-ja-assisti-destino" class="ctrl-btn" style="margin-top:8px">✅ Já assisti Vingadores: Destino</button>
             </div>
           </div>
 
@@ -2591,7 +2590,7 @@
     const VIRADA_GUERRAS = new Date("2027-01-16T00:00:00-03:00").getTime();
     let modoGuerras = false;
     function aplicarModoGuerras() {
-      const assistiu = watchedSet.has("avengers-doomsday") || localStorage.getItem("ja_assisti_destino") === "1";
+      const assistiu = watchedSet.has("avengers-doomsday");
       modoGuerras = assistiu;
       document.body.classList.toggle("guerras-secretas", modoGuerras);
       const badge = document.querySelector(".release-badge");
