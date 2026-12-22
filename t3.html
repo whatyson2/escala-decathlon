@@ -11027,6 +11027,7 @@
         });
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (typeof window.__syncRoute === 'function') window.__syncRoute();
     }
 
     /* ------------------------------------------------------------------------- */
@@ -14701,7 +14702,6 @@
       } catch (e) {}
       const url = new URL(window.location.href);
       url.searchParams.set('atualizar', String(Date.now()));
-      url.hash = '';
       window.location.replace(url.toString());
     };
 
@@ -15809,7 +15809,63 @@
       window.renderExclusiveProfileBlocks();
       updateMonthSelectorVisibility();
       window.updateHeaderSubtitle();
+      if (typeof window.__syncRoute === 'function') window.__syncRoute();
     }
+
+    /* Paginação no endereço (só t3 por enquanto): #equipe, #equipe-mes,
+       #avisos, #clube-plus, #carga-horaria, #produtos, #perfil/<id>.
+       Atualizar a página volta pra onde estava; voltar do navegador anda
+       entre as páginas. */
+    (function initRouting() {
+      let applying = false;
+      const routeForState = () => {
+        if (currentView === 'avisos') return '#avisos';
+        if (currentView === 'custom_html') {
+          return window.activeCustomHtmlSlot === 'workload' ? '#carga-horaria'
+            : window.activeCustomHtmlSlot === 'products' ? '#produtos' : '#clube-plus';
+        }
+        if (currentCollaboratorId) return '#perfil/' + encodeURIComponent(currentCollaboratorId);
+        return currentView === 'calendar' ? '#equipe-mes' : '#equipe';
+      };
+      window.__syncRoute = function() {
+        if (applying) return;
+        const route = routeForState();
+        if (location.hash !== route) history.pushState(null, '', route);
+      };
+      const applyRoute = () => {
+        const hash = location.hash || '';
+        applying = true;
+        try {
+          if (hash === '#avisos') switchView('avisos');
+          else if (hash === '#clube-plus') window.openCustomHtmlShortcut();
+          else if (hash === '#carga-horaria') window.openWorkloadShortcut();
+          else if (hash === '#produtos') window.openProductsShortcut();
+          else if (hash.indexOf('#perfil/') === 0) {
+            const id = decodeURIComponent(hash.slice(8));
+            if ((collaborators || []).some(c => c.id === id)) selectCollaborator(id);
+            else return false;
+          }
+          else if (hash === '#equipe-mes') { currentCollaboratorId = null; window.currentCollaboratorId = null; switchView('calendar'); }
+          else if (hash === '#equipe' || hash === '' || hash === '#') window.goToHomeScreen();
+          else return false;
+        } finally { applying = false; }
+        return true;
+      };
+      window.addEventListener('hashchange', applyRoute);
+      window.addEventListener('popstate', applyRoute);
+      /* Na abertura, espera login/escala chegarem e restaura a página do
+         endereço uma vez; sem rota no endereço, comportamento de sempre. */
+      if (location.hash && location.hash !== '#equipe') {
+        let tries = 0;
+        const timer = setInterval(() => {
+          tries++;
+          const logged = !!(window.loggedInProfileName || window.currentAdminUser);
+          const ready = logged && (location.hash.indexOf('#perfil/') !== 0 || (collaborators || []).length);
+          if (ready && applyRoute()) { clearInterval(timer); return; }
+          if (tries > 60) clearInterval(timer);
+        }, 500);
+      }
+    })();
 
     function changeCurrentMonth(month) {
       ALLOWED_TWO_MONTHS = getAllowedMonths();
