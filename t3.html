@@ -14985,7 +14985,7 @@
           const hoje = new Date();
           parsedUrl.searchParams.set('v', hoje.getFullYear()
             + String(hoje.getMonth() + 1).padStart(2, '0')
-            + String(hoje.getDate()).padStart(2, '0') + 'r2');
+            + String(hoje.getDate()).padStart(2, '0') + 'r3');
         }
         if (!authPayload || !authPayload.loggedIn || !authPayload.user) return parsedUrl.toString();
         const safeData = {
