@@ -6204,10 +6204,6 @@
     let draftShowWhatysonVivianeSharedShiftCard = true;
     let draftShowTripleDayOffCard = true;
 
-    let draftCustomHtmlMode = 'html';
-    let draftCustomHtmlTitle = '';
-    let draftCustomHtmlUrl = '';
-    let draftCustomHtmlCode = '';
     let siteBgSelectedDocId = '';
     let siteBgDraftImage = '';
 
@@ -6509,117 +6505,13 @@
         if (chkTriple) draftShowTripleDayOffCard = chkTriple.checked;
     };
 
-    function updateDraftCustomHtmlUI() {
-        const statusEl = document.getElementById('settingsCustomHtmlStatus');
-        const clearBtn = document.getElementById('btnClearCustomHtml');
-        const previewBtn = document.getElementById('btnPreviewCustomHtmlFromSettings');
-        const hasUrl = Boolean((draftCustomHtmlUrl || '').trim());
-        const hasCode = Boolean((draftCustomHtmlCode || '').trim());
-        const isHtml = draftCustomHtmlMode === 'html';
-        const hasActiveContent = isHtml ? hasCode : hasUrl;
 
-        if (statusEl) {
-            if (isHtml && hasCode) {
-                const kb = (new Blob([draftCustomHtmlCode]).size / 1024).toFixed(1);
-                statusEl.textContent = `Arquivo HTML de Registro carregado (${kb} KB). Clique em "Salvar Atalho Registro" para gravar.`;
-                statusEl.className = 'text-[11px] text-emerald-700 font-semibold';
-            } else if (!isHtml && hasUrl) {
-                statusEl.textContent = 'Link de Registro configurado. Clique em "Salvar Atalho Registro" para gravar.';
-                statusEl.className = 'text-[11px] text-emerald-700 font-semibold';
-            } else {
-                statusEl.textContent = isHtml
-                    ? 'Nenhum HTML de Registro configurado.'
-                    : 'Nenhum link de Registro configurado.';
-                statusEl.className = 'text-[11px] text-slate-500 font-medium';
-            }
-        }
-        if (clearBtn) clearBtn.classList.toggle('hidden', !hasActiveContent && !hasUrl && !hasCode);
-        if (previewBtn) previewBtn.classList.toggle('hidden', !(isHtml && hasCode));
-    }
 
-    window.switchPrimaryMode = function(mode) {
-        draftCustomHtmlMode = mode === 'link' ? 'link' : 'html';
-        const isHtml = draftCustomHtmlMode === 'html';
-        const linkGroup = document.getElementById('primaryLinkInputGroup');
-        const htmlGroup = document.getElementById('primaryHtmlInputGroup');
-        const btnLink = document.getElementById('btnPrimaryModeLink');
-        const btnHtml = document.getElementById('btnPrimaryModeHtml');
 
-        const activeCls = 'py-2 px-2.5 rounded-lg bg-white text-indigo-600 shadow-xs transition flex items-center justify-center gap-1.5';
-        const inactiveCls = 'py-2 px-2.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
 
-        if (linkGroup) linkGroup.classList.toggle('hidden', isHtml);
-        if (htmlGroup) htmlGroup.classList.toggle('hidden', !isHtml);
-        if (btnLink) btnLink.className = isHtml ? inactiveCls : activeCls;
-        if (btnHtml) btnHtml.className = isHtml ? activeCls : inactiveCls;
-        updateDraftCustomHtmlUI();
-    };
 
-    window.handleCustomHtmlFileSelect = function(event) {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
 
-        if (file.size > 900000) {
-            showModal("Arquivo muito grande", "Escolha um arquivo HTML menor que 900KB para salvar no banco de dados.", true);
-            event.target.value = '';
-            return;
-        }
 
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const content = String(e.target.result || '');
-            draftCustomHtmlCode = content;
-            const codeInput = document.getElementById('settingsCustomHtmlCodeInput');
-            if (codeInput) codeInput.value = content;
-
-            const titleInput = document.getElementById('settingsCustomHtmlTitleInput');
-            if (!draftCustomHtmlTitle.trim()) {
-                const cleanTitle = file.name.replace(/\.(html?|txt)$/i, '').replace(/[_-]+/g, ' ').trim();
-                draftCustomHtmlTitle = cleanTitle || 'Página Personalizada';
-                if (titleInput) titleInput.value = draftCustomHtmlTitle;
-            }
-            updateDraftCustomHtmlUI();
-        };
-        reader.readAsText(file, 'UTF-8');
-        event.target.value = '';
-    };
-
-    window.handleCustomHtmlTitleChange = function(val) {
-        draftCustomHtmlTitle = val || '';
-    };
-
-    window.handleCustomHtmlUrlChange = function(val) {
-        draftCustomHtmlUrl = val || '';
-        updateDraftCustomHtmlUI();
-    };
-
-    window.handleCustomHtmlCodeChange = function(val) {
-        draftCustomHtmlCode = val || '';
-        updateDraftCustomHtmlUI();
-    };
-
-    window.clearDraftCustomHtml = function() {
-        draftCustomHtmlCode = '';
-        draftCustomHtmlUrl = '';
-        draftCustomHtmlTitle = '';
-        const codeInput = document.getElementById('settingsCustomHtmlCodeInput');
-        const urlInput = document.getElementById('settingsCustomHtmlUrlInput');
-        const titleInput = document.getElementById('settingsCustomHtmlTitleInput');
-        if (codeInput) codeInput.value = '';
-        if (urlInput) urlInput.value = '';
-        if (titleInput) titleInput.value = '';
-        updateDraftCustomHtmlUI();
-    };
-
-    window.previewDraftCustomHtml = function() {
-        const code = (draftCustomHtmlCode || '').trim();
-        if (!code) return;
-        const title = (draftCustomHtmlTitle || '').trim() || 'Prévia HTML Personalizado';
-        closeSiteSettingsModal();
-        if (typeof window.openCustomHtmlWithData === 'function') {
-            window.openCustomHtmlWithData(code, title, 'primary');
-        }
-    };
 
     window.switchSiteSettingsTab = function(tab) {
         const htmlTab = document.getElementById('siteTabHtml');
@@ -6992,61 +6884,6 @@
         }
     };
 
-    window.saveSiteHtmlSettings = async function() {
-        if (!window.isWhatysonLoggedIn()) {
-            showModal("Acesso Restrito", "Somente Whatyson pode configurar o atalho de Registro.", true);
-            return;
-        }
-
-        const activeCollab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
-        const whatysonDoc = (activeCollab && findCachedColaboradorDoc(activeCollab)) ||
-            (window.cachedColaboradores || []).find(d => normalizeText(d.nomeCompleto || d.name || d.id).includes('whatyson'));
-
-        if (!whatysonDoc) {
-            showModal("Perfil não encontrado", "Registro de Whatyson não encontrado no banco de dados.", true);
-            return;
-        }
-
-        const modeToSave = draftCustomHtmlMode === 'link' ? 'link' : 'html';
-        const urlToSave = (draftCustomHtmlUrl || '').trim();
-        const customHtmlCodeToSave = (draftCustomHtmlCode || '').trim();
-        const hasAnyContent = (modeToSave === 'link' && Boolean(urlToSave)) || (modeToSave === 'html' && Boolean(customHtmlCodeToSave));
-        const customHtmlTitleToSave = hasAnyContent
-            ? ((draftCustomHtmlTitle || '').trim() || 'Registro')
-            : '';
-
-        const btn = document.getElementById('btnSaveSiteHtml');
-        try {
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
-
-            await updateDoc(doc(db, "colaboradores", whatysonDoc.id), {
-                customHtmlMode: modeToSave,
-                customHtmlUrl: urlToSave,
-                customHtmlCode: customHtmlCodeToSave,
-                customHtmlTitle: customHtmlTitleToSave,
-                updatedAt: new Date().toISOString()
-            });
-
-            whatysonDoc.customHtmlMode = modeToSave;
-            whatysonDoc.customHtmlUrl = urlToSave;
-            whatysonDoc.customHtmlCode = customHtmlCodeToSave;
-            whatysonDoc.customHtmlTitle = customHtmlTitleToSave;
-
-            if (typeof window.syncCustomHtmlViewerContent === 'function') {
-                window.syncCustomHtmlViewerContent();
-            }
-
-            closeSiteSettingsModal();
-            showModal("Atalho Atualizado", "O atalho de Registro foi salvo com sucesso!");
-        } catch (err) {
-            console.error("Erro ao salvar atalho de Registro:", err);
-            showModal("Erro", "Não foi possível salvar o atalho de Registro no banco de dados.", true);
-        } finally {
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Salvar Atalho Registro</span>';
-        }
-    };
 
     window.openSiteSettingsModal = function(initialTab = 'collabBg', initialHtmlSlot = 'primary') {
         /* Só Whatyson logado, de qualquer página ou perfil aberto. */
@@ -7059,10 +6896,6 @@
         const whatysonDoc = (whatysonCollab && findCachedColaboradorDoc(whatysonCollab)) ||
             (window.cachedColaboradores || []).find(d => normalizeText(d.nomeCompleto || d.name || d.id).includes('whatyson'));
 
-        draftCustomHtmlMode = whatysonDoc && whatysonDoc.customHtmlMode === 'link' ? 'link' : 'html';
-        draftCustomHtmlTitle = whatysonDoc ? (whatysonDoc.customHtmlTitle || '').trim() : '';
-        draftCustomHtmlUrl = whatysonDoc ? (whatysonDoc.customHtmlUrl || '').trim() : '';
-        draftCustomHtmlCode = whatysonDoc ? (whatysonDoc.customHtmlCode || '').trim() : '';
 
         const collabSelect = document.getElementById('siteBgCollabSelect');
         if (collabSelect) {
@@ -7338,54 +7171,6 @@
         }
     };
 
-    window.handleProfileLoginButtonClick = function() {
-        const collab = typeof window.getProfileActionsTargetCollab === 'function'
-            ? window.getProfileActionsTargetCollab()
-            : (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
-        if (!collab) return;
-
-        const isVerified = window.verifiedProfileCollabIds && window.verifiedProfileCollabIds.has(collab.id);
-        if (isVerified) {
-            showModal("Sair do Perfil", `Deseja encerrar o login de ${collab.name.split(' ')[0]}?`, false, () => {
-                window.verifiedProfileCollabIds.delete(collab.id);
-                delete window.verifiedProfileDocs[collab.id];
-                const remainingIds = Array.from(window.verifiedProfileCollabIds);
-                const nextCollab = remainingIds.length > 0
-                    ? (window.collaborators || []).find(c => c.id === remainingIds[remainingIds.length - 1])
-                    : null;
-                window.loggedInProfileName = nextCollab ? nextCollab.name : null;
-
-                if (nextCollab && window.verifiedProfileDocs[nextCollab.id]) {
-                    const nextData = window.verifiedProfileDocs[nextCollab.id].data || {};
-                    if (window.canUserPostNotices(nextData, nextCollab.name)) {
-                        window.currentAdminUser = nextData.nomeCompleto || nextData.name || nextCollab.name;
-                        window.isSuperAdmin = nextData.superadmin === true || nextData.superAdmin === true;
-                    } else {
-                        window.currentAdminUser = null;
-                        window.isSuperAdmin = false;
-                    }
-                } else {
-                    window.currentAdminUser = null;
-                    window.isSuperAdmin = false;
-                }
-
-                if (typeof window.endAccessLogSession === 'function') window.endAccessLogSession();
-                window.saveAuthSession();
-                updateAuthUI();
-                if (typeof window.renderExclusiveProfileBlocks === 'function') window.renderExclusiveProfileBlocks();
-                if (typeof window.updateLoggedUserHeaderBadge === 'function') window.updateLoggedUserHeaderBadge();
-                if (!window.loggedInProfileName && !window.currentAdminUser) {
-                    window.guestMode = false;
-                    document.body.classList.remove('guest-viewing-other');
-                    window.clearAuthSession();
-                    if (typeof window.showLoginGate === 'function') window.showLoginGate();
-                }
-            });
-            return;
-        }
-
-        openProfileLoginStep(collab);
-    };
 
     function openProfileLoginStep(collab) {
         activeSettingsDocId = null;
@@ -15827,9 +15612,6 @@
       switchView('custom_html');
     };
 
-    window.toggleCustomHtmlView = function() {
-      window.openCustomHtmlShortcut();
-    };
 
     window.closeCustomHtmlView = function() {
       overrideCustomHtmlCode = null;
