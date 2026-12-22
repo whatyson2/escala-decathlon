@@ -3269,6 +3269,22 @@
       </div>
   </div>
 
+  <!-- Modal nome do Convidado (mesmo visual do bem-vindo) -->
+  <div id="guestNameModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[80] flex items-center justify-center p-4 hidden">
+      <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-100 space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto text-2xl shadow-inner">
+              <i class="fa-solid fa-circle-user"></i>
+          </div>
+          <div>
+              <h4 class="font-bold text-slate-900 text-lg">Qual é o seu nome?</h4>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed font-medium">Cada nome tem seu próprio perfil de Convidado, com suas configurações salvas.</p>
+          </div>
+          <input type="text" id="guestNameInput" placeholder="Seu nome" autocomplete="name"
+                 class="w-full px-4 py-3 rounded-2xl border border-slate-200 text-sm text-center focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-600 bg-slate-50/50 font-medium">
+          <button type="button" id="guestNameBtn" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition">Continuar</button>
+      </div>
+  </div>
+
   <!-- Modal de Mensagem / Alerta Customizado -->
   <div id="customModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
       <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-100 space-y-4 animate-in fade-in zoom-in duration-200">
@@ -5734,14 +5750,26 @@
                     };
                     /* Vários logins dentro do Convidado: cada nome é um
                        login próprio, com configurações próprias. */
-                    setTimeout(async () => {
+                    setTimeout(() => {
                         const ultimoNome = localStorage.getItem('escala_convidado_nome') || '';
-                        const nomeLogin = (window.prompt('Qual é o seu nome? Cada nome tem seu próprio perfil de Convidado.', ultimoNome) || '').trim() || ultimoNome;
-                        if (nomeLogin) {
+                        const modalNome = document.getElementById('guestNameModal');
+                        const inputNome = document.getElementById('guestNameInput');
+                        const btnNome = document.getElementById('guestNameBtn');
+                        if (!modalNome || !inputNome || !btnNome) return;
+                        inputNome.value = ultimoNome;
+                        modalNome.classList.remove('hidden');
+                        setTimeout(() => inputNome.focus(), 150);
+                        const confirmarNome = async () => {
+                            const nomeLogin = inputNome.value.trim() || ultimoNome;
+                            modalNome.classList.add('hidden');
+                            if (!nomeLogin) return;
                             localStorage.setItem('escala_convidado_nome', nomeLogin);
                             try { await updateDoc(doc(db, 'colaboradores', '00000'), { nomeCompleto: nomeLogin, name: nomeLogin }); } catch (_) {}
                             if (window.__loadGuestSettingsByName) await window.__loadGuestSettingsByName(nomeLogin);
-                        }
+                            showModal('Bem-vindo', 'Bem-vindo: ' + nomeLogin + '!');
+                        };
+                        btnNome.onclick = confirmarNome;
+                        inputNome.onkeydown = (ev) => { if (ev.key === 'Enter') confirmarNome(); };
                     }, 500);
                     if (typeof selectCollaborator === 'function') {
                         setTimeout(() => selectCollaborator('00000'), 100);
@@ -5761,7 +5789,7 @@
                 
                 const shortName = window.formatFirstTwoNames(foundUserName);
 
-                showModal("Bem-vindo", `Logado com sucesso como: ${shortName}!`);
+                if (foundDocId !== '00000') showModal("Bem-vindo", `Logado com sucesso como: ${shortName}!`);
                 window.maybeOfferBiometricEnrollment(foundDocId, foundUserName, `Logado como ${shortName}!`);
             } else {
                 errorMsg.classList.remove('hidden');
