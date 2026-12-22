@@ -13018,6 +13018,45 @@
     };
 
 
+
+    /* Caixa padrão do app: toda pergunta nova usa esta aparência. */
+    window.__caixaPergunta = function(titulo, opcoes) {
+      opcoes = opcoes || {};
+      return new Promise((resolve) => {
+        const box = document.createElement('div');
+        box.style.cssText = 'position:fixed;inset:0;z-index:95;background:rgba(2,6,23,.65);display:flex;align-items:center;justify-content:center;padding:20px';
+        const card = document.createElement('div');
+        card.style.cssText = 'background:#fff;border-radius:24px;padding:22px;width:100%;max-width:360px;box-shadow:0 24px 60px rgba(0,0,0,.35)';
+        card.innerHTML = '<h3 style="margin:0 0 14px;font-size:17px;font-weight:800;color:#0f172a"></h3>' +
+          (opcoes.campo ? '<input type="text" style="width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px 14px;font-size:15px;outline:none;margin-bottom:12px">' : '') +
+          (opcoes.checks ? '<div data-checks style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px"></div>' : '') +
+          '<div style="display:flex;gap:10px"><button type="button" data-cancelar style="flex:1;padding:12px;border-radius:14px;border:1.5px solid #e2e8f0;background:#fff;font-weight:800;color:#334155;cursor:pointer">Cancelar</button>' +
+          '<button type="button" data-confirmar style="flex:1;padding:12px;border-radius:14px;border:none;background:#2563eb;font-weight:800;color:#fff;cursor:pointer">Confirmar</button></div>';
+        card.querySelector('h3').textContent = titulo;
+        const input = card.querySelector('input');
+        if (input) { input.placeholder = opcoes.campo; input.value = opcoes.valor || ''; }
+        const checksEl = card.querySelector('[data-checks]');
+        const marcados = new Set(opcoes.marcados || []);
+        if (checksEl) (opcoes.checks || []).forEach(nome => {
+          const b = document.createElement('button'); b.type='button';
+          const pintar = () => { const on = marcados.has(nome);
+            b.style.cssText = 'display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;cursor:pointer;font-weight:700;font-size:14px;text-align:left;border:1.5px solid '+(on?'#2563eb':'#e2e8f0')+';background:'+(on?'#eff6ff':'#fff')+';color:#0f172a';
+            b.innerHTML = '<span style="width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:'+(on?'#2563eb':'#cbd5e1')+'">'+(on?'✓':'')+'</span>' + nome.charAt(0).toUpperCase()+nome.slice(1);
+          };
+          pintar();
+          b.onclick = () => { marcados.has(nome) ? marcados.delete(nome) : marcados.add(nome); pintar(); };
+          checksEl.appendChild(b);
+        });
+        const fechar = (valor) => { box.remove(); resolve(valor); };
+        card.querySelector('[data-cancelar]').onclick = () => fechar(null);
+        card.querySelector('[data-confirmar]').onclick = () => fechar({ texto: input ? input.value.trim() : '', marcados: [...marcados] });
+        box.onclick = (e) => { if (e.target === box) fechar(null); };
+        if (input) input.addEventListener('keydown', (e) => { if (e.key === 'Enter') card.querySelector('[data-confirmar]').click(); });
+        box.appendChild(card); document.body.appendChild(box);
+        if (input) setTimeout(() => input.focus(), 50);
+      });
+    };
+
     /* Destaques estilo Instagram nos perfis dos 4 do card de fotos.
        Fotos na pasta MiniCarrossel, nome destaque-<dono>-<album>-<...>. */
     window.renderDestaques = function() {
@@ -13052,10 +13091,15 @@
         input.addEventListener('change', async () => {
           const files = [...input.files]; input.value='';
           if (!files.length || !albumAlvo) return;
+          const quemAparece = await window.__caixaPergunta('Quem aparece na foto?', {
+            checks: window.MINI_CARROSSEL_PERFIS, marcados: [dono]
+          });
+          if (!quemAparece) return;
+          const tags = quemAparece.marcados.length ? '-tags-' + quemAparece.marcados.join('.') : '';
           const st = slot.querySelector('[data-dest="status"]'); st.textContent='Enviando…';
           for (const file of files) {
             const ext = ((file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg';
-            const nome = 'destaque-'+dono+'-'+albumAlvo+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+'.'+ext;
+            const nome = 'destaque-'+dono+'-'+albumAlvo+tags+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+'.'+ext;
             try {
               const r = await fetch(cfg.supabaseUrl+'/storage/v1/object/'+cfg.bucket+'/MiniCarrossel/'+encodeURIComponent(nome),
                 { method:'POST', headers:Object.assign({'Content-Type':file.type||'image/jpeg','x-upsert':'false'},headers()), body:file });
@@ -13066,10 +13110,10 @@
           desenhar();
         });
         const novo = slot.querySelector('[data-dest="novo"]');
-        if (novo) novo.addEventListener('click', () => {
-          const nomeAlbum = window.prompt('Nome do destaque:');
-          if (!nomeAlbum || !slug(nomeAlbum)) return;
-          enviar(slug(nomeAlbum));
+        if (novo) novo.addEventListener('click', async () => {
+          const r = await window.__caixaPergunta('Nome do destaque', { campo: 'Ex.: Treinos' });
+          if (!r || !slug(r.texto)) return;
+          enviar(slug(r.texto));
         });
         slot.querySelectorAll('[data-dest="album"]').forEach(btn => btn.addEventListener('click', () => {
           const album = btn.dataset.album; const fotos = albuns[album]||[]; let i = 0, timer = null;
@@ -13126,8 +13170,12 @@
           const itens = await resp.json();
           albuns = {};
           (Array.isArray(itens)?itens:[]).map(it=>it&&it.name).filter(Boolean).forEach(nome => {
-            const m = new RegExp('^destaque-'+dono+'-(.+)-\\d{10,}-[a-z0-9]+\\.(jpe?g|png|webp|gif|avif)$','i').exec(nome);
-            if (m) { (albuns[m[1]] = albuns[m[1]]||[]).push(nome); return; }
+            const m = /^destaque-([a-z]+)-(.+?)(?:-tags-([a-z.]+))?-\d{10,}-[a-z0-9]+\.(jpe?g|png|webp|gif|avif)$/i.exec(nome);
+            if (m) {
+              const marcados = m[3] ? m[3].split('.') : [m[1]];
+              if (m[1] === dono || marcados.includes(dono)) (albuns[m[2]] = albuns[m[2]]||[]).push(nome);
+              return;
+            }
             const quem = nome.split('-')[0];
             if (window.MINI_CARROSSEL_PERFIS.includes(quem) && /\.(jpe?g|png|webp|gif|avif)$/i.test(nome)) {
               (albuns[quem] = albuns[quem]||[]).push(nome);
