@@ -1052,6 +1052,11 @@
     .poster-thumb { height:150px !important; border-radius:14px !important; }
     .watchlist-grid { touch-action:pan-y !important; overscroll-behavior:contain; }
     .watchlist-grid { display:grid !important; grid-auto-flow:column; grid-template-rows:repeat(2,auto); grid-template-columns:none !important; grid-auto-columns:19%; overflow-x:auto !important; overflow-y:hidden !important; max-height:none !important; touch-action:pan-x pan-y !important; }
+    .watchlist-grid { grid-auto-columns:31% !important; }
+    .poster-thumb { height:220px !important; }
+    .watch-card .check-square { position:static !important; align-self:flex-end; background:transparent !important; }
+    .card-desc { display:none !important; }
+    .watch-card.expanded .card-desc { display:block !important; position:fixed; inset:auto 16px 24px; z-index:999; background:#111827; color:#fff; padding:18px; border-radius:20px; font-size:15px; line-height:1.5; box-shadow:0 20px 60px rgba(0,0,0,.6); }
   </style>
 </head>
 <body>
