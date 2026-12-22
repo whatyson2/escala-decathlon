@@ -2521,7 +2521,7 @@
 
 
     setTimeout(()=>document.querySelectorAll('img[data-poster-title]').forEach(img=>{
-      const t=img.dataset.posterTitle;
+      let t=img.dataset.posterTitle; const mapa={'Thor':'Thor (filme)','Homem de Ferro':'Homem de Ferro (filme)','O Incrível Hulk':'O Incrível Hulk (filme)','Homem-Aranha':'Homem-Aranha (filme de 2002)','Deadpool':'Deadpool (filme)','Logan':'Logan (filme)','Doutor Estranho':'Doutor Estranho (filme)','Os Vingadores':'Os Vingadores (2012)','Pantera Negra':'Pantera Negra (filme)','Capitã Marvel':'Capitã Marvel (filme)','Eternos':'Eternos (filme)','Loki':'Loki (série de televisão)'}; if(mapa[t]) t=mapa[t];
       fetch('https://pt.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=400&titles='+encodeURIComponent(t))
         .then(r=>r.json()).then(j=>{const pg=Object.values(j.query.pages)[0];
           if(pg&&pg.thumbnail){img.src=pg.thumbnail.source;img.style.opacity='1';}});
