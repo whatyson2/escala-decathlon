@@ -1577,7 +1577,7 @@
   <!-- Tela do Vingadores: Destino aberta pelo menu -->
   <div id="destinoMenuModal" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Vingadores: Destino" onclick="if (event.target === this) closeDestinoMenuModal()">
     <div class="destino-modal-card" style="position:relative">
-      <button type="button" onclick="closeDestinoMenuModal()" aria-label="Fechar" style="display:none;position:absolute;top:12px;right:12px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;">✕</button>
+      <button type="button" onclick="closeDestinoMenuModal()" aria-label="Fechar" style="position:absolute;top:12px;right:12px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;">✕</button>
       <div id="destinoMenuModalBody">
         <div id="destinoMenuBannerSlot"></div>
       </div>
@@ -12784,14 +12784,14 @@
       item.classList.add('hidden');
     };
 
-    window.openDestinoMenuModal = function() {
+    window.openDestinoMenuModal = function(collabParam) {
       if (typeof window.logSessionClick === 'function') {
         window.logSessionClick({ tipo: 'pagina', nome: 'Vingadores: Destino' });
       }
       const modal = document.getElementById('destinoMenuModal');
       const slot = document.getElementById('destinoMenuBannerSlot');
       if (!modal || !slot) return;
-      const collab = window.getLoggedDestinoCollab();
+      const collab = collabParam || window.getLoggedDestinoCollab();
       if (typeof closeMenu === 'function') closeMenu();
       modal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
@@ -13102,7 +13102,7 @@
           nomes.map(a => '<button type="button" data-dest="album" data-album="'+a+'" style="background:none;border:none;cursor:pointer;text-align:center;flex:0 0 auto"><span style="display:block;width:72px;height:72px;border-radius:50%;padding:3px;border:2px solid #e2e8f0;background:#fff"><img src="'+base+encodeURIComponent(albuns[a][0])+'" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></span><span style="display:block;margin-top:6px;font-size:11px;font-weight:700;color:#0f172a;background:rgba(255,255,255,.92);border-radius:999px;padding:2px 8px;width:fit-content;margin-left:auto;margin-right:auto;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+bonito(a)+'</span></button>').join('') +
           '</div><input type="file" data-dest="input" accept="image/*" multiple hidden><span data-dest="status" style="font-size:11px;color:#64748b"></span>';
         const destinoBtn = slot.querySelector('[data-dest="destino"]');
-        if (destinoBtn) destinoBtn.addEventListener('click', () => window.openDestinoMenuModal && window.openDestinoMenuModal());
+        if (destinoBtn) destinoBtn.addEventListener('click', () => window.openDestinoMenuModal && window.openDestinoMenuModal(collab));
         const input = slot.querySelector('[data-dest="input"]');
         let albumAlvo = null;
         const enviar = async (album) => { albumAlvo = album; input.click(); };
