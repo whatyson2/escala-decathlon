@@ -13113,7 +13113,7 @@
       const cfg = window.DESPEDIDA_VIT;
       const base = cfg.supabaseUrl + '/storage/v1/object/public/Escala/MiniCarrossel/';
       const headers = () => ({ 'apikey': cfg.supabaseAnonKey, 'Authorization': 'Bearer ' + cfg.supabaseAnonKey });
-      const podeEditar = viewer === dono || (typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn());
+      const podeEditar = viewer === dono;
       const slug = (t) => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
       const bonito = (s) => s.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
       let albuns = {};
