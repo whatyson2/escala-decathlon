@@ -13115,8 +13115,7 @@
         || (typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn());
       if (!collab || collab.id === '00000' || window.isCollabHiddenFromViewer(collab)
           || (window.MINI_CARROSSEL_PERFIS.includes(dono) && !viewerEhUmDos4)) { slot.classList.add('hidden'); slot.innerHTML=''; slot.dataset.key=''; return; }
-      if (slot.dataset.key === collab.id && slot.firstChild) return;
-      slot.dataset.key = collab.id;
+      slot.dataset.key = collab.id + '-marvel';
       slot.classList.remove('hidden');
       const cfg = window.DESPEDIDA_VIT;
       const base = cfg.supabaseUrl + '/storage/v1/object/public/Escala/MiniCarrossel/';
