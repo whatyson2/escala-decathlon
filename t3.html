@@ -13110,25 +13110,48 @@
           enviar(slug(nomeAlbum));
         });
         slot.querySelectorAll('[data-dest="album"]').forEach(btn => btn.addEventListener('click', () => {
-          const album = btn.dataset.album; const fotos = albuns[album]||[]; let i = 0;
-          const box = document.createElement('div'); box.className='bd-lightbox';
-          const img = new Image(); img.style.maxWidth='94vw'; img.style.maxHeight='86vh'; img.style.objectFit='contain'; img.style.borderRadius='16px';
-          const titulo = document.createElement('div');
-          titulo.style.cssText='position:absolute;top:18px;left:0;right:0;text-align:center;color:#fff;font-weight:800;font-size:16px';
-          const fechar = document.createElement('button'); fechar.className='bd-lightbox-close'; fechar.textContent='✕';
-          const nav = (d) => { i=(i+d+fotos.length)%fotos.length; img.src=base+encodeURIComponent(fotos[i]); titulo.textContent=bonito(album)+' • '+(i+1)+' / '+fotos.length; };
-          const prev=document.createElement('button'); prev.textContent='‹'; prev.style.cssText='position:absolute;left:10px;top:50%;font-size:40px;color:#fff;background:none;border:none;cursor:pointer';
-          const next=document.createElement('button'); next.textContent='›'; next.style.cssText='position:absolute;right:10px;top:50%;font-size:40px;color:#fff;background:none;border:none;cursor:pointer';
-          prev.onclick=(e)=>{e.stopPropagation();nav(-1)}; next.onclick=(e)=>{e.stopPropagation();nav(1)};
-          fechar.onclick=()=>box.remove(); box.onclick=(e)=>{if(e.target===box)box.remove()};
-          box.append(img,titulo,fechar,prev,next);
+          const album = btn.dataset.album; const fotos = albuns[album]||[]; let i = 0, timer = null;
+          const box = document.createElement('div');
+          box.style.cssText = 'position:fixed;inset:0;z-index:90;background:#000;display:flex;align-items:center;justify-content:center';
+          const img = new Image(); img.style.cssText = 'width:100%;height:100%;object-fit:contain';
+          const barras = document.createElement('div');
+          barras.style.cssText = 'position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:4px;z-index:2';
+          const topo = document.createElement('div');
+          topo.style.cssText = 'position:absolute;top:calc(24px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:2;color:#fff';
+          const avatar = new Image(); avatar.src = base+encodeURIComponent(fotos[0]);
+          avatar.style.cssText = 'width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #fff';
+          const nomeEl = document.createElement('span'); nomeEl.style.cssText='font-weight:800;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,.7)';
+          const dataEl = document.createElement('span'); dataEl.style.cssText='font-size:13px;opacity:.85;text-shadow:0 1px 4px rgba(0,0,0,.7)';
+          const fechar = document.createElement('button'); fechar.textContent='✕';
+          fechar.style.cssText='margin-left:auto;background:none;border:none;color:#fff;font-size:24px;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.7)';
+          topo.append(avatar, nomeEl, dataEl, fechar);
+          const zonaE = document.createElement('div'); zonaE.style.cssText='position:absolute;left:0;top:0;bottom:0;width:35%;z-index:1';
+          const zonaD = document.createElement('div'); zonaD.style.cssText='position:absolute;right:0;top:0;bottom:0;width:65%;z-index:1';
+          const dataFoto = (nome) => {
+            const m = /-(\d{13})-/.exec(nome); if (!m) return '';
+            return new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'numeric',month:'long'}).format(new Date(Number(m[1])));
+          };
+          const mostrar = () => {
+            img.src = base+encodeURIComponent(fotos[i]);
+            nomeEl.textContent = bonito(album);
+            dataEl.textContent = dataFoto(fotos[i]);
+            barras.innerHTML = fotos.map((_,k) =>
+              '<span style="flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,'+(k<=i?'1':'.35')+')"></span>').join('');
+            clearTimeout(timer);
+            timer = setTimeout(() => { if (i < fotos.length-1) { i++; mostrar(); } else fecharBox(); }, 5000);
+          };
+          const fecharBox = () => { clearTimeout(timer); box.remove(); };
+          fechar.onclick = (e) => { e.stopPropagation(); fecharBox(); };
+          zonaE.onclick = () => { if (i>0) { i--; mostrar(); } };
+          zonaD.onclick = () => { if (i<fotos.length-1) { i++; mostrar(); } else fecharBox(); };
+          box.append(img, barras, topo, zonaE, zonaD);
           if (podeEditar) {
             const add=document.createElement('button'); add.textContent='+ Adicionar foto';
-            add.style.cssText='position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#fff;color:#0f172a;border:none;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer';
-            add.onclick=(e)=>{e.stopPropagation();box.remove();enviar(album)};
+            add.style.cssText='position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2;background:#fff;color:#0f172a;border:none;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer';
+            add.onclick=(e)=>{e.stopPropagation();fecharBox();enviar(album)};
             box.appendChild(add);
           }
-          document.body.appendChild(box); nav(0);
+          document.body.appendChild(box); mostrar();
         }));
       };
       desenhar();
