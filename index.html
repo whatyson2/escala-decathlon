@@ -1525,6 +1525,10 @@
           <p class="text-xs font-extrabold text-slate-800">💣 Campo minado <span class="font-semibold text-slate-500">• Plus acima de R$ 270,00 = 1 tentativa • acima de R$ 1.500,00 = 2</span></p>
           <div id="campoMinadoList" class="space-y-3"></div>
         </div>
+        <div id="pedidosProdutoSection" class="hidden p-4 pb-0 space-y-3">
+          <p class="text-xs font-extrabold text-slate-800">🛒 Produtos do Convidado <span class="font-semibold text-slate-500">• aguardando sua permissão pra salvar</span></p>
+          <div id="pedidosProdutoList" class="space-y-3"></div>
+        </div>
         <div id="deleteRequestsList" class="p-4 space-y-3"></div>
       </div>
     </div>
@@ -3543,6 +3547,9 @@
     let deleteRequestsList = [];
     let deleteRequestsUnsub = null;
     let campoMinadoList = [];
+    let pedidosProdutoList = [];
+    let pedidosProdutoUnsub = null;
+    const pedidosProdutoBusy = new Set();
     let campoMinadoUnsub = null;
     const campoMinadoBusy = new Set();
 
@@ -3607,7 +3614,8 @@
       btn.classList.toggle('hidden', !isWhatyson && !veCampo);
       const nExclusao = isWhatyson ? deleteRequestsList.length : 0;
       const nCampo = veCampo ? campoMinadoPendentes() : 0;
-      const n = nExclusao + nCampo;
+      const nProduto = isWhatyson ? pedidosProdutoList.length : 0;
+      const n = nExclusao + nCampo + nProduto;
       badge.textContent = n > 99 ? '99+' : String(n);
       badge.classList.toggle('hidden', n === 0);
       btn.title = n === 0
@@ -3733,6 +3741,89 @@
       }
     };
 
+
+    function renderPedidosProdutoList() {
+      const section = document.getElementById('pedidosProdutoSection');
+      const listEl = document.getElementById('pedidosProdutoList');
+      if (!section || !listEl) return;
+      const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      section.classList.toggle('hidden', !isWhatyson || !pedidosProdutoList.length);
+      if (!isWhatyson) return;
+      listEl.innerHTML = pedidosProdutoList.map((p) => {
+        const busy = pedidosProdutoBusy.has(p.pedidoId);
+        const when = p.requestedAt ? new Date(p.requestedAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+        const valor = Number(p.valor) > 0 ? Number(p.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '';
+        return `<div class="rounded-2xl border border-blue-200 bg-blue-50/60 p-3.5 space-y-2.5">
+          <div class="flex gap-3">
+            ${p.imagem ? `<img src="${escapeHtmlDelReq(p.imagem)}" alt="" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0">` : ''}
+            <div class="min-w-0">
+              <p class="text-[13px] font-bold text-slate-900 leading-snug">Convidado quer salvar: ${escapeHtmlDelReq(p.nome || 'Produto')}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Seção ${escapeHtmlDelReq(p.secao || '')}${p.codigo ? ' • código ' + escapeHtmlDelReq(p.codigo) : ''}${valor ? ' • ' + escapeHtmlDelReq(valor) : ''}${when ? ' • ' + escapeHtmlDelReq(when) : ''}</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" ${busy ? 'disabled' : ''} onclick="aprovarPedidoProduto('${escapeHtmlDelReq(p.pedidoId)}')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 active:scale-95 text-white text-xs font-bold transition">✅ Permitir e salvar</button>
+            <button type="button" ${busy ? 'disabled' : ''} onclick="recusarPedidoProduto('${escapeHtmlDelReq(p.pedidoId)}')" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-rose-50 disabled:opacity-50 active:scale-95 text-slate-700 text-xs font-bold border border-slate-200 transition">❌ Recusar</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    window.aprovarPedidoProduto = async function (pedidoId) {
+      const p = pedidosProdutoList.find((x) => x.pedidoId === pedidoId);
+      if (!p || pedidosProdutoBusy.has(pedidoId)) return;
+      pedidosProdutoBusy.add(pedidoId); renderPedidosProdutoList();
+      try {
+        const resp = await fetch('https://script.google.com/macros/s/AKfycbzRtpWTH4-SMwEDpKl5bCcwZSj1scfUXs9JjzU4beQ6Emf87RErl2Kq55LMYZx5JDc65g/exec', {
+          method: 'POST', headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ acao: 'salvar', quemSalvou: 'Convidado (aprovado por Whatyson)', secao: p.secao || 'Sem seção', codigo: p.codigo || '', produto: p.nome || '', valor: p.valor || '', valorPix: p.valorPix || '', imagem: p.imagem || '', link: p.link || '', esporte: p.esporte || '', grupoEsporte: p.grupoEsporte || '' })
+        });
+        const d = await resp.json().catch(() => null);
+        if (!d || !d.ok) throw new Error('ponte');
+        await deleteDoc(doc(db, 'pedidos_produto', pedidoId));
+        if (typeof showModal === 'function') showModal('Produto salvo', 'O produto do Convidado foi salvo na seção ' + (p.secao || '') + '.', true);
+      } catch (err) {
+        if (typeof showModal === 'function') showModal('Erro', 'Não consegui salvar o produto agora. O pedido continua aqui pra tentar de novo.', true);
+      } finally {
+        pedidosProdutoBusy.delete(pedidoId); renderPedidosProdutoList(); updateDeleteRequestsButton();
+      }
+    };
+    window.recusarPedidoProduto = async function (pedidoId) {
+      if (pedidosProdutoBusy.has(pedidoId)) return;
+      pedidosProdutoBusy.add(pedidoId); renderPedidosProdutoList();
+      try { await deleteDoc(doc(db, 'pedidos_produto', pedidoId)); } catch (_) {}
+      pedidosProdutoBusy.delete(pedidoId); renderPedidosProdutoList(); updateDeleteRequestsButton();
+    };
+    function syncPedidosProdutoListener() {
+      const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      if (isWhatyson && !pedidosProdutoUnsub) {
+        try {
+          pedidosProdutoUnsub = onSnapshot(collection(db, 'pedidos_produto'), (snap) => {
+            pedidosProdutoList = [];
+            snap.forEach((docSnap) => pedidosProdutoList.push({ pedidoId: docSnap.id, ...(docSnap.data() || {}) }));
+            pedidosProdutoList.sort((a, b) => String(b.requestedAt || '').localeCompare(String(a.requestedAt || '')));
+            updateDeleteRequestsButton(); renderPedidosProdutoList();
+          }, (err) => console.warn('Aviso ao escutar pedidos de produto:', err));
+        } catch (err) { console.warn('Aviso ao escutar pedidos de produto:', err); }
+      } else if (!isWhatyson && pedidosProdutoUnsub) {
+        try { pedidosProdutoUnsub(); } catch (_) {}
+        pedidosProdutoUnsub = null; pedidosProdutoList = [];
+      }
+    }
+    window.addEventListener('message', async (event) => {
+      if (!event.data || event.data.type !== 'produtos:pedido-salvar') return;
+      const first = loggedFirstTokenNorm();
+      if (first !== 'convidado') return;
+      const p = event.data.produto || {};
+      try {
+        await addDoc(collection(db, 'pedidos_produto'), {
+          secao: String(p.secao || ''), codigo: String(p.codigo || ''), nome: String(p.nome || ''),
+          valor: p.valor || '', valorPix: p.valorPix || '', imagem: String(p.imagem || ''),
+          link: String(p.link || ''), esporte: String(p.esporte || ''), grupoEsporte: String(p.grupoEsporte || ''),
+          requestedBy: 'Convidado', requestedAt: new Date().toISOString()
+        });
+      } catch (err) { console.warn('Erro ao enviar pedido de produto:', err); }
+    });
+
     function syncDeleteRequestsListener() {
       const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
       if (isWhatyson && !deleteRequestsUnsub) {
@@ -3761,6 +3852,7 @@
         deleteRequestsList = [];
       }
       try { syncCampoMinadoListener(); } catch (_) {}
+      try { syncPedidosProdutoListener(); } catch (_) {}
       try { syncPushTokenIfEnabled(); handlePushDeepLink(); } catch (_) {}
       updateDeleteRequestsButton();
       const modal = document.getElementById('deleteRequestsModal');

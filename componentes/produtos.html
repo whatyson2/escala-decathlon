@@ -730,6 +730,14 @@ function renderResult(p){
   };
   $("save").onclick=async()=>{
     const sec=$("sec").value.trim()||"Sem seção";
+    if(ehConvidado){
+      if(window.parent&&window.parent!==window){
+        window.parent.postMessage({type:"produtos:pedido-salvar",produto:{secao:sec,codigo:cur.code,nome:cur.name,valor:cur.valorNum!=null?cur.valorNum:(numeroDoPreco(cur.price)||""),valorPix:cur.valorPixNum!=null?cur.valorPixNum:(numeroDoPreco(cur.pricePix)||""),imagem:cur.image||"",link:cur.url||"",esporte:cur.esporte||"",grupoEsporte:cur.grupoEsporte||""}},"*");
+        toast("📩 Pedido enviado ao Whatyson");
+        msg("Pedido de permissão enviado ao Whatyson com o nome e a foto do produto. Ele salva se aprovar.");
+      }else msg("Abra dentro da Escala Decathlon pra pedir permissão.");
+      return;
+    }
     if(!podeCadastrar(sec)){msg("Você não pode cadastrar produtos na seção "+sec+".");return}
     localStorage.setItem("produtosDecathlonSecao",sec);secaoAberta=sec;
     if(!nomeLogado){
