@@ -13064,7 +13064,7 @@
         const box = document.createElement('div');
         box.style.cssText = 'position:fixed;inset:0;z-index:95;background:rgba(2,6,23,.65);display:flex;align-items:center;justify-content:center;padding:20px';
         const card = document.createElement('div');
-        card.style.cssText = 'background:#fff;border-radius:24px;padding:22px;width:100%;max-width:360px;box-shadow:0 24px 60px rgba(0,0,0,.35)';
+        card.style.cssText = 'background:#fff;border-radius:24px;padding:22px;width:100%;max-width:360px;max-height:86dvh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.35)';
         card.innerHTML = '<h3 style="margin:0 0 14px;font-size:17px;font-weight:800;color:#0f172a"></h3>' +
           (opcoes.campo ? '<input type="text" style="width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px 14px;font-size:15px;outline:none;margin-bottom:12px">' : '') +
           (opcoes.checks ? '<div data-checks style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px"></div>' : '') +
@@ -13076,7 +13076,7 @@
         if (input) { input.placeholder = opcoes.campo; input.value = opcoes.valor || ''; }
         const checksEl = card.querySelector('[data-checks]');
         const marcados = new Set(opcoes.marcados || []);
-        if (checksEl) (opcoes.checks || []).forEach(nome => {
+        const montarCheck = (nome) => {
           const b = document.createElement('button'); b.type='button';
           const pintar = () => { const on = marcados.has(nome);
             b.style.cssText = 'display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;cursor:pointer;font-weight:700;font-size:14px;text-align:left;border:1.5px solid '+(on?'#2563eb':'#e2e8f0')+';background:'+(on?'#eff6ff':'#fff')+';color:#0f172a';
@@ -13085,7 +13085,16 @@
           pintar();
           b.onclick = () => { marcados.has(nome) ? marcados.delete(nome) : marcados.add(nome); pintar(); };
           checksEl.appendChild(b);
-        });
+        };
+        if (checksEl) {
+          (opcoes.checks || []).forEach(montarCheck);
+          if ((opcoes.checksExtras || []).length) {
+            const mais = document.createElement('button'); mais.type='button'; mais.textContent = '+ Mostrar outros colaboradores';
+            mais.style.cssText = 'padding:11px 14px;border-radius:14px;cursor:pointer;font-weight:800;font-size:14px;border:1.5px dashed #cbd5e1;background:#fff;color:#2563eb';
+            mais.onclick = () => { mais.remove(); opcoes.checksExtras.forEach(montarCheck); };
+            checksEl.appendChild(mais);
+          }
+        }
         const fechar = (valor) => { box.remove(); resolve(valor); };
         const acoesEl = card.querySelector('[data-acoes]');
         if (acoesEl) (opcoes.acoes || []).forEach(acao => {
@@ -13113,15 +13122,15 @@
       const viewer = __firstNameNorm(window.loggedInProfileName || window.currentAdminUser);
       const viewerEhUmDos4 = window.MINI_CARROSSEL_PERFIS.includes(viewer)
         || (typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn());
-      if (!collab || !window.MINI_CARROSSEL_PERFIS.includes(dono) || !viewerEhUmDos4
-          || window.isCollabHiddenFromViewer(collab)) { slot.classList.add('hidden'); slot.innerHTML = ''; slot.dataset.key=''; return; }
+      if (!collab || collab.id === '00000' || window.isCollabHiddenFromViewer(collab)
+          || (window.MINI_CARROSSEL_PERFIS.includes(dono) && !viewerEhUmDos4)) { slot.classList.add('hidden'); slot.innerHTML = ''; slot.dataset.key=''; return; }
       if (slot.dataset.key === collab.id && slot.firstChild) return;
       slot.dataset.key = collab.id;
       slot.classList.remove('hidden');
       const cfg = window.DESPEDIDA_VIT;
       const base = cfg.supabaseUrl + '/storage/v1/object/public/Escala/MiniCarrossel/';
       const headers = () => ({ 'apikey': cfg.supabaseAnonKey, 'Authorization': 'Bearer ' + cfg.supabaseAnonKey });
-      const podeEditar = viewer === dono;
+      const podeEditar = viewer === dono && window.MINI_CARROSSEL_PERFIS.includes(dono);
       const slug = (t) => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
       const bonito = (s) => s.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
       let albuns = {};
@@ -13140,8 +13149,12 @@
         input.addEventListener('change', async () => {
           const files = [...input.files]; input.value='';
           if (!files.length || !albumAlvo) return;
+          const outros = (window.collaborators || [])
+            .filter(c => c.id !== '00000' && !window.MINI_CARROSSEL_PERFIS.includes(__firstNameNorm(c.name))
+              && !window.isCollabHiddenFromViewer(c))
+            .map(c => __firstNameNorm(c.name)).filter(Boolean).sort();
           const quemAparece = await window.__caixaPergunta('Quem aparece na foto?', {
-            checks: window.MINI_CARROSSEL_PERFIS, marcados: [dono]
+            checks: window.MINI_CARROSSEL_PERFIS, checksExtras: [...new Set(outros)], marcados: [dono]
           });
           if (!quemAparece) return;
           const tags = quemAparece.marcados.length ? '-tags-' + quemAparece.marcados.join('.') : '';
