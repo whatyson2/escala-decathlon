@@ -12447,6 +12447,12 @@
         dateEl.textContent = rotulo(fotos[atual]) || 'sem data';
         dateEl.style.display = '';
         countEl.textContent = (atual + 1) + ' / ' + fotos.length;
+        const upEl = q('uploader');
+        if (upEl) {
+          const quem = String(fotos[atual] || '').split('-')[0];
+          upEl.textContent = quem ? 'Enviada por ' + quem.charAt(0).toUpperCase() + quem.slice(1) : '';
+          upEl.style.display = quem ? '' : 'none';
+        }
         const th = thumbs[atual];
         if (th && th.scrollTo) th.parentNode.scrollTo({ left: th.offsetLeft - (th.parentNode.clientWidth - th.clientWidth) / 2, behavior: 'smooth' });
       };
@@ -12851,6 +12857,7 @@
             '<button type="button" class="mini-nav mini-prev" data-mini="prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
             '<button type="button" class="mini-nav mini-next" data-mini="next" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
             '<span class="mini-count" data-mini="count"></span>' +
+            '<span data-mini="uploader" style="position:absolute;left:10px;bottom:10px;background:rgba(2,6,23,.65);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;pointer-events:none"></span>' +
           '</div>' +
           '<div class="mini-thumbs" data-mini="thumbs"></div>' +
           (podeEditar
@@ -12975,7 +12982,7 @@
           let ok = 0;
           for (const file of files) {
             const ext = ((file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')) || 'jpg';
-            const nome = prefixo + Date.now() + '-' + Math.random().toString(36).slice(2, 6) + '.' + ext;
+            const nome = (viewer || dono) + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6) + '.' + ext;
             try {
               const resp = await fetch(cfg.supabaseUrl + '/storage/v1/object/' + cfg.bucket + '/' + cfg.pasta + '/' + encodeURIComponent(nome), {
                 method: 'POST',
