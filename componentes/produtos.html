@@ -584,7 +584,7 @@ function baixarFotoProduto(p,src){
 function carrosselHtml(p){
   const imgs=imagensProduto(p);
   if(!imgs.length)return "";
-  const btnDownload=ehWhatyson?'<button type="button" class="car-link" id="carLink" aria-label="Copiar link da primeira foto" title="Copiar link da primeira foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button><button type="button" class="car-download" id="carDownload" aria-label="Baixar a primeira foto" title="Baixar a primeira foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></button>':"";
+  const btnDownload=ehWhatyson?'<button type="button" class="car-link" id="carLink" aria-label="Copiar link da foto" title="Copiar link da foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button><button type="button" class="car-download" id="carDownload" aria-label="Baixar a foto" title="Baixar a foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></button>':"";
   if(imgs.length===1)return '<div class="carrossel"><img class="thumb" src="'+esc(imgs[0])+'" alt="'+esc(p.name||"Produto")+'">'+btnDownload+'</div>';
   return '<div class="carrossel" id="carrossel">'+
     '<img class="thumb" id="carImg" src="'+esc(imgs[0])+'" alt="'+esc(p.name||"Produto")+' — foto 1 de '+imgs.length+'" draggable="false">'+btnDownload+
@@ -597,12 +597,13 @@ function carrosselHtml(p){
 }
 function ligarCarrossel(p){
   const imgs=imagensProduto(p);
+  let fotoAtual=0;
   const btnDl=$("carDownload");
-  if(btnDl)btnDl.onclick=()=>baixarFotoProduto(p,imgs[0]);
+  if(btnDl)btnDl.onclick=()=>baixarFotoProduto(p,imgs[fotoAtual]);
   const btnLink=$("carLink");
   if(btnLink)btnLink.onclick=async()=>{
-    try{await navigator.clipboard.writeText(imgs[0]);toast("✅ Link da foto copiado")}
-    catch(e){window.prompt("Link da primeira foto:",imgs[0])}
+    try{await navigator.clipboard.writeText(imgs[fotoAtual]);toast("✅ Link da foto copiado")}
+    catch(e){window.prompt("Link da foto:",imgs[fotoAtual])}
   };
   if(imgs.length<2)return;
   const img=$("carImg"),cont=$("carCont"),mini=$("carMini");
@@ -613,8 +614,7 @@ function ligarCarrossel(p){
     img.src=imgs[idx];
     img.alt=(p.name||"Produto")+" — foto "+(idx+1)+" de "+imgs.length;
     cont.textContent=(idx+1)+"/"+imgs.length;
-    if(btnDl)btnDl.style.display=idx===0?"":"none";
-    if(btnLink)btnLink.style.display=idx===0?"":"none";
+    fotoAtual=idx;
     mini.querySelectorAll("[data-car-mini]").forEach((b,i)=>{
       b.classList.toggle("ativa",i===idx);
       if(i===idx&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"});
