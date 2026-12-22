@@ -10383,7 +10383,7 @@
         turnMonthTag.textContent = `${monthCap}/${yearNow}`;
       }
 
-      if (currentCollaboratorId && !collaborators.some(c => c.id === currentCollaboratorId)) {
+      if (currentCollaboratorId && String(currentCollaboratorId) !== '00000' && !collaborators.some(c => c.id === currentCollaboratorId)) {
         currentCollaboratorId = null;
         window.currentCollaboratorId = null;
       }
