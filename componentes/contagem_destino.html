@@ -1017,13 +1017,15 @@
       line-height: 1.45;
     }
   
-    body.guerras-secretas { background: radial-gradient(1200px 600px at 50% -10%, #3b0764 0%, #17082e 55%, #07030f 100%) !important; }
-    body.guerras-secretas .release-badge { background: linear-gradient(90deg,#7c3aed,#db2777); color:#fff; border-color:#f0abfc; }
-    body.guerras-secretas .movie-title { background: linear-gradient(90deg,#fde68a,#f59e0b,#fde68a); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
-    body.guerras-secretas .time-val { color:#fde68a; }
-    body.guerras-secretas .time-bar { background: linear-gradient(90deg,#7c3aed,#f59e0b) !important; }
-    body.guerras-secretas .progress-trigger-btn { border-color: rgba(167,139,250,.55); }
-    body.guerras-secretas .trig-fill { background: linear-gradient(90deg,#7c3aed,#db2777,#f59e0b) !important; }
+    body.guerras-secretas { background: radial-gradient(1200px 600px at 50% -10%, #fffdf6 0%, #f3ead9 55%, #e7dbc3 100%) !important; color:#3f3a30; }
+    body.guerras-secretas .release-badge { background: linear-gradient(90deg,#b8860b,#f6d47c); color:#3f3a30; border-color:#d6c9a8; }
+    body.guerras-secretas .movie-title { background: linear-gradient(180deg,#f6d47c,#b8860b); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
+    body.guerras-secretas .movie-sub { color:#57534e; }
+    body.guerras-secretas .time-val { color:#854d0e; }
+    body.guerras-secretas .time-box { background:rgba(255,255,255,.72); border:1.5px solid #d6c9a8; }
+    body.guerras-secretas .time-bar { background: linear-gradient(90deg,#b8860b,#f6d47c) !important; }
+    body.guerras-secretas .progress-trigger-btn { background:rgba(255,255,255,.72); border-color:#d6c9a8; color:#3f3a30; }
+    body.guerras-secretas .trig-fill { background: linear-gradient(90deg,#b8860b,#f6d47c) !important; }
   </style>
 </head>
 <body>
@@ -2590,7 +2592,7 @@
     let modoGuerras = false;
     function aplicarModoGuerras() {
       const assistiu = watchedSet.has("avengers-doomsday") || localStorage.getItem("ja_assisti_destino") === "1";
-      modoGuerras = Date.now() >= VIRADA_GUERRAS || assistiu;
+      modoGuerras = assistiu;
       document.body.classList.toggle("guerras-secretas", modoGuerras);
       const badge = document.querySelector(".release-badge");
       const titulo = document.querySelector(".movie-title");
@@ -2599,7 +2601,7 @@
       if (modoGuerras) {
         if (badge) badge.textContent = "⚔️ Estreia • 16 de Dezembro de 2027";
         if (titulo) titulo.textContent = "VINGADORES: GUERRAS SECRETAS";
-        if (sub) sub.textContent = "O Mundo Bélico se forma. Continue marcando o que você já assistiu:";
+        if (sub) sub.textContent = "SALVE O DEUS IMPERADOR DESTINO • 📍 Mundo Bélico. Continue marcando o que você já assistiu:";
         document.title = "Vingadores: Guerras Secretas — Contagem Regressiva";
         if (btn) btn.style.display = "none";
       } else if (btn) {
