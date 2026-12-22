@@ -732,11 +732,12 @@
 
     /* Watchlist Grid */
     .watchlist-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      display: flex;
       gap: 10px;
-      max-height: 440px;
-      overflow-y: auto;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 8px;
       padding-right: 4px;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
@@ -747,7 +748,8 @@
     @media (max-width: 767.98px) {
       .watchlist-grid {
         max-height: none;
-        overflow: visible;
+        overflow-x: auto;
+        overflow-y: hidden;
         padding-right: 0;
       }
     }
@@ -768,6 +770,9 @@
 
     /* Individual Item Card — Exact original layout: Poster Left | Title & Subtitle Center | Checkbox Right */
     .watch-card {
+      flex: 0 0 23%;
+      scroll-snap-align: start;
+      flex-direction: column;
       display: flex;
       align-items: center;
       gap: 10px;
