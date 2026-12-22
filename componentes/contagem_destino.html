@@ -2542,7 +2542,7 @@
         return `
           <article class="watch-card ${isWatched ? "watched" : ""} ${isExpanded ? "expanded" : ""}" data-card-id="${item.id}">
             <!-- Left: Poster (click toggles watched) -->
-            <div class="poster-thumb" data-action="toggle-watch" data-id="${item.id}" title="Clique na capa para marcar/desmarcar">
+            <div class="poster-thumb" data-action="toggle-desc" data-id="${item.id}" title="Clique na capa para marcar/desmarcar">
               <img alt="" loading="lazy" data-poster-title="${item.title.replace(/ \(Temporadas.*\)$/,'')}" style="opacity:0;transition:opacity .3s">r.json()).then(j=>{const pg=Object.values(j.query.pages)[0];if(pg&&pg.thumbnail)this.src=pg.thumbnail.source;else this.remove()})}catch(e){}">
               <span class="poster-seen-badge">✓</span>
             </div>
@@ -2890,5 +2890,20 @@
       if (!currentUid) requestLoggedUserFromParent();
     }
   </script>
+
+    <div id="filmeModal" style="display:none;position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.85);overflow:auto;padding:20px;">
+      <div style="max-width:480px;margin:auto;background:#111827;color:#fff;border-radius:20px;padding:20px;text-align:center;">
+        <img id="filmeCapa" style="width:220px;max-width:80%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;">
+        <h2 id="filmeTitulo" style="margin:14px 0 4px;"></h2>
+        <div id="filmeInfo" style="opacity:.8;"></div>
+        <p id="filmeDesc" style="text-align:left;line-height:1.5;"></p>
+        <div style="display:grid;gap:10px;margin-top:16px;">
+          <a id="filmeTrailer" target="_blank" rel="noopener" style="background:#dc2626;color:#fff;padding:12px;border-radius:12px;text-decoration:none;font-weight:800;">▶ Trailer</a>
+          <a id="filmeOnde" target="_blank" rel="noopener" style="background:#059669;color:#fff;padding:12px;border-radius:12px;text-decoration:none;font-weight:800;">📺 Onde assistir</a>
+          <a id="filmeImdb" target="_blank" rel="noopener" style="background:#f5c518;color:#000;padding:12px;border-radius:12px;text-decoration:none;font-weight:800;">IMDb</a>
+          <button type="button" onclick="document.getElementById('filmeModal').style.display='none'" style="padding:12px;border-radius:12px;border:0;font-weight:800;">Fechar</button>
+        </div>
+      </div>
+    </div>
 </body>
 </html>
