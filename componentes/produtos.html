@@ -50,7 +50,9 @@ button:disabled{opacity:.5}
 .prod-linha.aberta .prod-seta{transform:rotate(180deg)}
 .prod-extra{display:none;background:var(--bg);padding:12px 14px;cursor:pointer}
 .prod-linha.aberta .prod-extra{display:block}
-.prod-extra .del-link{color:#c5221f;font-weight:700}
+.prod-extra .del-link{display:inline-flex;align-items:center;gap:6px;background:#c5221f;color:#fff;font-weight:700;padding:9px 18px;border-radius:10px;text-decoration:none}
+.prod-nome-completo{font-weight:700;margin-bottom:8px;display:none}
+@media (max-width:767px){.prod-nome{display:none}.prod-nome-completo{display:block}.prod-codigo{font-size:16px;color:var(--tx);font-weight:600;margin-top:0}}
 .item{display:flex;gap:12px}.item img{display:block;width:72px;height:72px;object-fit:contain;border-radius:8px;background:var(--bg);flex:none}
 .t{font-weight:600}.desc{font-size:14px;color:var(--mut)}
 .selo-esporte{display:inline-flex;align-items:center;gap:6px;margin:7px 0 2px;padding:5px 11px;border-radius:999px;background:rgba(0,130,195,.12);color:var(--ac);border:1px solid rgba(0,130,195,.35);font-size:13.5px;font-weight:700;line-height:1.25}
@@ -782,10 +784,10 @@ function itensSecaoHtml(sec){
       '<button type="button" class="prod-meio" data-toggle-prod><div class="prod-nome">'+esc(p.produto)+'</div><div class="prod-codigo">'+esc(p.codigo)+'</div></button>'+
       (valor?'<div class="prod-valor">'+esc(valor)+'</div>':"")+
       '<button type="button" class="prod-seta" data-toggle-prod aria-label="Mais informações">⌄</button></div>'+
-      '<div class="prod-extra" data-open="'+esc(p.codigo)+'">'+seloEsporteHtml({esporte:esp||sec,grupoEsporte:p.grupoEsporte||sec},true)+
-      '<div class="mut" style="margin-top:6px">Seção: '+esc(sec)+'</div>'+
-      '<div class="mut">Salvo por '+esc(p.quemSalvou||"")+(p.dataHora?" · "+esc(p.dataHora):"")+'</div>'+
-      (podeExcluir(sec)?'<div style="margin-top:8px"><a href="#" class="del-link" data-del-planilha="'+esc(p.codigo)+'" data-sec="'+esc(sec)+'" data-quem="'+esc(p.quemSalvou||"")+'" data-nome="'+esc(p.produto||"")+'">Excluir</a></div>':"")+
+      '<div class="prod-extra" data-open="'+esc(p.codigo)+'"><div class="prod-nome-completo">'+esc(p.produto)+'</div>'+seloEsporteHtml({esporte:esp||sec,grupoEsporte:p.grupoEsporte||sec},true)+
+      '<div class="mut" style="margin-top:6px">Salvo por '+esc(p.quemSalvou||"")+'</div>'+
+      (p.dataHora?'<div class="mut">'+esc(p.dataHora)+'</div>':"")+
+      (podeExcluir(sec)?'<div style="margin-top:10px"><a href="#" class="del-link" data-del-planilha="'+esc(p.codigo)+'" data-sec="'+esc(sec)+'" data-quem="'+esc(p.quemSalvou||"")+'" data-nome="'+esc(p.produto||"")+'">🗑️ Excluir</a></div>':"")+
       '</div></div>';
     }).join("")+'</div>';
   }
