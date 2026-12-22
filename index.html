@@ -2177,6 +2177,8 @@
           <p id="profileCurrencyMsg" class="pf-currency-msg hidden">Cotação indisponível no momento</p>
         </div>
 
+        <div id="destaquesSlot" class="hidden"></div>
+
         <!-- Seletor Lista / Mês dentro do bloco do colaborador -->
         <div id="userProfileFooterBar" class="pf-footer">
           <span id="userVisualLabel">
@@ -13015,9 +13017,104 @@
       })();
     };
 
+
+    /* Destaques estilo Instagram nos perfis dos 4 do card de fotos.
+       Fotos na pasta MiniCarrossel, nome destaque-<dono>-<album>-<...>. */
+    window.renderDestaques = function() {
+      const slot = document.getElementById('destaquesSlot');
+      if (!slot) return;
+      const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
+      const dono = collab ? __firstNameNorm(collab.name) : '';
+      const viewer = __firstNameNorm(window.loggedInProfileName || window.currentAdminUser);
+      const viewerEhUmDos4 = window.MINI_CARROSSEL_PERFIS.includes(viewer)
+        || (typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn());
+      if (!collab || !window.MINI_CARROSSEL_PERFIS.includes(dono) || !viewerEhUmDos4
+          || window.isCollabHiddenFromViewer(collab)) { slot.classList.add('hidden'); slot.innerHTML = ''; slot.dataset.key=''; return; }
+      if (slot.dataset.key === collab.id && slot.firstChild) return;
+      slot.dataset.key = collab.id;
+      slot.classList.remove('hidden');
+      const cfg = window.DESPEDIDA_VIT;
+      const base = cfg.supabaseUrl + '/storage/v1/object/public/Escala/MiniCarrossel/';
+      const headers = () => ({ 'apikey': cfg.supabaseAnonKey, 'Authorization': 'Bearer ' + cfg.supabaseAnonKey });
+      const podeEditar = viewer === dono || (typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn());
+      const slug = (t) => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
+      const bonito = (s) => s.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+      let albuns = {};
+      const desenhar = () => {
+        const nomes = Object.keys(albuns).sort();
+        slot.innerHTML = '<div style="display:flex;gap:16px;overflow-x:auto;padding:6px 2px 2px">' +
+          (podeEditar ? '<button type="button" data-dest="novo" style="background:none;border:none;cursor:pointer;text-align:center;flex:0 0 auto"><span style="display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;font-size:30px;color:#0f172a">+</span><span style="display:block;margin-top:6px;font-size:12px;font-weight:600;color:#0f172a">Novo</span></button>' : '') +
+          nomes.map(a => '<button type="button" data-dest="album" data-album="'+a+'" style="background:none;border:none;cursor:pointer;text-align:center;flex:0 0 auto"><span style="display:block;width:72px;height:72px;border-radius:50%;padding:3px;border:2px solid #e2e8f0;background:#fff"><img src="'+base+encodeURIComponent(albuns[a][0])+'" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></span><span style="display:block;margin-top:6px;font-size:12px;font-weight:600;color:#0f172a;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+bonito(a)+'</span></button>').join('') +
+          '</div><input type="file" data-dest="input" accept="image/*" multiple hidden><span data-dest="status" style="font-size:11px;color:#64748b"></span>';
+        const input = slot.querySelector('[data-dest="input"]');
+        let albumAlvo = null;
+        const enviar = async (album) => { albumAlvo = album; input.click(); };
+        input.addEventListener('change', async () => {
+          const files = [...input.files]; input.value='';
+          if (!files.length || !albumAlvo) return;
+          const st = slot.querySelector('[data-dest="status"]'); st.textContent='Enviando…';
+          for (const file of files) {
+            const ext = ((file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg';
+            const nome = 'destaque-'+dono+'-'+albumAlvo+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+'.'+ext;
+            try {
+              const r = await fetch(cfg.supabaseUrl+'/storage/v1/object/'+cfg.bucket+'/MiniCarrossel/'+encodeURIComponent(nome),
+                { method:'POST', headers:Object.assign({'Content-Type':file.type||'image/jpeg','x-upsert':'false'},headers()), body:file });
+              if (!r.ok) throw new Error(r.status);
+              (albuns[albumAlvo] = albuns[albumAlvo]||[]).push(nome);
+            } catch(e) {}
+          }
+          desenhar();
+        });
+        const novo = slot.querySelector('[data-dest="novo"]');
+        if (novo) novo.addEventListener('click', () => {
+          const nomeAlbum = window.prompt('Nome do destaque:');
+          if (!nomeAlbum || !slug(nomeAlbum)) return;
+          enviar(slug(nomeAlbum));
+        });
+        slot.querySelectorAll('[data-dest="album"]').forEach(btn => btn.addEventListener('click', () => {
+          const album = btn.dataset.album; const fotos = albuns[album]||[]; let i = 0;
+          const box = document.createElement('div'); box.className='bd-lightbox';
+          const img = new Image(); img.style.maxWidth='94vw'; img.style.maxHeight='86vh'; img.style.objectFit='contain'; img.style.borderRadius='16px';
+          const titulo = document.createElement('div');
+          titulo.style.cssText='position:absolute;top:18px;left:0;right:0;text-align:center;color:#fff;font-weight:800;font-size:16px';
+          const fechar = document.createElement('button'); fechar.className='bd-lightbox-close'; fechar.textContent='✕';
+          const nav = (d) => { i=(i+d+fotos.length)%fotos.length; img.src=base+encodeURIComponent(fotos[i]); titulo.textContent=bonito(album)+' • '+(i+1)+' / '+fotos.length; };
+          const prev=document.createElement('button'); prev.textContent='‹'; prev.style.cssText='position:absolute;left:10px;top:50%;font-size:40px;color:#fff;background:none;border:none;cursor:pointer';
+          const next=document.createElement('button'); next.textContent='›'; next.style.cssText='position:absolute;right:10px;top:50%;font-size:40px;color:#fff;background:none;border:none;cursor:pointer';
+          prev.onclick=(e)=>{e.stopPropagation();nav(-1)}; next.onclick=(e)=>{e.stopPropagation();nav(1)};
+          fechar.onclick=()=>box.remove(); box.onclick=(e)=>{if(e.target===box)box.remove()};
+          box.append(img,titulo,fechar,prev,next);
+          if (podeEditar) {
+            const add=document.createElement('button'); add.textContent='+ Adicionar foto';
+            add.style.cssText='position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#fff;color:#0f172a;border:none;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer';
+            add.onclick=(e)=>{e.stopPropagation();box.remove();enviar(album)};
+            box.appendChild(add);
+          }
+          document.body.appendChild(box); nav(0);
+        }));
+      };
+      desenhar();
+      (async () => {
+        try {
+          const resp = await fetch(cfg.supabaseUrl+'/storage/v1/object/list/'+cfg.bucket, {
+            method:'POST', headers:Object.assign({'Content-Type':'application/json'},headers()),
+            body: JSON.stringify({ prefix:'MiniCarrossel', limit:1000, sortBy:{column:'name',order:'asc'} })
+          });
+          const itens = await resp.json();
+          albuns = {};
+          (Array.isArray(itens)?itens:[]).map(it=>it&&it.name).filter(Boolean).forEach(nome => {
+            const m = new RegExp('^destaque-'+dono+'-(.+)-\\d{10,}-[a-z0-9]+\\.(jpe?g|png|webp|gif|avif)$','i').exec(nome);
+            if (m) (albuns[m[1]] = albuns[m[1]]||[]).push(nome);
+          });
+        } catch(e) {}
+        if (slot.dataset.key === collab.id) desenhar();
+      })();
+    };
+
     window.renderDestinoBanner = function() {
       if (typeof window.renderDespedidaBanner === 'function') window.renderDespedidaBanner();
       if (typeof window.renderMiniCarrossel === 'function') window.renderMiniCarrossel();
+      if (typeof window.renderDestaques === 'function') window.renderDestaques();
       if (typeof window.isDestinoInMenu === 'function' && window.isDestinoInMenu()) {
         // A partir de 23/12/2026: o banner de Destino sai do perfil e fica só no menu.
         if (typeof window.syncVitoriaMode === 'function') window.syncVitoriaMode();
