@@ -12423,30 +12423,8 @@
         clearInterval(window.__despedidaTimer);
         window.__despedidaTimer = null;
         slot.classList.add('hidden');
-        slot.innerHTML = '';
-        slot.dataset.key = '';
-      };
-      const collab = (window.collaborators || []).find(c => c.id === window.currentCollaboratorId);
-      if (isMaintenanceMode || currentView === 'avisos' || currentView === 'custom_html' || !collab
-          || !window.isVitoriaCollab(collab) || !window.canViewVitoriaProfile()) {
-        hide();
-        return;
-      }
-      slot.classList.remove('hidden');
-      if (slot.dataset.key === collab.id && slot.firstChild) return;
-      slot.dataset.key = collab.id;
-
-      const cfg = window.DESPEDIDA_VIT;
-      const podeEnviar = window.canUploadDespedidaFoto();
-      const podeExcluir = window.canDeleteDespedidaFoto();
-      const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-      slot.innerHTML =
-        '<section class="bd" aria-label="Despedida da Vitória"><div class="bd-card">' +
-          '<div class="bd-gallery">' +
-            '<div class="bd-stage" data-bd="stage" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="Fotos da Vitória">' +
-              '<div data-bd="slides"></div>' +
-              '<div class="bd-meta"><button type="button" class="bd-chip" data-bd="date" title="Alterar a data desta foto" aria-label="Alterar a data desta foto"></button><span class="bd-count" data-bd="uploader"></span><span class="bd-count" data-bd="count"></span></div>' +
-              '<button type="button" class="bd-download" data-bd="download" aria-label="Baixar esta foto" title="Baixar esta foto"><svg viewBox="0 0 100 100" width="66" height="66"><style>@keyframes girarDest{to{transform:rotate(360deg)}}@keyframes girarDestInv{to{transform:rotate(-360deg)}}.anelDest{transform-origin:50px 50px;animation:girarDest 14s linear infinite}.anelDest2{transform-origin:50px 50px;animation:girarDestInv 20s linear infinite}</style><g class="anelDest"><circle cx="50" cy="50" r="46" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="6 7" opacity=".8"/><path d="M50 1 l5 9 h-10 Z" fill="#34d399"/><path d="M50 99 l-5-9 h10 Z" fill="#34d399"/></g><g class="anelDest2"><circle cx="50" cy="50" r="39" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="4 8" opacity=".7"/><path d="M11 50 l9-5 v10 Z" fill="#34d399"/><path d="M89 50 l-9 5 V45 Z" fill="#34d399"/></g><ellipse cx="50" cy="50" rx="27" ry="32" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M35 32 Q50 24 65 32 Q68 52 62 66 Q50 74 38 66 Q32 52 35 32Z" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/><path d="M38 46 L47 50 L38 52Z" fill="#0f172a"/><path d="M62 46 L53 50 L62 52Z" fill="#0f172a"/><circle cx="43" cy="50" r="1.8" fill="#34d399"/><circle cx="57" cy="50" r="1.8" fill="#34d399"/><g fill="#334155"><rect x="42" y="60" width="3" height="7" rx="1"/><rect x="47" y="60" width="3" height="7" rx="1"/><rect x="52" y="60" width="3" height="7" rx="1"/><rect x="57" y="60" width="3" height="7" rx="1"/></g></svg></span><span style="display:block;margin-top:6px;font-size:11px;font-weight:700;color:#0f172a;background:rgba(255,255,255,.92);border-radius:999px;padding:2px 8px;width:fit-content;margin-left:auto;margin-right:auto">Destino</span></button>' +
+        slot.innerHTML = '<div style="display:flex;gap:16px;overflow-x:auto;padding:6px 2px 2px">' +
+          '<button type="button" data-dest="destino" aria-label="Vingadores: Destino" style="background:none;border:none;cursor:pointer;text-align:center;flex:0 0 auto"><span style="display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;padding:3px;border:2px solid #059669;background:radial-gradient(circle at 35% 30%,#065f46,#022c22)"><svg viewBox="0 0 100 100" width="66" height="66"><style>@keyframes girarDest{to{transform:rotate(360deg)}}@keyframes girarDestInv{to{transform:rotate(-360deg)}}.anelDest{transform-origin:50px 50px;animation:girarDest 14s linear infinite}.anelDest2{transform-origin:50px 50px;animation:girarDestInv 20s linear infinite}</style><g class="anelDest"><circle cx="50" cy="50" r="46" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="6 7" opacity=".8"/><path d="M50 1 l5 9 h-10 Z" fill="#34d399"/><path d="M50 99 l-5-9 h10 Z" fill="#34d399"/></g><g class="anelDest2"><circle cx="50" cy="50" r="39" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="4 8" opacity=".7"/><path d="M11 50 l9-5 v10 Z" fill="#34d399"/><path d="M89 50 l-9 5 V45 Z" fill="#34d399"/></g><ellipse cx="50" cy="50" rx="27" ry="32" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M35 32 Q50 24 65 32 Q68 52 62 66 Q50 74 38 66 Q32 52 35 32Z" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/><path d="M38 46 L47 50 L38 52Z" fill="#0f172a"/><path d="M62 46 L53 50 L62 52Z" fill="#0f172a"/><circle cx="43" cy="50" r="1.8" fill="#34d399"/><circle cx="57" cy="50" r="1.8" fill="#34d399"/><g fill="#334155"><rect x="42" y="60" width="3" height="7" rx="1"/><rect x="47" y="60" width="3" height="7" rx="1"/><rect x="52" y="60" width="3" height="7" rx="1"/><rect x="57" y="60" width="3" height="7" rx="1"/></g></svg></span><span style="display:block;margin-top:6px;font-size:11px;font-weight:700;color:#0f172a;background:rgba(255,255,255,.92);border-radius:999px;padding:2px 8px;width:fit-content;margin-left:auto;margin-right:auto">Destino</span></button>' +
           (podeEditar ? '<button type="button" data-dest="novo" style="background:none;border:none;cursor:pointer;text-align:center;flex:0 0 auto"><span style="display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;font-size:30px;color:#0f172a">+</span><span style="display:block;margin-top:6px;font-size:11px;font-weight:700;color:#0f172a;background:rgba(255,255,255,.92);border-radius:999px;padding:2px 8px;width:fit-content;margin-left:auto;margin-right:auto">Novo</span></button>' : '') +
           nomes.map(a => '<button type="button" data-dest="album" data-album="'+a+'" style="background:none;border:none;cursor:pointer;text-align:center;flex:0 0 auto"><span style="display:block;width:72px;height:72px;border-radius:50%;padding:3px;border:2px solid #e2e8f0;background:#fff"><img src="'+base+encodeURIComponent(albuns[a][0])+'" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></span><span style="display:block;margin-top:6px;font-size:11px;font-weight:700;color:#0f172a;background:rgba(255,255,255,.92);border-radius:999px;padding:2px 8px;width:fit-content;margin-left:auto;margin-right:auto;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+bonito(a)+'</span></button>').join('') +
           '</div><input type="file" data-dest="input" accept="image/*" multiple hidden><span data-dest="status" style="font-size:11px;color:#64748b"></span>';
@@ -12642,6 +12620,7 @@
         if (slot.dataset.key === collab.id) desenhar();
       })();
     };
+
 
     window.renderDestinoBanner = function() {
       if (typeof window.renderDespedidaBanner === 'function') window.renderDespedidaBanner();
