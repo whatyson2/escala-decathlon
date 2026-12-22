@@ -1135,25 +1135,42 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-16 antialiased select-none">
-  <!-- Abertura curtain: nome digita e a tela sobe como cortina -->
-  <div id="splashAbertura" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#1d4ed8,#2563eb 55%,#3730a3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:transform .7s cubic-bezier(.22,1,.36,1)">
-    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0_ib0U_txAi6Oxbm9RiriJBhjEt9u9HLMzDNHamm7Dur4wT-YvQSgO-Kg&s=10" alt="Decathlon" style="width:120px;height:120px;border-radius:28px;object-fit:cover;box-shadow:0 18px 44px rgba(0,0,0,.35)">
-    <div id="splashNome" style="color:#fff;font-weight:800;font-size:24px;letter-spacing:-.02em;min-height:32px"></div>
+  <!-- Abertura shared element: logo voa pro cabeçalho -->
+  <div id="splashAbertura" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#1d4ed8,#2563eb 55%,#3730a3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .45s ease,background .8s ease">
+    <img id="splashLogo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0_ib0U_txAi6Oxbm9RiriJBhjEt9u9HLMzDNHamm7Dur4wT-YvQSgO-Kg&s=10" alt="Decathlon" style="width:120px;height:120px;border-radius:28px;object-fit:cover;box-shadow:0 18px 44px rgba(0,0,0,.35);transition:all .8s cubic-bezier(.22,1,.36,1)">
+    <div id="splashNome" style="color:#fff;font-weight:800;font-size:24px;letter-spacing:-.02em;transition:opacity .35s ease">Escala Decathlon</div>
   </div>
   <script>
     (function () {
       var splash = document.getElementById('splashAbertura');
+      var logo = document.getElementById('splashLogo');
       var nome = document.getElementById('splashNome');
-      if (!splash || !nome) return;
-      var txt = 'Escala Decathlon', i = 0;
-      var t = setInterval(function () {
-        nome.textContent = txt.slice(0, ++i);
-        if (i >= txt.length) clearInterval(t);
-      }, 75);
+      if (!splash || !logo) return;
       setTimeout(function () {
-        splash.style.transform = 'translateY(-100%)';
-        setTimeout(function () { splash.remove(); }, 750);
-      }, 2200);
+        var alvo = document.querySelector('#headerLogoBtn img');
+        nome.style.opacity = '0';
+        if (alvo) {
+          var r = alvo.getBoundingClientRect();
+          var atual = logo.getBoundingClientRect();
+          logo.style.position = 'fixed';
+          logo.style.left = atual.left + 'px';
+          logo.style.top = atual.top + 'px';
+          logo.style.margin = '0';
+          requestAnimationFrame(function () {
+            logo.style.left = r.left + 'px';
+            logo.style.top = r.top + 'px';
+            logo.style.width = r.width + 'px';
+            logo.style.height = r.height + 'px';
+            logo.style.borderRadius = '12px';
+            splash.style.background = 'transparent';
+          });
+        }
+        setTimeout(function () {
+          splash.style.opacity = '0';
+          splash.style.pointerEvents = 'none';
+          setTimeout(function () { splash.remove(); }, 500);
+        }, 850);
+      }, 1500);
     })();
   </script>
   <script>
