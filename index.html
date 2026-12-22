@@ -1576,14 +1576,8 @@
 
   <!-- Tela do Vingadores: Destino aberta pelo menu -->
   <div id="destinoMenuModal" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Vingadores: Destino" onclick="if (event.target === this) closeDestinoMenuModal()">
-    <div class="destino-modal-card">
-      <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 bg-gradient-to-r from-emerald-950 to-slate-950 border-b border-emerald-400/25">
-        <div class="min-w-0">
-          <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-emerald-300">Marvel Studios</p>
-          <h2 class="text-base sm:text-lg font-black tracking-wide uppercase text-slate-100 truncate">Vingadores: <span class="text-emerald-300">Destino</span></h2>
-        </div>
-        <button type="button" onclick="closeDestinoMenuModal()" aria-label="Fechar" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-slate-100 flex items-center justify-center text-sm transition flex-shrink-0">✕</button>
-      </div>
+    <div class="destino-modal-card" style="position:relative">
+      <button type="button" onclick="closeDestinoMenuModal()" aria-label="Fechar" style="position:absolute;top:12px;right:12px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;">✕</button>
       <div id="destinoMenuModalBody">
         <div id="destinoMenuBannerSlot"></div>
       </div>
