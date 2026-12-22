@@ -1135,6 +1135,45 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-16 antialiased select-none">
+  <!-- Abertura shared element: logo voa pro cabeçalho -->
+  <div id="splashAbertura" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#1d4ed8,#2563eb 55%,#3730a3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .45s ease,background .8s ease">
+    <img id="splashLogo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0_ib0U_txAi6Oxbm9RiriJBhjEt9u9HLMzDNHamm7Dur4wT-YvQSgO-Kg&s=10" alt="Decathlon" style="width:120px;height:120px;border-radius:28px;object-fit:cover;box-shadow:0 18px 44px rgba(0,0,0,.35);transition:all .8s cubic-bezier(.22,1,.36,1)">
+    <div id="splashNome" style="color:#fff;font-weight:800;font-size:24px;letter-spacing:-.02em;transition:opacity .35s ease">Escala Decathlon</div>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById('splashAbertura');
+      var logo = document.getElementById('splashLogo');
+      var nome = document.getElementById('splashNome');
+      if (!splash || !logo) return;
+      setTimeout(function () {
+        var login = document.getElementById('authModal');
+        var alvo = (login && !login.classList.contains('hidden')) ? document.getElementById('loginLogo') : document.querySelector('#headerLogoBtn img');
+        nome.style.opacity = '0';
+        if (alvo) {
+          var r = alvo.getBoundingClientRect();
+          var atual = logo.getBoundingClientRect();
+          logo.style.position = 'fixed';
+          logo.style.left = atual.left + 'px';
+          logo.style.top = atual.top + 'px';
+          logo.style.margin = '0';
+          requestAnimationFrame(function () {
+            logo.style.left = r.left + 'px';
+            logo.style.top = r.top + 'px';
+            logo.style.width = r.width + 'px';
+            logo.style.height = r.height + 'px';
+            logo.style.borderRadius = '12px';
+            splash.style.background = 'transparent';
+          });
+        }
+        setTimeout(function () {
+          splash.style.opacity = '0';
+          splash.style.pointerEvents = 'none';
+          setTimeout(function () { splash.remove(); }, 500);
+        }, 850);
+      }, 1500);
+    })();
+  </script>
   <script>
     /* Abertura sempre no topo: sem isso, a prévia do navegador restaurava a
        rolagem da sessão anterior e o cabeçalho fixo era pintado no meio da
@@ -3208,8 +3247,15 @@
   </div>
 
   <!-- Modal de Login -->
-  <div id="authModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-      <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5 animate-in fade-in zoom-in duration-200">
+  <div id="authModal" class="fixed inset-0 z-[70] flex flex-col hidden" style="background:linear-gradient(160deg,#1d4ed8,#2563eb 55%,#3730a3);height:100dvh;overflow:hidden">
+      <div class="flex-1 min-h-0 flex flex-col items-center justify-center gap-4 px-6 pt-10 pb-6">
+              <img id="loginLogo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0_ib0U_txAi6Oxbm9RiriJBhjEt9u9HLMzDNHamm7Dur4wT-YvQSgO-Kg&s=10" alt="Decathlon" class="w-24 h-24 rounded-[26px] object-cover shadow-2xl border border-white/25">
+              <div class="text-center">
+                  <div class="text-white font-extrabold text-2xl tracking-tight">Escala Decathlon</div>
+                  <div class="text-blue-100 text-sm mt-1">Entre para ver sua escala</div>
+              </div>
+          </div>
+          <div class="bg-white rounded-t-[32px] w-full max-w-md mx-auto p-6 sm:p-7 shadow-2xl space-y-5 overflow-y-auto" style="max-height:64dvh">
           <div class="flex items-center justify-between pb-3 border-b border-slate-100">
               <div class="flex items-center gap-3">
                   <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-inner">
