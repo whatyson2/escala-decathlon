@@ -5759,6 +5759,25 @@
                     window.saveAuthSession();
                     if (typeof window.syncCollaboratorsSectorsFromDb === 'function') window.syncCollaboratorsSectorsFromDb();
                     if (typeof renderCollaboratorChips === 'function') renderCollaboratorChips();
+                    /* Convidado em aparelho novo (sem nome no cache):
+                       pede o nome e salva na matrícula 00000. */
+                    if (!localStorage.getItem('escala_convidado_nome')) {
+                        setTimeout(async () => {
+                            const nomeInformado = (window.prompt('Qual é o seu nome?') || '').trim();
+                            if (nomeInformado) {
+                                localStorage.setItem('escala_convidado_nome', nomeInformado);
+                                try {
+                                    await updateDoc(doc(db, 'colaboradores', '00000'), { nomeCompleto: nomeInformado, name: nomeInformado });
+                                    if (window.verifiedProfileDocs['00000']) {
+                                        window.verifiedProfileDocs['00000'].data.nomeCompleto = nomeInformado;
+                                        window.verifiedProfileDocs['00000'].data.name = nomeInformado;
+                                    }
+                                    if (typeof window.syncCollaboratorsSectorsFromDb === 'function') window.syncCollaboratorsSectorsFromDb();
+                                    if (typeof selectCollaborator === 'function') selectCollaborator('00000');
+                                } catch (err) { console.warn('Erro ao salvar nome do Convidado:', err); }
+                            }
+                        }, 600);
+                    }
                     if (typeof selectCollaborator === 'function') {
                         setTimeout(() => selectCollaborator('00000'), 100);
                         setTimeout(() => { if (window.currentCollaboratorId !== '00000') selectCollaborator('00000'); }, 800);
