@@ -87,9 +87,9 @@ a{color:var(--ac)}
 #go svg,#scan svg,#clear svg{width:20px;height:20px;flex:none}
 #clear{background:transparent;color:#c5221f;border:1px solid var(--bd)}
 @media (max-width:767px){.btn-nome{display:none}#go,#scan,#clear{min-width:48px;padding-left:13px;padding-right:13px}}
-#secaoModal{position:fixed;inset:0;background:rgba(10,14,20,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:998}
+#secaoModal{position:fixed;inset:0;background:var(--bg);display:none;z-index:998}
 #secaoModal.show{display:flex}
-.secao-box{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);width:min(720px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.secao-box{background:var(--bg);color:var(--tx);width:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .secao-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--bd);background:var(--card)}
 .secao-titulo{font-size:19px;font-weight:700}
 .secao-qtd{color:var(--mut);font-size:13px}
@@ -102,7 +102,7 @@ a{color:var(--ac)}
 .secao-itens .item img{width:84px;height:84px;border-radius:10px}
 .secao-itens .t{font-size:16px;line-height:1.35}
 .secao-itens .mut{font-size:13.5px;margin-top:2px}
-@media (min-width:768px){.secao-box{width:min(920px,100%)}.secao-itens{padding:16px 16px 6px}}
+@media (min-width:768px){.secao-itens{padding:16px 16px 6px}.secao-cab,.secao-filtro,.secao-itens{width:min(920px,100%);margin:0 auto;box-sizing:border-box}}
 #buscaPop{position:fixed;inset:0;background:rgba(10,14,20,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:999}
 #buscaPop.show{display:flex}
 .busca-box{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:26px 30px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.30);max-width:min(320px,92vw)}
@@ -843,8 +843,12 @@ function renderSecaoModal(){
   $("secaoModalQtd").textContent=filtroEsporteSecao?(qtdFiltrada+" de "+qtd+" produtos · "+filtroEsporteSecao):(qtd+" "+(qtd===1?"produto salvo":"produtos salvos"));
   $("secaoModalItens").innerHTML=itensSecaoHtml(secaoAberta);
   modal.classList.add("show");
+  document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";
+  const rota="#secao/"+encodeURIComponent(secaoAberta);
+  if(location.hash!==rota)history.pushState(null,"",rota);
 }
-function fecharSecaoModal(){secaoAberta=null;renderList()}
+function fecharSecaoModal(){secaoAberta=null;document.documentElement.style.overflow="";document.body.style.overflow="";if(location.hash.indexOf("#secao/")===0)history.pushState(null,"",location.pathname+location.search);renderList()}
+window.addEventListener("popstate",()=>{if(location.hash.indexOf("#secao/")!==0&&secaoAberta){secaoAberta=null;document.documentElement.style.overflow="";document.body.style.overflow="";renderList()}});
 function renderList(){
   const estado=estadoListaHtml();
   const cont=contagemSecoes();
