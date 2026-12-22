@@ -2500,15 +2500,18 @@
     }
 
     function toggleExpand(id) {
-      if (expandedCards.has(id)) {
-        expandedCards.delete(id);
-      } else {
-        expandedCards.add(id);
-      }
-      const card = gridEl.querySelector(`[data-card-id="${id}"]`);
-      if (card) {
-        card.classList.toggle("expanded", expandedCards.has(id));
-      }
+      const item=CATALOG.find(i=>i.id===id); if(!item) return;
+      const card=gridEl.querySelector(`[data-card-id="${id}"]`);
+      document.getElementById('filmeTitulo').textContent=item.title;
+      document.getElementById('filmeInfo').textContent=item.year+' • '+item.type;
+      document.getElementById('filmeDesc').textContent=item.desc;
+      const img=card?card.querySelector('.poster-thumb img'):null;
+      document.getElementById('filmeCapa').src=img?img.src:'';
+      const q=encodeURIComponent(item.title+' '+item.year);
+      document.getElementById('filmeTrailer').href='https://www.youtube.com/results?search_query='+q+'+trailer+oficial';
+      document.getElementById('filmeOnde').href='https://www.google.com/search?q='+q+'+onde+assistir';
+      document.getElementById('filmeImdb').href='https://www.imdb.com/pt/find/?q='+q;
+      document.getElementById('filmeModal').style.display='block';
     }
 
     function getUniverseBadge(item) {
