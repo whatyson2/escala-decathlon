@@ -1463,6 +1463,7 @@
         <i class="fa-solid fa-right-to-bracket text-blue-600"></i><span>Quem logou</span>
         <span id="menuAccessLogCount" class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70 normal-case tracking-normal"></span>
       </p>
+      <p id="menuAccessMonthCount" class="text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200/70 rounded-xl px-3 py-2 mb-2"></p>
       <div id="menuAccessLogList" class="space-y-1.5 max-h-72 overflow-y-auto pr-0.5"></div>
     </div>
 
@@ -3390,7 +3391,7 @@
   <!-- ========================================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs, query, orderBy, limit, arrayUnion, arrayRemove, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs, query, orderBy, limit, arrayUnion, arrayRemove, serverTimestamp, deleteField, increment } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { getMessaging, getToken, onMessage, isSupported as isMessagingSupported } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-messaging.js";
 
     const firebaseConfig = {
@@ -3471,6 +3472,8 @@
             refPromise: null,
             chain: Promise.resolve()
         };
+        const mesAtual = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit' }).format(new Date());
+        setDoc(doc(db, 'acessos_mensais', mesAtual), { acessos: increment(1), mes: mesAtual, atualizadoEm: new Date().toISOString() }, { merge: true }).catch(() => {});
         session.refPromise = addDoc(collection(db, 'logs_acesso'), {
             docId: session.docId,
             nome: session.nome,
@@ -3979,6 +3982,14 @@
       section.classList.toggle('hidden', !isWhatyson);
       if (!isWhatyson) return;
       if (countEl) countEl.textContent = accessLogList.length >= 30 ? '30 mais recentes' : accessLogList.length === 1 ? '1 login' : accessLogList.length + ' logins';
+      const monthEl = document.getElementById('menuAccessMonthCount');
+      if (monthEl) {
+        const mesAtual = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit' }).format(new Date());
+        getDoc(doc(db, 'acessos_mensais', mesAtual)).then(snap => {
+          const total = snap.exists() ? (snap.data().acessos || 0) : 0;
+          monthEl.textContent = 'Acessos no mês (sem você): ' + total;
+        }).catch(() => { monthEl.textContent = ''; });
+      }
       if (!accessLogList.length) {
         listEl.innerHTML = '<p class="text-[11px] text-slate-400 py-2 text-center">Nenhum login registrado ainda.</p>';
         return;
