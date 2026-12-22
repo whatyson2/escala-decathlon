@@ -13287,7 +13287,8 @@
               return;
             }
             const quem = nome.split('-')[0];
-            if (window.MINI_CARROSSEL_PERFIS.includes(quem) && /\.(jpe?g|png|webp|gif|avif)$/i.test(nome)) {
+            if (window.MINI_CARROSSEL_PERFIS.includes(quem) && window.MINI_CARROSSEL_PERFIS.includes(dono)
+                && /\.(jpe?g|png|webp|gif|avif)$/i.test(nome)) {
               (albuns[quem] = albuns[quem]||[]).push(nome);
             }
           });
