@@ -2508,7 +2508,7 @@
       const img=card?card.querySelector('.poster-thumb img'):null;
       document.getElementById('filmeCapa').src=img?img.src:'';
       const tt={"Capitão América: O Primeiro Vingador": "tt0458339", "Capitã Marvel": "tt4154664", "Homem de Ferro": "tt0371746", "Homem de Ferro 2": "tt1228705", "O Incrível Hulk": "tt0800080", "Thor": "tt0800369", "Os Vingadores": "tt0848228", "Thor: O Mundo Sombrio": "tt1981115", "Homem de Ferro 3": "tt1300854", "Capitão América 2: O Soldado Invernal": "tt1843866", "Guardiões da Galáxia": "tt2015381", "Guardiões da Galáxia Vol. 2": "tt3896198", "Vingadores: Era de Ultron": "tt2395427", "Homem-Formiga": "tt0478970", "Capitão América: Guerra Civil": "tt3498820", "Viúva Negra": "tt3480822", "Doutor Estranho": "tt1211837", "Pantera Negra": "tt1825683", "Homem-Aranha: De Volta ao Lar": "tt2250912", "Thor: Ragnarok": "tt3501632", "Homem-Formiga e a Vespa": "tt5095030", "Vingadores: Guerra Infinita": "tt4154756", "Vingadores: Ultimato (e Encore)": "tt4154796", "Loki": "tt9140554", "Homem-Aranha no Aranhaverso": "tt4633694", "Homem-Aranha: Através do Aranhaverso": "tt9362722", "Falcão e o Soldado Invernal": "tt9208876", "Homem-Aranha: Longe de Casa": "tt6320628", "Homem-Aranha": "tt0145487", "Homem-Aranha 2": "tt0316654", "Homem-Aranha 3": "tt0413300", "O Espetacular Homem-Aranha": "tt0948470", "O Espetacular Homem-Aranha 2": "tt1872181", "Homem-Aranha: Sem Volta Para Casa": "tt10872600", "WandaVision": "tt9140560", "Doutor Estranho no Multiverso da Loucura": "tt9419884", "Shang-Chi e a Lenda dos Dez Anéis": "tt9376612", "Pantera Negra: Wakanda Para Sempre": "tt9114286", "Coração de Ferro": "tt13623126", "Thor: Amor e Trovão": "tt10648342", "Cavaleiro da Lua": "tt10234724", "Homem-Formiga e a Vespa: Quantumania": "tt10954600", "Guardiões da Galáxia: Especial de Festas": "tt13623136", "Guardiões da Galáxia Vol. 3": "tt6791350", "Invasão Secreta": "tt13157618", "Demolidor": "tt3322312", "Jessica Jones": "tt2357547", "Luke Cage": "tt3322314", "Punho de Ferro": "tt3322310", "Os Defensores": "tt4230076", "O Justiceiro": "tt5675620", "Gavião Arqueiro": "tt10160804", "Eco": "tt13966962", "Demolidor: Renascido": "tt18923754", "Lobisomem na Noite": "tt15318872", "Mulher-Hulk: Defensora de Heróis": "tt10857160", "Ms. Marvel": "tt10857164", "What If...?": "tt10168312", "X-Men Origens: Wolverine": "tt0458525", "X-Men: O Filme": "tt0120903", "X-Men 2": "tt0290334", "X-Men: O Confronto Final": "tt0376994", "Wolverine: Imortal": "tt1430132", "X-Men: Primeira Classe": "tt1270798", "X-Men: Dias de um Futuro Esquecido": "tt1877832", "X-Men: Apocalipse": "tt3385516", "X-Men: Fênix Negra": "tt6565702", "As Marvels": "tt10676048", "Deadpool": "tt1431045", "Deadpool 2": "tt5463162", "Logan": "tt3315342", "Os Novos Mutantes": "tt4682266", "Deadpool & Wolverine": "tt6263850", "The Gifted": "tt4396630", "Legion": "tt5114356", "Agatha Desde Sempre": "tt15571732", "Eternos": "tt9032400", "Capitão América: Admirável Mundo Novo": "tt14513804", "Thunderbolts*": "tt20969586", "Quarteto Fantástico: Primeiros Passos": "tt10676052", "Magnum (Wonder Man)": "tt21066182", "Homem-Aranha: Um Novo Dia": "tt22084616", "Vingadores: Destino": "tt21357150", "Visão (Vision Quest)": "tt23112594", "Seu Amigão da Vizinhança Homem-Aranha": "tt16027074", "X-Men: A Série Animada": "tt0103584", "X-Men '97": "tt16026746", "Homem-Aranha: A Série Animada": "tt0112175", "O Espetacular Homem-Aranha (Série)": "tt0976192", "Wolverine e os X-Men": "tt0772145", "Os Vingadores: Os Super-Heróis Mais Poderosos da Terra": "tt1626038", "Os Vingadores Unidos": "tt2455546"}; const base=item.title.replace(/\s*\(Temporadas.*$/,''); const code=tt[item.title]||tt[base]; const q=encodeURIComponent(item.title+' '+item.year);
-      document.getElementById('filmeTrailer').href=code?'https://www.imdb.com/pt/title/'+code+'/videogallery/':'https://www.imdb.com/pt/find/?q='+q;
+      document.getElementById('filmeTrailer').href='https://www.youtube.com/results?search_query='+q+'+trailer+oficial';
       document.getElementById('filmeOnde').href=code?'https://www.imdb.com/pt/title/'+code+'/':'https://www.imdb.com/pt/find/?q='+q;
       document.getElementById('filmeImdb').href=code?'https://www.imdb.com/pt/title/'+code+'/':'https://www.imdb.com/pt/find/?q='+q;
       document.getElementById('filmeModal').style.display='block';
@@ -2894,18 +2894,18 @@
     }
   </script>
 
-    <div id="filmeModal" style="display:none;position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.85);overflow:auto;padding:20px;">
-      <div style="max-width:480px;margin:auto;background:#111827;color:#fff;border-radius:20px;padding:20px;text-align:center;">
-        <img id="filmeCapa" style="width:220px;max-width:80%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;">
-        <h2 id="filmeTitulo" style="margin:14px 0 4px;"></h2>
-        <div id="filmeInfo" style="opacity:.8;"></div>
-        <p id="filmeDesc" style="text-align:left;line-height:1.5;"></p>
-        <div style="display:grid;gap:10px;margin-top:16px;">
-          <a id="filmeTrailer" target="_blank" rel="noopener" style="background:#dc2626;color:#fff;padding:12px;border-radius:12px;text-decoration:none;font-weight:800;">▶ Trailer</a>
-          <a id="filmeOnde" target="_blank" rel="noopener" style="background:#059669;color:#fff;padding:12px;border-radius:12px;text-decoration:none;font-weight:800;">📺 Onde assistir</a>
-          <a id="filmeImdb" target="_blank" rel="noopener" style="background:#f5c518;color:#000;padding:12px;border-radius:12px;text-decoration:none;font-weight:800;">IMDb</a>
-          <button type="button" onclick="document.getElementById('filmeModal').style.display='none'" style="padding:12px;border-radius:12px;border:0;font-weight:800;">Fechar</button>
+    <div id="filmeModal" style="display:none;position:fixed;inset:0;z-index:1200;background:#0b0f14;color:#fff;overflow:auto;">
+      <button type="button" onclick="document.getElementById('filmeModal').style.display='none'" aria-label="Fechar" style="position:fixed;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:24px;">✕</button>
+      <div style="max-width:560px;margin:auto;padding:18px 18px 40px;text-align:center;">
+        <img id="filmeCapa" style="width:min(78vw,340px);aspect-ratio:3/4;object-fit:cover;border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.6);">
+        <h2 id="filmeTitulo" style="margin:18px 0 6px;font-size:30px;"></h2>
+        <div id="filmeInfo" style="opacity:.75;"></div>
+        <div style="display:flex;justify-content:center;gap:26px;margin:22px 0;">
+          <a id="filmeTrailer" target="_blank" rel="noopener" aria-label="Trailer no YouTube" style="color:#fff;text-decoration:none;font-size:12px;"><span style="display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#ff0000;font-size:24px;margin:auto;">▶</span>YouTube</a>
+          <a id="filmeOnde" target="_blank" rel="noopener" aria-label="Onde assistir" style="color:#fff;text-decoration:none;font-size:12px;"><span style="display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#1f2937;font-size:26px;margin:auto;">📺</span>Onde assistir</a>
+          <a id="filmeImdb" target="_blank" rel="noopener" aria-label="IMDb" style="color:#fff;text-decoration:none;font-size:12px;"><span style="display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#f5c518;color:#000;font-weight:900;margin:auto;">IMDb</span>IMDb</a>
         </div>
+        <p id="filmeDesc" style="text-align:left;line-height:1.6;font-size:17px;opacity:.92;"></p>
       </div>
     </div>
 </body>
