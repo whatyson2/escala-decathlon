@@ -13177,7 +13177,7 @@
                   let destino = foto.replace(new RegExp('^destaque-'+dono+'-'+album+'(?=-)'), 'destaque-'+dono+'-'+novoSlug);
                   if (destino === foto) {
                     const resto = foto.replace(/^[a-z]+-/, '');
-                    destino = 'destaque-'+dono+'-'+novoSlug+'-tags-'+album+'-'+resto;
+                    destino = 'destaque-'+dono+'-'+novoSlug+'-tags-'+window.MINI_CARROSSEL_PERFIS.join('.')+'-'+resto;
                   }
                   try {
                     await fetch(cfg.supabaseUrl+'/storage/v1/object/move', {
