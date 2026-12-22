@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vingadores: Destino — Contagem Regressiva & Guia Multiverso</title>
+  <link rel="icon" type="image/png" href="https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png" />
+  <link rel="apple-touch-icon" href="https://gndnhhtpepjfatniboia.supabase.co/storage/v1/object/public/Escala/Perfis/icone-escala.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --doom-green: #10b981;
+      --doom-bright: #34d399;
+      --doom-glow: rgba(16, 185, 129, 0.45);
+      --bg-dark: #070b09;
+      --card-bg: rgba(12, 20, 16, 0.86);
+      --border-subtle: rgba(52, 211, 153, 0.22);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    body.embed-mode {
+      padding: 0;
+      background: transparent;
+      min-height: auto;
+    }
+
+    /* Embed (iframe no perfil/modal): a grade NÃO rola por dentro.
+       Ela cresce inteira, o iframe acompanha via destino:height e quem
+       rola é só a página/modal do pai — sem rolagem dupla/presa. */
+    body.embed-mode .watchlist-grid {
+      max-height: none;
+      overflow: visible;
+      padding-right: 0;
+    }
+    body.embed-mode .top-controls {
+      display: none !important;
+    }
+
+    /* Abertura direta (sem id/nome da escala): oculta o primeiro bloco
+       (barra superior Fundo/Incorporar/status) e mostra o pedido de nome. */
+    body.direct-mode .top-controls {
+      display: none !important;
+    }
+    .direct-name-bar {
+      display: none;
+    }
+    body.direct-mode .direct-name-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 8px;
+      z-index: 50;
+      background: rgba(13, 22, 18, 0.95);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 14px;
+      backdrop-filter: blur(10px);
+    }
+    .direct-name-bar label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ecfdf5;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .direct-name-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      background: #040806;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 8px;
+      color: #f3f4f6;
+      font-size: 14px;
+      padding: 9px 11px;
+    }
+    .direct-name-input:focus {
+      outline: 2px solid rgba(52, 211, 153, 0.55);
+      outline-offset: 1px;
+    }
+    .direct-save-btn {
+      min-height: 40px;
+      padding: 8px 18px;
+      font-size: 13px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .direct-save-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+      transform: none;
+    }
+    .direct-status {
+      flex-basis: 100%;
+      font-size: 11.5px;
+      color: #9ca3af;
+      line-height: 1.4;
+    }
+    .direct-status.ok { color: #6ee7b7; }
+    .direct-status.warn { color: #fcd34d; }
+    .direct-name-bar [hidden] {
+      display: none !important;
+    }
+    .direct-login-toggle {
+      flex-basis: 100%;
+      justify-content: center;
+      min-height: 40px;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .direct-login-panel {
+      flex-basis: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 8px;
+      border-top: 1px solid rgba(52, 211, 153, 0.18);
+      padding-top: 10px;
+    }
+    .direct-login-intro {
+      grid-column: 1 / -1;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #d1fae5;
+    }
+    .direct-login-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .direct-name-bar .direct-login-field label {
+      flex-basis: auto;
+    }
+    .direct-login-input {
+      width: 100%;
+      min-width: 0;
+      background: #040806;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 8px;
+      color: #f3f4f6;
+      font-size: 14px;
+      padding: 9px 11px;
+    }
+    .direct-login-input:focus {
+      outline: 2px solid rgba(52, 211, 153, 0.55);
+      outline-offset: 1px;
+    }
+    .direct-login-submit {
+      min-height: 40px;
+      padding: 8px 18px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .direct-login-submit:disabled,
+    .direct-login-toggle:disabled {
+      opacity: 0.55;
+      cursor: wait;
+      transform: none;
+    }
+    .direct-login-status {
+      grid-column: 1 / -1;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #9ca3af;
+    }
+    .direct-login-status.error { color: #fca5a5; }
+    .direct-account-row {
+      flex-basis: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .direct-account-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ecfdf5;
+      line-height: 1.35;
+      min-width: 0;
+    }
+    .direct-account-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Telas pequenas: rótulo sozinho em cima; campo + Salvar embaixo. */
+    @media (max-width: 767.98px) {
+      .direct-name-bar label {
+        flex-basis: 100%;
+      }
+      .direct-name-input {
+        flex: 1 1 0;
+      }
+      .direct-login-panel {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .direct-login-submit {
+        width: 100%;
+        justify-content: center;
+      }
+      .direct-account-row {
+        align-items: flex-start;
+      }
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Top Controls (hidden in ?embed=1) */
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(13, 22, 18, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 14px;
+      backdrop-filter: blur(10px);
+    }
+
+    .top-controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--doom-bright);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: var(--doom-bright);
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #03150e;
+      border-color: #34d399;
+    }
+
+    .ctrl-btn.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .sync-dot.online {
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    .sync-dot.saving {
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+    }
+
+    /* Main Banner Container */
+    .doom-banner {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: radial-gradient(circle at 18% 50%, rgba(16, 185, 129, 0.22), transparent 55%),
+                  linear-gradient(135deg, #050a07 0%, #0b1912 48%, #040806 100%);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), inset 0 0 30px rgba(16, 185, 129, 0.08);
+    }
+
+    .banner-bg-image {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.28;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .banner-inner {
+      position: relative;
+      z-index: 2;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .banner-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Left Brand & Doom Mask */
+    .brand-zone {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 260px;
+      flex: 1;
+    }
+
+    .doom-emblem {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rune-ring {
+      position: absolute;
+      inset: 0;
+      animation: spinSlow 18s linear infinite;
+      opacity: 0.85;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .doom-mask-svg {
+      width: 48px;
+      height: 48px;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.55));
+    }
+
+    .eye-glow {
+      animation: eyePulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes eyePulse {
+      0%, 100% { opacity: 0.85; filter: drop-shadow(0 0 3px #34d399); }
+      50% { opacity: 1; filter: drop-shadow(0 0 8px #6ee7b7); }
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .release-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--doom-bright);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .movie-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(18px, 2.5vw, 24px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(180deg, #ffffff 15%, #a7f3d0 65%, #10b981 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 14px rgba(16, 185, 129, 0.25);
+      line-height: 1.15;
+    }
+
+    .movie-sub {
+      font-size: 11.5px;
+      color: #a7f3d0;
+      opacity: 0.8;
+    }
+
+    /* Right Countdown Grid */
+    .countdown-zone {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-box {
+      background: rgba(6, 14, 10, 0.82);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      border-radius: 10px;
+      min-width: 62px;
+      padding: 7px 8px;
+      text-align: center;
+      box-shadow: inset 0 0 12px rgba(16, 185, 129, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .time-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: #ecfdf5;
+      text-shadow: 0 0 10px rgba(52, 211, 153, 0.55);
+      line-height: 1.1;
+    }
+
+    .time-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--doom-bright);
+      margin-top: 3px;
+      text-transform: uppercase;
+    }
+
+    .time-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #059669, #34d399);
+      transition: width 0.4s ease;
+    }
+
+    .released-banner {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 16px;
+      color: #34d399;
+      padding: 10px 16px;
+      border: 1px solid #34d399;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.15);
+      letter-spacing: 0.08em;
+    }
+
+    /* Dual Progress Trigger Row */
+    .progress-triggers-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .progress-triggers-row {
+        grid-template-columns: 1fr;
+      }
+      .countdown-zone {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .time-box {
+        flex: 1;
+      }
+    }
+
+    .progress-trigger-btn {
+      background: rgba(8, 17, 13, 0.85);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .progress-trigger-btn:hover {
+      border-color: var(--doom-bright);
+      background: rgba(14, 28, 21, 0.92);
+    }
+
+    .progress-trigger-btn.active {
+      border-color: #34d399;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35), inset 0 0 16px rgba(16, 185, 129, 0.14);
+      background: rgba(15, 32, 24, 0.95);
+    }
+
+    .progress-trigger-btn.multiverse-btn {
+      border-color: rgba(96, 165, 250, 0.32);
+    }
+
+    .progress-trigger-btn.multiverse-btn:hover {
+      border-color: #60a5fa;
+    }
+
+    .progress-trigger-btn.multiverse-btn.active {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35), inset 0 0 16px rgba(59, 130, 246, 0.14);
+    }
+
+    .trig-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .trig-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trig-stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--doom-bright);
+    }
+
+    .multiverse-btn .trig-stats {
+      color: #93c5fd;
+    }
+
+    .trig-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .trig-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #059669, #34d399);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .multiverse-btn .trig-fill {
+      background: linear-gradient(90deg, #2563eb, #60a5fa, #f87171);
+    }
+
+    /* Expandable Checklist Drawer */
+    .checklist-drawer {
+      display: none;
+      background: rgba(7, 13, 10, 0.96);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+    }
+
+    .checklist-drawer.open {
+      display: flex;
+      animation: fadeSlide 0.22s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .drawer-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .drawer-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .drawer-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f9fafb;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rank-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .drawer-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .drawer-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-input {
+      background: rgba(15, 23, 20, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: #f3f4f6;
+      outline: none;
+      width: 175px;
+    }
+
+    .search-input:focus {
+      border-color: var(--doom-bright);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #d1d5db;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #fff;
+    }
+
+    .filter-pill.active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #34d399;
+      color: #ecfdf5;
+    }
+
+    /* Watchlist Grid */
+    .watchlist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 10px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+
+    /* Celular solto no navegador: idem, uma rolagem só (a da página) */
+    @media (max-width: 767.98px) {
+      .watchlist-grid {
+        max-height: none;
+        overflow: visible;
+        padding-right: 0;
+      }
+    }
+
+    .watchlist-grid::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .watchlist-grid::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 4px;
+    }
+
+    .watchlist-grid::-webkit-scrollbar-thumb {
+      background: rgba(52, 211, 153, 0.3);
+      border-radius: 4px;
+    }
+
+    /* Individual Item Card — Exact original layout: Poster Left | Title & Subtitle Center | Checkbox Right */
+    .watch-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 24, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      padding: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .watch-card:hover {
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(19, 31, 26, 0.92);
+    }
+
+    .watch-card.watched {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(12, 32, 23, 0.72);
+    }
+
+    /* Poster on Left (Click toggles watched) */
+    .poster-thumb {
+      width: 46px;
+      height: 66px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s ease;
+      user-select: none;
+    }
+
+    .poster-thumb:hover {
+      transform: scale(1.04);
+    }
+
+    .poster-thumb svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .poster-seen-badge {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #10b981;
+      color: #03150e;
+      font-size: 9px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .watch-card.watched .poster-seen-badge {
+      display: flex;
+    }
+
+    /* Center Text Zone (Click on title/subtitle toggles description) */
+    .card-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f3f4f6;
+      line-height: 1.25;
+      transition: color 0.15s ease;
+    }
+
+    .card-info:hover .card-title {
+      color: #6ee7b7;
+    }
+
+    .watch-card.watched .card-title {
+      color: #a7f3d0;
+    }
+
+    .card-subtitle {
+      font-size: 10.5px;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .universe-tag {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tag-mcu { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .tag-xmen { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .tag-spider { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .tag-series { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+
+    .card-desc {
+      display: none;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #d1d5db;
+      margin-top: 4px;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    }
+
+    .watch-card.expanded .card-desc {
+      display: block;
+    }
+
+    /* Square Checkbox on Right (Original position, click toggles watched) */
+    .check-square {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid rgba(156, 163, 175, 0.45);
+      background: rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+    }
+
+    .check-square:hover {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.15);
+    }
+
+    .watch-card.watched .check-square {
+      background: #10b981;
+      border-color: #34d399;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+    }
+
+    .check-square svg {
+      width: 14px;
+      height: 14px;
+      stroke: #03150e;
+      stroke-width: 3;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.16s ease;
+    }
+
+    .watch-card.watched .check-square svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Modal for Embed & Background */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #0b1410;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 14px;
+      max-width: 540px;
+      width: 100%;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h3 {
+      font-size: 15px;
+      color: #ecfdf5;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .code-area {
+      width: 100%;
+      height: 105px;
+      background: #040806;
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 8px;
+      color: #6ee7b7;
+      font-family: monospace;
+      font-size: 11.5px;
+      padding: 10px;
+      resize: none;
+    }
+
+    .modal-input {
+      width: 100%;
+      background: #040806;
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 8px;
+      color: #f3f4f6;
+      font-size: 12.5px;
+      padding: 8px 10px;
+    }
+
+    .modal-note {
+      font-size: 11.5px;
+      color: #9ca3af;
+      line-height: 1.45;
+    }
+  
+    body.guerras-secretas { background: radial-gradient(1200px 600px at 50% -10%, #3b0764 0%, #17082e 55%, #07030f 100%) !important; }
+    body.guerras-secretas .release-badge { background: linear-gradient(90deg,#7c3aed,#db2777); color:#fff; border-color:#f0abfc; }
+    body.guerras-secretas .movie-title { background: linear-gradient(90deg,#fde68a,#f59e0b,#fde68a); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
+    body.guerras-secretas .time-val { color:#fde68a; }
+    body.guerras-secretas .time-bar { background: linear-gradient(90deg,#7c3aed,#f59e0b) !important; }
+    body.guerras-secretas .progress-trigger-btn { border-color: rgba(167,139,250,.55); }
+    body.guerras-secretas .trig-fill { background: linear-gradient(90deg,#7c3aed,#db2777,#f59e0b) !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar (hidden automatically with ?embed=1) -->
+    <div class="top-controls" id="top-controls">
+      <div class="top-controls-group">
+        <button class="ctrl-btn" id="btn-bg-modal" type="button">🖼️ Fundo do Banner</button>
+        <button class="ctrl-btn primary" id="btn-embed-modal" type="button">🔗 Incorporar no Perfil</button>
+      </div>
+      <div class="top-controls-group">
+        <div class="sync-pill" id="sync-pill" title="Status de salvamento (Firebase Firestore + Cache Local)">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-label">Local (sem UID)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Abertura direta: modo por nome ou login da escala para recuperar a conta -->
+    <div class="direct-name-bar" id="direct-name-bar">
+      <label for="direct-name-input" id="direct-name-label">Seu nome:</label>
+      <input type="text" class="direct-name-input" id="direct-name-input" placeholder="Digite seu nome" autocomplete="name" maxlength="80" />
+      <button class="ctrl-btn primary direct-save-btn" id="direct-save-btn" type="button">Salvar</button>
+      <button class="ctrl-btn direct-login-toggle" id="direct-login-toggle" type="button" aria-expanded="false" aria-controls="direct-login-panel">🔐 Entrar para recuperar seu progresso</button>
+
+      <form class="direct-login-panel" id="direct-login-panel" autocomplete="on" hidden>
+        <p class="direct-login-intro">Use o mesmo usuário e senha do app da escala — ou o nome que você salvou aqui e a senha padrão. O progresso salvo será carregado e as marcações passarão a salvar automaticamente.</p>
+        <div class="direct-login-field">
+          <label for="direct-login-username">Usuário, matrícula ou nome salvo</label>
+          <input type="text" class="direct-login-input" id="direct-login-username" name="username" placeholder="Digite seu usuário, matrícula ou nome salvo" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" />
+        </div>
+        <div class="direct-login-field">
+          <label for="direct-login-password">Senha</label>
+          <input type="password" class="direct-login-input" id="direct-login-password" name="password" placeholder="Digite sua senha" autocomplete="current-password" maxlength="128" />
+        </div>
+        <button class="ctrl-btn primary direct-login-submit" id="direct-login-submit" type="submit">Entrar</button>
+        <span class="direct-login-status" id="direct-login-status" role="status" aria-live="polite"></span>
+      </form>
+
+      <div class="direct-account-row" id="direct-account-row" hidden>
+        <span class="direct-account-label" id="direct-account-label"></span>
+        <div class="direct-account-actions">
+          <button class="ctrl-btn" id="direct-account-retry" type="button" hidden>Recarregar progresso</button>
+          <button class="ctrl-btn" id="direct-account-logout" type="button">Sair da conta</button>
+        </div>
+      </div>
+
+      <span class="direct-status" id="direct-status" role="status" aria-live="polite">Marque os filmes que já assistiu. Fica guardado neste aparelho; clique em Salvar para guardar no seu nome.</span>
+    </div>
+
+    <!-- Main Horizontal Banner -->
+    <section class="doom-banner" id="doom-banner">
+      <div class="banner-bg-image" id="banner-bg-image"></div>
+      <canvas id="particle-canvas"></canvas>
+
+      <div class="banner-inner">
+        <div class="banner-top-row">
+          <!-- Left: Animated Doctor Doom Emblem + Title -->
+          <div class="brand-zone">
+            <div class="doom-emblem" aria-hidden="true">
+              <svg class="rune-ring" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="#10b981" stroke-width="1.2" stroke-dasharray="6 4" />
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#34d399" stroke-width="0.8" stroke-dasharray="2 6" />
+                <polygon points="50,4 53,11 47,11" fill="#34d399" />
+                <polygon points="50,96 53,89 47,89" fill="#34d399" />
+                <polygon points="4,50 11,47 11,53" fill="#34d399" />
+                <polygon points="96,50 89,47 89,53" fill="#34d399" />
+              </svg>
+              <svg class="doom-mask-svg" viewBox="0 0 64 64">
+                <defs>
+                  <linearGradient id="steelGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#e5e7eb" />
+                    <stop offset="50%" stop-color="#9ca3af" />
+                    <stop offset="100%" stop-color="#4b5563" />
+                  </linearGradient>
+                  <linearGradient id="hoodGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#065f46" />
+                    <stop offset="100%" stop-color="#022c22" />
+                  </linearGradient>
+                </defs>
+                <!-- Hood -->
+                <path d="M32 4 C14 4 8 20 8 38 C8 50 16 58 32 60 C48 58 56 50 56 38 C56 20 50 4 32 4 Z" fill="url(#hoodGrad)" stroke="#10b981" stroke-width="1.5"/>
+                <!-- Faceplate -->
+                <path d="M32 13 C21 13 17 22 17 34 C17 45 23 53 32 55 C41 53 47 45 47 34 C47 22 43 13 32 13 Z" fill="url(#steelGrad)" stroke="#1f2937" stroke-width="1.2"/>
+                <!-- Brow ridge -->
+                <path d="M19 25 L32 29 L45 25 L43 28 L32 31 L21 28 Z" fill="#1f2937"/>
+                <!-- Glowing Eyes -->
+                <polygon class="eye-glow" points="21,28 29,30 27,32 21,30" fill="#34d399"/>
+                <polygon class="eye-glow" points="43,28 35,30 37,32 43,30" fill="#34d399"/>
+                <!-- Mouth grille -->
+                <rect x="24" y="42" width="16" height="6" rx="2" fill="#1f2937"/>
+                <line x1="27" y1="42" x2="27" y2="48" stroke="#9ca3af" stroke-width="1.2"/>
+                <line x1="30.5" y1="42" x2="30.5" y2="48" stroke="#9ca3af" stroke-width="1.2"/>
+                <line x1="34" y1="42" x2="34" y2="48" stroke="#9ca3af" stroke-width="1.2"/>
+                <line x1="37" y1="42" x2="37" y2="48" stroke="#9ca3af" stroke-width="1.2"/>
+              </svg>
+            </div>
+
+            <div class="title-block">
+              <span class="release-badge">⚡ Estreia • 16 de Dezembro de 2026</span>
+              <h1 class="movie-title">VINGADORES: DESTINO</h1>
+              <p class="movie-sub" id="movie-sub">O Multiverso entra em colapso. Marque o que você já assistiu:</p>
+              <button type="button" id="btn-ja-assisti-destino" class="ctrl-btn" style="margin-top:8px">✅ Já assisti Vingadores: Destino</button>
+            </div>
+          </div>
+
+          <!-- Right: Live Countdown -->
+          <div class="countdown-zone" id="countdown-zone">
+            <div class="time-box">
+              <div class="time-val" id="cd-days">000</div>
+              <div class="time-lbl">Dias</div>
+              <div class="time-bar" id="bar-days" style="width: 100%"></div>
+            </div>
+            <div class="time-box">
+              <div class="time-val" id="cd-hours">00</div>
+              <div class="time-lbl">Horas</div>
+              <div class="time-bar" id="bar-hours" style="width: 100%"></div>
+            </div>
+            <div class="time-box">
+              <div class="time-val" id="cd-mins">00</div>
+              <div class="time-lbl">Min</div>
+              <div class="time-bar" id="bar-mins" style="width: 100%"></div>
+            </div>
+            <div class="time-box">
+              <div class="time-val" id="cd-secs">00</div>
+              <div class="time-lbl">Seg</div>
+              <div class="time-bar" id="bar-secs" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dual Synchronized Progress Bars -->
+        <div class="progress-triggers-row">
+          <button type="button" class="progress-trigger-btn" id="trigger-guia">
+            <div class="trig-header">
+              <span class="trig-title">⚡ Guia Destino (Essenciais)</span>
+              <span class="trig-stats"><span id="guia-count">0/15</span> • <span id="guia-pct">0%</span> ▾</span>
+            </div>
+            <div class="trig-track">
+              <div class="trig-fill" id="guia-fill"></div>
+            </div>
+          </button>
+
+          <button type="button" class="progress-trigger-btn multiverse-btn" id="trigger-multi">
+            <div class="trig-header">
+              <span class="trig-title">🎬 Multiverso Total (Filmes + Séries)</span>
+              <span class="trig-stats"><span id="multi-count">0/89</span> • <span id="multi-pct">0%</span> ▾</span>
+            </div>
+            <div class="trig-track">
+              <div class="trig-fill" id="multi-fill"></div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Expandable Checklist Drawer -->
+    <section class="checklist-drawer" id="checklist-drawer" aria-label="Checklist de Filmes e Séries Marvel">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <div class="drawer-title">
+            <span id="drawer-heading">⚡ Guia de Preparação — Vingadores: Destino</span>
+            <span class="rank-badge" id="rank-badge">Recruta</span>
+          </div>
+          <p class="drawer-hint">Clique na <strong>capa</strong> ou no <strong>quadrado</strong> para marcar • Clique no <strong>título/subtítulo</strong> para ler a descrição</p>
+        </div>
+
+        <div class="drawer-tools">
+          <input type="text" class="search-input" id="search-input" placeholder="Buscar filme ou série..." />
+          <div class="filter-pills" id="filter-pills"></div>
+        </div>
+      </div>
+
+      <div class="watchlist-grid" id="watchlist-grid"></div>
+    </section>
+  </div>
+
+  <!-- Modal: Embed Code -->
+  <div class="modal-backdrop" id="embed-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🔗 Incorporar no Perfil do Colaborador</h3>
+        <button class="close-modal" type="button" data-close="embed-modal">&times;</button>
+      </div>
+      <p class="modal-note">
+        Use o parâmetro <code>?embed=1</code> para ocultar a barra superior e <code>&uid=ID_DO_COLABORADOR</code> para salvar o progresso dele no Firebase Firestore (<strong>escala-decathlon</strong>) com 1 leitura por abertura e gravação agrupada:
+      </p>
+      <label class="modal-note" for="uid-preview-input"><strong>ID/Matrícula do Colaborador (opcional):</strong></label>
+      <input type="text" class="modal-input" id="uid-preview-input" placeholder="Ex: whatyson" value="whatyson" />
+      <textarea class="code-area" id="embed-code-output" readonly></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="ctrl-btn primary" id="copy-embed-btn" type="button">📋 Copiar Código Iframe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Custom Background -->
+  <div class="modal-backdrop" id="bg-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🖼️ Personalizar Imagem de Fundo</h3>
+        <button class="close-modal" type="button" data-close="bg-modal">&times;</button>
+      </div>
+      <p class="modal-note">Escolha uma imagem do seu dispositivo ou cole uma URL direta de papel de parede do Doutor Destino / Vingadores:</p>
+      <input type="file" id="bg-file-input" accept="image/*" class="modal-input" />
+      <input type="url" id="bg-url-input" placeholder="https://exemplo.com/doutor-destino.jpg" class="modal-input" />
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button class="ctrl-btn" id="reset-bg-btn" type="button">Restaurar Padrão</button>
+        <button class="ctrl-btn primary" id="apply-bg-btn" type="button">Aplicar Fundo</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, query, setDoc, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. FIREBASE CONFIGURATION (escala-decathlon)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCyMUs5rD_nmf-nPR6hzMg_KcrZKZIU4A0",
+      authDomain: "escala-decathlon.firebaseapp.com",
+      projectId: "escala-decathlon",
+      storageBucket: "escala-decathlon.firebasestorage.app",
+      messagingSenderId: "567267164809",
+      appId: "1:567267164809:web:3ba68c7262509b067cfc58",
+      measurementId: "G-5F2WR15WZ1"
+    };
+
+    const FIRESTORE_COLLECTION = "marvel_watchlist_progress";
+    const LOCAL_STORAGE_KEY = "vingadores_destino_checklist_v2";
+    // Cache só do modo direto (abertura sem id/nome da escala): nome +
+    // marcações neste aparelho, separado do progresso dos colaboradores.
+    const DIRECT_CACHE_KEY = "vingadores_destino_direto_cache_v1";
+    // Sessão do login da escala nesta página: somente id + nome.
+    // A senha nunca é guardada no aparelho.
+    const ACCOUNT_SESSION_KEY = "vingadores_destino_conta_escala_v1";
+    // Senha padrão gravada automaticamente ao salvar pelo nome no modo
+    // direto, para recuperar o progresso daquele nome em outro navegador.
+    const DIRECT_DEFAULT_PASSWORD = "1234";
+    const BG_STORAGE_KEY = "vingadores_destino_custom_bg_v1";
+
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (e) {
+      console.warn("Firebase init fallback to localStorage:", e);
+    }
+
+    // URL Parameters (?embed=1 & ?uid=colaborador)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("embed") === "1") {
+      document.body.classList.add("embed-mode");
+    }
+
+    let currentUid = (params.get("uid") || "").trim();
+    const incomingName = (params.get("nome") || params.get("name") || "").trim();
+    // Abertura direta: sem embed (banner/menu), sem id e sem nome vindos
+    // da escala. Nesse modo pede o nome, restaura o cache direto deste
+    // aparelho (ou abre zerado) e só grava no Firestore no botão Salvar.
+    let directMode = params.get("embed") !== "1" && !currentUid && !incomingName;
+    let canEditProgress = params.get("canEdit") !== "0";
+    if (directMode) {
+      canEditProgress = true;
+      document.body.classList.add("direct-mode");
+    } else if (!currentUid && incomingName) {
+      // Nome vindo de fora (sem id): salva em documento próprio do nome,
+      // nunca no documento de um colaborador da escala.
+      currentUid = avulsoDocId(incomingName);
+    }
+    function avulsoDocId(nome) {
+      const slug = String(nome || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "").slice(0, 60);
+      return slug ? "avulso-" + slug : "";
+    }
+    let watchedSet = new Set();
+    let saveTimer = null;
+    let pendingSync = false;
+    let flushPromise = null;
+    let loadedUid = "";
+    let writeCountSession = 0;
+    let accountSession = null;
+    let accountSessionPersisted = true;
+    let accountLoading = false;
+    let accountLoadFailed = false;
+    let loginPanelOpen = false;
+    let loginBusy = false;
+    let directSaveBusy = false;
+    let progressLoadToken = 0;
+    let progressLoadingUid = "";
+    let authOperationToken = 0;
+
+    // =========================================================================
+    // 2. COMPLETE MULTIVERSE CATALOG (89 TITLES: MCU + X-MEN + SPIDER-MAN + SERIES)
+    // =========================================================================
+    // guideTier: "quick" (3), "essential" (5 -> total 8 with quick), "full" (7 -> total 15)
+    const CATALOG = [
+      // --- X-MEN & MUTANTES (FILMES E SÉRIES) ---
+      { id: "xmen-tas", title: "X-Men: A Série Animada", year: "1992–1997", type: "Série", universe: "xmen", poster: "xmen_tas", desc: "A clássica animação dos anos 90 que definiu o visual e as relações dos mutantes e serve de base direta para X-Men '97." },
+      { id: "spider-tas", title: "Homem-Aranha: A Série Animada", year: "1994–1998", type: "Série", universe: "spider", poster: "spider_tas", desc: "Série animada icônica que introduziu o conceito de Guerras Secretas e múltiplas versões do Aranha na TV." },
+      { id: "xmen-1", title: "X-Men: O Filme", year: "2000", type: "Filme", universe: "xmen", guideTier: "essential", poster: "xmen1", desc: "Apresenta a formação clássica dos X-Men da Fox (Xavier, Magneto, Ciclope, Jean Grey, Tempestade e Wolverine) que retorna em Vingadores: Destino." },
+      { id: "spider-1", title: "Homem-Aranha", year: "2002", type: "Filme", universe: "spider", poster: "spider1", desc: "A origem de Peter Parker (Tobey Maguire) e seu embate contra o Duende Verde de Willem Dafoe." },
+      { id: "xmen-2", title: "X-Men 2", year: "2003", type: "Filme", universe: "xmen", guideTier: "essential", poster: "xmen2", desc: "Aprofunda o passado de Wolverine na Arma X e consolida a aliança entre X-Men e Magneto diante de ameaças globais." },
+      { id: "spider-2", title: "Homem-Aranha 2", year: "2004", type: "Filme", universe: "spider", poster: "spider2", desc: "Confronto clássico contra o Doutor Octopus (Alfred Molina), figura-chave nas rupturas multiversais." },
+      { id: "xmen-3", title: "X-Men: O Confronto Final", year: "2006", type: "Filme", universe: "xmen", poster: "xmen3", desc: "Adapta a saga da Fênix Negra e a cura mutante com o elenco original completo (incluindo o Fera de Kelsey Grammer)." },
+      { id: "spider-3", title: "Homem-Aranha 3", year: "2007", type: "Filme", universe: "spider", poster: "spider3", desc: "Introduz o simbionte Venom, Homem-Areia e encerra a trilogia original de Sam Raimi." },
+      { id: "spectacular-spider", title: "O Espetacular Homem-Aranha (Série)", year: "2008–2009", type: "Série", universe: "spider", poster: "spec_spider", desc: "Aclamada animação sobre os anos escolares de Peter Parker e o surgimento do Sexteto Sinistro." },
+      { id: "ironman-1", title: "Homem de Ferro", year: "2008", type: "Filme", universe: "mcu", poster: "ironman", desc: "O início do MCU com Tony Stark (Robert Downey Jr.), cujo rosto agora retorna ligado ao Doutor Destino." },
+      { id: "hulk-2008", title: "O Incrível Hulk", year: "2008", type: "Filme", universe: "mcu", poster: "hulk", desc: "Apresenta Bruce Banner, Emil Blonsky (Abominável) e Thaddeus Ross no universo compartilhado." },
+      { id: "xmen-origins", title: "X-Men Origens: Wolverine", year: "2009", type: "Filme", universe: "xmen", poster: "wolverine_orig", desc: "Explora o passado de Logan, Dentes-de-Sabre e a primeira versão de Wade Wilson." },
+      { id: "ironman-2", title: "Homem de Ferro 2", year: "2010", type: "Filme", universe: "mcu", poster: "ironman", desc: "Introduz Natasha Romanoff (Viúva Negra), Máquina de Combate e expande a presença da S.H.I.E.L.D." },
+      { id: "thor-1", title: "Thor", year: "2011", type: "Filme", universe: "mcu", poster: "thor", desc: "Apresenta Asgard, o Deus do Trovão e Loki como o grande antagonista cósmico inicial." },
+      { id: "xmen-firstclass", title: "X-Men: Primeira Classe", year: "2011", type: "Filme", universe: "xmen", poster: "xmen_fc", desc: "Mostra a juventude de Charles Xavier e Erik Lehnsherr durante a Crise dos Mísseis de 1962." },
+      { id: "cap-1", title: "Capitão América: O Primeiro Vingador", year: "2011", type: "Filme", universe: "mcu", guideTier: "full", poster: "cap1", desc: "Estabelece Steve Rogers, Peggy Carter, o Tesseract e os fundamentos morais dos Vingadores." },
+      { id: "avengers-1", title: "Os Vingadores", year: "2012", type: "Filme", universe: "mcu", guideTier: "full", poster: "avengers1", desc: "A primeira reunião dos maiores heróis da Terra contra Loki e a invasão Chitauri em Nova York." },
+      { id: "tasm-1", title: "O Espetacular Homem-Aranha", year: "2012", type: "Filme", universe: "spider", poster: "tasm1", desc: "Reinicia a história de Peter Parker (Andrew Garfield) enfrentando o Lagarto na Oscorp." },
+      { id: "ironman-3", title: "Homem de Ferro 3", year: "2013", type: "Filme", universe: "mcu", poster: "ironman", desc: "Mostra as consequências psicológicas da Batalha de Nova York em Tony Stark." },
+      { id: "wolverine-immortal", title: "Wolverine: Imortal", year: "2013", type: "Filme", universe: "xmen", poster: "wolverine", desc: "Leva Logan ao Japão e prepara o gancho pós-créditos para Dias de um Futuro Esquecido." },
+      { id: "thor-2", title: "Thor: O Mundo Sombrio", year: "2013", type: "Filme", universe: "mcu", poster: "thor", desc: "Introduz o Éter (Joia da Realidade) e a convergência entre os Nove Reinos." },
+      { id: "cap-2", title: "Capitão América 2: O Soldado Invernal", year: "2014", type: "Filme", universe: "mcu", poster: "cap2", desc: "Revela a infiltração da Hidra na S.H.I.E.L.D. e traz Bucky Barnes de volta como Soldado Invernal." },
+      { id: "tasm-2", title: "O Espetacular Homem-Aranha 2", year: "2014", type: "Filme", universe: "spider", poster: "tasm2", desc: "Traz Electro (Jamie Foxx) e o trágico destino de Gwen Stacy, essencial para a redenção de Andrew Garfield." },
+      { id: "xmen-dofp", title: "X-Men: Dias de um Futuro Esquecido", year: "2014", type: "Filme", universe: "xmen", poster: "xmen_dofp", desc: "Une o elenco original e o jovem dos X-Men através de viagem no tempo para impedir um futuro apocalíptico." },
+      { id: "gotg-1", title: "Guardiões da Galáxia", year: "2014", type: "Filme", universe: "mcu", poster: "gotg", desc: "Abre o lado cósmico do MCU, apresenta Thanos diretamente e a Joia do Poder." },
+      { id: "daredevil-s1", title: "Demolidor (Temporadas 1–3)", year: "2015–2018", type: "Série", universe: "mcu", poster: "daredevil", desc: "A jornada de Matt Murdock contra Wilson Fisk (Rei do Crime) em Hell's Kitchen, integrada ao cânone oficial do MCU." },
+      { id: "avengers-2", title: "Vingadores: Era de Ultron", year: "2015", type: "Filme", universe: "mcu", poster: "avengers2", desc: "Introduz Wanda Maximoff, Visão, Sokovia e as visões premonitórias de Tony Stark." },
+      { id: "antman-1", title: "Homem-Formiga", year: "2015", type: "Filme", universe: "mcu", poster: "antman", desc: "Apresenta Scott Lang e o Reino Quântico, chave futura para a viagem no tempo." },
+      { id: "jessica-jones", title: "Jessica Jones (Temporadas 1–3)", year: "2015–2019", type: "Série", universe: "mcu", poster: "defenders", desc: "Série investigativa da saga Defensores centrada em Jessica Jones e Kilgrave." },
+      { id: "deadpool-1", title: "Deadpool", year: "2016", type: "Filme", universe: "xmen", poster: "deadpool", desc: "Apresenta Wade Wilson (Ryan Reynolds) e Colossus no universo mutante." },
+      { id: "cap-3", title: "Capitão América: Guerra Civil", year: "2016", type: "Filme", universe: "mcu", poster: "cap3", desc: "Divide os Vingadores pelos Acordos de Sokovia e introduz Pantera Negra e o Homem-Aranha de Tom Holland." },
+      { id: "xmen-apocalypse", title: "X-Men: Apocalipse", year: "2016", type: "Filme", universe: "xmen", poster: "xmen_apoc", desc: "Mostra os jovens Ciclope, Jean Grey e Noturno enfrentando o primeiro mutante, En Sabah Nur." },
+      { id: "luke-cage", title: "Luke Cage (Temporadas 1–2)", year: "2016–2018", type: "Série", universe: "mcu", poster: "defenders", desc: "A história do herói invulnerável do Harlem dentro da cronologia urbana de Nova York." },
+      { id: "doctor-strange-1", title: "Doutor Estranho", year: "2016", type: "Filme", universe: "mcu", poster: "strange", desc: "Introduz as Artes Místicas, o Olho de Agamotto e a dimensão do Multiverso no MCU." },
+      { id: "logan", title: "Logan", year: "2017", type: "Filme", universe: "xmen", poster: "logan", desc: "A despedida dramática do Wolverine original e a introdução de Laura (X-23)." },
+      { id: "iron-fist", title: "Punho de Ferro (Temporadas 1–2)", year: "2017–2018", type: "Série", universe: "mcu", poster: "defenders", desc: "Danny Rand retorna de K'un-Lun para combater o Tentáculo em Nova York." },
+      { id: "gotg-2", title: "Guardiões da Galáxia Vol. 2", year: "2017", type: "Filme", universe: "mcu", poster: "gotg", desc: "Explora a origem celestial de Peter Quill, Mantis e a redenção de Nebulosa." },
+      { id: "spider-homecoming", title: "Homem-Aranha: De Volta ao Lar", year: "2017", type: "Filme", universe: "spider", poster: "spider_hc", desc: "Peter Parker sob mentoria de Tony Stark enfrentando o Abutre." },
+      { id: "the-defenders", title: "Os Defensores", year: "2017", type: "Série", universe: "mcu", poster: "defenders", desc: "Reúne Demolidor, Jessica Jones, Luke Cage e Punho de Ferro para salvar Nova York." },
+      { id: "thor-3", title: "Thor: Ragnarok", year: "2017", type: "Filme", universe: "mcu", poster: "thor3", desc: "A queda de Asgard diante de Hela e o início direto do ataque de Thanos." },
+      { id: "punisher", title: "O Justiceiro (Temporadas 1–2)", year: "2017–2019", type: "Série", universe: "mcu", poster: "defenders", desc: "A cruzada de Frank Castle (Jon Bernthal), que retorna ao MCU em Demolidor: Renascido." },
+      { id: "legion", title: "Legion (Temporadas 1–3)", year: "2017–2019", type: "Série", universe: "xmen", poster: "xmen_fc", desc: "Série psicodélica sobre David Haller, o poderoso filho mutante do Professor Xavier." },
+      { id: "the-gifted", title: "The Gifted (Temporadas 1–2)", year: "2017–2019", type: "Série", universe: "xmen", poster: "xmen1", desc: "Mostra a resistência subterrânea mutante em um mundo onde os X-Men desapareceram." },
+      { id: "black-panther-1", title: "Pantera Negra", year: "2018", type: "Filme", universe: "mcu", poster: "bp1", desc: "Apresenta Wakanda, T'Challa, Shuri e o vibranium como pilar tecnológico da Terra." },
+      { id: "avengers-3", title: "Vingadores: Guerra Infinita", year: "2018", type: "Filme", universe: "mcu", guideTier: "full", poster: "infinity", desc: "Thanos reúne todas as Joias do Infinito e dizima metade da vida no universo." },
+      { id: "deadpool-2", title: "Deadpool 2", year: "2018", type: "Filme", universe: "xmen", poster: "deadpool", desc: "Introduz Cable, Dominó e o dispositivo de viagem no tempo usado depois por Wade na AVT." },
+      { id: "antman-2", title: "Homem-Formiga e a Vespa", year: "2018", type: "Filme", universe: "mcu", poster: "antman", desc: "Deixa Scott Lang preso no Reino Quântico exatamente durante o estalo de Thanos." },
+      { id: "spider-verse-1", title: "Homem-Aranha no Aranhaverso", year: "2018", type: "Filme", universe: "spider", poster: "spiderverse", desc: "Obra-prima animada que popularizou o conceito de colisão de dimensões e variantes do Aranha." },
+      { id: "captain-marvel", title: "Capitã Marvel", year: "2019", type: "Filme", universe: "mcu", poster: "capmarvel", desc: "Apresenta Carol Danvers, Nick Fury nos anos 90 e os Skrulls." },
+      { id: "avengers-4", title: "Vingadores: Ultimato (e Encore)", year: "2019", type: "Filme", universe: "mcu", guideTier: "quick", poster: "endgame", desc: "Obrigatório segundo os irmãos Russo: viagem no tempo, ramificação de realidades e o sacrifício de Tony Stark." },
+      { id: "xmen-darkphoenix", title: "X-Men: Fênix Negra", year: "2019", type: "Filme", universe: "xmen", poster: "xmen_apoc", desc: "Encerra a linha temporal principal dos X-Men da Fox com Jean Grey perdendo o controle da Força Fênix." },
+      { id: "spider-ffh", title: "Homem-Aranha: Longe de Casa", year: "2019", type: "Filme", universe: "spider", poster: "spider_ffh", desc: "Lida com o legado de Tony Stark após Ultimato e a revelação da identidade de Peter Parker." },
+      { id: "new-mutants", title: "Os Novos Mutantes", year: "2020", type: "Filme", universe: "xmen", poster: "xmen1", desc: "Apresenta uma nova geração de jovens mutantes (incluindo Magia) em um hospital secreto." },
+
+      // --- SAGA DO MULTIVERSO (FASE 4, 5 E 6 — FILMES + SÉRIES DISNEY+) ---
+      { id: "wandavision", title: "WandaVision", year: "2021", type: "Série", universe: "mcu", poster: "wandavision", desc: "Wanda cria a realidade de Westview, assume o manto da Feiticeira Escarlate e obtém o Darkhold." },
+      { id: "tfatws", title: "Falcão e o Soldado Invernal", year: "2021", type: "Série", universe: "mcu", poster: "cap_new", desc: "Sam Wilson aceita o escudo do Capitão América e introduz John Walker (Agente Americano) e Valentina." },
+      { id: "loki", title: "Loki (Temporadas 1 e 2)", year: "2021–2023", type: "Série", universe: "mcu", guideTier: "quick", poster: "loki", desc: "Essencial para Vingadores: Destino: explica a AVT, a Linha do Tempo Sagrada e Loki segurando o Multiverso." },
+      { id: "black-widow", title: "Viúva Negra", year: "2021", type: "Filme", universe: "mcu", poster: "thunderbolts", desc: "Apresenta Yelena Belova e o Guardião Vermelho, protagonistas centrais de Thunderbolts*." },
+      { id: "what-if", title: "What If...? (Temporadas 1–3)", year: "2021–2024", type: "Série", universe: "mcu", poster: "whatif", desc: "O Vigia explora realidades alternativas do Multiverso e os perigos da destruição de universos inteiros." },
+      { id: "shang-chi", title: "Shang-Chi e a Lenda dos Dez Anéis", year: "2021", type: "Filme", universe: "mcu", guideTier: "full", poster: "shangchi", desc: "Introduz Shang-Chi e o sinal misterioso emitido pelos Dez Anéis para algum lugar do cosmos/multiverso." },
+      { id: "eternals", title: "Eternos", year: "2021", type: "Filme", universe: "mcu", poster: "eternals", desc: "Apresenta os Celestiais e o gigante Tiamut petrificado no oceano (fonte de Adamantium em Admirável Mundo Novo)." },
+      { id: "hawkeye", title: "Gavião Arqueiro", year: "2021", type: "Série", universe: "mcu", poster: "hawkeye", desc: "Introduz Kate Bishop, Maya Lopez (Eco) e marca o retorno oficial do Rei do Crime." },
+      { id: "spider-nwh", title: "Homem-Aranha: Sem Volta Para Casa", year: "2021", type: "Filme", universe: "spider", guideTier: "full", poster: "spider_nwh", desc: "Quebra as barreiras do Multiverso na Terra, reunindo os três Homens-Aranha e vilões clássicos." },
+      { id: "moon-knight", title: "Cavaleiro da Lua", year: "2022", type: "Série", universe: "mcu", poster: "moonknight", desc: "Apresenta Marc Spector / Steven Grant e o panteão dos deuses egípcios no MCU." },
+      { id: "ds-mom", title: "Doutor Estranho no Multiverso da Loucura", year: "2022", type: "Filme", universe: "mcu", guideTier: "essential", poster: "ds_mom", desc: "Introduz o conceito de 'Incursões' (colisão e destruição de universos), núcleo central de Vingadores: Destino." },
+      { id: "ms-marvel", title: "Ms. Marvel", year: "2022", type: "Série", universe: "mcu", poster: "msmarvel", desc: "Apresenta Kamala Khan, os braceletes quânticos e a primeira menção oficial a uma mutação genética no MCU." },
+      { id: "thor-4", title: "Thor: Amor e Trovão", year: "2022", type: "Filme", universe: "mcu", poster: "thor4", desc: "Traz Jane Foster como Poderosa Thor e coloca Thor como guardião da jovem Amor." },
+      { id: "she-hulk", title: "Mulher-Hulk: Defensora de Heróis", year: "2022", type: "Série", universe: "mcu", poster: "shehulk", desc: "Apresenta Jennifer Walters, o retorno do Demolidor de uniforme amarelo e o filho de Hulk, Skaar." },
+      { id: "werewolf", title: "Lobisomem na Noite", year: "2022", type: "Especial", universe: "mcu", poster: "werewolf", desc: "Apresentação especial que abre o lado sobrenatural e de caçadores de monstros do MCU." },
+      { id: "bp-wakanda", title: "Pantera Negra: Wakanda Para Sempre", year: "2022", type: "Filme", universe: "mcu", guideTier: "full", poster: "bp2", desc: "Consolida Shuri como a nova Pantera Negra e apresenta Namor e o reino subaquático de Talokan." },
+      { id: "gotg-holiday", title: "Guardiões da Galáxia: Especial de Festas", year: "2022", type: "Especial", universe: "mcu", poster: "gotg", desc: "Revela o parentesco entre Mantis e Peter Quill e prepara Luganenhum antes do Vol. 3." },
+      { id: "antman-3", title: "Homem-Formiga e a Vespa: Quantumania", year: "2023", type: "Filme", universe: "mcu", poster: "quantumania", desc: "Explora o Reino Quântico e o Conselho de Kangs antes da ascensão do Doutor Destino." },
+      { id: "gotg-3", title: "Guardiões da Galáxia Vol. 3", year: "2023", type: "Filme", universe: "mcu", poster: "gotg", desc: "Encerra a formação clássica dos Guardiões e estabelece a nova equipe liderada por Rocket." },
+      { id: "spider-verse-2", title: "Homem-Aranha: Através do Aranhaverso", year: "2023", type: "Filme", universe: "spider", poster: "spiderverse2", desc: "Expande a Sociedade Aranha de Miguel O'Hara e aprofunda os eventos canônicos do Multiverso." },
+      { id: "secret-invasion", title: "Invasão Secreta", year: "2023", type: "Série", universe: "mcu", poster: "secret_inv", desc: "Mostra Nick Fury lidando com uma facção rebelde de Skrulls infiltrados nos governos da Terra." },
+      { id: "the-marvels", title: "As Marvels", year: "2023", type: "Filme", universe: "mcu", poster: "marvels", desc: "Cena pós-créditos crucial: Monica Rambeau fica presa em um universo paralelo com o Fera dos X-Men." },
+      { id: "echo", title: "Eco", year: "2024", type: "Série", universe: "mcu", poster: "echo", desc: "Conecta a jornada de Maya Lopez diretamente à campanha política de Wilson Fisk em Nova York." },
+      { id: "xmen-97", title: "X-Men '97", year: "2024", type: "Série", universe: "xmen", poster: "xmen97", desc: "Continuação aclamada da série de 1992 que reavivou o entusiasmo global pelos X-Men clássicos." },
+      { id: "deadpool-wolverine", title: "Deadpool & Wolverine", year: "2024", type: "Filme", universe: "xmen", guideTier: "essential", poster: "dp_wolv", desc: "Faz a ponte definitiva entre o universo Fox/X-Men, a AVT e o MCU através dos 'Seres Âncora'." },
+      { id: "agatha", title: "Agatha Desde Sempre", year: "2024", type: "Série", universe: "mcu", poster: "agatha", desc: "Traz Agatha Harkness de volta e confirma Billy Maximoff (Wiccano) no MCU." },
+      { id: "friendly-spider", title: "Seu Amigão da Vizinhança Homem-Aranha", year: "2025", type: "Série", universe: "spider", poster: "friendly_spider", desc: "Série animada da Marvel Studios explorando uma linha temporal alternativa do início de Peter Parker." },
+      { id: "cap-4", title: "Capitão América: Admirável Mundo Novo", year: "2025", type: "Filme", universe: "mcu", guideTier: "essential", poster: "cap_new", desc: "Sam Wilson enfrenta o Hulk Vermelho e recebe o alerta para reconstruir os Vingadores." },
+      { id: "daredevil-ba", title: "Demolidor: Renascido", year: "2025", type: "Série", universe: "mcu", poster: "daredevil_ba", desc: "Matt Murdock enfrenta Wilson Fisk agora eleito prefeito de Nova York." },
+      { id: "thunderbolts", title: "Thunderbolts*", year: "2025", type: "Filme", universe: "mcu", guideTier: "essential", poster: "thunderbolts", desc: "Reúne Yelena, Bucky, Guardião Vermelho e Sentinela na equipe que conecta diretamente a Vingadores: Destino." },
+      { id: "ironheart", title: "Coração de Ferro", year: "2025", type: "Série", universe: "mcu", poster: "ironheart", desc: "Riri Williams confronta tecnologia de ponta contra magia sombria (O Capuz)." },
+      { id: "f4-first-steps", title: "Quarteto Fantástico: Primeiros Passos", year: "2025", type: "Filme", universe: "mcu", guideTier: "quick", poster: "f4", desc: "Obrigatório: apresenta Reed Richards, Sue Storm, Johnny Storm e Coisa em uma Terra retrofuturista e introduz o Doutor Destino." },
+      { id: "wonder-man", title: "Magnum (Wonder Man)", year: "2026", type: "Série", universe: "mcu", poster: "wonderman", desc: "Acompanha Simon Williams em Hollywood antes dos eventos globais de Vingadores: Destino." },
+      { id: "vision-quest", title: "Visão (Vision Quest)", year: "2026", type: "Série", universe: "mcu", poster: "vision", desc: "O Visão Branco busca recuperar suas memórias e propósito após os eventos de WandaVision." },
+      { id: "spider-bnd", title: "Homem-Aranha: Um Novo Dia", year: "2026", type: "Filme", universe: "spider", poster: "spider_bnd", desc: "O quarto filme do Homem-Aranha de Tom Holland situado na reta final para Vingadores: Destino." },
+      { id: "avengers-doomsday", title: "Vingadores: Destino", year: "2026", type: "Filme", universe: "mcu", guideTier: "essential", poster: "doomsday", desc: "O confronto com o Doutor Destino reúne heróis de diferentes universos diante da maior ameaça ao Multiverso." }
+    ];
+
+    // =========================================================================
+    // 3. CUSTOM OFFICIAL-STYLE SVG POSTERS
+    // =========================================================================
+    function buildPosterSVG(key) {
+      const posters = {
+        xmen_tas: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#0f172a"/><rect x="4" y="4" width="52" height="78" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="30" cy="40" r="20" fill="#eab308"/><path d="M19 29 L41 51 M41 29 L19 51" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/><text x="30" y="75" font-size="8" font-weight="900" fill="#facc15" text-anchor="middle" font-family="sans-serif">X-MEN 92</text></svg>`,
+        xmen97: `<svg viewBox="0 0 60 86"><defs><linearGradient id="g97" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient></defs><rect width="60" height="86" fill="url(#g97)"/><circle cx="30" cy="38" r="19" fill="#facc15" stroke="#000" stroke-width="2"/><path d="M20 28 L40 48 M40 28 L20 48" stroke="#111827" stroke-width="5.5"/><text x="30" y="74" font-size="9" font-weight="900" fill="#fde047" text-anchor="middle" font-family="sans-serif">X-MEN '97</text></svg>`,
+        xmen1: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#090d16"/><circle cx="30" cy="40" r="22" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M17 27 L43 53 M43 27 L17 53" stroke="#cbd5e1" stroke-width="5.5"/><text x="30" y="76" font-size="8.5" font-weight="800" fill="#e2e8f0" text-anchor="middle" font-family="sans-serif">X-MEN</text></svg>`,
+        xmen2: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#071324"/><circle cx="30" cy="40" r="22" fill="none" stroke="#38bdf8" stroke-width="3"/><path d="M17 27 L43 53 M43 27 L17 53" stroke="#7dd3fc" stroke-width="5.5"/><text x="30" y="76" font-size="9.5" font-weight="900" fill="#38bdf8" text-anchor="middle" font-family="sans-serif">X2</text></svg>`,
+        xmen3: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#1c0a0a"/><path d="M16 24 L44 56 M44 24 L16 56" stroke="#f97316" stroke-width="5.5"/><circle cx="30" cy="40" r="21" fill="none" stroke="#ea580c" stroke-width="2.5"/><text x="30" y="76" font-size="8.5" font-weight="900" fill="#fdba74" text-anchor="middle" font-family="sans-serif">X-MEN 3</text></svg>`,
+        xmen_fc: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#172554"/><circle cx="30" cy="39" r="20" fill="#eab308"/><path d="M20 29 L40 49 M40 29 L20 49" stroke="#172554" stroke-width="5"/><text x="30" y="75" font-size="7" font-weight="800" fill="#fde047" text-anchor="middle" font-family="sans-serif">1ª CLASSE</text></svg>`,
+        xmen_dofp: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#18181b"/><circle cx="30" cy="38" r="20" fill="none" stroke="#f59e0b" stroke-width="3"/><path d="M18 26 L42 50 M42 26 L18 50" stroke="#fbbf24" stroke-width="5"/><text x="30" y="75" font-size="7" font-weight="800" fill="#fcd34d" text-anchor="middle" font-family="sans-serif">FUTURO</text></svg>`,
+        xmen_apoc: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#1e1b4b"/><polygon points="30,14 48,54 12,54" fill="none" stroke="#818cf8" stroke-width="2.5"/><path d="M21 31 L39 49 M39 31 L21 49" stroke="#c7d2fe" stroke-width="4.5"/><text x="30" y="75" font-size="7" font-weight="800" fill="#a5b4fc" text-anchor="middle" font-family="sans-serif">APOCALIPSE</text></svg>`,
+        wolverine: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#111827"/><path d="M20 20 L17 58 M30 17 L30 60 M40 20 L43 58" stroke="#e5e7eb" stroke-width="3.5" stroke-linecap="round"/><text x="30" y="76" font-size="7" font-weight="900" fill="#f87171" text-anchor="middle" font-family="sans-serif">LOGAN</text></svg>`,
+        wolverine_orig: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#27272a"/><path d="M20 22 L18 56 M30 19 L30 58 M40 22 L42 56" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/><text x="30" y="76" font-size="7" font-weight="800" fill="#fde68a" text-anchor="middle" font-family="sans-serif">ORIGENS</text></svg>`,
+        logan: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#1c1917"/><path d="M21 22 L19 56 M30 19 L30 58 M39 22 L41 56" stroke="#d6d3d1" stroke-width="3.2" stroke-linecap="round"/><text x="30" y="76" font-size="8.5" font-weight="900" fill="#e7e5e4" text-anchor="middle" font-family="sans-serif">LOGAN</text></svg>`,
+        deadpool: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#7f1d1d"/><circle cx="30" cy="39" r="20" fill="#dc2626" stroke="#111827" stroke-width="3"/><line x1="30" y1="19" x2="30" y2="59" stroke="#111827" stroke-width="3"/><ellipse cx="22" cy="39" rx="4" ry="6" fill="#fff"/><ellipse cx="38" cy="39" rx="4" ry="6" fill="#fff"/><text x="30" y="76" font-size="7.5" font-weight="900" fill="#fecaca" text-anchor="middle" font-family="sans-serif">DEADPOOL</text></svg>`,
+        dp_wolv: `<svg viewBox="0 0 60 86"><rect width="30" height="86" fill="#991b1b"/><rect x="30" width="30" height="86" fill="#ca8a04"/><circle cx="30" cy="39" r="18" fill="#111827"/><path d="M22 36 L27 39 L22 41 Z" fill="#fff"/><path d="M38 36 L33 39 L38 41 Z" fill="#facc15"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">DP & WOLV</text></svg>`,
+        spider1: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#991b1b"/><path d="M0 0 L60 86 M60 0 L0 86 M30 0 L30 86 M0 43 L60 43" stroke="#1e3a8a" stroke-width="1.5" opacity="0.65"/><circle cx="30" cy="39" r="12" fill="#111827"/><text x="30" y="76" font-size="7.5" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">ARANHA</text></svg>`,
+        spider2: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#7f1d1d"/><circle cx="30" cy="39" r="18" fill="none" stroke="#f59e0b" stroke-width="3"/><circle cx="30" cy="39" r="10" fill="#111827"/><text x="30" y="76" font-size="7.5" font-weight="900" fill="#fde68a" text-anchor="middle" font-family="sans-serif">ARANHA 2</text></svg>`,
+        spider3: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#09090b"/><circle cx="30" cy="39" r="16" fill="#27272a" stroke="#e4e4e7" stroke-width="2"/><text x="30" y="76" font-size="7.5" font-weight="900" fill="#e4e4e7" text-anchor="middle" font-family="sans-serif">ARANHA 3</text></svg>`,
+        tasm1: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#1e3a8a"/><path d="M30 20 L38 38 L30 56 L22 38 Z" fill="#dc2626" stroke="#fff" stroke-width="1.5"/><text x="30" y="76" font-size="7" font-weight="900" fill="#93c5fd" text-anchor="middle" font-family="sans-serif">ESPETACULAR</text></svg>`,
+        tasm2: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#0284c7"/><path d="M30 18 L34 36 L44 36 L26 58 L30 40 L20 40 Z" fill="#facc15"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">ESPETAC. 2</text></svg>`,
+        spider_hc: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#2563eb"/><circle cx="30" cy="38" r="16" fill="#dc2626" stroke="#facc15" stroke-width="2"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">VOLTA LAR</text></svg>`,
+        spider_ffh: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#1e293b"/><circle cx="30" cy="38" r="16" fill="#b91c1c" stroke="#38bdf8" stroke-width="2"/><text x="30" y="76" font-size="7" font-weight="900" fill="#bae6fd" text-anchor="middle" font-family="sans-serif">LONGE CASA</text></svg>`,
+        spider_nwh: `<svg viewBox="0 0 60 86"><defs><linearGradient id="nwh" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4c1d95"/><stop offset="50%" stop-color="#b91c1c"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><rect width="60" height="86" fill="url(#nwh)"/><circle cx="30" cy="38" r="19" fill="none" stroke="#fb923c" stroke-width="2.5" stroke-dasharray="4 2"/><circle cx="30" cy="38" r="9" fill="#111827"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fed7aa" text-anchor="middle" font-family="sans-serif">SEM VOLTA</text></svg>`,
+        spider_bnd: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#dc2626"/><circle cx="30" cy="38" r="17" fill="#fff"/><path d="M30 27 L35 38 L30 49 L25 38 Z" fill="#111827"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">NOVO DIA</text></svg>`,
+        spiderverse: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#09090b"/><circle cx="30" cy="38" r="18" fill="#dc2626" stroke="#22d3ee" stroke-width="2.5"/><text x="30" y="76" font-size="6.8" font-weight="900" fill="#f43f5e" text-anchor="middle" font-family="sans-serif">ARANHAVERSO</text></svg>`,
+        spiderverse2: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#311042"/><polygon points="30,18 46,48 14,48" fill="none" stroke="#f43f5e" stroke-width="2.5"/><text x="30" y="76" font-size="6.8" font-weight="900" fill="#fda4af" text-anchor="middle" font-family="sans-serif">ATRAVÉS</text></svg>`,
+        spider_tas: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#1d4ed8"/><circle cx="30" cy="38" r="17" fill="#ef4444"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">ARANHA 94</text></svg>`,
+        spec_spider: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#b91c1c"/><circle cx="30" cy="38" r="16" fill="#1e3a8a"/><text x="30" y="76" font-size="6.8" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">ESPETAC. TV</text></svg>`,
+        friendly_spider: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#f8fafc"/><circle cx="30" cy="38" r="17" fill="#dc2626" stroke="#1e3a8a" stroke-width="3"/><text x="30" y="76" font-size="7" font-weight="900" fill="#1e3a8a" text-anchor="middle" font-family="sans-serif">AMIGÃO</text></svg>`,
+        ironman: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#7f1d1d"/><polygon points="30,22 44,48 16,48" fill="#38bdf8" stroke="#facc15" stroke-width="2.5"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fde047" text-anchor="middle" font-family="sans-serif">IRON MAN</text></svg>`,
+        hulk: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#14532d"/><circle cx="30" cy="38" r="18" fill="#22c55e"/><text x="30" y="76" font-size="8.5" font-weight="900" fill="#bbf7d0" text-anchor="middle" font-family="sans-serif">HULK</text></svg>`,
+        thor: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#0f172a"/><rect x="20" y="24" width="20" height="14" rx="2" fill="#94a3b8"/><rect x="28" y="38" width="4" height="18" fill="#92400e"/><text x="30" y="76" font-size="8.5" font-weight="900" fill="#7dd3fc" text-anchor="middle" font-family="sans-serif">THOR</text></svg>`,
+        thor3: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#4c1d95"/><circle cx="30" cy="38" r="18" fill="#f59e0b"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fde68a" text-anchor="middle" font-family="sans-serif">RAGNAROK</text></svg>`,
+        thor4: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#1e1b4b"/><polygon points="30,18 35,36 45,36 27,56 31,40 21,40" fill="#38bdf8"/><text x="30" y="76" font-size="7.5" font-weight="900" fill="#f472b6" text-anchor="middle" font-family="sans-serif">THOR 4</text></svg>`,
+        cap1: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#172554"/><circle cx="30" cy="38" r="20" fill="#dc2626"/><circle cx="30" cy="38" r="14" fill="#f8fafc"/><circle cx="30" cy="38" r="9" fill="#dc2626"/><circle cx="30" cy="38" r="5" fill="#1d4ed8"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">CAPITÃO 1</text></svg>`,
+        cap2: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#1e293b"/><circle cx="30" cy="38" r="19" fill="#475569" stroke="#cbd5e1" stroke-width="2.5"/><polygon points="30,29 32,35 39,35 33,39 35,45 30,41 25,45 27,39 21,35 28,35" fill="#dc2626"/><text x="30" y="76" font-size="7" font-weight="900" fill="#e2e8f0" text-anchor="middle" font-family="sans-serif">SOLDADO</text></svg>`,
+        cap3: `<svg viewBox="0 0 60 86"><rect width="30" height="86" fill="#1d4ed8"/><rect x="30" width="30" height="86" fill="#b91c1c"/><circle cx="30" cy="38" r="16" fill="#fff" stroke="#111827" stroke-width="2"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">G. CIVIL</text></svg>`,
+        cap_new: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#0f172a"/><circle cx="30" cy="38" r="19" fill="#dc2626"/><circle cx="30" cy="38" r="12" fill="#fff"/><circle cx="30" cy="38" r="6" fill="#1d4ed8"/><text x="30" y="76" font-size="6.8" font-weight="900" fill="#fca5a5" text-anchor="middle" font-family="sans-serif">ADMIRÁVEL</text></svg>`,
+        avengers1: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#0c192c"/><circle cx="30" cy="38" r="20" fill="none" stroke="#38bdf8" stroke-width="2.5"/><path d="M22 50 L30 22 L38 50 M24 41 L36 41" stroke="#e0f2fe" stroke-width="4" fill="none"/><text x="30" y="76" font-size="7" font-weight="900" fill="#7dd3fc" text-anchor="middle" font-family="sans-serif">VINGADORES</text></svg>`,
+        avengers2: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#18181b"/><circle cx="30" cy="38" r="20" fill="none" stroke="#ef4444" stroke-width="2.5"/><path d="M22 50 L30 22 L38 50 M24 41 L36 41" stroke="#fca5a5" stroke-width="4" fill="none"/><text x="30" y="76" font-size="7" font-weight="900" fill="#f87171" text-anchor="middle" font-family="sans-serif">ULTRON</text></svg>`,
+        infinity: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#2e1065"/><circle cx="30" cy="38" r="18" fill="#eab308"/><circle cx="23" cy="34" r="2.5" fill="#3b82f6"/><circle cx="30" cy="31" r="2.5" fill="#a855f7"/><circle cx="37" cy="34" r="2.5" fill="#ef4444"/><circle cx="26" cy="42" r="2.5" fill="#22c55e"/><circle cx="34" cy="42" r="2.5" fill="#f97316"/><text x="30" y="76" font-size="6.8" font-weight="900" fill="#fde047" text-anchor="middle" font-family="sans-serif">G. INFINITA</text></svg>`,
+        endgame: `<svg viewBox="0 0 60 86"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b0764"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient></defs><rect width="60" height="86" fill="url(#eg)"/><circle cx="30" cy="38" r="20" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M22 50 L30 22 L38 50 M24 41 L36 41" stroke="#f3e8ff" stroke-width="4" fill="none"/><text x="30" y="76" font-size="7" font-weight="900" fill="#e9d5ff" text-anchor="middle" font-family="sans-serif">ULTIMATO</text></svg>`,
+        doomsday: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#052e22"/><circle cx="30" cy="38" r="20" fill="none" stroke="#34d399" stroke-width="2.5"/><path d="M22 50 L30 22 L38 50 M24 41 L36 41" stroke="#d1fae5" stroke-width="4" fill="none"/><path d="M20 28 Q30 20 40 28 L38 42 Q30 48 22 42 Z" fill="none" stroke="#a7f3d0" stroke-width="1.8" opacity="0.85"/><text x="30" y="76" font-size="7" font-weight="900" fill="#6ee7b7" text-anchor="middle" font-family="sans-serif">DESTINO</text></svg>`,
+        gotg: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#311042"/><rect x="16" y="26" width="28" height="20" rx="3" fill="#e5e7eb"/><circle cx="24" cy="36" r="3" fill="#111827"/><circle cx="36" cy="36" r="3" fill="#111827"/><text x="30" y="76" font-size="7" font-weight="900" fill="#f0abfc" text-anchor="middle" font-family="sans-serif">GUARDIÕES</text></svg>`,
+        antman: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#18181b"/><circle cx="30" cy="38" r="16" fill="#dc2626" stroke="#9ca3af" stroke-width="3"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fca5a5" text-anchor="middle" font-family="sans-serif">H-FORMIGA</text></svg>`,
+        quantumania: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#3b0764"/><circle cx="30" cy="38" r="18" fill="none" stroke="#38bdf8" stroke-width="3"/><circle cx="30" cy="38" r="10" fill="none" stroke="#f472b6" stroke-width="2"/><text x="30" y="76" font-size="6.8" font-weight="900" fill="#bae6fd" text-anchor="middle" font-family="sans-serif">QUANTUM</text></svg>`,
+        strange: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#064e3b"/><ellipse cx="30" cy="38" rx="19" ry="12" fill="none" stroke="#facc15" stroke-width="2.5"/><circle cx="30" cy="38" r="6" fill="#34d399"/><text x="30" y="76" font-size="7" font-weight="900" fill="#a7f3d0" text-anchor="middle" font-family="sans-serif">ESTRANHO</text></svg>`,
+        ds_mom: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#450a0a"/><polygon points="30,18 46,38 30,58 14,38" fill="none" stroke="#f87171" stroke-width="2.5"/><circle cx="30" cy="38" r="7" fill="#fb923c"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fecaca" text-anchor="middle" font-family="sans-serif">MULTIVERSO</text></svg>`,
+        bp1: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#09090b"/><path d="M18 32 L30 46 L42 32" fill="none" stroke="#a855f7" stroke-width="4"/><text x="30" y="76" font-size="7" font-weight="900" fill="#d8b4fe" text-anchor="middle" font-family="sans-serif">WAKANDA</text></svg>`,
+        bp2: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#042f2e"/><path d="M18 32 L30 46 L42 32" fill="none" stroke="#facc15" stroke-width="4"/><text x="30" y="76" font-size="6.8" font-weight="900" fill="#fde047" text-anchor="middle" font-family="sans-serif">WAKANDA 2</text></svg>`,
+        capmarvel: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#1e3a8a"/><polygon points="30,18 34,32 48,32 37,40 41,54 30,45 19,54 23,40 12,32 26,32" fill="#facc15"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fde047" text-anchor="middle" font-family="sans-serif">C. MARVEL</text></svg>`,
+        marvels: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#312e81"/><polygon points="30,18 34,32 48,32 37,40 41,54 30,45 19,54 23,40 12,32 26,32" fill="#38bdf8"/><text x="30" y="76" font-size="7" font-weight="900" fill="#bae6fd" text-anchor="middle" font-family="sans-serif">AS MARVELS</text></svg>`,
+        shangchi: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#7f1d1d"/><circle cx="30" cy="38" r="18" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 3"/><circle cx="30" cy="38" r="11" fill="none" stroke="#facc15" stroke-width="2"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fde047" text-anchor="middle" font-family="sans-serif">SHANG-CHI</text></svg>`,
+        eternals: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#172554"/><circle cx="30" cy="38" r="18" fill="none" stroke="#facc15" stroke-width="2"/><polygon points="30,22 44,46 16,46" fill="none" stroke="#fde047" stroke-width="1.5"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fde047" text-anchor="middle" font-family="sans-serif">ETERNOS</text></svg>`,
+        thunderbolts: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#18181b"/><polygon points="30,18 33,33 48,36 33,39 30,54 27,39 12,36 27,33" fill="#facc15"/><text x="30" y="76" font-size="6.4" font-weight="900" fill="#fef08a" text-anchor="middle" font-family="sans-serif">THUNDER*</text></svg>`,
+        f4: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#0284c7"/><circle cx="30" cy="38" r="20" fill="#f8fafc" stroke="#0369a1" stroke-width="2.5"/><text x="30" y="46" font-size="24" font-weight="900" fill="#0284c7" text-anchor="middle" font-family="sans-serif">4</text><text x="30" y="76" font-size="7" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">QUARTETO</text></svg>`,
+        wandavision: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#4c0519"/><path d="M18 44 L23 26 L30 35 L37 26 L42 44 Z" fill="#f43f5e"/><text x="30" y="76" font-size="6.8" font-weight="900" fill="#fda4af" text-anchor="middle" font-family="sans-serif">WANDAVISION</text></svg>`,
+        loki: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#022c22"/><path d="M16 48 Q30 22 44 48" fill="none" stroke="#34d399" stroke-width="3"/><path d="M16 32 Q30 52 44 32" fill="none" stroke="#facc15" stroke-width="2"/><text x="30" y="76" font-size="9" font-weight="900" fill="#6ee7b7" text-anchor="middle" font-family="sans-serif">LOKI</text></svg>`,
+        whatif: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#1e1b4b"/><circle cx="30" cy="36" r="16" fill="none" stroke="#60a5fa" stroke-width="2.5"/><circle cx="30" cy="36" r="6" fill="#93c5fd"/><text x="30" y="76" font-size="7" font-weight="900" fill="#bfdbfe" text-anchor="middle" font-family="sans-serif">WHAT IF</text></svg>`,
+        hawkeye: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#3b0764"/><circle cx="30" cy="38" r="17" fill="none" stroke="#c084fc" stroke-width="3"/><circle cx="30" cy="38" r="5" fill="#facc15"/><text x="30" y="76" font-size="7" font-weight="900" fill="#e9d5ff" text-anchor="middle" font-family="sans-serif">GAVIÃO</text></svg>`,
+        moonknight: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#0f172a"/><path d="M36 22 A16 16 0 1 0 36 54 A12 12 0 1 1 36 22 Z" fill="#f8fafc"/><text x="30" y="76" font-size="7" font-weight="900" fill="#e2e8f0" text-anchor="middle" font-family="sans-serif">CAV. LUA</text></svg>`,
+        msmarvel: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#1d4ed8"/><polygon points="32,18 22,38 30,38 26,56 40,34 31,34" fill="#facc15" stroke="#dc2626" stroke-width="1.5"/><text x="30" y="76" font-size="7" font-weight="900" fill="#fde047" text-anchor="middle" font-family="sans-serif">MS MARVEL</text></svg>`,
+        shehulk: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#065f46"/><circle cx="30" cy="38" r="17" fill="#34d399"/><text x="30" y="76" font-size="7" font-weight="900" fill="#d1fae5" text-anchor="middle" font-family="sans-serif">M. HULK</text></svg>`,
+        werewolf: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#18181b"/><circle cx="30" cy="36" r="16" fill="#d4d4d8"/><text x="30" y="76" font-size="6.8" font-weight="900" fill="#fca5a5" text-anchor="middle" font-family="sans-serif">LOBISOMEM</text></svg>`,
+        secret_inv: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#052e16"/><circle cx="30" cy="38" r="16" fill="#16a34a" stroke="#4ade80" stroke-width="2"/><text x="30" y="76" font-size="7" font-weight="900" fill="#86efac" text-anchor="middle" font-family="sans-serif">INVASÃO</text></svg>`,
+        echo: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#451a03"/><circle cx="30" cy="38" r="16" fill="#d97706"/><text x="30" y="76" font-size="8.5" font-weight="900" fill="#fde68a" text-anchor="middle" font-family="sans-serif">ECO</text></svg>`,
+        agatha: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#2e1065"/><circle cx="30" cy="38" r="17" fill="none" stroke="#a855f7" stroke-width="2.5"/><text x="30" y="76" font-size="7.5" font-weight="900" fill="#e9d5ff" text-anchor="middle" font-family="sans-serif">AGATHA</text></svg>`,
+        daredevil: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#450a0a"/><text x="30" y="45" font-size="20" font-weight="900" fill="#ef4444" text-anchor="middle" font-family="serif">DD</text><text x="30" y="76" font-size="7" font-weight="900" fill="#fca5a5" text-anchor="middle" font-family="sans-serif">DEMOLIDOR</text></svg>`,
+        daredevil_ba: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#7f1d1d"/><text x="30" y="45" font-size="20" font-weight="900" fill="#fff" text-anchor="middle" font-family="serif">DD</text><text x="30" y="76" font-size="6.8" font-weight="900" fill="#fecaca" text-anchor="middle" font-family="sans-serif">RENASCIDO</text></svg>`,
+        defenders: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#111827"/><rect x="14" y="22" width="32" height="32" fill="none" stroke="#9ca3af" stroke-width="2.5"/><text x="30" y="76" font-size="6.8" font-weight="900" fill="#e5e7eb" text-anchor="middle" font-family="sans-serif">DEFENSOR</text></svg>`,
+        ironheart: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#701a75"/><circle cx="30" cy="38" r="16" fill="#f43f5e" stroke="#facc15" stroke-width="2"/><text x="30" y="76" font-size="6.8" font-weight="900" fill="#fbcfe8" text-anchor="middle" font-family="sans-serif">C. FERRO</text></svg>`,
+        wonderman: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#7f1d1d"/><text x="30" y="45" font-size="20" font-weight="900" fill="#facc15" text-anchor="middle" font-family="sans-serif">W</text><text x="30" y="76" font-size="7" font-weight="900" fill="#fef08a" text-anchor="middle" font-family="sans-serif">MAGNUM</text></svg>`,
+        vision: `<svg viewBox="0 0 60 86"><rect width="60" height="86" fill="#1e293b"/><polygon points="30,22 40,38 30,54 20,38" fill="#e2e8f0" stroke="#38bdf8" stroke-width="2"/><text x="30" y="76" font-size="7.5" font-weight="900" fill="#e0f2fe" text-anchor="middle" font-family="sans-serif">VISÃO</text></svg>`
+      };
+      return posters[key] || posters.avengers1;
+    }
+
+    // =========================================================================
+    // 4. STORAGE & ECONOMICAL FIREBASE FIRESTORE SYNC
+    // =========================================================================
+    function updateSyncStatus(state, label) {
+      const dot = document.getElementById("sync-dot");
+      const text = document.getElementById("sync-label");
+      if (!dot || !text) return;
+      dot.className = "sync-dot" + (state ? " " + state : "");
+      text.textContent = label;
+    }
+
+    function localCacheKey() {
+      return currentUid ? LOCAL_STORAGE_KEY + ":" + currentUid : LOCAL_STORAGE_KEY;
+    }
+    function cleanWatchedIds(values) {
+      const validIds = new Set(CATALOG.map(item => item.id));
+      return new Set((Array.isArray(values) ? values : []).filter(id => validIds.has(id)));
+    }
+    function loadLocalCache() {
+      watchedSet = new Set();
+      try {
+        const raw = localStorage.getItem(localCacheKey());
+        if (raw) {
+          watchedSet = cleanWatchedIds(JSON.parse(raw));
+        }
+      } catch (e) {
+        console.warn("localStorage read error:", e);
+      }
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(localCacheKey(), JSON.stringify([...watchedSet]));
+      } catch (e) {
+        console.warn("localStorage write error:", e);
+      }
+    }
+
+    function isCurrentAccount(uid) {
+      return directMode && !!accountSession && accountSession.docId === uid;
+    }
+
+    // 1 single read on load when UID is provided
+    async function loadFromFirebaseOnce(expectedUid = currentUid) {
+      const uid = String(expectedUid || "").trim();
+      if (!uid) {
+        updateSyncStatus("", "Local (sem UID)");
+        return false;
+      }
+      if (uid !== currentUid) return false;
+
+      const token = ++progressLoadToken;
+      progressLoadingUid = uid;
+      updateSyncStatus("saving", `Carregando (${uid})...`);
+      try {
+        if (!db) throw new Error("Firestore indisponível");
+        const ref = doc(db, FIRESTORE_COLLECTION, uid);
+        const snap = await getDoc(ref);
+        if (token !== progressLoadToken || uid !== currentUid) return false;
+
+        let loadedFromCloud = false;
+        if (snap.exists()) {
+          const data = snap.data();
+          watchedSet = cleanWatchedIds(data.watched);
+          saveLocalCache();
+          loadedFromCloud = true;
+        } else {
+          // Usuário sem documento ainda: começa do cache DELE, sem migrar
+          // progresso local de outro usuário/banner.
+          loadLocalCache();
+        }
+        loadedUid = uid;
+        updateSyncStatus("online", `Nuvem • ${uid} (1 leitura)`);
+        if (isCurrentAccount(uid)) {
+          accountLoadFailed = false;
+          if (!accountSessionPersisted) {
+            setDirectStatus(`✅ Progresso carregado (${watchedSet.size} filme(s)). Este navegador não permitiu guardar a sessão, então será preciso entrar de novo ao reabrir.`, "warn");
+          } else if (loadedFromCloud) {
+            setDirectStatus(`✅ Progresso recuperado da sua conta (${watchedSet.size} filme(s)). As marcações salvam automaticamente.`, "ok");
+          } else if (watchedSet.size) {
+            setDirectStatus(`✅ Conta conectada. Não havia progresso salvo na nuvem; mantive ${watchedSet.size} marcação(ões) deste aparelho para salvar na conta na próxima alteração.`, "ok");
+          } else {
+            setDirectStatus("✅ Conta conectada. Ainda não há filmes marcados; as marcações salvarão automaticamente.", "ok");
+          }
+        }
+        refreshAllUI();
+        return true;
+      } catch (err) {
+        if (token !== progressLoadToken || uid !== currentUid) return false;
+        console.warn("Firestore read failed:", err && (err.code || err.message) ? (err.code || err.message) : "erro");
+        // Nunca mantém marcações do modo por nome ou de outra pessoa:
+        // em falha, só pode aparecer o cache local deste mesmo uid.
+        loadLocalCache();
+        loadedUid = "";
+        updateSyncStatus("", `Cache Local (${uid})`);
+        if (isCurrentAccount(uid)) {
+          accountLoadFailed = true;
+          setDirectStatus("⚠️ Não foi possível carregar o progresso da conta agora. Confira a conexão e toque em Recarregar progresso; nada da conta foi apagado.", "warn");
+        }
+        refreshAllUI();
+        return false;
+      } finally {
+        if (token === progressLoadToken) progressLoadingUid = "";
+      }
+    }
+
+    // Batched write with 2.5s debounce (avoids spamming Firestore on rapid clicks)
+    function scheduleFirebaseWrite() {
+      if (directMode && !accountSession) {
+        // Direto por nome: marcar/desmarcar guarda no cache deste aparelho;
+        // no Firestore só grava ao clicar em Salvar.
+        saveDirectCache();
+        updateDirectStatusFromCache();
+        return;
+      }
+      saveLocalCache();
+      notifyParentFrame();
+
+      if (isCurrentAccount(currentUid)) {
+        if (accountLoadFailed || loadedUid !== currentUid) {
+          setDirectStatus("⚠️ O progresso da conta ainda não carregou; esta alteração ficou só neste aparelho e não substituiu a conta.", "warn");
+        } else {
+          setDirectStatus("Salvando progresso da conta...", "");
+        }
+      }
+
+      if (!canEditProgress || !db || !currentUid || loadedUid !== currentUid) return;
+      pendingSync = true;
+      updateSyncStatus("saving", "Salvando em 2,5s...");
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        flushFirebaseWrite();
+      }, 2500);
+    }
+
+    function flushFirebaseWrite() {
+      if (flushPromise) return flushPromise;
+      if (!db || !currentUid || !pendingSync) return Promise.resolve(false);
+
+      const uid = currentUid;
+      const watched = [...watchedSet];
+      pendingSync = false;
+      clearTimeout(saveTimer);
+      flushPromise = (async () => {
+        try {
+          const ref = doc(db, FIRESTORE_COLLECTION, uid);
+          const payload = {
+            uid: uid,
+            watched: watched,
+            totalWatched: watched.length,
+            updatedAt: serverTimestamp()
+          };
+          // Sessão recuperada pelo nome salvo: mantém a senha padrão no
+          // documento para continuar recuperável em outro navegador.
+          if (isCurrentAccount(uid) && uid.startsWith("avulso-")) {
+            payload.password = DIRECT_DEFAULT_PASSWORD;
+          }
+          await setDoc(ref, payload, { merge: true });
+          writeCountSession += 1;
+          if (uid === currentUid) {
+            updateSyncStatus("online", `Salvo • ${uid} (${writeCountSession}x)`);
+            if (isCurrentAccount(uid) && !pendingSync) {
+              accountLoadFailed = false;
+              setDirectStatus(`✅ Progresso da conta salvo automaticamente (${watched.length} filme(s)).`, "ok");
+              updateDirectAuthUI();
+            }
+          }
+          return true;
+        } catch (err) {
+          console.warn("Firestore write failed:", err && (err.code || err.message) ? (err.code || err.message) : "erro");
+          if (uid === currentUid) {
+            updateSyncStatus("", "Erro nuvem (salvo local)");
+            if (isCurrentAccount(uid)) {
+              setDirectStatus("⚠️ Não foi possível salvar na conta agora. Ficou guardado neste aparelho; confira a conexão e marque ou desmarque um filme para tentar de novo.", "warn");
+            }
+          }
+          return false;
+        }
+      })().finally(() => {
+        flushPromise = null;
+      });
+      return flushPromise;
+    }
+
+    // Flush pending write immediately when closing or hiding tab
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden" && pendingSync) {
+        flushFirebaseWrite();
+      }
+    });
+
+    let directSavedName = "";
+    let directSavedWatched = new Set();
+    function setDirectStatus(text, kind) {
+      const el = document.getElementById("direct-status");
+      if (!el) return;
+      el.textContent = text;
+      el.className = "direct-status" + (kind ? " " + kind : "");
+    }
+
+    function directNameValue() {
+      const input = document.getElementById("direct-name-input");
+      return input ? input.value : "";
+    }
+    function directIsSavedToCloud() {
+      const nome = directNameValue().trim().replace(/\s+/g, " ");
+      return !!nome && nome === directSavedName &&
+        watchedSet.size === directSavedWatched.size &&
+        [...watchedSet].every(id => directSavedWatched.has(id));
+    }
+    function updateDirectStatusFromCache() {
+      if (!directMode || accountSession) return;
+      if (directIsSavedToCloud()) {
+        setDirectStatus(`✅ Salvo para ${directSavedName} (${watchedSet.size} filme(s)). Para recuperar em outro navegador, entre com esse nome e a senha padrão.`, "ok");
+      } else if (!directNameValue().trim() && watchedSet.size === 0) {
+        setDirectStatus("Marque os filmes que já assistiu. Fica guardado neste aparelho; clique em Salvar para guardar no seu nome.", "");
+      } else {
+        setDirectStatus("Guardado neste aparelho — clique em Salvar para guardar no seu nome.", "warn");
+      }
+    }
+    // Cache do modo direto: nome digitado + marcações a cada alteração,
+    // pra não perder nada ao fechar/recarregar. Apagar o nome e desmarcar
+    // tudo limpa o cache. Não mistura com o cache dos colaboradores.
+    function saveDirectCache() {
+      if (!directMode || accountSession) return;
+      try {
+        const nome = directNameValue();
+        if (!nome.trim() && watchedSet.size === 0) {
+          localStorage.removeItem(DIRECT_CACHE_KEY);
+          return;
+        }
+        localStorage.setItem(DIRECT_CACHE_KEY, JSON.stringify({
+          nome: nome,
+          watched: [...watchedSet],
+          savedNome: directSavedName,
+          savedWatched: [...directSavedWatched],
+          updatedAt: Date.now()
+        }));
+      } catch (e) {
+        console.warn("direct cache write error:", e);
+      }
+    }
+    function loadDirectCache() {
+      watchedSet = new Set();
+      directSavedName = "";
+      directSavedWatched = new Set();
+      const input = document.getElementById("direct-name-input");
+      try {
+        const raw = localStorage.getItem(DIRECT_CACHE_KEY);
+        if (!raw) {
+          if (input) input.value = "";
+          return false;
+        }
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== "object") {
+          if (input) input.value = "";
+          return false;
+        }
+        watchedSet = cleanWatchedIds(data.watched);
+        directSavedWatched = cleanWatchedIds(data.savedWatched);
+        directSavedName = typeof data.savedNome === "string" ? data.savedNome : "";
+        if (input) input.value = typeof data.nome === "string" ? data.nome.slice(0, 80) : "";
+        return !!(directNameValue().trim() || watchedSet.size);
+      } catch (e) {
+        console.warn("direct cache read error:", e);
+        return false;
+      }
+    }
+
+    // Salvar do modo direto: só aqui grava, vinculado ao nome digitado,
+    // em documento "avulso-<nome>" — separado dos colaboradores da escala,
+    // então digitar o nome de um colaborador não sobrescreve o progresso dele.
+    async function saveDirectProgress() {
+      if (!directMode || accountSession || loginBusy || directSaveBusy) return;
+      directSaveBusy = true;
+      updateDirectAuthUI();
+      try {
+        return await saveDirectProgressInternal();
+      } finally {
+        directSaveBusy = false;
+        updateDirectAuthUI();
+      }
+    }
+
+    async function saveDirectProgressInternal() {
+      const input = document.getElementById("direct-name-input");
+      const btn = document.getElementById("direct-save-btn");
+      const nome = (input ? input.value : "").trim().replace(/\s+/g, " ");
+      saveDirectCache();
+      if (nome.length < 2) {
+        setDirectStatus("Digite seu nome para salvar.", "warn");
+        if (input) input.focus();
+        return;
+      }
+      const docId = avulsoDocId(nome);
+      if (!docId) {
+        setDirectStatus("Digite seu nome para salvar.", "warn");
+        if (input) input.focus();
+        return;
+      }
+      if (!db) {
+        setDirectStatus("Não foi possível salvar agora. Ficou guardado neste aparelho — tente de novo em instantes.", "warn");
+        return;
+      }
+      if (btn) btn.disabled = true;
+      setDirectStatus("Salvando...", "");
+      try {
+        const ref = doc(db, FIRESTORE_COLLECTION, docId);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const prevData = snap.data();
+          const prev = Array.isArray(prevData.watched) ? prevData.watched : [];
+          const same = prev.length === watchedSet.size && prev.every(id => watchedSet.has(id));
+          // Senha já gravada diferente da padrão também pede confirmação:
+          // salvar troca a senha daquele nome pela padrão, nunca calado.
+          const prevPassword = typeof prevData.password === "string" ? prevData.password.trim() : "";
+          const passwordDiffers = !!prevPassword && prevPassword !== DIRECT_DEFAULT_PASSWORD;
+          if ((!same || passwordDiffers) && !window.confirm(
+            `Já existe progresso salvo para "${nome}" (${prev.length} filme(s)).\n` +
+            `Substituir pelo atual (${watchedSet.size} filme(s))?`
+          )) {
+            setDirectStatus("Nada foi salvo no nome. Ficou guardado neste aparelho — confira e clique em Salvar.", "warn");
+            return;
+          }
+        }
+        await setDoc(ref, {
+          uid: docId,
+          nome: nome,
+          origem: "direto",
+          password: DIRECT_DEFAULT_PASSWORD,
+          watched: [...watchedSet],
+          totalWatched: watchedSet.size,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        directSavedName = nome;
+        directSavedWatched = new Set(watchedSet);
+        if (input) input.value = nome;
+        saveDirectCache();
+        setDirectStatus(`✅ Salvo para ${nome} (${watchedSet.size} filme(s)). Para recuperar em outro navegador, entre com esse nome e a senha padrão.`, "ok");
+      } catch (err) {
+        console.warn("Firestore direct save failed:", err);
+        saveDirectCache();
+        setDirectStatus("Não foi possível salvar agora. Ficou guardado neste aparelho — tente de novo.", "warn");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // Login da escala na abertura direta
+    // Usa as mesmas credenciais do app. A consulta é direcionada pelo
+    // usuário/matrícula informado, sem baixar a coleção inteira, e a senha
+    // só é comparada em memória: nunca é salva nem registrada em log.
+    // =========================================================================
+    function normalizeLoginIdentifier(value) {
+      return String(value || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    function escalaAccountIdentifiers(data, docId) {
+      const firstName = value => String(value || "").trim().split(/\s+/)[0] || "";
+      return [
+        data.username,
+        data.usuario,
+        data.user,
+        data.matricula,
+        data.mat,
+        data.id,
+        docId,
+        firstName(data.nomeCompleto),
+        firstName(data.name)
+      ].filter(Boolean).map(normalizeLoginIdentifier);
+    }
+
+    function findEscalaAccountMatch(docs, username, password) {
+      const wanted = normalizeLoginIdentifier(username);
+      const typedPassword = String(password || "").trim();
+      if (!wanted || !typedPassword) return { status: "invalid" };
+
+      const matchesByDocId = new Map();
+      (Array.isArray(docs) ? docs : []).forEach(data => {
+        if (!data || typeof data !== "object") return;
+        const docId = String(data.id || "").trim();
+        if (!docId) return;
+        const identifiers = escalaAccountIdentifiers(data, docId);
+        if (identifiers.includes(wanted) && String(data.password || "").trim() === typedPassword) {
+          matchesByDocId.set(docId, {
+            docId: docId,
+            nome: String(data.nomeCompleto || data.name || data.username || data.usuario || docId).trim()
+          });
+        }
+      });
+
+      const matches = [...matchesByDocId.values()];
+      if (matches.length === 1) return { status: "ok", account: matches[0] };
+      if (matches.length > 1) return { status: "ambiguous" };
+      return { status: "invalid" };
+    }
+
+    async function fetchEscalaAccountCandidates(username) {
+      if (!db) throw new Error("Firestore indisponível");
+      const raw = String(username || "").trim();
+      const lower = raw.toLowerCase();
+      const normalized = normalizeLoginIdentifier(raw);
+      const capitalized = normalized
+        ? normalized.charAt(0).toUpperCase() + normalized.slice(1)
+        : "";
+      const textValues = [...new Set([raw, lower, normalized, capitalized].filter(Boolean))];
+      const idValues = [...new Set([raw, lower, normalized].filter(Boolean))];
+      if (/^\d+$/.test(raw)) idValues.push(Number(raw));
+
+      const requests = [];
+      ["username", "usuario", "user"].forEach(field => {
+        textValues.forEach(value => {
+          requests.push(getDocs(query(collection(db, "colaboradores"), where(field, "==", value))));
+        });
+      });
+      ["matricula", "mat", "id"].forEach(field => {
+        idValues.forEach(value => {
+          requests.push(getDocs(query(collection(db, "colaboradores"), where(field, "==", value))));
+        });
+      });
+      textValues.forEach(id => requests.push(getDoc(doc(db, "colaboradores", id))));
+
+      const results = await Promise.allSettled(requests);
+      const docsById = new Map();
+      let successfulRequests = 0;
+      results.forEach(result => {
+        if (result.status !== "fulfilled") return;
+        successfulRequests += 1;
+        const value = result.value;
+        if (value && typeof value.forEach === "function") {
+          value.forEach(snap => docsById.set(snap.id, { id: snap.id, ...snap.data() }));
+        } else if (value && typeof value.exists === "function" && value.exists()) {
+          docsById.set(value.id, { id: value.id, ...value.data() });
+        }
+      });
+      if (!successfulRequests) throw new Error("Não foi possível consultar o login");
+      return [...docsById.values()];
+    }
+
+    async function authenticateEscalaAccount(username, password) {
+      const candidates = await fetchEscalaAccountCandidates(username);
+      return findEscalaAccountMatch(candidates, username, password);
+    }
+
+    // Recuperação pelo nome salvo no modo direto: nome + senha padrão
+    // gravada automaticamente ao salvar. Só entra se a senha gravada
+    // naquele nome for exatamente a padrão digitada.
+    async function authenticateDirectName(username, password) {
+      const typedPassword = String(password || "").trim();
+      const docId = avulsoDocId(String(username || "").trim());
+      if (!docId || typedPassword !== DIRECT_DEFAULT_PASSWORD) return { status: "invalid" };
+      if (!db) throw new Error("Firestore indisponível");
+      const snap = await getDoc(doc(db, FIRESTORE_COLLECTION, docId));
+      if (!snap.exists()) return { status: "invalid" };
+      const data = snap.data();
+      if (String(data.password || "").trim() !== typedPassword) return { status: "invalid" };
+      return {
+        status: "ok",
+        account: {
+          docId: docId,
+          nome: String(data.nome || username || docId).trim()
+        }
+      };
+    }
+
+    // Login de colaborador da escala tem prioridade; se não bater,
+    // tenta recuperar pelo nome salvo + senha padrão.
+    async function authenticateRecoveryLogin(username, password) {
+      let escalaResult = null;
+      let escalaError = null;
+      try {
+        escalaResult = await authenticateEscalaAccount(username, password);
+      } catch (err) {
+        escalaError = err;
+      }
+      if (escalaResult && escalaResult.status !== "invalid") return escalaResult;
+      const nameResult = await authenticateDirectName(username, password);
+      if (nameResult.status === "ok") return nameResult;
+      if (escalaError) throw escalaError;
+      return { status: "invalid" };
+    }
+
+    function readAccountSession() {
+      try {
+        const raw = localStorage.getItem(ACCOUNT_SESSION_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        const docId = data && typeof data.docId === "string" ? data.docId.trim() : "";
+        const nome = data && typeof data.nome === "string" ? data.nome.trim().slice(0, 120) : "";
+        const validAvulso = /^avulso-[a-z0-9-]{1,60}$/.test(docId);
+        if (!docId || docId.length > 128 || docId.includes("/") || (docId.startsWith("avulso-") && !validAvulso) || !nome) {
+          localStorage.removeItem(ACCOUNT_SESSION_KEY);
+          return null;
+        }
+        return { docId: docId, nome: nome };
+      } catch (e) {
+        try { localStorage.removeItem(ACCOUNT_SESSION_KEY); } catch (ignored) {}
+        return null;
+      }
+    }
+
+    function saveAccountSession(session) {
+      try {
+        localStorage.setItem(ACCOUNT_SESSION_KEY, JSON.stringify({
+          docId: session.docId,
+          nome: session.nome
+        }));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function clearAccountSessionStorage() {
+      try { localStorage.removeItem(ACCOUNT_SESSION_KEY); } catch (e) {}
+    }
+
+    function setLoginStatus(text, kind) {
+      const el = document.getElementById("direct-login-status");
+      if (!el) return;
+      el.textContent = text;
+      el.className = "direct-login-status" + (kind ? " " + kind : "");
+    }
+
+    function updateDirectAuthUI() {
+      const logged = !!accountSession;
+      const nameLabel = document.getElementById("direct-name-label");
+      const nameInput = document.getElementById("direct-name-input");
+      const saveBtn = document.getElementById("direct-save-btn");
+      const loginToggle = document.getElementById("direct-login-toggle");
+      const loginPanel = document.getElementById("direct-login-panel");
+      const usernameInput = document.getElementById("direct-login-username");
+      const passwordInput = document.getElementById("direct-login-password");
+      const loginSubmit = document.getElementById("direct-login-submit");
+      const accountRow = document.getElementById("direct-account-row");
+      const accountLabel = document.getElementById("direct-account-label");
+      const retryBtn = document.getElementById("direct-account-retry");
+      const logoutBtn = document.getElementById("direct-account-logout");
+      if (!nameLabel || !nameInput || !saveBtn || !loginToggle || !loginPanel || !accountRow) return;
+
+      nameLabel.hidden = logged;
+      nameInput.hidden = logged;
+      saveBtn.hidden = logged;
+      loginToggle.hidden = logged;
+      loginPanel.hidden = logged || !loginPanelOpen;
+      accountRow.hidden = !logged;
+
+      nameInput.disabled = loginBusy || directSaveBusy || logged;
+      saveBtn.disabled = loginBusy || directSaveBusy || logged;
+      loginToggle.disabled = loginBusy || directSaveBusy;
+      loginToggle.setAttribute("aria-expanded", String(loginPanelOpen && !logged));
+      loginToggle.textContent = loginPanelOpen
+        ? "Fechar login"
+        : "🔐 Entrar para recuperar seu progresso";
+      if (usernameInput) usernameInput.disabled = loginBusy || directSaveBusy || logged;
+      if (passwordInput) passwordInput.disabled = loginBusy || directSaveBusy || logged;
+      if (loginSubmit) {
+        loginSubmit.disabled = loginBusy || directSaveBusy || logged;
+        loginSubmit.textContent = loginBusy ? "Entrando..." : "Entrar";
+      }
+      if (accountLabel) {
+        accountLabel.textContent = logged ? `✅ Logado como ${accountSession.nome}` : "";
+      }
+      if (retryBtn) {
+        retryBtn.hidden = !logged || !accountLoadFailed || accountLoading;
+        retryBtn.disabled = accountLoading;
+      }
+      if (logoutBtn) logoutBtn.disabled = loginBusy;
+    }
+
+    async function activateAccountSession(session, options = {}) {
+      const cleanSession = {
+        docId: String(session.docId || "").trim(),
+        nome: String(session.nome || session.docId || "").trim()
+      };
+      accountSession = cleanSession;
+      accountSessionPersisted = options.persisted !== false;
+      currentUid = cleanSession.docId;
+      loadedUid = "";
+      pendingSync = false;
+      clearTimeout(saveTimer);
+      accountLoading = true;
+      accountLoadFailed = false;
+      loginPanelOpen = false;
+      canEditProgress = true;
+      // A conta prevalece na tela; o cache do modo por nome fica intacto.
+      watchedSet = new Set();
+      refreshAllUI();
+      updateDirectAuthUI();
+      setDirectStatus(
+        options.restored
+          ? `Carregando o progresso de ${cleanSession.nome}...`
+          : "Login realizado. Carregando seu progresso da conta...",
+        ""
+      );
+      const ok = await loadFromFirebaseOnce(cleanSession.docId);
+      if (isCurrentAccount(cleanSession.docId)) {
+        accountLoading = false;
+        updateDirectAuthUI();
+      }
+      return ok;
+    }
+
+    async function handleDirectLoginSubmit(event) {
+      event.preventDefault();
+      if (!directMode || accountSession || loginBusy || directSaveBusy) return;
+
+      const usernameInput = document.getElementById("direct-login-username");
+      const passwordInput = document.getElementById("direct-login-password");
+      const username = usernameInput ? usernameInput.value.trim() : "";
+      const password = passwordInput ? passwordInput.value : "";
+      if (!username || !password.trim()) {
+        setLoginStatus("Digite seu usuário, matrícula ou nome salvo e sua senha.", "error");
+        if (!username && usernameInput) usernameInput.focus();
+        else if (passwordInput) passwordInput.focus();
+        return;
+      }
+
+      const operation = ++authOperationToken;
+      loginBusy = true;
+      setLoginStatus("Verificando login...", "");
+      updateDirectAuthUI();
+      try {
+        const result = await authenticateRecoveryLogin(username, password);
+        if (operation !== authOperationToken || !directMode || accountSession) return;
+        if (result.status !== "ok") {
+          setLoginStatus(
+            result.status === "ambiguous"
+              ? "Não foi possível identificar uma conta única com esse login. Tente entrar com sua matrícula. O modo por nome continua disponível."
+              : "Usuário, nome ou senha incorretos. Confira e tente de novo; o modo por nome continua disponível.",
+            "error"
+          );
+          if (passwordInput) {
+            passwordInput.value = "";
+            passwordInput.focus();
+          }
+          return;
+        }
+
+        // Preserva nome + marcações do modo direto antes de trocar para a conta.
+        saveDirectCache();
+        const persisted = saveAccountSession(result.account);
+        if (usernameInput) usernameInput.value = "";
+        if (passwordInput) passwordInput.value = "";
+        setLoginStatus("", "");
+        loginBusy = false;
+        await activateAccountSession(result.account, { persisted: persisted });
+      } catch (err) {
+        if (operation === authOperationToken && directMode && !accountSession) {
+          console.warn("Destino login failed:", err && (err.code || err.message) ? (err.code || err.message) : "erro");
+          setLoginStatus("Não foi possível entrar agora. Confira a conexão e tente de novo; o modo por nome continua disponível.", "error");
+          if (passwordInput) passwordInput.value = "";
+        }
+      } finally {
+        if (operation === authOperationToken) {
+          loginBusy = false;
+          if (passwordInput) passwordInput.value = "";
+          updateDirectAuthUI();
+        }
+      }
+    }
+
+    async function retryAccountProgress() {
+      if (!accountSession || accountLoading) return;
+      if (watchedSet.size && !window.confirm(
+        "Recarregar vai substituir as marcações mostradas pelo progresso salvo na sua conta. Continuar?"
+      )) return;
+      const session = accountSession;
+      accountLoading = true;
+      accountLoadFailed = false;
+      updateDirectAuthUI();
+      setDirectStatus("Carregando seu progresso da conta...", "");
+      await loadFromFirebaseOnce(session.docId);
+      if (isCurrentAccount(session.docId)) {
+        accountLoading = false;
+        updateDirectAuthUI();
+      }
+    }
+
+    async function logoutEscalaAccount() {
+      if (!accountSession || loginBusy) return;
+      const session = accountSession;
+
+      let attempts = 0;
+      while ((pendingSync || flushPromise) && attempts < 3) {
+        attempts += 1;
+        const saved = await flushFirebaseWrite();
+        if (!saved) {
+          if (!window.confirm(
+            "Não foi possível sincronizar a última alteração com a sua conta. Sair mesmo assim?"
+          )) return;
+          break;
+        }
+      }
+      if (accountSession !== session) return;
+
+      authOperationToken += 1;
+      progressLoadToken += 1;
+      progressLoadingUid = "";
+      clearAccountSessionStorage();
+      try {
+        localStorage.removeItem(LOCAL_STORAGE_KEY + ":" + session.docId);
+      } catch (e) {}
+      accountSession = null;
+      accountSessionPersisted = true;
+      accountLoading = false;
+      accountLoadFailed = false;
+      loginPanelOpen = false;
+      currentUid = "";
+      loadedUid = "";
+      pendingSync = false;
+      clearTimeout(saveTimer);
+      canEditProgress = true;
+
+      const usernameInput = document.getElementById("direct-login-username");
+      const passwordInput = document.getElementById("direct-login-password");
+      if (usernameInput) usernameInput.value = "";
+      if (passwordInput) passwordInput.value = "";
+      setLoginStatus("", "");
+
+      const restoredDirectCache = loadDirectCache();
+      refreshAllUI();
+      updateDirectAuthUI();
+      if (restoredDirectCache && !directIsSavedToCloud()) {
+        setDirectStatus(`Você saiu da conta. Dados do modo por nome restaurados neste aparelho (${watchedSet.size} filme(s)). Clique em Salvar para guardar no seu nome.`, "warn");
+      } else if (restoredDirectCache) {
+        setDirectStatus("Você saiu da conta. O modo por nome foi restaurado neste aparelho.", "ok");
+      } else {
+        setDirectStatus("Você saiu da conta. Marque os filmes e salve pelo nome, ou entre novamente para recuperar seu progresso.", "");
+      }
+    }
+
+    function notifyParentFrame() {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: "MARVEL_PROGRESS_UPDATED",
+            uid: currentUid || null,
+            watched: [...watchedSet],
+            totalWatched: watchedSet.size
+          }, "*");
+        }
+      } catch (e) {}
+    }
+
+    // Colaborador logado: o portal pai (perfil) informa quem está logado
+    // via ?uid= na URL ou por postMessage (SET_MARVEL_USER / destino:init).
+    // O progresso é salvo no Firestore em marvel_watchlist_progress/{uid}.
+    function setMarvelUser(nextUid) {
+      const uid = String(nextUid || "").trim();
+      if (!uid) return;
+
+      // O app pai (banner/menu) continua mandando quando informa a pessoa.
+      authOperationToken += 1;
+      loginBusy = false;
+      if (uid !== currentUid && pendingSync) flushFirebaseWrite();
+      if (directMode) {
+        const passwordInput = document.getElementById("direct-login-password");
+        if (passwordInput) passwordInput.value = "";
+        // Chegou id da escala: guarda o cache direto separado, se ele
+        // estava em uso, e volta ao comportamento normal daquela pessoa.
+        if (!accountSession) saveDirectCache();
+        directMode = false;
+        document.body.classList.remove("direct-mode");
+        accountSession = null;
+        accountLoading = false;
+        accountLoadFailed = false;
+        loginPanelOpen = false;
+        updateDirectAuthUI();
+      }
+
+      if (uid !== currentUid) {
+        progressLoadToken += 1;
+        progressLoadingUid = "";
+        currentUid = uid;
+        loadedUid = "";
+        pendingSync = false;
+        clearTimeout(saveTimer);
+        loadLocalCache();
+        refreshAllUI();
+        loadFromFirebaseOnce(uid);
+      } else if (loadedUid !== uid && progressLoadingUid !== uid) {
+        loadFromFirebaseOnce(uid);
+      }
+    }
+    window.addEventListener("message", (event) => {
+      const msg = event.data;
+      if (!msg || typeof msg.type !== "string") return;
+      if (msg.type === "SET_MARVEL_USER") { if (typeof msg.canEdit === "boolean") canEditProgress = msg.canEdit; setMarvelUser(msg.uid); }
+      if (msg.type === "destino:init") { if (typeof msg.canEdit === "boolean") canEditProgress = msg.canEdit; setMarvelUser(msg.uid || msg.docId); }
+    });
+    let lastReportedHeight = 0;
+    function reportHeightToParent() {
+      try {
+        if (window.parent && window.parent !== window) {
+          // Mede o conteúdo real (.app-shell), NUNCA o scrollHeight:
+          // dentro do iframe o scrollHeight nunca fica menor que a
+          // altura atual do próprio iframe, então ao fechar a lista
+          // a altura não encolhia e sobrava um vão grande embaixo
+          // do banner. Medindo o shell, cresce e encolhe junto.
+          const shell = document.querySelector(".app-shell");
+          let h;
+          if (shell) {
+            const cs = getComputedStyle(document.body);
+            const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+            h = Math.ceil(shell.getBoundingClientRect().height + pad);
+          } else {
+            h = Math.ceil(document.body ? document.body.scrollHeight : 0);
+          }
+          // Só avisa quando a altura muda de verdade: evita o iframe
+          // ficar reajustando (e a página pulando) durante a rolagem.
+          if (Math.abs(h - lastReportedHeight) <= 1) return;
+          lastReportedHeight = h;
+          window.parent.postMessage({ type: "destino:height", height: h }, "*");
+        }
+      } catch (e) {}
+    }
+    if (window.ResizeObserver) {
+      const shellEl = document.querySelector(".app-shell");
+      new ResizeObserver(() => reportHeightToParent()).observe(shellEl || document.body);
+    }
+    window.addEventListener("load", reportHeightToParent);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reportHeightToParent);
+
+    function requestLoggedUserFromParent() {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "REQUEST_MARVEL_USER" }, "*");
+          window.parent.postMessage({ type: "destino:ready" }, "*");
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. UI STATE, FILTERS & RENDERING
+    // =========================================================================
+    let activeTab = null; // null | "guia" | "multi"
+    let activeFilter = "all";
+    let searchQuery = "";
+    const expandedCards = new Set();
+
+    const triggerGuia = document.getElementById("trigger-guia");
+    const triggerMulti = document.getElementById("trigger-multi");
+    const drawer = document.getElementById("checklist-drawer");
+    const drawerHeading = document.getElementById("drawer-heading");
+    const rankBadge = document.getElementById("rank-badge");
+    const filterPillsEl = document.getElementById("filter-pills");
+    const gridEl = document.getElementById("watchlist-grid");
+    const searchInput = document.getElementById("search-input");
+
+    const GUIDE_ITEMS = CATALOG.filter(i => Boolean(i.guideTier));
+
+    function getRankName(pct) {
+      if (pct === 0) return "Recruta";
+      if (pct < 25) return "Agente S.H.I.E.L.D.";
+      if (pct < 50) return "Vingador Iniciante";
+      if (pct < 80) return "Guardião do Multiverso";
+      if (pct < 100) return "Mestre das Artes Místicas";
+      return "Vingador Supremo 100%";
+    }
+
+    function updateProgressBars() {
+      // Bar 1: Guia Destino (15 items)
+      const guideDone = GUIDE_ITEMS.filter(i => watchedSet.has(i.id)).length;
+      const guideTotal = GUIDE_ITEMS.length;
+      const guidePct = Math.round((guideDone / guideTotal) * 100);
+      document.getElementById("guia-count").textContent = `${guideDone}/${guideTotal}`;
+      document.getElementById("guia-pct").textContent = `${guidePct}%`;
+      document.getElementById("guia-fill").style.width = `${guidePct}%`;
+
+      // Bar 2: Multiverso Total (all 89 items)
+      const multiDone = CATALOG.filter(i => watchedSet.has(i.id)).length;
+      const multiTotal = CATALOG.length;
+      const multiPct = Math.round((multiDone / multiTotal) * 100);
+      document.getElementById("multi-count").textContent = `${multiDone}/${multiTotal}`;
+      document.getElementById("multi-pct").textContent = `${multiPct}%`;
+      document.getElementById("multi-fill").style.width = `${multiPct}%`;
+
+      const currentPct = activeTab === "multi" ? multiPct : guidePct;
+      rankBadge.textContent = getRankName(currentPct);
+    }
+
+    function renderFilterPills() {
+      const filters = activeTab === "guia"
+        ? [
+            { id: "all", label: `Todos (${GUIDE_ITEMS.length})` },
+            { id: "quick", label: "⚡ Atalho Rápido (3)" },
+            { id: "essential", label: "🎯 Indispensáveis (8)" }
+          ]
+        : [
+            { id: "all", label: `Todos (${CATALOG.length})` },
+            { id: "mcu", label: "MCU" },
+            { id: "xmen", label: "X-Men" },
+            { id: "spider", label: "Homem-Aranha" },
+            { id: "series", label: "📺 Séries" }
+          ];
+
+      filterPillsEl.innerHTML = filters.map(f => `
+        <button type="button" class="filter-pill ${activeFilter === f.id ? "active" : ""}" data-filter="${f.id}">
+          ${f.label}
+        </button>
+      `).join("");
+
+      filterPillsEl.querySelectorAll(".filter-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.dataset.filter;
+          renderFilterPills();
+          renderWatchlist();
+        });
+      });
+    }
+
+    function getFilteredItems() {
+      const baseList = activeTab === "guia" ? GUIDE_ITEMS : CATALOG;
+      return baseList.filter(item => {
+        if (activeTab === "guia") {
+          if (activeFilter === "quick" && item.guideTier !== "quick") return false;
+          if (activeFilter === "essential" && item.guideTier !== "quick" && item.guideTier !== "essential") return false;
+        } else {
+          if (activeFilter === "mcu" && item.universe !== "mcu") return false;
+          if (activeFilter === "xmen" && item.universe !== "xmen") return false;
+          if (activeFilter === "spider" && item.universe !== "spider") return false;
+          if (activeFilter === "series" && item.type === "Filme") return false;
+        }
+
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          const matchTitle = item.title.toLowerCase().includes(q);
+          const matchYear = item.year.toLowerCase().includes(q);
+          if (!matchTitle && !matchYear) return false;
+        }
+        return true;
+      });
+    }
+
+    function toggleWatched(id) {
+      if (accountLoading) {
+        setDirectStatus("Carregando seu progresso da conta. Aguarde um instante para marcar filmes.", "warn");
+        return;
+      }
+      if (!canEditProgress) return;
+      if (watchedSet.has(id)) {
+        watchedSet.delete(id);
+      } else {
+        watchedSet.add(id);
+      }
+      scheduleFirebaseWrite();
+      refreshAllUI();
+    }
+
+    function toggleExpand(id) {
+      if (expandedCards.has(id)) {
+        expandedCards.delete(id);
+      } else {
+        expandedCards.add(id);
+      }
+      const card = gridEl.querySelector(`[data-card-id="${id}"]`);
+      if (card) {
+        card.classList.toggle("expanded", expandedCards.has(id));
+      }
+    }
+
+    function getUniverseBadge(item) {
+      if (item.type !== "Filme") {
+        return `<span class="universe-tag tag-series">${item.type}</span>`;
+      }
+      if (item.universe === "xmen") return `<span class="universe-tag tag-xmen">X-Men</span>`;
+      if (item.universe === "spider") return `<span class="universe-tag tag-spider">Aranha</span>`;
+      return `<span class="universe-tag tag-mcu">MCU</span>`;
+    }
+
+    function renderWatchlist() {
+      if (!activeTab) return;
+      const items = getFilteredItems();
+
+      if (items.length === 0) {
+        gridEl.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:#9ca3af; font-size:12px;">Nenhum título encontrado para esse filtro.</div>`;
+        return;
+      }
+
+      gridEl.innerHTML = items.map(item => {
+        const isWatched = watchedSet.has(item.id);
+        const isExpanded = expandedCards.has(item.id);
+        return `
+          <article class="watch-card ${isWatched ? "watched" : ""} ${isExpanded ? "expanded" : ""}" data-card-id="${item.id}">
+            <!-- Left: Poster (click toggles watched) -->
+            <div class="poster-thumb" data-action="toggle-watch" data-id="${item.id}" title="Clique na capa para marcar/desmarcar">
+              ${buildPosterSVG(item.poster)}
+              <span class="poster-seen-badge">✓</span>
+            </div>
+
+            <!-- Center: Title & Subtitle (click expands description) -->
+            <div class="card-info" data-action="toggle-desc" data-id="${item.id}" title="Clique no título/subtítulo para abrir a descrição">
+              <div class="card-title">${item.title}</div>
+              <div class="card-subtitle">
+                <span>${item.year}</span>
+                <span>•</span>
+                ${getUniverseBadge(item)}
+              </div>
+              <p class="card-desc">${item.desc}</p>
+            </div>
+
+            <!-- Right: Square Checkbox in exact original position (click toggles watched) -->
+            <button type="button" class="check-square" data-action="toggle-watch" data-id="${item.id}" aria-label="Marcar ${item.title} como assistido" title="Marcar como assistido">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Clique em filme avisa a página pai (app da escala), que registra
+    // no log de acesso de quem está logado. Sozinho, sem pai, não faz nada.
+    function reportMovieClick(id, acao) {
+      try {
+        if (window.parent === window) return;
+        const item = (typeof CATALOG !== "undefined" ? CATALOG : []).find(i => i.id === id);
+        window.parent.postMessage({ type: "destino:filme-clique", titulo: item ? item.title : id, acao: acao }, "*");
+      } catch (err) {}
+    }
+
+    // Delegated click handler strictly separating Poster/Checkbox vs Title/Subtitle
+    gridEl.addEventListener("click", (e) => {
+      const watchTarget = e.target.closest('[data-action="toggle-watch"]');
+      if (watchTarget) {
+        e.stopPropagation();
+        reportMovieClick(watchTarget.dataset.id, watchedSet.has(watchTarget.dataset.id) ? "desmarcou" : "marcou assistido");
+        toggleWatched(watchTarget.dataset.id);
+        return;
+      }
+      const descTarget = e.target.closest('[data-action="toggle-desc"]');
+      if (descTarget) {
+        reportMovieClick(descTarget.dataset.id, "abriu descrição");
+        toggleExpand(descTarget.dataset.id);
+      }
+    });
+
+    function openDrawerTab(tab) {
+      if (activeTab === tab) {
+        activeTab = null;
+        drawer.classList.remove("open");
+        triggerGuia.classList.remove("active");
+        triggerMulti.classList.remove("active");
+        requestAnimationFrame(reportHeightToParent);
+        return;
+      }
+
+      activeTab = tab;
+      activeFilter = "all";
+      triggerGuia.classList.toggle("active", tab === "guia");
+      triggerMulti.classList.toggle("active", tab === "multi");
+      drawerHeading.textContent = tab === "guia"
+        ? "⚡ Guia de Preparação — Vingadores: Destino (15 Essenciais)"
+        : "🎬 Multiverso Total — Todos os Filmes e Séries (MCU, X-Men e Homem-Aranha)";
+      drawer.classList.add("open");
+      renderFilterPills();
+      updateProgressBars();
+      renderWatchlist();
+      requestAnimationFrame(reportHeightToParent);
+    }
+
+    triggerGuia.addEventListener("click", () => openDrawerTab("guia"));
+    triggerMulti.addEventListener("click", () => openDrawerTab("multi"));
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim();
+      renderWatchlist();
+    });
+
+    function refreshAllUI() {
+      updateProgressBars();
+      if (activeTab) {
+        renderWatchlist();
+      }
+    }
+
+    // =========================================================================
+    // 6. COUNTDOWN TIMER (16/12/2026 00:00 BRT)
+    // =========================================================================
+    const DATA_DESTINO = new Date("2026-12-16T00:00:00-03:00").getTime();
+    const DATA_GUERRAS = new Date("2027-12-16T00:00:00-03:00").getTime();
+    const VIRADA_GUERRAS = new Date("2027-01-16T00:00:00-03:00").getTime();
+    let modoGuerras = false;
+    function aplicarModoGuerras() {
+      const assistiu = watchedSet.has("avengers-doomsday") || localStorage.getItem("ja_assisti_destino") === "1";
+      modoGuerras = Date.now() >= VIRADA_GUERRAS || assistiu;
+      document.body.classList.toggle("guerras-secretas", modoGuerras);
+      const badge = document.querySelector(".release-badge");
+      const titulo = document.querySelector(".movie-title");
+      const sub = document.getElementById("movie-sub");
+      const btn = document.getElementById("btn-ja-assisti-destino");
+      if (modoGuerras) {
+        if (badge) badge.textContent = "⚔️ Estreia • 16 de Dezembro de 2027";
+        if (titulo) titulo.textContent = "VINGADORES: GUERRAS SECRETAS";
+        if (sub) sub.textContent = "O Mundo Bélico se forma. Continue marcando o que você já assistiu:";
+        document.title = "Vingadores: Guerras Secretas — Contagem Regressiva";
+        if (btn) btn.style.display = "none";
+      } else if (btn) {
+        btn.style.display = "";
+        btn.onclick = () => {
+          localStorage.setItem("ja_assisti_destino", "1");
+          watchedSet.add("avengers-doomsday");
+          aplicarModoGuerras(); refreshAllUI(); updateCountdown();
+        };
+      }
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      aplicarModoGuerras();
+      const diff = (modoGuerras ? DATA_GUERRAS : DATA_DESTINO) - now;
+
+      const zone = document.getElementById("countdown-zone");
+      if (!window.__countdownOriginal) window.__countdownOriginal = zone.innerHTML;
+      if (diff <= 0) {
+        zone.innerHTML = `<div class="released-banner">🎬 NOS CINEMAS AGORA!</div>`;
+        return;
+      }
+      if (!document.getElementById("cd-days")) zone.innerHTML = window.__countdownOriginal;
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("cd-days").textContent = String(days).padStart(3, "0");
+      document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
+      document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
+
+      document.getElementById("bar-days").style.width = `${Math.min(100, (days / 365) * 100)}%`;
+      document.getElementById("bar-hours").style.width = `${(hours / 24) * 100}%`;
+      document.getElementById("bar-mins").style.width = `${(mins / 60) * 100}%`;
+      document.getElementById("bar-secs").style.width = `${(secs / 60) * 100}%`;
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // =========================================================================
+    // 7. MYSTICAL EMERALD PARTICLES CANVAS
+    // =========================================================================
+    const canvas = document.getElementById("particle-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width || 800;
+      canvas.height = rect.height || 160;
+    }
+
+    function initParticles() {
+      particles = Array.from({ length: 28 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2 + 0.7,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -Math.random() * 0.55 - 0.15,
+        alpha: Math.random() * 0.65 + 0.2
+      }));
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -5) {
+          p.y = canvas.height + 5;
+          p.x = Math.random() * canvas.width;
+        }
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(52, 211, 153, ${p.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    initParticles();
+    animateParticles();
+
+    // =========================================================================
+    // 8. MODALS (EMBED CODE & BACKGROUND)
+    // =========================================================================
+    const embedModal = document.getElementById("embed-modal");
+    const bgModal = document.getElementById("bg-modal");
+    const uidPreviewInput = document.getElementById("uid-preview-input");
+    const embedCodeOutput = document.getElementById("embed-code-output");
+    const bannerBgEl = document.getElementById("banner-bg-image");
+
+    function updateEmbedSnippet() {
+      const baseUrl = window.location.href.split("?")[0];
+      const uidVal = uidPreviewInput.value.trim();
+      const fullUrl = uidVal
+        ? `${baseUrl}?embed=1&uid=${encodeURIComponent(uidVal)}`
+        : `${baseUrl}?embed=1`;
+      embedCodeOutput.value = `<iframe src="${fullUrl}" width="100%" height="210" style="border:none; border-radius:16px; overflow:hidden;" loading="lazy" title="Contagem Regressiva Vingadores: Destino"></iframe>`;
+    }
+
+    document.getElementById("btn-embed-modal").addEventListener("click", () => {
+      if (currentUid) uidPreviewInput.value = currentUid;
+      updateEmbedSnippet();
+      embedModal.classList.add("open");
+    });
+
+    uidPreviewInput.addEventListener("input", updateEmbedSnippet);
+
+    document.getElementById("copy-embed-btn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(embedCodeOutput.value);
+        document.getElementById("copy-embed-btn").textContent = "✅ Código Copiado!";
+        setTimeout(() => {
+          document.getElementById("copy-embed-btn").textContent = "📋 Copiar Código Iframe";
+        }, 2000);
+      } catch (e) {
+        embedCodeOutput.select();
+        document.execCommand("copy");
+      }
+    });
+
+    document.getElementById("btn-bg-modal").addEventListener("click", () => {
+      bgModal.classList.add("open");
+    });
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close).classList.remove("open");
+      });
+    });
+
+    function setBannerBackground(src) {
+      if (src) {
+        bannerBgEl.style.backgroundImage = `url("${src}")`;
+        try { localStorage.setItem(BG_STORAGE_KEY, src); } catch (e) {}
+      } else {
+        bannerBgEl.style.backgroundImage = "";
+        try { localStorage.removeItem(BG_STORAGE_KEY); } catch (e) {}
+      }
+    }
+
+    document.getElementById("bg-file-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => setBannerBackground(reader.result);
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("apply-bg-btn").addEventListener("click", () => {
+      const url = document.getElementById("bg-url-input").value.trim();
+      if (url) setBannerBackground(url);
+      bgModal.classList.remove("open");
+    });
+
+    document.getElementById("reset-bg-btn").addEventListener("click", () => {
+      document.getElementById("bg-url-input").value = "";
+      setBannerBackground("");
+      bgModal.classList.remove("open");
+    });
+
+    // =========================================================================
+    // 9. BOOTSTRAP
+    // =========================================================================
+    try {
+      const savedBg = localStorage.getItem(BG_STORAGE_KEY);
+      if (savedBg) bannerBgEl.style.backgroundImage = `url("${savedBg}")`;
+    } catch (e) {}
+
+    const directSaveBtn = document.getElementById("direct-save-btn");
+    if (directSaveBtn) directSaveBtn.addEventListener("click", saveDirectProgress);
+    const directNameInput = document.getElementById("direct-name-input");
+    if (directNameInput) {
+      directNameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); saveDirectProgress(); }
+      });
+      directNameInput.addEventListener("input", () => {
+        if (!directMode || accountSession) return;
+        saveDirectCache();
+        updateDirectStatusFromCache();
+      });
+    }
+
+    const directLoginToggle = document.getElementById("direct-login-toggle");
+    if (directLoginToggle) {
+      directLoginToggle.addEventListener("click", () => {
+        if (!directMode || accountSession || loginBusy || directSaveBusy) return;
+        loginPanelOpen = !loginPanelOpen;
+        if (!loginPanelOpen) setLoginStatus("", "");
+        updateDirectAuthUI();
+        if (loginPanelOpen) {
+          const usernameInput = document.getElementById("direct-login-username");
+          if (usernameInput) usernameInput.focus();
+        }
+      });
+    }
+    const directLoginPanel = document.getElementById("direct-login-panel");
+    if (directLoginPanel) directLoginPanel.addEventListener("submit", handleDirectLoginSubmit);
+    const directAccountRetry = document.getElementById("direct-account-retry");
+    if (directAccountRetry) directAccountRetry.addEventListener("click", retryAccountProgress);
+    const directAccountLogout = document.getElementById("direct-account-logout");
+    if (directAccountLogout) directAccountLogout.addEventListener("click", logoutEscalaAccount);
+
+    if (directMode) {
+      const restoredSession = readAccountSession();
+      if (restoredSession) {
+        // Reabre logado e carrega a conta; o cache do modo por nome
+        // continua guardado separadamente para quando sair da conta.
+        activateAccountSession(restoredSession, { restored: true, persisted: true });
+      } else {
+        // Direto sem conta: restaura nome + marcações do cache direto
+        // deste aparelho; sem cache, abre zerado.
+        const restoredDirectCache = loadDirectCache();
+        refreshAllUI();
+        updateDirectAuthUI();
+        if (restoredDirectCache && !directIsSavedToCloud()) {
+          setDirectStatus(`Dados restaurados deste aparelho (${watchedSet.size} filme(s)). Clique em Salvar para guardar no seu nome.`, "warn");
+        } else {
+          updateDirectStatusFromCache();
+        }
+      }
+    } else {
+      loadLocalCache();
+      refreshAllUI();
+      loadFromFirebaseOnce();
+      if (!currentUid) requestLoggedUserFromParent();
+    }
+  </script>
+</body>
+</html>
