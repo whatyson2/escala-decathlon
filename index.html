@@ -5732,28 +5732,17 @@
                             if (typeof selectCollaborator === 'function') selectCollaborator('00000');
                         } catch (err) { console.warn('Erro ao carregar configurações do Convidado:', err); }
                     };
-                    const guestCachedName = localStorage.getItem('escala_convidado_nome');
-                    if (guestCachedName) setTimeout(() => window.__loadGuestSettingsByName(guestCachedName), 400);
-                    /* Convidado em aparelho novo (sem nome no cache):
-                       pede o nome e salva na matrícula 00000. */
-                    if (!localStorage.getItem('escala_convidado_nome')) {
-                        setTimeout(async () => {
-                            const nomeInformado = (window.prompt('Qual é o seu nome?') || '').trim();
-                            if (nomeInformado) {
-                                localStorage.setItem('escala_convidado_nome', nomeInformado);
-                                try {
-                                    await updateDoc(doc(db, 'colaboradores', '00000'), { nomeCompleto: nomeInformado, name: nomeInformado });
-                                    if (window.__loadGuestSettingsByName) await window.__loadGuestSettingsByName(nomeInformado);
-                                    if (window.verifiedProfileDocs['00000']) {
-                                        window.verifiedProfileDocs['00000'].data.nomeCompleto = nomeInformado;
-                                        window.verifiedProfileDocs['00000'].data.name = nomeInformado;
-                                    }
-                                    if (typeof window.syncCollaboratorsSectorsFromDb === 'function') window.syncCollaboratorsSectorsFromDb();
-                                    if (typeof selectCollaborator === 'function') selectCollaborator('00000');
-                                } catch (err) { console.warn('Erro ao salvar nome do Convidado:', err); }
-                            }
-                        }, 600);
-                    }
+                    /* Vários logins dentro do Convidado: cada nome é um
+                       login próprio, com configurações próprias. */
+                    setTimeout(async () => {
+                        const ultimoNome = localStorage.getItem('escala_convidado_nome') || '';
+                        const nomeLogin = (window.prompt('Qual é o seu nome? Cada nome tem seu próprio perfil de Convidado.', ultimoNome) || '').trim() || ultimoNome;
+                        if (nomeLogin) {
+                            localStorage.setItem('escala_convidado_nome', nomeLogin);
+                            try { await updateDoc(doc(db, 'colaboradores', '00000'), { nomeCompleto: nomeLogin, name: nomeLogin }); } catch (_) {}
+                            if (window.__loadGuestSettingsByName) await window.__loadGuestSettingsByName(nomeLogin);
+                        }
+                    }, 500);
                     if (typeof selectCollaborator === 'function') {
                         setTimeout(() => selectCollaborator('00000'), 100);
                         setTimeout(() => { if (window.currentCollaboratorId !== '00000') selectCollaborator('00000'); }, 800);
