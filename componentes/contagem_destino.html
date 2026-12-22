@@ -732,12 +732,11 @@
 
     /* Watchlist Grid */
     .watchlist-grid {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
       gap: 10px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-snap-type: x mandatory;
-      padding-bottom: 8px;
+      max-height: 440px;
+      overflow-y: auto;
       padding-right: 4px;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
@@ -748,8 +747,7 @@
     @media (max-width: 767.98px) {
       .watchlist-grid {
         max-height: none;
-        overflow-x: auto;
-        overflow-y: hidden;
+        overflow: visible;
         padding-right: 0;
       }
     }
@@ -770,11 +768,6 @@
 
     /* Individual Item Card — Exact original layout: Poster Left | Title & Subtitle Center | Checkbox Right */
     .watch-card {
-      flex: 0 0 23%;
-      scroll-snap-align: start;
-      flex-direction: column;
-      align-items: stretch;
-      align-self: flex-start;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -1049,21 +1042,6 @@
     body.guerras-secretas .checklist-drawer button { background:rgba(255,255,255,.85) !important; border-color:#d6c9a8 !important; }
     body.guerras-secretas .rank-badge { background:#fef3c7 !important; color:#92400e !important; border-color:#d6c9a8 !important; }
     body.guerras-secretas .trig-fill { background: linear-gradient(90deg,#b8860b,#f6d47c) !important; }
-    .watchlist-grid { align-items:flex-start; }
-    .watch-card .card-title { font-size:13px !important; line-height:1.25; }
-    .watch-card .check-square { align-self:center; margin-top:8px; }
-    .watch-card { background:transparent !important; border:none !important; padding:0 !important; }
-    .poster-thumb { width:100% !important; height:auto !important; aspect-ratio:2/3; border-radius:16px !important; }
-    .card-info { padding:8px 2px 0; }
-    .card-title { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .watch-card .check-square { align-self:flex-end; margin-top:4px; }
-    .watch-card { flex:0 0 23% !important; width:23%; max-width:23%; position:relative; overflow:hidden; }
-    .poster-thumb { width:100% !important; height:150px !important; aspect-ratio:auto; }
-    .poster-thumb svg { width:100% !important; height:100% !important; }
-    .watch-card .check-square { position:absolute; top:8px; right:8px; z-index:3; background:rgba(0,0,0,.55) !important; }
-    .card-info { width:100%; min-width:0; overflow:hidden; }
-    .card-subtitle { flex-wrap:wrap; }
-    .watchlist-grid { touch-action:pan-x pan-y !important; -webkit-overflow-scrolling:touch; }
   </style>
 </head>
 <body>
