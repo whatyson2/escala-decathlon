@@ -3,7 +3,7 @@
 body{margin:0;font-family:Arial;background:#f3ead9;color:#3f3a30;padding:18px}
 h2{margin:18px 0 8px}.trilho{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}
 .card{flex:0 0 46%;scroll-snap-align:start;background:#fff;border:1.5px solid #d6c9a8;border-radius:16px;padding:12px}
-.card3{flex-basis:31%}.capa{height:110px;border-radius:12px;display:grid;place-items:center;font-size:42px;font-weight:900;color:#fff;margin-bottom:8px}
+.card3{flex-basis:31%}.card4{flex-basis:23%}.capa{height:110px;border-radius:12px;display:grid;place-items:center;font-size:42px;font-weight:900;color:#fff;margin-bottom:8px}
 .nome{font-weight:800;font-size:14px}.ano{color:#78716c;font-size:12px}
 </style></head><body>
 <h2>2 colunas (rola pro lado)</h2><div class="trilho" id="t2"></div>
@@ -12,8 +12,9 @@ h2{margin:18px 0 8px}.trilho{display:flex;gap:12px;overflow-x:auto;padding:4px 2
 const filmes=[['X-Men: O Filme','2000','#111827','X'],['X-Men 2','2003','#1d4ed8','X2'],['Capitão América','2011','#dc2626','★'],['Os Vingadores','2012','#2563eb','A'],['Ultimato','2019','#4c1d95','A'],['Loki','2021','#065f46','L'],['Quarteto Fantástico','2025','#0284c7','4'],['Vingadores: Destino','2026','#022c22','D']];
 const html=f=>`<div class="card"><div class="capa" style="background:${f[2]}">${f[3]}</div><div class="nome">${f[0]}</div><div class="ano">${f[1]}</div></div>`;
 t2.innerHTML=filmes.map(html).join('');
+t4.innerHTML=filmes.map(f=>html(f).replace('class="card"','class="card card4"')).join('');
 t3.innerHTML=filmes.map(f=>html(f).replace('class="card"','class="card card3"')).join('');
-</script><div id="resumo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:20px;z-index:9">
+</script><h2>4 colunas (rola pro lado)</h2><div class="trilho" id="t4"></div><div id="resumo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:20px;z-index:9">
 <div style="background:#fffdf6;border:2px solid #d6c9a8;border-radius:24px;max-width:420px;width:100%;overflow:hidden">
 <div id="resumoCapa" style="height:220px;display:grid;place-items:center;font-size:90px;font-weight:900;color:#fff"></div>
 <div style="padding:18px"><h3 id="resumoNome" style="margin:0"></h3><p id="resumoAno" style="color:#78716c"></p>
