@@ -13264,6 +13264,7 @@
           const fecharBox = () => { clearTimeout(timer); box.remove(); document.body.style.overflow=''; };
           fechar.onclick = (e) => { e.stopPropagation(); fecharBox(); };
           const tocar = (e) => {
+            e.stopPropagation();
             if (e.target.closest('button')) return;
             if (e.clientX < window.innerWidth * 0.35) { if (i>0) { i--; mostrar(); } }
             else if (i<fotos.length-1) { i++; mostrar(); } else fecharBox();
