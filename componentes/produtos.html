@@ -181,7 +181,7 @@ const ICONES={"Montanha":"⛰️","Água":"🌊","Coletivos":"⚽","Rodas":"🚲
 function gradeHtml(contagem){
   const extras=Object.keys(contagem).filter(x=>SECOES.indexOf(x)===-1).sort();
   return '<h2>Seções</h2><div class="grade">'+SECOES.concat(extras).map(sec=>
-    '<div class="sec-card'+(secaoAberta===sec?' ativa':'')+'" data-sec-card="'+esc(sec)+'"><div class="ico">'+(ICONES[sec]||"🏷️")+'</div><div class="nome">'+esc(sec)+'</div><div class="qtd">'+(contagem[sec]||0)+' '+(contagem[sec]===1?'produto':'produtos')+'</div></div>').join("")+'</div>';
+    '<div class="sec-card'+(secaoAberta===sec?' ativa':'')+'" data-sec-card="'+esc(sec)+'"><div class="ico">'+(ICONES[sec]||"🏷️")+'</div><div class="nome">'+esc(sec)+'</div><div class="qtd">'+(carregandoSalvos&&!Array.isArray(salvosPlanilha)?'… produtos':(contagem[sec]||0)+' '+(contagem[sec]===1?'produto':'produtos'))+'</div></div>').join("")+'</div>';
 }
 function msg(t){$("msg").textContent=t}
 let toastTimer=null;
