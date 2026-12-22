@@ -3390,7 +3390,7 @@
   <!-- ========================================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-    import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs, query, orderBy, limit, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs, query, orderBy, limit, arrayUnion, arrayRemove, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { getMessaging, getToken, onMessage, isSupported as isMessagingSupported } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-messaging.js";
 
     const firebaseConfig = {
@@ -5741,14 +5741,19 @@
     /* Limpeza única: subcoleção mensal legada do Clube/Plus no Firebase
        (hoje os totais vêm da planilha). Roda quando o Whatyson loga. */
     window.__limparMensalLegado = async function () {
-        if (localStorage.getItem('escala_mensal_limpo') === '1') return;
+        if (localStorage.getItem('escala_mensal_limpo') === '2') return;
         try {
             const collabs = await getDocs(collection(db, 'colaboradores'));
             for (const c of collabs.docs) {
                 const meses = await getDocs(collection(db, 'colaboradores', c.id, 'mensal'));
                 for (const m of meses.docs) await deleteDoc(m.ref);
             }
-            localStorage.setItem('escala_mensal_limpo', '1');
+            for (const c of collabs.docs) {
+                if (c.data() && c.data().resumoMensal !== undefined) {
+                    await updateDoc(c.ref, { resumoMensal: deleteField() });
+                }
+            }
+            localStorage.setItem('escala_mensal_limpo', '2');
         } catch (err) { console.warn('Erro ao limpar mensal legado:', err); }
     };
 
