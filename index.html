@@ -12781,7 +12781,7 @@
     window.updateDestinoMenuItem = function() {
       const item = document.getElementById('destinoMenuItem');
       if (!item) return;
-      item.classList.toggle('hidden', !window.canSeeDestinoMenuItem());
+      item.classList.add('hidden');
     };
 
     window.openDestinoMenuModal = function() {
