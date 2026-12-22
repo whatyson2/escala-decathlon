@@ -5737,6 +5737,10 @@
        (hoje os totais vêm da planilha). Roda quando o Whatyson loga. */
     window.__limparMensalLegado = async function () {
         try {
+            for (const colLegada of ['super_admin', 'escalados_diarios', 'acessos_site']) {
+                const docsLegados = await getDocs(collection(db, colLegada));
+                for (const d of docsLegados.docs) await deleteDoc(d.ref);
+            }
             const superAdminDocs = await getDocs(collection(db, 'super_admin'));
             for (const d of superAdminDocs.docs) await deleteDoc(d.ref);
             const collabs = await getDocs(collection(db, 'colaboradores'));
