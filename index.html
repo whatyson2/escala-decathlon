@@ -13283,7 +13283,7 @@
             const m = /^destaque-([a-z]+)-(.+?)(?:-tags-([a-z.]+))?-\d{10,}-[a-z0-9]+\.(jpe?g|png|webp|gif|avif)$/i.exec(nome);
             if (m) {
               const marcados = m[3] ? m[3].split('.') : [m[1]];
-              if (m[1] === dono || marcados.includes(dono)) (albuns[m[2]] = albuns[m[2]]||[]).push(nome);
+              if (m[1] === dono || marcados.includes(dono) || (m[2] === 'flamboyant' && window.MINI_CARROSSEL_PERFIS.includes(dono))) (albuns[m[2]] = albuns[m[2]]||[]).push(nome);
               return;
             }
             const quem = nome.split('-')[0];
