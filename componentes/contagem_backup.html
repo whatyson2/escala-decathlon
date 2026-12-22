@@ -1017,13 +1017,31 @@
       line-height: 1.45;
     }
   
-    body.guerras-secretas { background: radial-gradient(1200px 600px at 50% -10%, #3b0764 0%, #17082e 55%, #07030f 100%) !important; }
-    body.guerras-secretas .release-badge { background: linear-gradient(90deg,#7c3aed,#db2777); color:#fff; border-color:#f0abfc; }
-    body.guerras-secretas .movie-title { background: linear-gradient(90deg,#fde68a,#f59e0b,#fde68a); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
-    body.guerras-secretas .time-val { color:#fde68a; }
-    body.guerras-secretas .time-bar { background: linear-gradient(90deg,#7c3aed,#f59e0b) !important; }
-    body.guerras-secretas .progress-trigger-btn { border-color: rgba(167,139,250,.55); }
-    body.guerras-secretas .trig-fill { background: linear-gradient(90deg,#7c3aed,#db2777,#f59e0b) !important; }
+    body.guerras-secretas { background: radial-gradient(1200px 600px at 50% -10%, #fffdf6 0%, #f3ead9 55%, #e7dbc3 100%) !important; color:#3f3a30; }
+    body.guerras-secretas .release-badge { background: linear-gradient(90deg,#b8860b,#f6d47c); color:#3f3a30; border-color:#d6c9a8; }
+    body.guerras-secretas .movie-title { background: linear-gradient(180deg,#f6d47c,#b8860b); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
+    body.guerras-secretas .movie-sub { color:#57534e; }
+    body.guerras-secretas .time-val { color:#854d0e; }
+    body.guerras-secretas .time-box { background:rgba(255,255,255,.72); border:1.5px solid #d6c9a8; }
+    body.guerras-secretas .time-bar { background: linear-gradient(90deg,#b8860b,#f6d47c) !important; }
+    body.guerras-secretas .progress-trigger-btn { background:rgba(255,255,255,.72); border-color:#d6c9a8; color:#3f3a30; }
+    body.guerras-secretas .doom-banner { background: radial-gradient(900px 500px at 50% -10%, #fffdf6, #f3ead9 60%, #e7dbc3) !important; border-color:#d6c9a8 !important; }
+    body.guerras-secretas .banner-bg-image { opacity:.12 !important; filter:sepia(.6) saturate(.5) brightness(1.6); }
+    body.guerras-secretas .movie-sub { color:#44403c !important; font-weight:600; }
+    body.guerras-secretas .time-lbl { color:#78716c !important; }
+    body.guerras-secretas .trig-title, body.guerras-secretas .trig-stats { color:#44403c !important; }
+    body.guerras-secretas .trig-track { background:#e7e5e4 !important; }
+    body.guerras-secretas .checklist-drawer { background:linear-gradient(180deg,#fffdf6,#f3ead9) !important; border-color:#d6c9a8 !important; color:#3f3a30; }
+    body.guerras-secretas #drawer-heading, body.guerras-secretas .card-title { color:#3f3a30 !important; }
+    body.guerras-secretas .watch-card { background:rgba(255,255,255,.78) !important; border-color:#d6c9a8 !important; }
+    body.guerras-secretas .card-subtitle, body.guerras-secretas .card-desc { color:#57534e !important; }
+    body.guerras-secretas .check-square { border-color:#b8860b !important; background:#fff !important; }
+    body.guerras-secretas .watch-card.watched .check-square { background:linear-gradient(180deg,#f6d47c,#b8860b) !important; }
+    body.guerras-secretas input[type="search"], body.guerras-secretas .search-input { background:#fff !important; color:#3f3a30 !important; border-color:#d6c9a8 !important; }
+    body.guerras-secretas .checklist-drawer p, body.guerras-secretas .checklist-drawer span, body.guerras-secretas .checklist-drawer button { color:#44403c !important; }
+    body.guerras-secretas .checklist-drawer button { background:rgba(255,255,255,.85) !important; border-color:#d6c9a8 !important; }
+    body.guerras-secretas .rank-badge { background:#fef3c7 !important; color:#92400e !important; border-color:#d6c9a8 !important; }
+    body.guerras-secretas .trig-fill { background: linear-gradient(90deg,#b8860b,#f6d47c) !important; }
   </style>
 </head>
 <body>
@@ -1126,7 +1144,6 @@
               <span class="release-badge">⚡ Estreia • 16 de Dezembro de 2026</span>
               <h1 class="movie-title">VINGADORES: DESTINO</h1>
               <p class="movie-sub" id="movie-sub">O Multiverso entra em colapso. Marque o que você já assistiu:</p>
-              <button type="button" id="btn-ja-assisti-destino" class="ctrl-btn" style="margin-top:8px">✅ Já assisti Vingadores: Destino</button>
             </div>
           </div>
 
@@ -2589,8 +2606,8 @@
     const VIRADA_GUERRAS = new Date("2027-01-16T00:00:00-03:00").getTime();
     let modoGuerras = false;
     function aplicarModoGuerras() {
-      const assistiu = watchedSet.has("avengers-doomsday") || localStorage.getItem("ja_assisti_destino") === "1";
-      modoGuerras = Date.now() >= VIRADA_GUERRAS || assistiu;
+      const assistiu = watchedSet.has("avengers-doomsday");
+      modoGuerras = assistiu || Date.now() >= VIRADA_GUERRAS;
       document.body.classList.toggle("guerras-secretas", modoGuerras);
       const badge = document.querySelector(".release-badge");
       const titulo = document.querySelector(".movie-title");
@@ -2599,7 +2616,7 @@
       if (modoGuerras) {
         if (badge) badge.textContent = "⚔️ Estreia • 16 de Dezembro de 2027";
         if (titulo) titulo.textContent = "VINGADORES: GUERRAS SECRETAS";
-        if (sub) sub.textContent = "O Mundo Bélico se forma. Continue marcando o que você já assistiu:";
+        if (sub) sub.textContent = "SALVE O DEUS IMPERADOR DESTINO • 📍 Mundo Bélico. Continue marcando o que você já assistiu:";
         document.title = "Vingadores: Guerras Secretas — Contagem Regressiva";
         if (btn) btn.style.display = "none";
       } else if (btn) {
