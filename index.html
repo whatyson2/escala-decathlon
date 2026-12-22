@@ -13158,8 +13158,11 @@
                 st.textContent = 'Renomeando…';
                 const novoSlug = slug(novoNome.texto);
                 for (const foto of (albuns[album]||[])) {
-                  const destino = foto.replace(new RegExp('^destaque-'+dono+'-'+album+'(?=-)'), 'destaque-'+dono+'-'+novoSlug);
-                  if (destino === foto) continue;
+                  let destino = foto.replace(new RegExp('^destaque-'+dono+'-'+album+'(?=-)'), 'destaque-'+dono+'-'+novoSlug);
+                  if (destino === foto) {
+                    const resto = foto.replace(/^[a-z]+-/, '');
+                    destino = 'destaque-'+dono+'-'+novoSlug+'-tags-'+album+'-'+resto;
+                  }
                   try {
                     await fetch(cfg.supabaseUrl+'/storage/v1/object/move', {
                       method:'POST', headers:Object.assign({'Content-Type':'application/json'},headers()),
