@@ -2518,6 +2518,13 @@
         return;
       }
 
+
+    setTimeout(()=>document.querySelectorAll('img[data-poster-title]').forEach(img=>{
+      const t=img.dataset.posterTitle;
+      fetch('https://pt.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=400&titles='+encodeURIComponent(t))
+        .then(r=>r.json()).then(j=>{const pg=Object.values(j.query.pages)[0];
+          if(pg&&pg.thumbnail){img.src=pg.thumbnail.source;img.style.opacity='1';}});
+    }),50);
       gridEl.innerHTML = items.map(item => {
         const isWatched = watchedSet.has(item.id);
         const isExpanded = expandedCards.has(item.id);
@@ -2525,7 +2532,7 @@
           <article class="watch-card ${isWatched ? "watched" : ""} ${isExpanded ? "expanded" : ""}" data-card-id="${item.id}">
             <!-- Left: Poster (click toggles watched) -->
             <div class="poster-thumb" data-action="toggle-watch" data-id="${item.id}" title="Clique na capa para marcar/desmarcar">
-              <img alt="" loading="lazy" src="https://pt.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=400&titles=${encodeURIComponent(item.title.replace(/ \(Temporadas.*\)$/,''))}" onerror="this.remove()" onload="try{fetch(this.src).then(r=>r.json()).then(j=>{const pg=Object.values(j.query.pages)[0];if(pg&&pg.thumbnail)this.src=pg.thumbnail.source;else this.remove()})}catch(e){}">
+              <img alt="" loading="lazy" data-poster-title="${item.title.replace(/ \(Temporadas.*\)$/,'')}" style="opacity:0;transition:opacity .3s">r.json()).then(j=>{const pg=Object.values(j.query.pages)[0];if(pg&&pg.thumbnail)this.src=pg.thumbnail.source;else this.remove()})}catch(e){}">
               <span class="poster-seen-badge">✓</span>
             </div>
 
