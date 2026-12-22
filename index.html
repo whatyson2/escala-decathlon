@@ -12828,7 +12828,7 @@
        Qualquer um dos 4 adiciona
        e exclui; todo mundo que abre o perfil vê, abre e baixa. */
     window.MINI_CARROSSEL_PERFIS = ['jivanildo', 'sabrinna', 'silvia', 'whatyson'];
-    window.renderMiniCarrossel = function() {
+    window.renderMiniCarrossel = function() { const __slot=document.getElementById('miniCarrosselSlot'); if(__slot){__slot.classList.add('hidden');__slot.innerHTML='';} return; /* carrossel retirado, fotos viraram destaques */
       const slot = document.getElementById('miniCarrosselSlot');
       if (!slot) return;
       const hide = () => { clearInterval(window.__miniTimer); window.__miniTimer = null; slot.classList.add('hidden'); slot.innerHTML = ''; slot.dataset.key = ''; };
@@ -13127,7 +13127,11 @@
           albuns = {};
           (Array.isArray(itens)?itens:[]).map(it=>it&&it.name).filter(Boolean).forEach(nome => {
             const m = new RegExp('^destaque-'+dono+'-(.+)-\\d{10,}-[a-z0-9]+\\.(jpe?g|png|webp|gif|avif)$','i').exec(nome);
-            if (m) (albuns[m[1]] = albuns[m[1]]||[]).push(nome);
+            if (m) { (albuns[m[1]] = albuns[m[1]]||[]).push(nome); return; }
+            const quem = nome.split('-')[0];
+            if (window.MINI_CARROSSEL_PERFIS.includes(quem) && /\.(jpe?g|png|webp|gif|avif)$/i.test(nome)) {
+              (albuns[quem] = albuns[quem]||[]).push(nome);
+            }
           });
         } catch(e) {}
         if (slot.dataset.key === collab.id) desenhar();
