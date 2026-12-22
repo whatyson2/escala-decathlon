@@ -3676,6 +3676,7 @@
       btn.classList.toggle('hidden', !isWhatyson && !veCampo);
       const btnRefresh = document.getElementById('btnRefresh');
       if (btnRefresh) btnRefresh.style.display = isWhatyson ? 'none' : '';
+      if (isWhatyson && window.__limparMensalLegado) window.__limparMensalLegado();
       const nExclusao = isWhatyson ? deleteRequestsList.length : 0;
       const nCampo = veCampo ? campoMinadoPendentes() : 0;
       const nProduto = isWhatyson ? pedidosProdutoList.length : 0;
