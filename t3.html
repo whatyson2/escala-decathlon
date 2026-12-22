@@ -1147,7 +1147,8 @@
       var nome = document.getElementById('splashNome');
       if (!splash || !logo) return;
       setTimeout(function () {
-        var alvo = document.querySelector('#headerLogoBtn img');
+        var login = document.getElementById('authModal');
+        var alvo = (login && !login.classList.contains('hidden')) ? document.getElementById('loginLogo') : document.querySelector('#headerLogoBtn img');
         nome.style.opacity = '0';
         if (alvo) {
           var r = alvo.getBoundingClientRect();
@@ -3248,7 +3249,7 @@
   <!-- Modal de Login -->
   <div id="authModal" class="fixed inset-0 z-[70] flex flex-col hidden" style="background:linear-gradient(160deg,#1d4ed8,#2563eb 55%,#3730a3);height:100dvh;overflow:hidden">
       <div class="flex-1 min-h-0 flex flex-col items-center justify-center gap-4 px-6 pt-10 pb-6">
-              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0_ib0U_txAi6Oxbm9RiriJBhjEt9u9HLMzDNHamm7Dur4wT-YvQSgO-Kg&s=10" alt="Decathlon" class="w-24 h-24 rounded-[26px] object-cover shadow-2xl border border-white/25">
+              <img id="loginLogo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0_ib0U_txAi6Oxbm9RiriJBhjEt9u9HLMzDNHamm7Dur4wT-YvQSgO-Kg&s=10" alt="Decathlon" class="w-24 h-24 rounded-[26px] object-cover shadow-2xl border border-white/25">
               <div class="text-center">
                   <div class="text-white font-extrabold text-2xl tracking-tight">Escala Decathlon</div>
                   <div class="text-blue-100 text-sm mt-1">Entre para ver sua escala</div>
