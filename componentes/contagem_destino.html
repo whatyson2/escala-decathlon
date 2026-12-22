@@ -2591,7 +2591,7 @@
     let modoGuerras = false;
     function aplicarModoGuerras() {
       const assistiu = watchedSet.has("avengers-doomsday");
-      modoGuerras = assistiu;
+      modoGuerras = assistiu || Date.now() >= VIRADA_GUERRAS;
       document.body.classList.toggle("guerras-secretas", modoGuerras);
       const badge = document.querySelector(".release-badge");
       const titulo = document.querySelector(".movie-title");
