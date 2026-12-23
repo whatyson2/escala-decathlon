@@ -972,7 +972,8 @@
       }
       #menuPanel [data-menu-page].bg-blue-600 i { color: #fff; }
       #menuPanel [data-menu-page]:active { transform: scale(.985); }
-      body.em-manutencao #btnCollabSettings { display:none !important; }
+      body.em-manutencao #btnCollabSettings, body.em-manutencao #btnSiteSettings, body.em-manutencao #btnPushNotifications, body.em-manutencao #btnDeleteRequests, body.em-manutencao #menuAccessLogSection, body.em-manutencao #headerLoggedUserBadge { display:none !important; }
+      body.em-manutencao #headerUserPhotoBtn { pointer-events:none !important; opacity:.7; }
       body.em-manutencao #menuPanel [data-menu-page="equipe"], body.em-manutencao #menuPanel [data-menu-page="avisos"] { background:#e5e7eb !important; color:#9ca3af !important; pointer-events:none; opacity:.7; }
       #menuLinksTitleCompact {
         display: flex !important;
@@ -3457,6 +3458,7 @@
     }
 
     function startAccessLogSession(docId, name, method) {
+        if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) { accessLogSession = null; return null; }
         if (isAccessLogExcluded(docId, name)) {
             accessLogSession = null;
             return null;
@@ -3563,6 +3565,7 @@
     // página aberta) ou 'link' (nome e endereço do link clicado).
     window.logSessionClick = function (click) {
         try {
+            if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return;
             if (!click || !click.nome) return;
             if (click.tipo === 'perfil' && isAccessLogExcluded(click.docId, click.nome)) return;
             const session = ensureAccessLogSession();
@@ -3654,6 +3657,7 @@
       return first === 'cleia' || first === 'higor';
     }
     function canSeeCampoMinado() {
+      if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return false;
       return isMgtLoggedIn() ||
         (typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn());
     }
@@ -3863,7 +3867,7 @@
       pedidosProdutoBusy.delete(pedidoId); renderPedidosProdutoList(); updateDeleteRequestsButton();
     };
     function syncPedidosProdutoListener() {
-      const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      const isWhatyson = !(window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) && typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
       if (isWhatyson && !pedidosProdutoUnsub) {
         try {
           pedidosProdutoUnsub = onSnapshot(collection(db, 'pedidos_produto'), (snap) => {
@@ -3880,6 +3884,7 @@
     }
     window.addEventListener('message', async (event) => {
       if (!event.data || event.data.type !== 'produtos:pedido-salvar') return;
+      if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return;
       const first = loggedFirstTokenNorm();
       if (first !== 'convidado') return;
       const p = event.data.produto || {};
@@ -3894,7 +3899,7 @@
     });
 
     function syncDeleteRequestsListener() {
-      const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      const isWhatyson = !(window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) && typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
       if (isWhatyson && !deleteRequestsUnsub) {
         try {
           deleteRequestsUnsub = onSnapshot(
@@ -4030,7 +4035,7 @@
     }
 
     function syncAccessLogListener() {
-      const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      const isWhatyson = !(window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) && typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
       if (isWhatyson && !accessLogUnsub) {
         try {
           accessLogUnsub = onSnapshot(
@@ -4269,6 +4274,7 @@
     }
 
     window.openDeleteRequestsModal = function () {
+      if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return;
       const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
       if (!isWhatyson && !canSeeCampoMinado()) return;
       syncDeleteRequestsListener();
@@ -4465,6 +4471,7 @@
     function updatePushNotificationsButton() {
       const btn = document.getElementById('btnPushNotifications');
       if (!btn) return;
+      if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) { btn.classList.add('hidden'); return; }
       const person = getLoggedPushPerson();
       btn.classList.toggle('hidden', !person);
       if (!person) return;
@@ -4608,6 +4615,7 @@
     }
 
     window.enablePushNotifications = async function () {
+      if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return;
       const person = getLoggedPushPerson();
       if (!person) return;
       if (!window.isSecureContext || !('serviceWorker' in navigator) || !('Notification' in window) || !('PushManager' in window)) {
@@ -4652,6 +4660,7 @@
     // ligado a quem está logado agora (Whatyson, Viviane, Sílvia ou
     // Sabrinna). Trocar de login no mesmo aparelho transfere o vínculo.
     function syncPushTokenIfEnabled() {
+      if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return;
       updatePushNotificationsButton();
       const person = getLoggedPushPerson();
       if (!person || pushTokenSyncPersonKey === person.key || !FCM_VAPID_PUBLIC_KEY) return;
@@ -4757,6 +4766,12 @@
     const FIRESTORE_CACHE_TTL_MS = 5 * 60 * 1000;
     const deletingExpiredNoticeIds = new Set();
     window.manualMaintenanceMode = false;
+    /* Manutenção: tudo que vem do Firebase fica desativado (avisos, perfis,
+       configurações, sino/campo minado, pedidos, Quem logou, push e logs).
+       Só restam a leitura inicial de colaboradores (login + saber que está
+       em manutenção) e o botão de desativar. Clube e Plus, Carga Horária,
+       Produtos e links úteis são planilha/ponte e continuam. */
+    window.__firebaseDesativadoManutencao = function() { return Boolean(window.manualMaintenanceMode); };
     /* Modo Natal desliga sozinho em 01/01/2027 (America/Sao_Paulo). */
     window.christmasThemeExpired = function() {
       const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -5281,6 +5296,7 @@
     }
 
     async function syncMissingCollabFieldsOnce(list) {
+        if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return;
         if (!window.isWhatysonLoggedIn()) return;
         const updatePromises = [];
 
@@ -5315,6 +5331,7 @@
     }
 
     async function loadColaboradoresOnce(forceRefresh = false) {
+        if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao() && hasLoadedColaboradoresOnce) return;
         const now = Date.now();
         if (!forceRefresh && hasLoadedColaboradoresOnce && (now - lastColaboradoresFetchAt) < FIRESTORE_CACHE_TTL_MS) {
             return;
@@ -5480,10 +5497,10 @@
     }
 
     window.refreshFirebaseData = async function(forceRefresh = true) {
-        await Promise.all([
-            loadColaboradoresOnce(forceRefresh),
-            loadNoticesOnce(forceRefresh)
-        ]);
+        await loadColaboradoresOnce(forceRefresh);
+        if (!(window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao())) {
+            await loadNoticesOnce(forceRefresh);
+        }
     };
 
     /* ------------------------------------------------------------------------- */
@@ -6942,6 +6959,7 @@
 
 
     window.openSiteSettingsModal = function(initialTab = 'collabBg', initialHtmlSlot = 'primary') {
+        if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return;
         /* Só Whatyson logado, de qualquer página ou perfil aberto. */
         if (!window.isWhatysonLoggedIn()) {
             showModal("Acesso Restrito", "As Configurações do Site são exclusivas do Whatyson logado.", true);
@@ -7270,6 +7288,7 @@
     }
 
     window.openProfileSettingsModal = function(fromAvatarLongPress) {
+        if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return;
         /* Pelo menu: configurações de quem está logado, mesmo com outro perfil
            aberto ou na tela inicial. Segurando na foto: perfil aberto. */
         let collab = null;
@@ -8417,6 +8436,7 @@
     };
 
     window.submitNotice = async function(e) {
+        if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) { if (e && e.preventDefault) e.preventDefault(); return; }
         e.preventDefault();
         if (!window.currentAdminUser) {
             showModal("Acesso Negado", "Você precisa fazer login com uma conta autorizada para publicar avisos.", true);
@@ -8520,6 +8540,7 @@
     };
 
     window.deleteNotice = async function(docId) {
+        if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return;
         if (!window.currentAdminUser) {
             showModal("Acesso Negado", "Apenas usuários autorizados podem excluir avisos.", true);
             return;
@@ -8541,6 +8562,7 @@
     };
 
     window.toggleNoticeLike = async function(docId) {
+        if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return;
         if (window.isGuestLoggedIn && window.isGuestLoggedIn()) {
             showModal("Convidado", "O perfil convidado não pode curtir nem comentar nos avisos.", true);
             return;
@@ -8821,6 +8843,7 @@
     }
 
     async function loadNoticesOnce(forceRefresh = false) {
+        if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return;
         const now = Date.now();
         if (!forceRefresh && lastNoticesFetchAt > 0 && (now - lastNoticesFetchAt) < FIRESTORE_CACHE_TTL_MS) {
             return;
@@ -8952,11 +8975,13 @@
         }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
         window.restoreSavedAuthSession();
         initTodayDate();
-        loadColaboradoresOnce(false);
-        loadNoticesOnce(false);
+        await loadColaboradoresOnce(false);
+        if (!(window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao())) {
+            loadNoticesOnce(false);
+        }
         updateAuthUI();
         if (!window.loggedInProfileName && !window.currentAdminUser && typeof window.showLoginGate === 'function') {
             window.showLoginGate();
@@ -9818,6 +9843,11 @@
       ];
 
       if (active) {
+        ['avisoModal','deleteRequestsModal','destinoMenuModal','profileSettingsModal','siteSettingsModal','accessLogClicksModal','profileClubePlusModal'].forEach(id => {
+          const m = document.getElementById(id);
+          if (m) m.classList.add('hidden');
+        });
+        if (typeof window.updateDeleteRequestsButton === 'function') window.updateDeleteRequestsButton();
         if (currentView === 'custom_html') {
           if (maintenanceScreen) maintenanceScreen.classList.add('hidden');
           if (headerViewControls) headerViewControls.classList.add('hidden');
@@ -11054,6 +11084,7 @@
     window.renderCollaboratorChips = renderCollaboratorChips;
 
     function selectCollaborator(id, fromClick) {
+      if (isMaintenanceMode) return;
       if (fromClick) window.__pendingLoggedUserProfile = null;
       const __target = collaborators.find(c => c.id === id);
       if (__target && window.isCollabHiddenFromViewer(__target)) return;
@@ -13379,6 +13410,7 @@
     };
 
     window.renderExclusiveProfileBlocks = function() {
+      if (isMaintenanceMode) return;
       window.renderDestinoBanner();
       window.renderSharedClosingCard();
       window.renderSilviaTurnAlertCard();
