@@ -3672,7 +3672,7 @@
       if (!btn || !badge) return;
       const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
       const veCampo = canSeeCampoMinado();
-      btn.classList.toggle('hidden', !isWhatyson && !veCampo);
+      btn.classList.toggle('hidden', (!isWhatyson && !veCampo) || (typeof isMaintenanceMode !== 'undefined' && isMaintenanceMode));
       const btnRefresh = document.getElementById('btnRefresh');
       if (btnRefresh) btnRefresh.style.display = isWhatyson ? 'none' : '';
       if (false && isWhatyson && window.__limparMensalLegado) window.__limparMensalLegado();
