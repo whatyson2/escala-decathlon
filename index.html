@@ -972,6 +972,7 @@
       }
       #menuPanel [data-menu-page].bg-blue-600 i { color: #fff; }
       #menuPanel [data-menu-page]:active { transform: scale(.985); }
+      body.em-manutencao #menuPanel [data-menu-page="equipe"], body.em-manutencao #menuPanel [data-menu-page="avisos"] { background:#e5e7eb !important; color:#9ca3af !important; pointer-events:none; opacity:.7; }
       #menuLinksTitleCompact {
         display: flex !important;
         font-size: 13px !important;
@@ -9789,6 +9790,7 @@
 
     function setMaintenanceMode(active) {
       isMaintenanceMode = active;
+      document.body.classList.toggle('em-manutencao', active);
 
       const maintenanceScreen = document.getElementById('maintenanceScreen');
       const maintenanceDesc = document.getElementById('maintenanceScreenDesc');
