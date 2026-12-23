@@ -13316,8 +13316,12 @@
       (async () => {
         try {
           const guia = ['xmen-1','xmen-2','cap-1','avengers-1','avengers-3','avengers-4','loki','shang-chi','spider-nwh','ds-mom','bp-wakanda','deadpool-wolverine','cap-4','thunderbolts','f4-first-steps','avengers-doomsday'];
-          const snap = await getDoc(doc(db, 'marvel_watchlist_progress', String(resolveDestinoDocId(collab) || collab.id)));
-          const watched = snap.exists() ? (snap.data().watched || []) : [];
+          let watched = [];
+          for (const cand of [resolveDestinoDocId(collab), collab.id, __firstNameNorm(collab.name), String(collab.name||'').toLowerCase()]) {
+            if (!cand) continue;
+            const snap = await getDoc(doc(db, 'marvel_watchlist_progress', String(cand)));
+            if (snap.exists() && (snap.data().watched || []).length) { watched = snap.data().watched; break; }
+          }
           window.__pctDestino = Math.round(guia.filter(id => watched.includes(id)).length / guia.length * 100);
           const barra = slot.querySelector('[data-dest="barra-destino"]');
           const pctEl = slot.querySelector('[data-dest="pct-destino"]');
