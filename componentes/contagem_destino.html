@@ -2571,11 +2571,12 @@
         .then(r=>r.json()).then(j=>{const pg=Object.values(j.query.pages)[0];
           if(pg&&pg.thumbnail){img.src=pg.thumbnail.source;img.style.opacity='1';}});
     }),50);
-      gridEl.innerHTML = items.map(item => {
+      const __cols = Math.max(1, Math.ceil(items.length / 10));
+      gridEl.innerHTML = items.map((item, __idx) => {
         const isWatched = watchedSet.has(item.id);
         const isExpanded = expandedCards.has(item.id);
         return `
-          <article class="watch-card ${isWatched ? "watched" : ""} ${isExpanded ? "expanded" : ""}" data-card-id="${item.id}">
+          <article class="watch-card ${isWatched ? "watched" : ""} ${isExpanded ? "expanded" : ""}" data-card-id="${item.id}" style="grid-row:${Math.floor(__idx/__cols)+1};grid-column:${(__idx%__cols)+1}">
             <!-- Left: Poster (click toggles watched) -->
             <div class="poster-thumb" data-action="toggle-desc" data-id="${item.id}" title="Clique na capa para marcar/desmarcar">
               <img alt="" loading="lazy" data-poster-title="${item.title.replace(/ \(Temporadas.*\)$/,'')}" style="opacity:0;transition:opacity .3s">r.json()).then(j=>{const pg=Object.values(j.query.pages)[0];if(pg&&pg.thumbnail)this.src=pg.thumbnail.source;else this.remove()})}catch(e){}">
