@@ -2394,8 +2394,8 @@
             <i class="fa-solid fa-users text-sm"></i>
           </div>
           <div class="min-w-0">
-            <h3 class="text-sm font-bold text-slate-900 leading-tight">Whatyson, Silvia & Sabrinna • Folgas Juntos</h3>
-            <p class="text-[11px] text-slate-500 mt-0.5">Dias em que os três estão de folga (FG ou FF) no mesmo dia</p>
+            <h3 class="text-sm font-bold text-slate-900 leading-tight">Whatyson, Silvia, Sabrinna & Jivanildo • Folgas Juntos</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Dias em que os quatro estão de folga (FG ou FF) no mesmo dia</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -3118,8 +3118,8 @@
 
               <label id="toggleRowTripleDayOff" class="hidden flex items-center justify-between gap-3 cursor-pointer select-none">
                 <div class="min-w-0">
-                  <span class="block text-xs font-bold text-slate-800">Folgas Juntos (Whatyson, Silvia & Sabrinna)</span>
-                  <span class="block text-[10px] text-slate-500">Exibir card de dias em que os três folgam juntos</span>
+                  <span class="block text-xs font-bold text-slate-800">Folgas Juntos (Whatyson, Silvia, Sabrinna & Jivanildo)</span>
+                  <span class="block text-[10px] text-slate-500">Exibir card de dias em que os quatro folgam juntos</span>
                 </div>
                 <input type="checkbox" id="chkShowTripleDayOffCard" onchange="handleExclusiveCardPrefChange()" class="sr-only peer">
                 <div class="relative w-11 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 flex-shrink-0"></div>
@@ -5794,7 +5794,7 @@
                 showSharedDayOffCard: ['whatyson', 'silvia'],
                 showWhatysonVivianeDayOffCard: ['whatyson', 'viviane'],
                 showWhatysonVivianeSharedShiftCard: ['whatyson', 'viviane'],
-                showTripleDayOffCard: ['whatyson', 'silvia', 'sabrinna']
+                showTripleDayOffCard: ['whatyson', 'silvia', 'sabrinna', 'jivanildo']
             };
             for (const c of collabs.docs) {
                 const dados = c.data() || {};
@@ -7429,6 +7429,7 @@
         const isSabrinna = normCollabName.includes('sabrinna') || normCollabName.includes('sabrina');
         const isSilvia = (normCollabName.includes('silvia') && normCollabName.includes('nascimento')) || normCollabName.startsWith('silvia ');
         const isViviane = normCollabName.includes('viviane');
+        const isJivanildo = normCollabName.includes('jivanildo');
 
         const photoInput = document.getElementById('settingsPhotoInput');
         const photoBtnLabel = document.getElementById('settingsPhotoBtnLabel');
@@ -7488,7 +7489,7 @@
             const canToggleSharedDayOff = isWhatyson || isSilvia;
             const canToggleVivianeDayOff = isWhatyson || isViviane;
             const canToggleVivianeSharedShift = isWhatyson || isViviane;
-            const canToggleTripleDayOff = isWhatyson || isSilvia || isSabrinna;
+            const canToggleTripleDayOff = isWhatyson || isSilvia || isSabrinna || isJivanildo;
 
             if (chkShared) chkShared.checked = draftShowSharedClosingCard;
             if (chkSilvia) chkSilvia.checked = draftShowSilviaTurnCard;
@@ -8105,7 +8106,7 @@
                 showSharedDayOffCard: ['whatyson', 'silvia'],
                 showWhatysonVivianeDayOffCard: ['whatyson', 'viviane'],
                 showWhatysonVivianeSharedShiftCard: ['whatyson', 'viviane'],
-                showTripleDayOffCard: ['whatyson', 'silvia', 'sabrinna']
+                showTripleDayOffCard: ['whatyson', 'silvia', 'sabrinna', 'jivanildo']
             };
             const __nomePerfil = normalizeText((window.cachedColaboradores || []).find(c => c.id === activeSettingsDocId)?.nomeCompleto || '');
             Object.keys(__donosCard).forEach(campo => {
@@ -11667,8 +11668,13 @@
       return norm.includes('whatyson') || (norm.includes('silvia') && norm.includes('nascimento')) || norm.startsWith('silvia ');
     }
 
+    function isJivanildoProfile(collab) {
+      if (!collab || !collab.name) return false;
+      return stripAccents(collab.name.toLowerCase()).includes('jivanildo');
+    }
+
     function isWhatysonSilviaOrSabrinnaProfile(collab) {
-      return isWhatysonOrSilviaProfile(collab) || isSabrinnaProfile(collab);
+      return isWhatysonOrSilviaProfile(collab) || isSabrinnaProfile(collab) || isJivanildoProfile(collab);
     }
 
     function findWhatysonCollab() {
@@ -11677,6 +11683,10 @@
 
     function findSabrinnaCollab() {
       return collaborators.find(c => isSabrinnaProfile(c)) || null;
+    }
+
+    function findJivanildoCollab() {
+      return collaborators.find(c => isJivanildoProfile(c)) || null;
     }
 
     function findVivianeCollab() {
@@ -12240,7 +12250,8 @@
       const whatyson = findWhatysonCollab();
       const silvia = findSilviaNascimentoCollab();
       const sabrinna = findSabrinnaCollab();
-      if (!whatyson || !silvia || !sabrinna) {
+      const jivanildo = findJivanildoCollab();
+      if (!whatyson || !silvia || !sabrinna || !jivanildo) {
         card.classList.add('hidden');
         return;
       }
@@ -12248,6 +12259,7 @@
       const wSched = scheduleData[whatyson.id] || [];
       const sSched = scheduleData[silvia.id] || [];
       const sbSched = scheduleData[sabrinna.id] || [];
+      const jSched = scheduleData[jivanildo.id] || [];
       const monthIndex = MONTH_INDEXES[currentMonth] ?? (new Date().getMonth());
       const now = new Date();
       const curYear = now.getFullYear() + (monthIndex < now.getMonth() ? 1 : 0); /* jan visto em dez é do ano seguinte */
@@ -12262,8 +12274,9 @@
         const wShift = wSched[day - 1] || '-';
         const sShift = sSched[day - 1] || '-';
         const sbShift = sbSched[day - 1] || '-';
-        if (dayOffShifts.includes(wShift) && dayOffShifts.includes(sShift) && dayOffShifts.includes(sbShift)) {
-          matches.push({ day, wShift, sShift, sbShift });
+        const jShift = jSched[day - 1] || '-';
+        if (dayOffShifts.includes(wShift) && dayOffShifts.includes(sShift) && dayOffShifts.includes(sbShift) && dayOffShifts.includes(jShift)) {
+          matches.push({ day, wShift, sShift, sbShift, jShift });
         }
       }
 
@@ -12272,7 +12285,7 @@
       if (matches.length === 0) {
         listEl.innerHTML = `
           <div class="bg-white/80 rounded-xl border border-slate-200/70 p-3 text-xs text-slate-500 text-center font-medium">
-            Nenhum dia encontrado em <strong>${monthDisplay}</strong> com Whatyson, Silvia e Sabrinna de folga juntos.
+            Nenhum dia encontrado em <strong>${monthDisplay}</strong> com Whatyson, Silvia, Sabrinna e Jivanildo de folga juntos.
           </div>
         `;
       } else {
@@ -12283,6 +12296,7 @@
           const wStyle = SHIFT_STYLES[m.wShift] || SHIFT_STYLES['FG'];
           const sStyle = SHIFT_STYLES[m.sShift] || SHIFT_STYLES['FG'];
           const sbStyle = SHIFT_STYLES[m.sbShift] || SHIFT_STYLES['FG'];
+          const jStyle = SHIFT_STYLES[m.jShift] || SHIFT_STYLES['FG'];
 
           return `
             <div class="bg-white rounded-xl border ${isToday ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-purple-200/70'} px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
@@ -12301,6 +12315,9 @@
                 </span>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${sbStyle.badge}">
                   Sabrinna (${m.sbShift})
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${jStyle.badge}">
+                  Jivanildo (${m.jShift})
                 </span>
               </div>
             </div>
