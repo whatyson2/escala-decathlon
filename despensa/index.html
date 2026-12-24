@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Despensa Virtual Inteligente</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leitor de QR Code da nota fiscal -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- Leitor de PDF da nota impressa da SEFAZ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- OCR pra reconhecer os produtos na foto da nota -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-full flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- CABEÇALHO -->
+    <header class="bg-white border-b border-slate-100 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-md mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2.5">
+                <div class="bg-emerald-600 text-white p-2 rounded-xl shadow-md shadow-emerald-600/20">
+                    <i class="fa-solid fa-basket-shopping text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-base leading-tight">Minha Despensa</h1>
+                    <p class="text-[11px] text-slate-500 font-medium">Controle Inteligente & Notas Fiscais</p>
+                </div>
+            </div>
+            <button onclick="openSettingsModal()" class="w-9 h-9 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-full flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-gear text-sm"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL (ABAS) -->
+    <main class="flex-1 max-w-md w-full mx-auto p-4 pb-28 overflow-y-auto">
+
+        <!-- ABA 1: DESPENSA -->
+        <div id="tab-pantry" class="space-y-4">
+            <!-- Barra de Busca e Filtro de Categoria -->
+            <div class="flex gap-2">
+                <div class="relative flex-1">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-search text-xs"></i>
+                    </span>
+                    <input type="text" id="search-pantry" oninput="renderPantry()" placeholder="Buscar na despensa..." class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs">
+                </div>
+                <select id="filter-category" onchange="renderPantry()" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs">
+                    <option value="">Todas</option>
+                    <option value="Mercearia">Mercearia</option>
+                    <option value="Laticínios">Laticínios</option>
+                    <option value="Hortifrúti">Hortifrúti</option>
+                    <option value="Bebidas">Bebidas</option>
+                    <option value="Limpeza">Limpeza</option>
+                    <option value="Outros">Outros</option>
+                </select>
+            </div>
+
+            <!-- Grade de Itens da Despensa (2 Colunas) -->
+            <div id="pantry-grid" class="grid grid-cols-2 gap-3">
+                <!-- Preenchido via JavaScript -->
+            </div>
+        </div>
+
+        <!-- ABA 2: LISTA DE COMPRAS -->
+        <div id="tab-shopping" class="space-y-4 hidden">
+            <div class="flex justify-between items-center bg-emerald-50 border border-emerald-100 p-3 rounded-2xl">
+                <div>
+                    <h3 class="font-bold text-emerald-900 text-xs">Itens Faltantes</h3>
+                    <p class="text-[10px] text-emerald-700">Adicionados ao zerar a despensa ou manualmente</p>
+                </div>
+                <button onclick="openShoppingModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-medium transition shadow-sm cursor-pointer flex items-center space-x-1">
+                    <i class="fa-solid fa-plus text-[10px]"></i>
+                    <span>Comprar</span>
+                </button>
+            </div>
+            <div id="shopping-list" class="space-y-2">
+                <!-- Preenchido via JavaScript -->
+            </div>
+        </div>
+
+        <!-- ABA 3: HISTÓRICO -->
+        <div id="tab-history" class="space-y-4 hidden">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-slate-900 text-sm">Notas Importadas</h3>
+                <button onclick="clearHistory()" class="text-xs text-rose-600 hover:underline cursor-pointer">Limpar Histórico</button>
+            </div>
+            <div id="history-list" class="space-y-3">
+                <!-- Preenchido via JavaScript -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- BOTÃO FLUTUANTE DE AÇÕES (Acima do menu inferior) -->
+    <div class="fixed bottom-16 left-0 right-0 z-30 flex justify-center pointer-events-none px-4">
+        <div class="bg-white/90 backdrop-blur-md border border-slate-200/80 p-1.5 rounded-2xl shadow-xl flex items-center gap-2 pointer-events-auto">
+            <button onclick="openScanModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-md shadow-emerald-600/25 flex items-center space-x-1.5 transition active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-camera text-xs"></i>
+                <span>Escanear Nota</span>
+            </button>
+            <button onclick="openItemModal()" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-md shadow-slate-900/15 flex items-center space-x-1.5 transition active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-plus text-xs"></i>
+                <span>Novo Item</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- BARRA INFERIOR DE NAVEGAÇÃO -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-100 z-40 py-2.5 px-4 shadow-lg">
+        <div class="max-w-md mx-auto flex items-center justify-center">
+            <!-- Alternador de Abas -->
+            <div class="flex bg-slate-100 p-1 rounded-xl w-full max-w-xs justify-around">
+                <button onclick="switchTab('pantry')" id="btn-tab-pantry" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 bg-white shadow-xs transition cursor-pointer text-center">Despensa</button>
+                <button onclick="switchTab('shopping')" id="btn-tab-shopping" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition cursor-pointer text-center">Compras</button>
+                <button onclick="switchTab('history')" id="btn-tab-history" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition cursor-pointer text-center">Histórico</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- NOTIFICAÇÃO FLUANTE (TOAST) -->
+    <div id="toast-notification" class="fixed top-16 left-1/2 transform -translate-x-1/2 z-50 bg-slate-900/95 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-medium flex items-center space-x-2 transition-all duration-300 opacity-0 pointer-events-none translate-y-[-10px]">
+        <i class="fa-solid fa-cart-shopping text-emerald-400"></i>
+        <span id="toast-message">Item enviado para a lista de compras!</span>
+    </div>
+
+    <!-- MODAL DE CARREGAMENTO / LOADING DA IA COM ANIMAÇÃO MELHORADA -->
+    <div id="loading-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-6 text-center space-y-4 shadow-2xl">
+            <div class="relative w-16 h-16 mx-auto">
+                <div class="absolute inset-0 rounded-full border-4 border-emerald-100"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-emerald-600 border-t-transparent animate-spin"></div>
+                <div class="absolute inset-0 flex items-center justify-center text-emerald-600">
+                    <i class="fa-solid fa-receipt text-lg animate-pulse"></i>
+                </div>
+            </div>
+            <div class="space-y-1">
+                <h4 class="font-bold text-slate-900 text-sm">Processando Nota Fiscal...</h4>
+                <p id="loading-status-text" class="text-[11px] text-slate-500">Analisando imagem e extraindo produtos com inteligência artificial...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ESCANEAR NOTA FISCAL (CÂMERA) -->
+    <div id="scan-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div class="flex items-center space-x-2">
+                    <div class="bg-emerald-100 text-emerald-700 p-2 rounded-xl">
+                        <i class="fa-solid fa-camera text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">Capturar ou Importar Nota Fiscal</h3>
+                        <p class="text-[10px] text-slate-500">Tire uma foto ou importe a imagem do cupom</p>
+                    </div>
+                </div>
+                <button onclick="closeScanModal()" class="text-slate-400 hover:text-slate-600 p-2 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <!-- BUSCAR NOTA PELO QR CODE -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-qrcode text-emerald-700"></i>
+                        <h4 class="font-bold text-slate-800 text-xs">Buscar nota pelo QR Code</h4>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Aponte a câmera para o QR Code do cupom fiscal. O app lê a chave da nota e busca os itens na SEFAZ.</p>
+                    <div id="qr-reader" class="hidden rounded-xl overflow-hidden bg-black"></div>
+                    <button type="button" id="btn-qr-start" onclick="startQrScanner()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-xs font-semibold transition cursor-pointer shadow-md shadow-emerald-600/20 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-qrcode text-xs"></i>
+                        <span>Ler QR Code da Nota</span>
+                    </button>
+                    <button type="button" id="btn-qr-stop" onclick="stopQrScanner()" class="hidden w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer">
+                        Parar câmera
+                    </button>
+                    <div class="flex gap-2">
+                        <input type="text" id="qr-chave-input" inputmode="numeric" placeholder="Ou digite/cole a chave de 44 dígitos" class="flex-1 min-w-0 bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="button" onclick="searchInvoiceByKey()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 rounded-xl text-xs font-semibold cursor-pointer shrink-0">Buscar</button>
+                    </div>
+                    <div id="qr-result" class="hidden bg-white border border-emerald-200 rounded-xl p-3 space-y-2"></div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-3">
+                    <div class="w-14 h-14 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto text-xl shadow-sm">
+                        <i class="fa-solid fa-file-image"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <h4 class="font-bold text-slate-800 text-xs">Cupom Fiscal</h4>
+                        <p class="text-[11px] text-slate-500">Fotografe com a câmera ou escolha uma imagem salva no dispositivo.</p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <!-- Input para Tirar Foto -->
+                        <input type="file" id="camera-photo-input" accept="image/*" capture="environment" class="hidden" onchange="processCameraPhoto(event)">
+                        <button type="button" onclick="document.getElementById('camera-photo-input').click()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-xs font-semibold transition cursor-pointer shadow-md shadow-emerald-600/20 text-center flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-camera text-xs"></i>
+                            <span>Tirar Foto e Reconhecer Produtos</span>
+                        </button>
+
+                        <!-- Botão de Importar Imagem da Galeria/Arquivo -->
+                        <input type="file" id="gallery-image-input" accept="image/*" class="hidden" onchange="processCameraPhoto(event)">
+                        <button type="button" onclick="document.getElementById('gallery-image-input').click()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl text-xs font-semibold transition cursor-pointer text-center flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-image text-xs"></i>
+                            <span>Importar Foto e Reconhecer Produtos</span>
+                        </button>
+                        <!-- PDF salvo em Imprimir na tela da SEFAZ -->
+                        <input type="file" id="invoice-pdf-input" accept="application/pdf,.pdf" class="hidden" onchange="processInvoicePdf(event)">
+                        <button type="button" onclick="document.getElementById('invoice-pdf-input').click()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl text-xs font-semibold transition cursor-pointer shadow-md shadow-blue-600/20 text-center flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-file-pdf text-xs"></i>
+                            <span>Importar PDF da SEFAZ (Imprimir)</span>
+                        </button>
+                        <p class="text-[11px] text-slate-500">Na tela da SEFAZ, toque em Imprimir, salve como PDF e importe o arquivo aqui. Os produtos vêm direto pra lista.</p>
+                        <!-- Colar o texto todo da página da SEFAZ -->
+                        <div class="border-t border-slate-100 pt-3 space-y-2">
+                            <p class="text-[11px] font-semibold text-slate-700">Colar texto da página da SEFAZ</p>
+                            <textarea id="sefaz-paste-text" rows="4" placeholder="Na tela da SEFAZ, selecione tudo, copie e cole aqui o texto todo da página..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                            <button type="button" onclick="importSefazPastedText()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl text-xs font-semibold transition cursor-pointer text-center flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-paste text-xs"></i>
+                                <span>Pegar Produtos do Texto Colado</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: REVISAR E EDITAR ITENS DA NOTA ESCANEADA -->
+    <div id="review-invoice-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-sm">Revisar Itens da Nota</h3>
+                    <p class="text-[10px] text-slate-500">Ajuste os nomes dos produtos antes de enviar</p>
+                </div>
+                <button onclick="closeReviewModal()" class="text-slate-400 hover:text-slate-600 p-2 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <div id="review-items-container" class="space-y-3 max-h-[50vh] overflow-y-auto pr-1">
+                <!-- Preenchido via JavaScript -->
+            </div>
+
+            <button onclick="confirmAndSaveInvoiceItems()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-xs font-semibold transition shadow-md shadow-emerald-600/20 cursor-pointer">
+                Confirmar e Enviar para Despensa
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: ADICIONAR / EDITAR ITEM NA DESPENSA -->
+    <div id="item-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 id="item-modal-title" class="font-bold text-slate-900 text-sm">Novo Item na Despensa</h3>
+                <button onclick="closeItemModal()" class="text-slate-400 hover:text-slate-600 p-2 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="item-form" onsubmit="saveItem(event)" class="space-y-3">
+                <input type="hidden" id="item-id">
+                <div class="space-y-1">
+                    <label class="block font-medium text-slate-700 text-xs">Nome do Produto</label>
+                    <input type="text" id="item-name" required placeholder="Ex: Arroz Tio João 5kg" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="space-y-1">
+                        <label class="block font-medium text-slate-700 text-xs">Quantidade</label>
+                        <input type="number" id="item-qty" min="1" value="1" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block font-medium text-slate-700 text-xs">Unidade</label>
+                        <select id="item-unit" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="un">Unidade (un)</option>
+                            <option value="kg">Quilo (kg)</option>
+                            <option value="g">Grama (g)</option>
+                            <option value="L">Litro (L)</option>
+                            <option value="ml">Mililitro (ml)</option>
+                            <option value="pct">Pacote (pct)</option>
+                            <option value="cx">Caixa (cx)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="space-y-1">
+                        <label class="block font-medium text-slate-700 text-xs">Categoria</label>
+                        <select id="item-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="Mercearia">Mercearia</option>
+                            <option value="Laticínios">Laticínios</option>
+                            <option value="Hortifrúti">Hortifrúti</option>
+                            <option value="Bebidas">Bebidas</option>
+                            <option value="Limpeza">Limpeza</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block font-medium text-slate-700 text-xs">Validade</label>
+                        <input type="date" id="item-expiry" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-semibold transition shadow-md shadow-emerald-600/20 cursor-pointer mt-2">Salvar Item</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADICIONAR / EDITAR ITEM NA LISTA DE COMPRAS -->
+    <div id="shopping-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 id="shopping-modal-title" class="font-bold text-slate-900 text-sm">Adicionar à Lista de Compras</h3>
+                <button onclick="closeShoppingModal()" class="text-slate-400 hover:text-slate-600 p-2 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="shopping-form" onsubmit="saveShoppingItem(event)" class="space-y-3">
+                <input type="hidden" id="shopping-id">
+                <div class="space-y-1">
+                    <label class="block font-medium text-slate-700 text-xs">Nome do Produto</label>
+                    <input type="text" id="shopping-name" required placeholder="Ex: Café em Pó 500g" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="space-y-1">
+                        <label class="block font-medium text-slate-700 text-xs">Quantidade Desejada</label>
+                        <input type="number" id="shopping-qty" min="1" value="1" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block font-medium text-slate-700 text-xs">Categoria</label>
+                        <select id="shopping-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="Mercearia">Mercearia</option>
+                            <option value="Laticínios">Laticínios</option>
+                            <option value="Hortifrúti">Hortifrúti</option>
+                            <option value="Bebidas">Bebidas</option>
+                            <option value="Limpeza">Limpeza</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-semibold transition shadow-md shadow-emerald-600/20 cursor-pointer mt-2">Salvar na Lista</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIGURAÇÕES -->
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-900 text-sm">Configurações</h3>
+                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 p-2 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <button onclick="resetData()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-2 cursor-pointer">
+                    <i class="fa-solid fa-trash-can text-xs"></i>
+                    <span>Restaurar Dados Padrão</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DA APLICAÇÃO -->
+    <script>
+        // Dados Iniciais / LocalStorage
+        let pantryItems = JSON.parse(localStorage.getItem('pantry_items')) || [
+            { id: 1, name: 'Arroz Branco 5kg', qty: 2, unit: 'pct', category: 'Mercearia', expiry: '2027-06-15' },
+            { id: 2, name: 'Feijão Carioca 1kg', qty: 3, unit: 'pct', category: 'Mercearia', expiry: '2027-04-10' },
+            { id: 3, name: 'Leite Integral 1L', qty: 6, unit: 'L', category: 'Laticínios', expiry: '2026-03-20' },
+            { id: 4, name: 'Óleo de Soja 900ml', qty: 2, unit: 'un', category: 'Mercearia', expiry: '2027-12-01' },
+            { id: 5, name: 'Açúcar Cristal 1kg', qty: 1, unit: 'pct', category: 'Mercearia', expiry: '2027-08-30' }
+        ];
+
+        let shoppingList = JSON.parse(localStorage.getItem('shopping_list')) || [
+            { id: 101, name: 'Café em Pó 500g', qty: 2, category: 'Mercearia' },
+            { id: 102, name: 'Sabão em Pó 1kg', qty: 1, category: 'Limpeza' }
+        ];
+
+        let historyItems = JSON.parse(localStorage.getItem('history_items')) || [];
+        let tempScannedItems = [];
+
+        // Inicialização
+        window.onload = function() {
+            renderPantry();
+            renderShopping();
+            renderHistory();
+            importarDaSefazPeloEndereco();
+        };
+
+        // Itens vindos da tela da SEFAZ pelo favorito "Puxar pra Despensa":
+        // chegam no endereço, depois do #, e abrem direto pra revisar.
+        function importarDaSefazPeloEndereco() {
+            try {
+                const hash = window.location.hash || '';
+                if (!hash.startsWith('#sefaz=')) return;
+                const texto = decodeURIComponent(escape(atob(decodeURIComponent(hash.slice(7)))));
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+                const parsed = parseInvoicePhotoText(texto);
+                if (!parsed.items.length) { alert('Recebi o texto da tela, mas não achei produtos nele. Confira se os itens da nota estavam aparecendo antes de tocar no favorito.'); return; }
+                window.currentScannedHeader = {
+                    store: parsed.store || 'Estabelecimento',
+                    date: parsed.date || new Date().toISOString().split('T')[0],
+                    totalValue: parsed.totalValue || 'R$ 0,00'
+                };
+                tempScannedItems = parsed.items;
+                renderReviewItems();
+                openReviewModal();
+                showToast(parsed.items.length + ' produto(s) puxado(s) da SEFAZ!');
+            } catch (e) { alert('Chegou um texto da SEFAZ, mas não consegui abrir. Toca no favorito de novo na tela dos itens.'); }
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('pantry_items', JSON.stringify(pantryItems));
+            localStorage.setItem('shopping_list', JSON.stringify(shoppingList));
+            localStorage.setItem('history_items', JSON.stringify(historyItems));
+        }
+
+        // Alternância de Abas
+        function switchTab(tabName) {
+            document.getElementById('tab-pantry').classList.add('hidden');
+            document.getElementById('tab-shopping').classList.add('hidden');
+            document.getElementById('tab-history').classList.add('hidden');
+
+            document.getElementById('btn-tab-pantry').className = "flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition cursor-pointer text-center";
+            document.getElementById('btn-tab-shopping').className = "flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition cursor-pointer text-center";
+            document.getElementById('btn-tab-history').className = "flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition cursor-pointer text-center";
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            document.getElementById(`btn-tab-${tabName}`).className = "flex-1 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 bg-white shadow-xs transition cursor-pointer text-center";
+        }
+
+        // Modais de Controle
+        function openScanModal() { document.getElementById('scan-modal').classList.remove('hidden'); }
+        function closeScanModal() { stopQrScanner(); document.getElementById('scan-modal').classList.add('hidden'); }
+
+        function openReviewModal() { document.getElementById('review-invoice-modal').classList.remove('hidden'); }
+        function closeReviewModal() { document.getElementById('review-invoice-modal').classList.add('hidden'); }
+
+        function openItemModal(id = null) {
+            document.getElementById('item-modal').classList.remove('hidden');
+            if (id) {
+                const item = pantryItems.find(i => i.id === id);
+                if (item) {
+                    document.getElementById('item-modal-title').innerText = "Editar Item";
+                    document.getElementById('item-id').value = item.id;
+                    document.getElementById('item-name').value = item.name;
+                    document.getElementById('item-qty').value = item.qty;
+                    document.getElementById('item-unit').value = item.unit;
+                    document.getElementById('item-category').value = item.category;
+                    document.getElementById('item-expiry').value = item.expiry || '';
+                }
+            } else {
+                document.getElementById('item-modal-title').innerText = "Novo Item na Despensa";
+                document.getElementById('item-form').reset();
+                document.getElementById('item-id').value = '';
+            }
+        }
+        function closeItemModal() { document.getElementById('item-modal').classList.add('hidden'); }
+
+        function openShoppingModal(id = null) {
+            document.getElementById('shopping-modal').classList.remove('hidden');
+            if (id) {
+                const item = shoppingList.find(i => i.id === id);
+                if (item) {
+                    document.getElementById('shopping-modal-title').innerText = "Editar Item da Lista";
+                    document.getElementById('shopping-id').value = item.id;
+                    document.getElementById('shopping-name').value = item.name;
+                    document.getElementById('shopping-qty').value = item.qty;
+                    document.getElementById('shopping-category').value = item.category;
+                }
+            } else {
+                document.getElementById('shopping-modal-title').innerText = "Adicionar à Lista de Compras";
+                document.getElementById('shopping-form').reset();
+                document.getElementById('shopping-id').value = '';
+            }
+        }
+        function closeShoppingModal() { document.getElementById('shopping-modal').classList.add('hidden'); }
+
+        function openSettingsModal() { document.getElementById('settings-modal').classList.remove('hidden'); }
+        function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+
+        function resetData() {
+            if (confirm("Deseja restaurar os dados padrão da aplicação?")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // Salvar Item na Despensa
+        function saveItem(event) {
+            event.preventDefault();
+            const id = document.getElementById('item-id').value;
+            const name = document.getElementById('item-name').value;
+            const qty = parseInt(document.getElementById('item-qty').value);
+            const unit = document.getElementById('item-unit').value;
+            const category = document.getElementById('item-category').value;
+            const expiry = document.getElementById('item-expiry').value;
+
+            if (id) {
+                const item = pantryItems.find(i => i.id == id);
+                if (item) {
+                    item.name = name;
+                    item.qty = qty;
+                    item.unit = unit;
+                    item.category = category;
+                    item.expiry = expiry;
+                }
+            } else {
+                pantryItems.push({
+                    id: Date.now(),
+                    name,
+                    qty,
+                    unit,
+                    category,
+                    expiry
+                });
+                removeFromShoppingByName(name);
+            }
+
+            saveToStorage();
+            renderPantry();
+            closeItemModal();
+        }
+
+        // Salvar Item na Lista de Compras
+        function saveShoppingItem(event) {
+            event.preventDefault();
+            const id = document.getElementById('shopping-id').value;
+            const name = document.getElementById('shopping-name').value;
+            const qty = parseInt(document.getElementById('shopping-qty').value);
+            const category = document.getElementById('shopping-category').value;
+
+            if (id) {
+                const item = shoppingList.find(i => i.id == id);
+                if (item) {
+                    item.name = name;
+                    item.qty = qty;
+                    item.category = category;
+                }
+            } else {
+                shoppingList.push({
+                    id: Date.now(),
+                    name,
+                    qty,
+                    category
+                });
+            }
+
+            saveToStorage();
+            renderShopping();
+            closeShoppingModal();
+        }
+
+        // Verificação e remoção da lista de compras se o nome já existir
+        function removeFromShoppingByName(productName) {
+            const cleanName = productName.trim().toLowerCase();
+            const initialLength = shoppingList.length;
+            shoppingList = shoppingList.filter(item => item.name.trim().toLowerCase() !== cleanName);
+            if (shoppingList.length !== initialLength) {
+                renderShopping();
+            }
+        }
+
+        // Renderizar Despensa
+        function renderPantry() {
+            const grid = document.getElementById('pantry-grid');
+            const search = document.getElementById('search-pantry').value.toLowerCase();
+            const categoryFilter = document.getElementById('filter-category').value;
+
+            grid.innerHTML = '';
+
+            const filtered = pantryItems.filter(item => {
+                const matchesSearch = item.name.toLowerCase().includes(search);
+                const matchesCat = categoryFilter === '' || item.category === categoryFilter;
+                return matchesSearch && matchesCat;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-2 text-center py-10 space-y-2">
+                        <i class="fa-solid fa-box-open text-3xl text-slate-300"></i>
+                        <p class="text-xs text-slate-500">Nenhum item encontrado na despensa.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const expiryDate = item.expiry ? new Date(item.expiry) : null;
+                const today = new Date();
+                let expiryClass = 'text-slate-500';
+                let expiryText = item.expiry ? `Val: ${item.expiry.split('-').reverse().join('/')}` : 'Sem validade';
+
+                if (expiryDate) {
+                    const diffDays = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+                    if (diffDays < 0) {
+                        expiryClass = 'text-rose-600 font-bold';
+                        expiryText = 'Vencido!';
+                    } else if (diffDays <= 7) {
+                        expiryClass = 'text-amber-600 font-semibold';
+                        expiryText = `Vence em ${diffDays}d`;
+                    }
+                }
+
+                const card = document.createElement('div');
+                card.className = "bg-white border border-slate-200/80 rounded-2xl p-3.5 flex flex-col justify-between shadow-xs hover:shadow-md transition group relative";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start gap-1">
+                            <span class="text-[10px] font-semibold px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full">${item.category}</span>
+                            <div class="flex items-center space-x-1">
+                                <button onclick="openItemModal(${item.id})" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer" title="Editar">
+                                    <i class="fa-solid fa-pen text-[10px]"></i>
+                                </button>
+                                <button onclick="deletePantryItem(${item.id})" class="text-slate-400 hover:text-rose-600 p-1 cursor-pointer" title="Excluir">
+                                    <i class="fa-solid fa-trash text-[10px]"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-xs mt-2 line-clamp-2">${item.name}</h4>
+                    </div>
+
+                    <div class="mt-3 pt-2 border-t border-slate-100 flex flex-col gap-2">
+                        <!-- Quantidade Centralizada -->
+                        <div class="flex items-center justify-center space-x-2 bg-slate-50 py-1.5 px-2 rounded-xl">
+                            <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 bg-white hover:bg-slate-200 text-slate-700 rounded-lg shadow-2xs flex items-center justify-center font-bold text-xs transition cursor-pointer">-</button>
+                            <span class="font-bold text-slate-900 text-xs text-center min-w-[28px]">${item.qty} <span class="text-[10px] font-normal text-slate-500">${item.unit}</span></span>
+                            <button onclick="updateQty(${item.id}, 1)" class="w-6 h-6 bg-white hover:bg-slate-200 text-slate-700 rounded-lg shadow-2xs flex items-center justify-center font-bold text-xs transition cursor-pointer">+</button>
+                        </div>
+                        
+                        <!-- Validade Responsiva -->
+                        <div class="flex items-center justify-center text-[10px] ${expiryClass} truncate px-1" title="${expiryText}">
+                            <i class="fa-regular fa-clock mr-1 shrink-0"></i>
+                            <span class="truncate">${expiryText}</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Atualizar Quantidade na Despensa (Se zerar, exclui da despensa e adiciona nas compras)
+        function updateQty(id, change) {
+            const index = pantryItems.findIndex(i => i.id === id);
+            if (index !== -1) {
+                pantryItems[index].qty += change;
+                if (pantryItems[index].qty <= 0) {
+                    const removedItem = pantryItems.splice(index, 1)[0];
+                    const existsInShopping = shoppingList.some(s => s.name.trim().toLowerCase() === removedItem.name.trim().toLowerCase());
+                    if (!existsInShopping) {
+                        shoppingList.push({
+                            id: Date.now(),
+                            name: removedItem.name,
+                            qty: 1,
+                            category: removedItem.category
+                        });
+                        showToast(`"${removedItem.name}" foi zerado e enviado para a lista de compras!`);
+                    } else {
+                        showToast(`"${removedItem.name}" foi removido da despensa.`);
+                    }
+                }
+                saveToStorage();
+                renderPantry();
+                renderShopping();
+            }
+        }
+
+        function deletePantryItem(id) {
+            const index = pantryItems.findIndex(i => i.id === id);
+            if (index !== -1) {
+                const removedItem = pantryItems[index];
+                pantryItems.splice(index, 1);
+                
+                const existsInShopping = shoppingList.some(s => s.name.trim().toLowerCase() === removedItem.name.trim().toLowerCase());
+                if (!existsInShopping) {
+                    shoppingList.push({
+                        id: Date.now(),
+                        name: removedItem.name,
+                        qty: 1,
+                        category: removedItem.category
+                    });
+                    showToast(`"${removedItem.name}" foi enviado para a lista de compras!`);
+                } else {
+                    showToast(`"${removedItem.name}" foi removido da despensa.`);
+                }
+
+                saveToStorage();
+                renderPantry();
+                renderShopping();
+            }
+        }
+
+        // Mostrar Notificação Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.innerText = message;
+            
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-[-10px]');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-[-10px]');
+            }, 3000);
+        }
+
+        // Renderizar Lista de Compras
+        function renderShopping() {
+            const list = document.getElementById('shopping-list');
+            list.innerHTML = '';
+
+            if (shoppingList.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-10 space-y-2">
+                        <i class="fa-solid fa-check-circle text-3xl text-emerald-300"></i>
+                        <p class="text-xs text-slate-500">Sua lista de compras está vazia!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            shoppingList.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "bg-white border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between shadow-xs hover:shadow-md transition";
+                div.innerHTML = `
+                    <div class="flex items-center space-x-3 cursor-pointer flex-1" onclick="openShoppingModal(${item.id})">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0">
+                            ${item.qty}
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-xs">${item.name}</h4>
+                            <span class="text-[10px] text-slate-500">${item.category}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-1">
+                        <button onclick="buyAndMoveToPantry(${item.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition cursor-pointer flex items-center space-x-1" title="Comprado / Enviar para Despensa">
+                            <i class="fa-solid fa-check text-[10px]"></i>
+                            <span>Comprar</span>
+                        </button>
+                        <button onclick="deleteShoppingItem(${item.id})" class="text-slate-400 hover:text-rose-600 p-2 cursor-pointer" title="Excluir">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function buyAndMoveToPantry(id) {
+            const index = shoppingList.findIndex(i => i.id === id);
+            if (index !== -1) {
+                const item = shoppingList.splice(index, 1)[0];
+                pantryItems.push({
+                    id: Date.now(),
+                    name: item.name,
+                    qty: item.qty,
+                    unit: 'un',
+                    category: item.category,
+                    expiry: new Date(Date.now() + 90*24*60*60*1000).toISOString().split('T')[0]
+                });
+                saveToStorage();
+                renderPantry();
+                renderShopping();
+            }
+        }
+
+        function deleteShoppingItem(id) {
+            shoppingList = shoppingList.filter(i => i.id !== id);
+            saveToStorage();
+            renderShopping();
+        }
+
+
+        /* ===== Buscar nota fiscal pelo QR Code (NFC-e) =====
+           O QR do cupom traz o endereço da SEFAZ do estado e a chave de
+           acesso de 44 dígitos. Lemos a chave, tentamos buscar a página
+           da nota e extrair os itens; se a SEFAZ bloquear a leitura
+           automática, mostramos a chave e o botão pra abrir a nota lá. */
+        // Ponte Apps Script que busca a nota no servidor (sem bloqueio de
+        // CORS do navegador). Cole aqui a URL implantada do
+        // scripts/ConsultaNotaFiscal.gs quando ele estiver no ar.
+        const NOTA_FISCAL_BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbwcqNa2ORmBHJIOChXTx7Z3y-vqQtnhdHxpHZxDuFfCDI6kqzRcTqZKchEccuzWZG3C/exec';
+        let qrScanner = null;
+        let qrBusy = false;
+
+        async function startQrScanner() {
+            const readerEl = document.getElementById('qr-reader');
+            const startBtn = document.getElementById('btn-qr-start');
+            const stopBtn = document.getElementById('btn-qr-stop');
+            if (typeof Html5Qrcode === 'undefined') {
+                alert('Leitor de QR Code não carregou. Confira a internet e tente de novo.');
+                return;
+            }
+            readerEl.classList.remove('hidden');
+            startBtn.classList.add('hidden');
+            stopBtn.classList.remove('hidden');
+            try {
+                qrScanner = new Html5Qrcode('qr-reader');
+                await qrScanner.start(
+                    { facingMode: 'environment' },
+                    { fps: 10, qrbox: { width: 230, height: 230 } },
+                    (decodedText) => { handleQrInvoiceText(decodedText); },
+                    () => {}
+                );
+            } catch (err) {
+                console.error('Erro ao abrir câmera do QR:', err);
+                stopQrScanner();
+                alert('Não foi possível abrir a câmera. Permita o acesso à câmera ou digite a chave da nota.');
+            }
+        }
+
+        async function stopQrScanner() {
+            const readerEl = document.getElementById('qr-reader');
+            const startBtn = document.getElementById('btn-qr-start');
+            const stopBtn = document.getElementById('btn-qr-stop');
+            if (readerEl) readerEl.classList.add('hidden');
+            if (startBtn) startBtn.classList.remove('hidden');
+            if (stopBtn) stopBtn.classList.add('hidden');
+            if (qrScanner) {
+                const scanner = qrScanner;
+                qrScanner = null;
+                try { await scanner.stop(); } catch (e) {}
+                try { scanner.clear(); } catch (e) {}
+            }
+        }
+
+        function extractInvoiceKey(text) {
+            const raw = String(text || '');
+            try {
+                const url = new URL(raw);
+                const p = url.searchParams.get('p') || '';
+                const fromP = p.split('|')[0].replace(/\D/g, '');
+                if (fromP.length === 44) return fromP;
+                const ch = (url.searchParams.get('chNFe') || url.searchParams.get('chave') || '').replace(/\D/g, '');
+                if (ch.length === 44) return ch;
+            } catch (e) {}
+            const digits = raw.replace(/\D/g, '');
+            const match = digits.match(/\d{44}/);
+            return match ? match[0] : '';
+        }
+
+        function invoiceConsultUrl(text, key) {
+            const raw = String(text || '').trim();
+            // Link completo do QR (com o código de validação) abre a nota
+            // direto. Só a chave digitada, sem esse código, cai na entrada
+            // da consulta, onde marca a caixa de verificação.
+            if (/^https?:\/\//i.test(raw)) return raw;
+            // Goiás (52): consulta oficial da NFC-e
+            return 'https://nfeweb.sefaz.go.gov.br/nfeweb/sites/nfe/consulta-completa';
+        }
+
+        function formatInvoiceKey(key) {
+            return key.replace(/(\d{4})(?=\d)/g, '$1 ');
+        }
+
+        async function handleQrInvoiceText(text) {
+            if (qrBusy) return;
+            qrBusy = true;
+            await stopQrScanner();
+            const key = extractInvoiceKey(text);
+            if (!key) {
+                qrBusy = false;
+                alert('Esse QR Code não parece ser de uma nota fiscal. Aponte para o QR Code do cupom.');
+                return;
+            }
+            document.getElementById('qr-chave-input').value = key;
+            await fetchInvoiceByKey(key, invoiceConsultUrl(text, key));
+            qrBusy = false;
+        }
+
+        async function searchInvoiceByKey() {
+            const input = document.getElementById('qr-chave-input');
+            const key = extractInvoiceKey(input.value);
+            if (!key) {
+                alert('Digite ou cole a chave completa da nota, com 44 dígitos.');
+                return;
+            }
+            input.value = key;
+            await fetchInvoiceByKey(key, invoiceConsultUrl('', key));
+        }
+
+        function showQrResult(html) {
+            const box = document.getElementById('qr-result');
+            box.innerHTML = html;
+            box.classList.remove('hidden');
+        }
+
+        async function fetchInvoiceByKey(key, consultUrl) {
+            showQrResult('<p class="text-[11px] text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Buscando a nota na SEFAZ...</p>');
+            const proxies = [
+                'https://api.allorigins.win/raw?url=' + encodeURIComponent(consultUrl),
+                'https://corsproxy.io/?url=' + encodeURIComponent(consultUrl)
+            ];
+            if (NOTA_FISCAL_BRIDGE_URL) {
+                try {
+                    const bridgeResp = await fetch(NOTA_FISCAL_BRIDGE_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'consultarNota', url: consultUrl, chave: key })
+                    });
+                    const bridgeData = await bridgeResp.json();
+                    if (bridgeData && bridgeData.ok && bridgeData.html) {
+                        const parsedBridge = parseInvoiceHtml(bridgeData.html);
+                        if (parsedBridge && parsedBridge.items.length) {
+                            window.currentScannedHeader = {
+                                store: parsedBridge.store || 'Estabelecimento',
+                                date: parsedBridge.date || new Date().toISOString().split('T')[0],
+                                totalValue: parsedBridge.totalValue || 'R$ 0,00'
+                            };
+                            tempScannedItems = parsedBridge.items;
+                            closeScanModal();
+                            renderReviewItems();
+                            openReviewModal();
+                            showToast('Nota encontrada pelo QR Code! Confira os itens.');
+                            return;
+                        }
+                    }
+                } catch (e) { /* segue pros outros caminhos */ }
+            }
+            for (const proxyUrl of proxies) {
+                try {
+                    const resp = await fetch(proxyUrl);
+                    if (!resp.ok) continue;
+                    const html = await resp.text();
+                    const parsed = parseInvoiceHtml(html);
+                    if (parsed && parsed.items.length) {
+                        window.currentScannedHeader = {
+                            store: parsed.store || 'Estabelecimento',
+                            date: parsed.date || new Date().toISOString().split('T')[0],
+                            totalValue: parsed.totalValue || 'R$ 0,00'
+                        };
+                        tempScannedItems = parsed.items;
+                        closeScanModal();
+                        renderReviewItems();
+                        openReviewModal();
+                        showToast('Nota encontrada pelo QR Code! Confira os itens.');
+                        return;
+                    }
+                } catch (e) { /* tenta o próximo caminho */ }
+            }
+            // A SEFAZ não deixou ler os itens automaticamente: entrega a
+            // chave e o caminho oficial, sem inventar item nenhum.
+            showQrResult(
+                '<p class="text-[11px] font-bold text-slate-800">Nota identificada</p>'
+                + '<p class="text-[11px] text-slate-500 break-all">Chave: ' + formatInvoiceKey(key) + '</p>'
+                + '<p class="text-[11px] text-slate-500">A SEFAZ de Goiás pede marcar a caixa de verificação pra mostrar a nota, então os itens não vêm sozinhos. Toque em <b>Abrir consulta</b> (a chave vai copiada), cole a chave, marque a caixa, abra <b>Produtos e Serviços</b>, copie o texto dos itens e cole aqui embaixo.</p>'
+                + '<div class="flex gap-2">'
+                + '<a href="' + consultUrl + '" target="_blank" rel="noopener" onclick="copyInvoiceKey(\'' + key + '\', true)" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-semibold">Abrir consulta na SEFAZ</a>'
+                + '<button type="button" onclick="copyInvoiceKey(\'' + key + '\')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 rounded-xl text-xs font-semibold cursor-pointer">Copiar chave</button>'
+                + '</div>'
+                + '<textarea id="qr-paste-items" rows="4" placeholder="Cole aqui o texto dos itens copiado da SEFAZ..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>'
+                + '<button type="button" onclick="importPastedInvoiceItems()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-xl text-xs font-semibold cursor-pointer">Importar itens colados</button>'
+            );
+        }
+
+        async function copyInvoiceKey(key, silent) {
+            try {
+                await navigator.clipboard.writeText(key);
+                if (!silent) showToast('Chave da nota copiada!');
+            } catch (e) {
+                if (!silent) alert('Chave da nota: ' + formatInvoiceKey(key));
+            }
+        }
+
+        // Texto copiado da página da SEFAZ (Produtos e Serviços) vira itens
+        // pra revisar: cada linha com nome e valor, quantidade quando vier.
+        function importPastedInvoiceItems() {
+            const area = document.getElementById('qr-paste-items');
+            const raw = area ? area.value : '';
+            const items = [];
+            raw.split(/\n+/).forEach((line) => {
+                const clean = line.replace(/\s+/g, ' ').trim();
+                if (clean.length < 4) return;
+                if (/^(código|descricao|descrição|produto|quantidade|valor|total|item)\b/i.test(clean)) return;
+                const money = clean.match(/(\d{1,3}(?:\.\d{3})*,\d{2})\s*$/);
+                let name = money ? clean.slice(0, money.index).trim() : clean;
+                name = name.replace(/^\d+\s*[-.)]?\s*/, '').replace(/\s+\d{6,}\s*$/, '').trim();
+                const qtyMatch = clean.match(/\b(\d+(?:[.,]\d+)?)\s*(UN|KG|G|L|ML|PCT|CX)\b/i);
+                if (name.length < 3 || /total|desconto|troco|pagamento/i.test(name)) return;
+                items.push({
+                    name: name,
+                    qty: qtyMatch ? Math.max(1, Math.round(parseFloat(qtyMatch[1].replace(',', '.')))) : 1,
+                    unit: qtyMatch ? qtyMatch[2].toLowerCase() : 'un',
+                    category: 'Mercearia'
+                });
+            });
+            if (!items.length) {
+                alert('Não achei itens nesse texto. Copie a parte de Produtos e Serviços da nota e cole de novo.');
+                return;
+            }
+            const totalMatch = raw.match(/Valor\s*(?:total|a pagar)[^\d]{0,30}([\d.]+,\d{2})/i);
+            window.currentScannedHeader = {
+                store: 'Nota fiscal (QR Code)',
+                date: new Date().toISOString().split('T')[0],
+                totalValue: totalMatch ? 'R$ ' + totalMatch[1] : 'R$ 0,00'
+            };
+            tempScannedItems = items;
+            closeScanModal();
+            renderReviewItems();
+            openReviewModal();
+            showToast('Itens colados! Confira antes de enviar pra despensa.');
+        }
+
+        function parseInvoiceHtml(html) {
+            try {
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const text = (doc.body ? doc.body.innerText : '').replace(/\u00a0/g, ' ');
+                if (!/NFC-?e|Nota Fiscal|DANFE/i.test(text)) return null;
+                const items = [];
+                // Formato DANFE NFC-e da SEFAZ-GO: cada item vem como
+                // "NOME (Código: X) Qtde.:1 UN: UN Vl. Unit.: 4,79 Vl. Total 4,79"
+                const itemRegex = /([^\n()]{3,}?)\s*\(Código:\s*[^)]+\)[\s\S]{0,80}?Qtde\.:\s*([\d.,]+)\s+UN:\s*(\S+)/gi;
+                let m;
+                while ((m = itemRegex.exec(text)) !== null) {
+                    const qtyRaw = parseFloat(m[2].replace('.', '').replace(',', '.'));
+                    items.push({
+                        name: m[1].trim(),
+                        qty: isNaN(qtyRaw) ? 1 : Math.max(1, Math.round(qtyRaw)),
+                        unit: (m[3] || 'un').toLowerCase(),
+                        category: 'Mercearia'
+                    });
+                }
+                if (!items.length) doc.querySelectorAll('table tr').forEach((row) => {
+                    const cells = [...row.querySelectorAll('td')].map(c => c.innerText.trim().replace(/\s+/g, ' '));
+                    if (cells.length < 3) return;
+                    const moneyIdx = cells.findIndex(c => /^R?\$?\s*\d{1,3}(\.\d{3})*,\d{2}$/.test(c));
+                    if (moneyIdx < 1) return;
+                    const name = cells.slice(0, moneyIdx).filter(Boolean).sort((a, b) => b.length - a.length)[0] || '';
+                    if (name.length < 3 || /total|desconto|troco|pagamento|forma/i.test(name)) return;
+                    const qtyCell = cells.find(c => /^\d+([.,]\d+)?\s*(UN|KG|G|L|ML|PCT|CX)?$/i.test(c));
+                    const qty = qtyCell ? Math.max(1, Math.round(parseFloat(qtyCell.replace(',', '.')))) : 1;
+                    items.push({ name: name, qty: qty, unit: 'un', category: 'Mercearia' });
+                });
+                const totalMatch = text.match(/Valor\s*(?:total|a pagar)[^R\d]{0,30}R?\$?\s*([\d.]+,\d{2})/i);
+                const dateMatch = text.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+                const storeEl = doc.querySelector('h1, h2, .nome, #nome, [class*="emitente"]');
+                const cnpjMatch = text.match(/([^\n]{3,})\n\s*CNPJ:/);
+                return {
+                    store: cnpjMatch ? cnpjMatch[1].trim() : (storeEl ? storeEl.innerText.trim().split('\n')[0] : ''),
+                    date: dateMatch ? dateMatch[3] + '-' + dateMatch[2] + '-' + dateMatch[1] : '',
+                    totalValue: totalMatch ? 'R$ ' + totalMatch[1] : '',
+                    items: items
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
+
+
+        // Texto todo da página da SEFAZ colado no app vira lista de
+        // produtos pra revisar, com loja, data e total quando vierem.
+        function importSefazPastedText() {
+            const area = document.getElementById('sefaz-paste-text');
+            const raw = area ? area.value.trim() : '';
+            if (!raw) { alert('Cole primeiro o texto todo da página da SEFAZ.'); return; }
+            const parsed = parseInvoicePhotoText(raw);
+            if (!parsed.items.length) {
+                alert('Não achei produtos nesse texto. Confira se colou a página toda, com os itens aparecendo.');
+                return;
+            }
+            closeScanModal();
+            window.currentScannedHeader = {
+                store: parsed.store || 'Estabelecimento',
+                date: parsed.date || new Date().toISOString().split('T')[0],
+                totalValue: parsed.totalValue || 'R$ 0,00'
+            };
+            tempScannedItems = parsed.items;
+            renderReviewItems();
+            openReviewModal();
+            showToast(parsed.items.length + ' produto(s) pego(s) do texto colado!');
+        }
+
+        // PDF salvo no botão Imprimir da SEFAZ: extrai o texto do DANFE
+        // e monta a lista de produtos pra revisar.
+        async function processInvoicePdf(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            closeScanModal();
+            const loadingModal = document.getElementById('loading-modal');
+            const statusText = document.getElementById('loading-status-text');
+            loadingModal.classList.remove('hidden');
+            try {
+                if (typeof pdfjsLib === 'undefined') throw new Error('Leitor de PDF não carregou');
+                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                statusText.innerText = "Lendo o PDF da nota...";
+                const buffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+                let text = '';
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
+                    const content = await page.getTextContent();
+                    let lastY = null;
+                    content.items.forEach((item) => {
+                        const y = item.transform ? Math.round(item.transform[5]) : null;
+                        if (lastY !== null && y !== null && Math.abs(y - lastY) > 2) text += '\n';
+                        text += item.str + ' ';
+                        if (y !== null) lastY = y;
+                    });
+                    text += '\n';
+                }
+                const parsed = parseInvoicePhotoText(text);
+                loadingModal.classList.add('hidden');
+                if (!parsed.items.length) {
+                    alert('Não achei produtos nesse PDF. Confira se é o PDF do DANFE salvo no botão Imprimir da SEFAZ.');
+                    return;
+                }
+                window.currentScannedHeader = {
+                    store: parsed.store || 'Estabelecimento',
+                    date: parsed.date || new Date().toISOString().split('T')[0],
+                    totalValue: parsed.totalValue || 'R$ 0,00'
+                };
+                tempScannedItems = parsed.items;
+                renderReviewItems();
+                openReviewModal();
+                showToast(parsed.items.length + ' produto(s) puxado(s) do PDF da SEFAZ!');
+            } catch (error) {
+                console.error('Erro ao ler PDF da nota:', error);
+                loadingModal.classList.add('hidden');
+                alert('Não foi possível ler esse PDF. Tente salvar de novo em Imprimir na tela da SEFAZ.');
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        // Tirar foto da nota e reconhecer os produtos (OCR no aparelho,
+        // sem chave de API): lê o texto do cupom e monta a lista pra revisar.
+        async function processCameraPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            closeScanModal();
+            const loadingModal = document.getElementById('loading-modal');
+            const statusText = document.getElementById('loading-status-text');
+            loadingModal.classList.remove('hidden');
+            try {
+                if (typeof Tesseract === 'undefined') throw new Error('OCR não carregou');
+                statusText.innerText = "Lendo a foto da nota...";
+                const result = await Tesseract.recognize(file, 'por', {
+                    logger: (m) => {
+                        if (m.status === 'recognizing text') {
+                            statusText.innerText = 'Reconhecendo produtos... ' + Math.round((m.progress || 0) * 100) + '%';
+                        }
+                    }
+                });
+                const text = (result && result.data && result.data.text) || '';
+                statusText.innerText = "Organizando os produtos encontrados...";
+                const parsed = parseInvoicePhotoText(text);
+                loadingModal.classList.add('hidden');
+                if (!parsed.items.length) {
+                    alert('Não reconheci produtos nessa foto. Tente de novo com a nota bem iluminada, reta e ocupando a tela toda.');
+                    return;
+                }
+                window.currentScannedHeader = {
+                    store: parsed.store || 'Estabelecimento',
+                    date: parsed.date || new Date().toISOString().split('T')[0],
+                    totalValue: parsed.totalValue || 'R$ 0,00'
+                };
+                tempScannedItems = parsed.items;
+                renderReviewItems();
+                openReviewModal();
+                showToast(parsed.items.length + ' produto(s) reconhecido(s) na foto! Confira a lista.');
+            } catch (error) {
+                console.error("Erro ao reconhecer a foto:", error);
+                loadingModal.classList.add('hidden');
+                alert("Não foi possível reconhecer os produtos da foto. Confira a internet na primeira leitura e tente de novo.");
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        // Texto lido da foto do cupom vira itens: aceita o formato do
+        // DANFE (nome, código, Qtde., UN) e linhas simples nome + valor.
+        function parseInvoicePhotoText(text) {
+            const clean = String(text || '').replace(/\u00a0/g, ' ');
+            const items = [];
+            const danfeRegex = /([^\n()]{3,}?)\s*\(C[óo]digo:\s*[^)]+\)[\s\S]{0,160}?Qtde\.?\s*:?\s*([\d.,]+)[\s\S]{0,40}?UN\s*:?\s*([A-Za-z]{1,4})/gi;
+            let m;
+            while ((m = danfeRegex.exec(clean)) !== null) {
+                const qtyRaw = parseFloat(m[2].replace('.', '').replace(',', '.'));
+                items.push({
+                    name: m[1].trim(),
+                    qty: isNaN(qtyRaw) ? 1 : Math.max(1, Math.round(qtyRaw)),
+                    unit: (m[3] || 'un').toLowerCase(),
+                    category: 'Mercearia'
+                });
+            }
+            if (!items.length) {
+                clean.split(/\n+/).forEach((line) => {
+                    const row = line.replace(/\s+/g, ' ').trim();
+                    if (row.length < 5) return;
+                    if (/cnpj|cpf|total|troco|desconto|pagamento|forma|chave|consulta|protocolo|autoriza/i.test(row)) return;
+                    const money = row.match(/(\d{1,3}(?:\.\d{3})*,\d{2})\s*$/);
+                    if (!money) return;
+                    let name = row.slice(0, money.index).trim()
+                        .replace(/^\d+\s*[-.)]?\s*/, '')
+                        .replace(/\s+\d{6,}\s*$/, '')
+                        .replace(/\s+\d+(?:[.,]\d+)?\s*(UN|KG|G|L|ML|PCT|CX)\s*$/i, '')
+                        .trim();
+                    const qtyMatch = row.match(/\b(\d+(?:[.,]\d+)?)\s*(UN|KG|G|L|ML|PCT|CX)\b/i);
+                    if (name.length < 3 || !/[A-Za-zÀ-ÿ]{3}/.test(name)) return;
+                    items.push({
+                        name: name,
+                        qty: qtyMatch ? Math.max(1, Math.round(parseFloat(qtyMatch[1].replace(',', '.')))) : 1,
+                        unit: qtyMatch ? qtyMatch[2].toLowerCase() : 'un',
+                        category: 'Mercearia'
+                    });
+                });
+            }
+            const totalMatch = clean.match(/(?:valor\s*(?:total|a pagar)|total)\D{0,20}([\d.]+,\d{2})/i);
+            const dateMatch = clean.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+            const storeMatch = clean.match(/([^\n]{3,})\n[^\n]*CNPJ/i);
+            return {
+                store: storeMatch ? storeMatch[1].trim() : '',
+                date: dateMatch ? dateMatch[3] + '-' + dateMatch[2] + '-' + dateMatch[1] : '',
+                totalValue: totalMatch ? 'R$ ' + totalMatch[1] : '',
+                items: items
+            };
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        function renderReviewItems() {
+            const container = document.getElementById('review-items-container');
+            container.innerHTML = '';
+
+            if (tempScannedItems.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Nenhum item encontrado.</p>`;
+                return;
+            }
+
+            tempScannedItems.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = "bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2";
+                div.innerHTML = `
+                    <div class="space-y-1">
+                        <label class="block text-[10px] font-semibold text-slate-500">Nome do Produto ${index + 1}</label>
+                        <input type="text" id="review-name-${index}" value="${item.name}" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500">Qtd</label>
+                            <input type="number" id="review-qty-${index}" value="${item.qty || 1}" min="1" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500">Categoria</label>
+                            <select id="review-cat-${index}" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="Mercearia" ${item.category === 'Mercearia' ? 'selected' : ''}>Mercearia</option>
+                                <option value="Laticínios" ${item.category === 'Laticínios' ? 'selected' : ''}>Laticínios</option>
+                                <option value="Hortifrúti" ${item.category === 'Hortifrúti' ? 'selected' : ''}>Hortifrúti</option>
+                                <option value="Bebidas" ${item.category === 'Bebidas' ? 'selected' : ''}>Bebidas</option>
+                                <option value="Limpeza" ${item.category === 'Limpeza' ? 'selected' : ''}>Limpeza</option>
+                                <option value="Outros" ${item.category === 'Outros' ? 'selected' : ''}>Outros</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function confirmAndSaveInvoiceItems() {
+            tempScannedItems.forEach((item, index) => {
+                const nameInput = document.getElementById(`review-name-${index}`);
+                const qtyInput = document.getElementById(`review-qty-${index}`);
+                const catSelect = document.getElementById(`review-cat-${index}`);
+
+                if (nameInput) item.name = nameInput.value;
+                if (qtyInput) item.qty = parseInt(qtyInput.value) || 1;
+                if (catSelect) item.category = catSelect.value;
+            });
+
+            tempScannedItems.forEach(item => {
+                pantryItems.push({
+                    id: Date.now() + Math.random(),
+                    name: item.name,
+                    qty: item.qty,
+                    unit: item.unit || 'un',
+                    category: item.category || 'Mercearia',
+                    expiry: new Date(Date.now() + 90*24*60*60*1000).toISOString().split('T')[0]
+                });
+                removeFromShoppingByName(item.name);
+            });
+
+            historyItems.unshift({
+                store: window.currentScannedHeader.store,
+                date: window.currentScannedHeader.date,
+                totalValue: window.currentScannedHeader.totalValue,
+                itemsCount: tempScannedItems.length
+            });
+
+            saveToStorage();
+            renderPantry();
+            renderHistory();
+            closeReviewModal();
+            showToast("Itens da nota importados com sucesso para a despensa!");
+        }
+
+        // Renderizar Histórico
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            list.innerHTML = '';
+
+            if (historyItems.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-10 space-y-2">
+                        <i class="fa-solid fa-receipt text-3xl text-slate-300"></i>
+                        <p class="text-xs text-slate-500">Nenhuma nota fiscal importada ainda.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            historyItems.forEach((hist, idx) => {
+                const div = document.createElement('div');
+                div.className = "bg-white border border-slate-200/80 rounded-2xl p-3.5 space-y-2 shadow-xs";
+                div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-slate-900 text-xs">${hist.store}</span>
+                        <span class="text-[10px] text-slate-500">${hist.date}</span>
+                    </div>
+                    <div class="flex justify-between items-center text-[11px] font-medium text-slate-700">
+                        <span>${hist.itemsCount} itens importados</span>
+                        <span class="text-emerald-700 font-bold">${hist.totalValue || 'R$ 0,00'}</span>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function clearHistory() {
+            if (confirm("Deseja limpar todo o histórico de notas?")) {
+                historyItems = [];
+                saveToStorage();
+                renderHistory();
+            }
+        }
+    </script>
+</body>
+</html>
