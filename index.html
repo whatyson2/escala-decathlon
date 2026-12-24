@@ -4739,7 +4739,8 @@
         const btn = document.getElementById('btnForcePassSave');
         try {
             if (btn) { btn.disabled = true; btn.textContent = 'Salvando...'; }
-            await updateDoc(doc(db, 'colaboradores', docId), { password: newPass, updatedAt: new Date().toISOString() });
+            const hashedNew = await window.__hashPassword(newPass);
+            await updateDoc(doc(db, 'colaboradores', docId), { password: hashedNew, updatedAt: new Date().toISOString() });
             const cached = (window.cachedColaboradores || []).find(d => d.id === docId);
             if (cached) { cached.password = newPass; }
             document.getElementById('forcePasswordModal').classList.add('hidden');
@@ -5733,6 +5734,40 @@
         if (el) el.classList.toggle('hidden');
     };
 
+
+    /* Senha com hash PBKDF2: o banco guarda só o embaralhado.
+       Formato: pbkdf2$rodadas$sal$hash (base64). Senha antiga em texto
+       puro continua entrando e é convertida no primeiro login. */
+    window.__hashPassword = async function (plain) {
+        const enc = new TextEncoder();
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const key = await crypto.subtle.importKey('raw', enc.encode(String(plain)), 'PBKDF2', false, ['deriveBits']);
+        const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, key, 256);
+        const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+        return 'pbkdf2$150000$' + b64(salt) + '$' + b64(bits);
+    };
+    window.__verifyPassword = async function (plain, stored) {
+        const valor = String(stored || '').trim();
+        if (!valor.startsWith('pbkdf2$')) return valor === String(plain).trim();
+        try {
+            const [, iter, saltB64, hashB64] = valor.split('$');
+            const salt = Uint8Array.from(atob(saltB64), c => c.charCodeAt(0));
+            const enc = new TextEncoder();
+            const key = await crypto.subtle.importKey('raw', enc.encode(String(plain)), 'PBKDF2', false, ['deriveBits']);
+            const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: parseInt(iter, 10) || 150000, hash: 'SHA-256' }, key, 256);
+            return btoa(String.fromCharCode(...new Uint8Array(bits))) === hashB64;
+        } catch (_) { return false; }
+    };
+    window.__migratePasswordHash = async function (docId, plain, stored) {
+        if (!docId || String(stored || '').startsWith('pbkdf2$')) return;
+        try {
+            const hashed = await window.__hashPassword(plain);
+            await updateDoc(doc(db, 'colaboradores', docId), { password: hashed, updatedAt: new Date().toISOString() });
+            const cached = (window.cachedColaboradores || []).find(c => c.id === docId);
+            if (cached) cached.password = hashed;
+        } catch (err) { console.warn('Erro ao converter senha para hash:', err); }
+    };
+
     /* Limpeza única: subcoleção mensal legada do Clube/Plus no Firebase
        (hoje os totais vêm da planilha). Roda quando o Whatyson loga. */
     window.__limparMensalLegado = async function () {
@@ -5798,7 +5833,7 @@
             let foundDocId = null;
             let foundDocData = null;
 
-            sourceDocs.forEach(data => {
+            for (const data of sourceDocs) {
                 const docId = data.id;
                 const possibleLogins = [
                     data.username,
@@ -5817,14 +5852,14 @@
 
                 const loginMatches = possibleLogins.includes(usernameInput);
 
-                if (loginMatches && String(dbPass).trim() === passwordInput) {
+                if (loginMatches && await window.__verifyPassword(passwordInput, dbPass)) {
                     foundUserName = candidateName;
                     foundHasPermission = window.canUserPostNotices(data, candidateName);
                     foundSuperAdmin = data.superadmin === true || data.superAdmin === true;
                     foundDocId = docId;
                     foundDocData = data;
                 }
-            });
+            }
 
             if (foundUserName) {
                 window.loggedInProfileName = foundUserName;
@@ -5846,6 +5881,7 @@
                     }
                 }
                 window.saveAuthSession();
+                window.__migratePasswordHash(foundDocId, passwordInput, foundDocData ? foundDocData.password : '');
                 window.logProfileAccess(foundDocId, foundUserName, 'senha');
                 if (false && foundSuperAdmin && window.__limparMensalLegado) window.__limparMensalLegado();
                 window.maybeForcePasswordChange(foundDocId, passwordInput);
@@ -7558,7 +7594,7 @@
             let matchedDocId = null;
             let matchedData = null;
 
-            sourceDocs.forEach(data => {
+            for (const data of sourceDocs) {
                 const docId = data.id;
                 const possibleMatches = [
                     data.matricula,
@@ -7576,11 +7612,11 @@
                 const userMatches = possibleMatches.includes(userInput);
                 const dbPass = String(data.password || '').trim();
 
-                if (isSelectedCollab && userMatches && dbPass === passInput) {
+                if (isSelectedCollab && userMatches && await window.__verifyPassword(passInput, dbPass)) {
                     matchedDocId = docId;
                     matchedData = data;
                 }
-            });
+            }
 
             if (!matchedDocId || !matchedData) {
                 errorMsg.classList.remove('hidden');
@@ -7601,6 +7637,7 @@
 
             window.saveAuthSession();
             window.logProfileAccess(matchedDocId, matchedData.nomeCompleto || matchedData.name || collab.name, 'senha-perfil');
+            window.__migratePasswordHash(matchedDocId, passInput, matchedData ? matchedData.password : '');
             window.maybeForcePasswordChange(matchedDocId, passInput);
             updateAuthUI();
             if (typeof window.renderExclusiveProfileBlocks === 'function') {
@@ -8330,14 +8367,15 @@
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Atualizando...';
 
+            const hashedSettings = await window.__hashPassword(newPass);
             await updateDoc(doc(db, "colaboradores", activeSettingsDocId), {
-                password: newPass,
+                password: hashedSettings,
                 updatedAt: new Date().toISOString()
             });
 
             const cachedIdx = (window.cachedColaboradores || []).findIndex(c => c.id === activeSettingsDocId);
             if (cachedIdx !== -1) {
-                window.cachedColaboradores[cachedIdx].password = newPass;
+                window.cachedColaboradores[cachedIdx].password = hashedSettings;
             }
 
             document.getElementById('settingsNewPass').value = '';
