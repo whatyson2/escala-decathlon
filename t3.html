@@ -11732,12 +11732,12 @@
       const foto = rec && (rec.fotoPerfil || rec.foto || rec.photoURL || rec.avatar)
         ? String(rec.fotoPerfil || rec.foto || rec.photoURL || rec.avatar).trim() : '';
       const inicial = (nome || '?').charAt(0).toUpperCase();
-      const circulo = `<span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 inline-flex items-center justify-center text-[10px] font-extrabold flex-shrink-0">${inicial}</span>`;
+      const circulo = `<span class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 inline-flex items-center justify-center text-sm font-extrabold flex-shrink-0">${inicial}</span>`;
       if (!foto) return circulo;
       if (typeof window.isVideoMediaUrl === 'function' && window.isVideoMediaUrl(foto)) {
-        return `<video src="${foto}" autoplay loop muted playsinline class="w-5 h-5 rounded-full object-cover flex-shrink-0"></video>`;
+        return `<video src="${foto}" autoplay loop muted playsinline class="w-8 h-8 rounded-full object-cover flex-shrink-0"></video>`;
       }
-      return `<img src="${foto}" alt="${nome}" loading="lazy" onerror="this.outerHTML='${circulo.replace(/"/g, '&quot;')}'" class="w-5 h-5 rounded-full object-cover flex-shrink-0">`;
+      return `<img src="${foto}" alt="${nome}" loading="lazy" onerror="this.outerHTML='${circulo.replace(/"/g, '&quot;')}'" class="w-8 h-8 rounded-full object-cover flex-shrink-0">`;
     };
 
     window.renderSharedClosingCard = function() {
@@ -11817,10 +11817,10 @@
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${wStyle.badge}">
-                  ${window.__fotoCard(whatyson, 'Whatyson')} Whatyson (${m.wShift})
+                  ${window.__fotoCard(whatyson, 'Whatyson')} (${m.wShift})
                 </span>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${sStyle.badge}">
-                  ${window.__fotoCard(sabrinna, 'Sabrinna')} Sabrinna (${m.sShift})
+                  ${window.__fotoCard(sabrinna, 'Sabrinna')} (${m.sShift})
                 </span>
               </div>
             </div>
@@ -12036,10 +12036,10 @@
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${wStyle.badge}">
-                  ${window.__fotoCard(whatyson, 'Whatyson')} Whatyson (${m.wShift})
+                  ${window.__fotoCard(whatyson, 'Whatyson')} (${m.wShift})
                 </span>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${sStyle.badge}">
-                  ${window.__fotoCard(silvia, 'Silvia')} Silvia (${m.sShift})
+                  ${window.__fotoCard(silvia, 'Silvia')} (${m.sShift})
                 </span>
               </div>
             </div>
@@ -12128,10 +12128,10 @@
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${wStyle.badge}">
-                  ${window.__fotoCard(whatyson, 'Whatyson')} Whatyson (${m.wShift})
+                  ${window.__fotoCard(whatyson, 'Whatyson')} (${m.wShift})
                 </span>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${vStyle.badge}">
-                  ${window.__fotoCard(viviane, 'Viviane')} Viviane (${m.vShift})
+                  ${window.__fotoCard(viviane, 'Viviane')} (${m.vShift})
                 </span>
               </div>
             </div>
@@ -12224,10 +12224,10 @@
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${wStyle.badge}">
-                  ${window.__fotoCard(whatyson, 'Whatyson')} Whatyson (${m.wShift})
+                  ${window.__fotoCard(whatyson, 'Whatyson')} (${m.wShift})
                 </span>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${vStyle.badge}">
-                  ${window.__fotoCard(viviane, 'Viviane')} Viviane (${m.vShift})
+                  ${window.__fotoCard(viviane, 'Viviane')} (${m.vShift})
                 </span>
               </div>
             </div>
@@ -12324,16 +12324,16 @@
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${wStyle.badge}">
-                  ${window.__fotoCard(whatyson, 'Whatyson')} Whatyson (${m.wShift})
+                  ${window.__fotoCard(whatyson, 'Whatyson')} (${m.wShift})
                 </span>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${sStyle.badge}">
-                  ${window.__fotoCard(silvia, 'Silvia')} Silvia (${m.sShift})
+                  ${window.__fotoCard(silvia, 'Silvia')} (${m.sShift})
                 </span>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${sbStyle.badge}">
-                  ${window.__fotoCard(sabrinna, 'Sabrinna')} Sabrinna (${m.sbShift})
+                  ${window.__fotoCard(sabrinna, 'Sabrinna')} (${m.sbShift})
                 </span>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${jStyle.badge}">
-                  ${window.__fotoCard(jivanildo, 'Jivanildo')} Jivanildo (${m.jShift})
+                  ${window.__fotoCard(jivanildo, 'Jivanildo')} (${m.jShift})
                 </span>
               </div>
             </div>
