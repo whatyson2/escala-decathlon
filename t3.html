@@ -13191,6 +13191,7 @@
       const destinoRec = typeof window.getDestinoRecord === 'function' ? window.getDestinoRecord(collab) : null;
       const podeBannerDestino = window.isVitoriaCollab(collab)
         || (destinoRec && destinoRec.mostrarBannerDestino === true)
+        || (dono === 'viviane' && viewer === 'viviane')
         || (window.isGuestMode && window.isGuestMode());
       const ehSuper = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
       const slug = (t) => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
