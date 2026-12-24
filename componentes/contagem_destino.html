@@ -1075,7 +1075,10 @@
     .poster-thumb { height:150px !important; border-radius:14px !important; }
     .watchlist-grid { touch-action:pan-y !important; overscroll-behavior:contain; }
     .watchlist-grid { display:grid !important; grid-auto-flow:column; grid-template-rows:repeat(10,auto); grid-template-columns:none !important; grid-auto-columns:19%; overflow-x:auto !important; overflow-y:hidden !important; max-height:none !important; touch-action:pan-x pan-y !important; }
-    .watchlist-grid { grid-auto-columns:29% !important; scroll-snap-type:x proximity; -webkit-mask-image:linear-gradient(90deg,#000 92%,transparent); mask-image:linear-gradient(90deg,#000 92%,transparent); }
+    .watchlist-grid { grid-auto-columns:29% !important; -webkit-mask-image:linear-gradient(90deg,#000 94%,transparent); mask-image:linear-gradient(90deg,#000 94%,transparent); max-height:74dvh !important; overflow-x:auto !important; overflow-y:auto !important; overscroll-behavior:contain !important; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y !important; scrollbar-width:thin !important; }
+    .watchlist-grid::-webkit-scrollbar { display:block !important; width:6px !important; height:6px !important; }
+    .watchlist-grid::-webkit-scrollbar-thumb { background:rgba(52,211,153,.55) !important; border-radius:999px; }
+    body.guerras-secretas .watchlist-grid::-webkit-scrollbar-thumb { background:rgba(184,134,11,.6) !important; }
     .watch-card { scroll-snap-align:start; }
     .poster-thumb { height:220px !important; }
     .watch-card .check-square { position:static !important; align-self:flex-end; background:transparent !important; }
@@ -1087,7 +1090,7 @@
     body.guerras-secretas .filter-pill.active { background:linear-gradient(180deg,#f6d47c,#b8860b) !important; color:#3f3a30 !important; }
     body.guerras-secretas .doom-mask-svg path { fill:#f8fafc !important; stroke:#d4af37 !important; }
     body.guerras-secretas .doom-mask-svg .eye-glow { fill:#b8860b !important; }
-    *{scrollbar-width:none!important;} ::-webkit-scrollbar{display:none!important;width:0!important;} #filmeModal{scrollbar-width:none;} #filmeModal::-webkit-scrollbar{display:none;}
+    *:not(.watchlist-grid){scrollbar-width:none!important;} :not(.watchlist-grid)::-webkit-scrollbar{display:none!important;width:0!important;} #filmeModal{scrollbar-width:none;} #filmeModal::-webkit-scrollbar{display:none;}
   </style>
 </head>
 <body>
