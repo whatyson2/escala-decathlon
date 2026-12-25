@@ -2571,7 +2571,9 @@
         .then(r=>r.json()).then(j=>{const pg=Object.values(j.query.pages)[0];
           if(pg&&pg.thumbnail){img.src=pg.thumbnail.source;img.style.opacity='1';}});
     }),50);
-      const __cols = Math.max(1, Math.ceil(items.length / 10));
+      const __rows = activeTab === "guia" ? 2 : 10;
+      gridEl.style.setProperty("grid-template-rows", `repeat(${__rows},auto)`, "important");
+      const __cols = Math.max(1, Math.ceil(items.length / __rows));
       gridEl.innerHTML = items.map((item, __idx) => {
         const isWatched = watchedSet.has(item.id);
         const isExpanded = expandedCards.has(item.id);
@@ -2600,7 +2602,7 @@
             </button>
           </article>
         `;
-      }).join("") + `<div aria-hidden="true" style="grid-row:1;grid-column:${__cols+1};width:18px;min-width:18px"></div><div aria-hidden="true" style="grid-row:11;grid-column:1;height:22px;min-height:22px"></div>`;
+      }).join("") + `<div aria-hidden="true" style="grid-row:1;grid-column:${__cols+1};width:18px;min-width:18px"></div><div aria-hidden="true" style="grid-row:${__rows+1};grid-column:1;height:22px;min-height:22px"></div>`;
     }
 
     // Clique em filme avisa a página pai (app da escala), que registra
