@@ -50,10 +50,11 @@ button:disabled{opacity:.5}
 .prod-linha.aberta .prod-seta{transform:rotate(180deg)}
 .prod-extra{display:none;background:var(--bg);padding:12px 14px;cursor:pointer}
 .prod-linha.aberta .prod-extra{display:block}
-.prod-acoes{display:flex;gap:10px;margin-top:12px}
-.prod-acoes .del-link,.prod-acoes .qr-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:700;padding:0 16px;min-height:40px;border-radius:999px;text-decoration:none;font-size:14px;line-height:1;box-sizing:border-box;white-space:nowrap}
+.prod-acoes{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.prod-acoes .del-link,.prod-acoes .qr-link,.prod-acoes .copiar-qr-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:700;padding:0 16px;min-height:40px;border-radius:999px;text-decoration:none;font-size:14px;line-height:1;box-sizing:border-box;white-space:nowrap}
 .prod-acoes .del-link{background:rgba(197,34,31,.1);color:#c5221f;border:1px solid rgba(197,34,31,.4)}
-.prod-acoes .qr-link{background:rgba(0,130,195,.1);color:var(--ac);border:1px solid rgba(0,130,195,.4);cursor:pointer;font:inherit}
+.prod-acoes .qr-link,.prod-acoes .copiar-qr-link{background:rgba(0,130,195,.1);color:var(--ac);border:1px solid rgba(0,130,195,.4);cursor:pointer;font:inherit}
+#qrModalCopiar{margin-top:12px;min-height:42px;padding:0 20px;border-radius:999px;background:rgba(0,130,195,.1);color:var(--ac);border:1px solid rgba(0,130,195,.4);font:inherit;font-weight:700;cursor:pointer}
 .prod-acoes svg{width:17px;height:17px;flex:none}
 
 #qrModal{position:fixed;inset:0;background:rgba(10,14,20,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:1000}
@@ -183,7 +184,7 @@ a{color:var(--ac)}
 <div id="list"></div>
 </main>
 <div id="secaoModal" role="dialog" aria-modal="true" aria-label="Produtos da seção"><div class="secao-box"><div class="secao-cab"><div><div class="secao-titulo" id="secaoModalTitulo"></div><div class="secao-qtd" id="secaoModalQtd"></div></div><button type="button" class="secao-fechar" id="secaoModalFechar" aria-label="Fechar">✕</button></div><div class="secao-filtro"><label for="secaoModalFiltroEsporte">Esporte</label><select id="secaoModalFiltroEsporte"><option value="">Todos os esportes</option></select></div><div class="secao-itens" id="secaoModalItens"></div></div></div>
-<div id="qrModal" role="dialog" aria-modal="true" aria-label="QR Code do produto"><div class="qr-box"><button type="button" class="qr-fechar" id="qrModalFechar" aria-label="Fechar">✕</button><div class="t" id="qrModalTitulo">QR Code</div><div id="qrModalImg"></div><div class="mut" style="margin-top:8px">Aponte a câmera pro QR Code pra abrir no Cube.</div></div></div>
+<div id="qrModal" role="dialog" aria-modal="true" aria-label="QR Code do produto"><div class="qr-box"><button type="button" class="qr-fechar" id="qrModalFechar" aria-label="Fechar">✕</button><div class="t" id="qrModalTitulo">QR Code</div><div id="qrModalImg"></div><div class="mut" style="margin-top:8px">Aponte a câmera pro QR Code pra abrir no Cube.</div><div><button type="button" id="qrModalCopiar">Copiar QR Code</button></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="buscaPop" role="alertdialog" aria-live="polite" aria-label="Buscando produto"><div class="busca-box"><div class="spinner" aria-hidden="true"></div><div class="t">Buscando produto…</div><div class="mut" style="margin-top:4px">Conferindo preço e estoque na Decathlon.</div></div></div>
 <script>
@@ -807,7 +808,7 @@ function itensSecaoHtml(sec){
       '<div class="prod-extra" data-open="'+esc(p.codigo)+'"><div class="prod-nome-completo">'+esc(p.produto)+'</div>'+seloEsporteHtml({esporte:esp||sec,grupoEsporte:p.grupoEsporte||sec},true)+
       '<div class="mut" style="margin-top:6px">Salvo por '+esc(p.quemSalvou||"")+'</div>'+
       (p.dataHora?'<div class="mut">'+esc(p.dataHora)+'</div>':"")+
-      '<div class="prod-acoes"><button type="button" class="qr-link" data-qr="'+esc(p.link||"")+'" data-codigo="'+esc(p.codigo)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>QR Code</button>'+
+      '<div class="prod-acoes"><button type="button" class="qr-link" data-qr="'+esc(p.link||"")+'" data-codigo="'+esc(p.codigo)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>QR Code</button><button type="button" class="copiar-qr-link" data-copiar-qr="'+esc(p.link||"")+'" data-codigo="'+esc(p.codigo)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copiar QR</button>'+
       (podeExcluir(sec)?'<a href="#" class="del-link" data-del-planilha="'+esc(p.codigo)+'" data-sec="'+esc(sec)+'" data-quem="'+esc(p.quemSalvou||"")+'" data-nome="'+esc(p.produto||"")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg><span class="del-txt">Excluir</span></a>':"")+'</div>'+
       '</div></div>';
     }).join("")+'</div>';
@@ -882,6 +883,8 @@ async function cliqueLista(e){
     localStorage.setItem("produtosDecathlon",JSON.stringify(items));renderList();
     toast("Produto excluído da lista — "+(ds.sec||""));return;
   }
+  const copiarQrBtn=e.target.closest?e.target.closest("[data-copiar-qr]"):null;
+  if(copiarQrBtn){e.preventDefault();e.stopPropagation();copiarQrProduto(copiarQrBtn.dataset.copiarQr,copiarQrBtn.dataset.codigo,copiarQrBtn);return}
   const qrBtn=e.target.closest?e.target.closest("[data-qr]"):null;
   if(qrBtn){e.preventDefault();abrirQrProduto(qrBtn.dataset.qr,qrBtn.dataset.codigo);return}
   const toggle=e.target.closest?e.target.closest("[data-toggle-prod]"):null;
@@ -895,8 +898,44 @@ async function cliqueLista(e){
     $("go").click();
   }
 }
+let qrAtual={link:"",codigo:""};
+function carregarGeradorQr(cb,erro){
+  if(window.QRCode){cb();return}
+  const sc=document.createElement("script");
+  sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+  sc.onload=cb;sc.onerror=erro||(()=>{});
+  document.head.appendChild(sc);
+}
+async function copiarQrProduto(link,codigo,btn){
+  const texto=link||codigo||"";
+  const rotulo=btn?btn.innerHTML:"";
+  if(btn){btn.disabled=true;btn.textContent="Copiando…"}
+  const restaurar=()=>{if(btn){btn.disabled=false;btn.innerHTML=rotulo}};
+  try{
+    await new Promise((res,rej)=>carregarGeradorQr(res,rej));
+    const caixa=document.createElement("div");
+    caixa.style.cssText="position:fixed;left:-9999px;top:0;background:#fff;padding:24px";
+    document.body.appendChild(caixa);
+    new QRCode(caixa,{text:texto,width:512,height:512,correctLevel:QRCode.CorrectLevel.M});
+    await new Promise(r=>setTimeout(r,80));
+    const canvas=caixa.querySelector("canvas");
+    const img=caixa.querySelector("img");
+    let blob=null;
+    if(canvas)blob=await new Promise(r=>canvas.toBlob(r,"image/png"));
+    else if(img&&img.src&&img.src.indexOf("data:")===0)blob=await (await fetch(img.src)).blob();
+    caixa.remove();
+    if(!blob)throw new Error("sem imagem");
+    await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
+    toast("QR Code copiado"+(codigo?" · "+codigo:""));
+  }catch(err){
+    try{await navigator.clipboard.writeText(texto);toast("Não deu pra copiar a imagem, copiei o link do QR Code")}
+    catch(e2){msg("Não consegui copiar o QR Code neste aparelho.")}
+  }
+  restaurar();
+}
 function abrirQrProduto(link,codigo){
   const texto=link||codigo||"";
+  qrAtual={link:link||"",codigo:codigo||""};
   $("qrModalTitulo").textContent="QR Code · "+(codigo||"");
   $("qrModalImg").innerHTML="";
   $("qrModal").classList.add("show");
@@ -908,6 +947,7 @@ function abrirQrProduto(link,codigo){
   sc.onerror=()=>{$("qrModalImg").textContent="Não consegui gerar o QR Code."};
   document.head.appendChild(sc);
 }
+$("qrModalCopiar").addEventListener("click",e=>copiarQrProduto(qrAtual.link,qrAtual.codigo,e.currentTarget));
 $("qrModalFechar").addEventListener("click",()=>$("qrModal").classList.remove("show"));
 $("qrModal").addEventListener("click",e=>{if(e.target===$("qrModal"))$("qrModal").classList.remove("show")});
 $("list").addEventListener("click",cliqueLista);
