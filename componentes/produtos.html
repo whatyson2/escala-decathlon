@@ -831,7 +831,7 @@ function contagemSecoes(){
 }
 function renderSecaoModal(){
   const modal=$("secaoModal");
-  if(!secaoAberta){modal.classList.remove("show");return}
+  if(!secaoAberta){modal.classList.remove("show");document.documentElement.style.overflow="";document.body.style.overflow="";return}
   const cont=contagemSecoes();
   const qtd=cont[secaoAberta]||0;
   $("secaoModalTitulo").textContent=(ICONES[secaoAberta]||"🏷️")+" "+secaoAberta;
