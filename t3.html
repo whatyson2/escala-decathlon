@@ -10080,8 +10080,13 @@
       let monthRow = -1, dateRow = -1, firstCol = -1;
       const scanLimit = Math.min(rows.length, 30);
 
+      // A linha dos meses e a que tem mais nomes de mes (a linha 1 pode
+      // ter um mes solto de celula mesclada e nao e a linha dos meses).
+      let bestMonthCount = 0;
       for (let r = 0; r < scanLimit; r++) {
-        if (monthRow === -1 && rows[r].some(v => extractMonthName(v) !== null)) {
+        const count = rows[r].filter(v => extractMonthName(v) !== null).length;
+        if (count > bestMonthCount) {
+          bestMonthCount = count;
           monthRow = r;
         }
       }
