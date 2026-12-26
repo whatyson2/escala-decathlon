@@ -830,8 +830,8 @@
     }
 
     @media (min-width: 1024px) {
-      .pf-shift { min-width: 0; }
-      .pf-shift .lbl { white-space: normal; overflow-wrap: anywhere; }
+      .pf-shift { min-width: 0; grid-template-areas: "lbl lbl" "ico num"; row-gap: 4px; }
+      .pf-shift .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     }
 
     #userProfileCard.pf-has-bg-media .pf-header { background: transparent; }
