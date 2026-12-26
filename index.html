@@ -13336,17 +13336,17 @@
           const box = document.createElement('div');
           box.style.cssText = 'position:fixed;top:0;left:0;right:0;height:100dvh;z-index:999;background:#000;display:flex;align-items:center;justify-content:center;overscroll-behavior:contain';
           document.body.style.overflow='hidden';
-          const img = new Image(); img.style.cssText = 'width:100%;height:100%;object-fit:contain';
+          const img = new Image(); img.draggable = false; img.style.cssText = 'width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none';
           const barras = document.createElement('div');
-          barras.style.cssText = 'position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:4px;z-index:2';
+          barras.style.cssText = 'position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:4px;z-index:2;pointer-events:none';
           const topo = document.createElement('div');
-          topo.style.cssText = 'position:absolute;top:calc(24px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:2;color:#fff';
+          topo.style.cssText = 'position:absolute;top:calc(24px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:2;color:#fff;pointer-events:none';
           const avatar = new Image(); avatar.src = base+encodeURIComponent(fotos[0]);
           avatar.style.cssText = 'width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #fff';
           const nomeEl = document.createElement('span'); nomeEl.style.cssText='font-weight:800;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,.7)';
           const dataEl = document.createElement('span'); dataEl.style.cssText='font-size:13px;opacity:.85;text-shadow:0 1px 4px rgba(0,0,0,.7)';
           const fechar = document.createElement('button'); fechar.textContent='✕';
-          fechar.style.cssText='margin-left:auto;background:none;border:none;color:#fff;font-size:24px;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.7)';
+          fechar.style.cssText='margin-left:auto;background:none;border:none;color:#fff;font-size:24px;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.7);pointer-events:auto';
           topo.append(avatar, nomeEl, dataEl, fechar);
           const zonaE = document.createElement('div'); zonaE.style.cssText='position:absolute;left:0;top:0;bottom:0;width:35%;z-index:1';
           const zonaD = document.createElement('div'); zonaD.style.cssText='position:absolute;right:0;top:0;bottom:0;width:65%;z-index:1';
@@ -13379,7 +13379,7 @@
             if (e.clientX < window.innerWidth * 0.35) { if (i>0) { i--; mostrar(); } }
             else if (i<fotos.length-1) { i++; mostrar(); } else fecharBox();
           };
-          zonaE.onclick = tocar; zonaD.onclick = tocar; img.onclick = tocar; box.onclick = tocar;
+          box.addEventListener('pointerdown', tocar);
           const excluir = document.createElement('button'); excluir.textContent='🗑';
           excluir.title='Excluir esta foto';
           excluir.style.cssText='position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));right:16px;z-index:2;background:rgba(255,255,255,.92);border:none;border-radius:999px;width:44px;height:44px;font-size:18px;cursor:pointer';
