@@ -60,10 +60,52 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-// Handler de fetch (sem cache): necessario para o Chrome tratar a pagina
-// como app instalavel em versoes que ainda exigem service worker com fetch.
-// Nao intercepta nada: a rede responde como sempre, sem previa offline.
-self.addEventListener('fetch', () => {});
+// Cache das midias do Supabase (fotos, destaques e videos de fundo):
+// o Supabase responde sem cache, entao cada abertura baixava o arquivo
+// de novo e estourou a transferencia do plano gratis (59 GB em 26/12/2026).
+// Aqui a primeira abertura baixa e as seguintes usam a copia do aparelho.
+// A chave e a URL completa (com ?v=...), entao foto/video novo, que sobe
+// com ?v= novo, nao fica preso na copia antiga.
+const CACHE_MIDIA = 'midia-supabase-v1';
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  let url;
+  try { url = new URL(req.url); } catch (_) { return; }
+  if (!url.hostname.endsWith('.supabase.co') || !url.pathname.includes('/storage/v1/object/public/')) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_MIDIA);
+    let resp = await cache.match(req.url);
+    if (!resp) {
+      const rede = await fetch(req.url);
+      if (rede.ok) {
+        try { await cache.put(req.url, rede.clone()); } catch (_) {}
+      }
+      resp = rede;
+    }
+    const range = req.headers.get('range');
+    if (range && resp.status === 200) {
+      const m = /bytes=(\d+)-(\d*)/.exec(range);
+      if (m) {
+        const blob = await resp.clone().blob();
+        const inicio = Number(m[1]);
+        const fim = m[2] ? Math.min(Number(m[2]), blob.size - 1) : blob.size - 1;
+        if (inicio <= fim) {
+          return new Response(blob.slice(inicio, fim + 1), {
+            status: 206,
+            headers: {
+              'Content-Type': resp.headers.get('Content-Type') || 'application/octet-stream',
+              'Content-Range': 'bytes ' + inicio + '-' + fim + '/' + blob.size,
+              'Content-Length': String(fim - inicio + 1),
+              'Accept-Ranges': 'bytes',
+            },
+          });
+        }
+      }
+    }
+    return resp;
+  })());
+});
 
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (event) => { event.waitUntil(self.clients.claim()); });
