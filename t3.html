@@ -1100,6 +1100,9 @@
       padding: 12px;
       background: #020617;
     }
+    @media (min-width: 1024px) {
+      #destinoMenuModal .destino-modal-card { max-width: 1280px; max-height: 96dvh; }
+    }
     @media (max-width: 767.98px) {
       #destinoMenuModal { padding: 0 !important; }
       #destinoMenuModal .destino-modal-card {
@@ -15503,7 +15506,7 @@
           const hoje = new Date();
           parsedUrl.searchParams.set('v', hoje.getFullYear()
             + String(hoje.getMonth() + 1).padStart(2, '0')
-            + String(hoje.getDate()).padStart(2, '0') + 'r23');
+            + String(hoje.getDate()).padStart(2, '0') + 'r24');
         }
         if (!authPayload || !authPayload.loggedIn || !authPayload.user) return parsedUrl.toString();
         const safeData = {
