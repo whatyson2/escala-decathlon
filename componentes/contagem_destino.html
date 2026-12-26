@@ -1080,6 +1080,7 @@
     .watchlist-grid::-webkit-scrollbar-thumb { background:rgba(52,211,153,.55) !important; border-radius:999px; }
     body.guerras-secretas .watchlist-grid::-webkit-scrollbar-thumb { background:rgba(184,134,11,.6) !important; }
     body.embed-mode .watchlist-grid { max-height:none !important; overflow-x:auto !important; overflow-y:visible !important; overscroll-behavior:auto !important; }
+    @media (min-width:768px){ .watchlist-grid { grid-auto-columns:16% !important; } }
     .watch-card { scroll-snap-align:start; }
     .poster-thumb { height:220px !important; }
     .watch-card .check-square { position:static !important; align-self:flex-end; background:transparent !important; }
@@ -2572,7 +2573,7 @@
         .then(r=>r.json()).then(j=>{const pg=Object.values(j.query.pages)[0];
           if(pg&&pg.thumbnail){img.src=pg.thumbnail.source;img.style.opacity='1';}});
     }),50);
-      const __rows = activeTab === "guia" ? 2 : 10;
+      const __rows = activeTab === "guia" ? 2 : Math.min(10, Math.max(2, Math.ceil(items.length / 5)));
       gridEl.style.setProperty("grid-template-rows", `repeat(${__rows},auto)`, "important");
       const __cols = Math.max(1, Math.ceil(items.length / __rows));
       gridEl.innerHTML = items.map((item, __idx) => {
