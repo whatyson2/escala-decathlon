@@ -534,6 +534,14 @@
     body.vitoria-mode #tripleDayOffCard { display: none !important; }
   
     body.menu-links-open { overflow: hidden !important; }
+    /* Perfil da Cleia (DL, sem escala): sem Lista/Mes */
+    body.cleia-mode #userProfileFooterBar,
+    body.cleia-mode #viewList,
+    body.cleia-mode #viewCalendar,
+    body.cleia-mode #monthSelectorContainer,
+    body.cleia-mode #shiftLegend,
+    body.cleia-mode #profileSideSchedule { display: none !important; }
+
     body.guest-viewing-other #viewList,
     body.guest-viewing-other #viewCalendar,
     body.guest-viewing-other #monthSelectorContainer,
@@ -12443,6 +12451,9 @@
       const on = !!collab && window.isVitoriaCollab(collab) && window.canViewVitoriaProfile()
         && currentView !== 'avisos' && currentView !== 'custom_html';
       document.body.classList.toggle('vitoria-mode', on);
+      const cleiaOn = !!collab && __firstNameNorm(collab.name) === 'cleia'
+        && currentView !== 'avisos' && currentView !== 'custom_html';
+      document.body.classList.toggle('cleia-mode', cleiaOn);
     };
 
 
