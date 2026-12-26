@@ -2575,7 +2575,7 @@
     }),50);
       const __rows = window.innerWidth >= 1024 ? Math.min(10, Math.max(1, Math.ceil(items.length / 6))) : (activeTab === "guia" ? 2 : Math.min(10, Math.max(2, Math.ceil(items.length / 5))));
       gridEl.style.setProperty("grid-template-rows", `repeat(${__rows},auto)`, "important");
-      const __cols = Math.max(1, Math.ceil(items.length / __rows));
+      const __cols = window.innerWidth >= 1024 ? Math.max(1, Math.min(6, items.length)) : Math.max(1, Math.ceil(items.length / __rows));
       gridEl.innerHTML = items.map((item, __idx) => {
         const isWatched = watchedSet.has(item.id);
         const isExpanded = expandedCards.has(item.id);
