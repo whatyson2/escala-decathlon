@@ -888,7 +888,7 @@ async function cliqueLista(e){
   const qrBtn=e.target.closest?e.target.closest("[data-qr]"):null;
   if(qrBtn){e.preventDefault();abrirQrProduto(qrBtn.dataset.qr,qrBtn.dataset.codigo);return}
   const toggle=e.target.closest?e.target.closest("[data-toggle-prod]"):null;
-  if(toggle){const linha=toggle.closest(".prod-linha");if(linha)linha.classList.toggle("aberta");return}
+  if(toggle){const linha=toggle.closest(".prod-linha");if(linha){const vaiAbrir=!linha.classList.contains("aberta");const lista=linha.closest(".prod-lista");if(lista)lista.querySelectorAll(".prod-linha.aberta").forEach(x=>x.classList.remove("aberta"));if(vaiAbrir)linha.classList.add("aberta")}return}
   const card=e.target.closest?e.target.closest("[data-open]"):null;
   if(card){
     const code=card.dataset.open;
