@@ -8625,6 +8625,10 @@
         if (!window.currentAdminUser) return;
         const notice = (window.latestNoticesList || []).find(n => n.id === docId);
         const novo = !(notice && notice.fixado);
+        if (!novo && notice && isNoticeFromPreviousMonth(notice) && window.__caixaPergunta) {
+            const conf = await window.__caixaPergunta('Desfixar este aviso antigo? Ele é de mês anterior e será apagado na próxima limpeza dos avisos.', {});
+            if (!conf) return;
+        }
         try {
             await updateDoc(doc(db, "painel_avisos", docId), { fixado: novo });
             if (notice) notice.fixado = novo;
