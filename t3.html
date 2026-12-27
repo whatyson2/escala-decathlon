@@ -8619,6 +8619,23 @@
         });
     };
 
+
+    window.toggleNoticePin = async function(docId) {
+        if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return;
+        if (!window.currentAdminUser) return;
+        const notice = (window.latestNoticesList || []).find(n => n.id === docId);
+        const novo = !(notice && notice.fixado);
+        try {
+            await updateDoc(doc(db, "painel_avisos", docId), { fixado: novo });
+            if (notice) notice.fixado = novo;
+            window.latestNoticesList = (window.latestNoticesList || []).slice().sort((a, b) => (b.fixado ? 1 : 0) - (a.fixado ? 1 : 0));
+            window.renderNoticesList();
+        } catch (err) {
+            console.error("Erro ao fixar aviso:", err);
+            showModal("Erro", "Não foi possível fixar o aviso no momento.", true);
+        }
+    };
+
     window.toggleNoticeLike = async function(docId) {
         if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return;
         if (window.isGuestLoggedIn && window.isGuestLoggedIn()) {
@@ -8789,6 +8806,11 @@
                 }
             }
 
+            const pinBtnHtml = window.currentAdminUser ? `
+                <button onclick="toggleNoticePin('${item.id}')" title="${item.fixado ? 'Desafixar aviso' : 'Fixar aviso no topo'}" class="w-9 h-9 rounded-xl ${item.fixado ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 hover:bg-amber-50 text-slate-400 hover:text-amber-600'} transition flex items-center justify-center active:scale-95 shadow-2xs">
+                    <i class="fa-solid fa-thumbtack text-xs"></i>
+                </button>
+            ` : '';
             const deleteBtnHtml = window.currentAdminUser ? `
                 <button onclick="deleteNotice('${item.id}')" title="Excluir aviso do banco" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition flex items-center justify-center active:scale-95 shadow-2xs">
                     <i class="fa-solid fa-trash-can text-xs"></i>
@@ -8831,8 +8853,9 @@
                             <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">
                                 Por: <strong class="text-slate-700">${authorName}</strong>
                             </span>
+                            ${item.fixado ? '<span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-100 text-amber-700 text-[11px] font-extrabold border border-amber-200"><i class="fa-solid fa-thumbtack"></i> Fixado</span>' : ''}
                         </div>
-                        ${deleteBtnHtml}
+                        <div class="flex items-center gap-1.5">${pinBtnHtml}${deleteBtnHtml}</div>
                     </div>
 
                     ${shirtHtml}
@@ -8964,6 +8987,7 @@
             });
 
             notices.sort((a, b) => {
+                if (!!a.fixado !== !!b.fixado) return a.fixado ? -1 : 1;
                 const createdA = new Date(a.createdAt || '1970-01-01');
                 const createdB = new Date(b.createdAt || '1970-01-01');
                 if (createdA.getTime() !== createdB.getTime()) {
