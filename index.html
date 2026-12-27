@@ -8952,7 +8952,7 @@
             snapshot.forEach(docSnap => {
                 const itemData = { id: docSnap.id, ...docSnap.data() };
 
-                if (isNoticeFromPreviousMonth(itemData)) {
+                if (!itemData.fixado && isNoticeFromPreviousMonth(itemData)) {
                     expiredNotices.push(itemData);
                     return;
                 }
