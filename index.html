@@ -129,6 +129,10 @@
             <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Aberturas</span>
             <span id="statOpen" class="text-sm sm:text-base font-extrabold text-amber-600 leading-tight mt-0.5">0</span>
           </div>
+          <div id="statIntBox" class="hidden flex-1 min-w-[70px] bg-white rounded-lg py-1.5 px-2.5 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
+            <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Intermed.</span>
+            <span id="statInt" class="text-sm sm:text-base font-extrabold text-purple-600 leading-tight mt-0.5">0</span>
+          </div>
           <div class="flex-1 min-w-[70px] bg-white rounded-lg py-1.5 px-2.5 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
             <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Fecham.</span>
             <span id="statClose" class="text-sm sm:text-base font-extrabold text-sky-600 leading-tight mt-0.5">0</span>
@@ -140,6 +144,10 @@
           <div id="statPFBox" class="flex-1 min-w-[70px] bg-white rounded-lg py-1.5 px-2.5 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
             <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">Perma Fech.</span>
             <span id="statPF" class="text-sm sm:text-base font-extrabold text-indigo-600 leading-tight mt-0.5">0</span>
+          </div>
+          <div id="statVGBox" class="hidden flex-1 min-w-[70px] bg-white rounded-lg py-1.5 px-2.5 text-center border border-slate-200/60 shadow-2xs flex flex-col justify-center">
+            <span class="block text-[9px] sm:text-[10px] uppercase font-bold text-slate-500 tracking-tight truncate">VG / Livre</span>
+            <span id="statVG" class="text-sm sm:text-base font-extrabold text-cyan-600 leading-tight mt-0.5">0</span>
           </div>
         </div>
       </div>
@@ -201,6 +209,27 @@
     </div>
 
   </main>
+
+  <!-- Modal de Avisos -->
+  <div id="avisoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden transform scale-100 transition-all border border-slate-200">
+      <div class="bg-amber-500 px-4 py-3 flex items-center justify-between">
+        <h3 class="text-white font-bold flex items-center gap-2 text-sm sm:text-base">
+          <span class="text-xl">⚠️</span> Aviso Importante
+        </h3>
+        <button onclick="closeAvisoModal()" class="text-white/80 hover:text-white transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="p-5 max-h-[60vh] overflow-y-auto flex flex-col gap-3">
+        <img id="avisoModalImage" src="" alt="Imagem do Aviso" class="hidden w-full h-auto rounded-lg object-contain shadow-sm border border-slate-200">
+        <p id="avisoModalContent" class="text-slate-700 text-sm whitespace-pre-wrap leading-relaxed"></p>
+      </div>
+      <div class="p-4 bg-slate-50 border-t border-slate-100 text-right">
+        <button onclick="closeAvisoModal()" class="px-4 py-2 bg-slate-200 text-slate-800 rounded-lg text-sm font-semibold hover:bg-slate-300 transition-colors">Ciente</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const SPREADSHEET_ID = '1EsxzUJ42gEu4Gz_5tX3ybAUtAy71BoiCrbOfwRdrGnM';
@@ -287,6 +316,7 @@
     let currentView = 'list';
     let activeSector = 'Todos';
     let allData = null;
+    let avisosData = {};
 
     function generateFallbackData() {
       const collabsList = [
@@ -497,6 +527,63 @@
       return { months, days, collabs, sched };
     }
 
+    function parseAvisosSheet(csvText) {
+      const rows = parseCSV(csvText);
+      let dataIdx = -1, msgIdx = -1, imgIdx = -1;
+      let headerRow = 0;
+
+      for (let r = 0; r < Math.min(rows.length, 5); r++) {
+        const row = rows[r].map(c => c.toLowerCase().trim());
+        dataIdx = row.findIndex(c => c.includes('data'));
+        msgIdx = row.findIndex(c => c.includes('mensagem') || c.includes('aviso'));
+        imgIdx = row.findIndex(c => c.includes('imagem') || c.includes('foto') || c.includes('link'));
+        if (dataIdx !== -1 && (msgIdx !== -1 || imgIdx !== -1)) {
+          headerRow = r;
+          break;
+        }
+      }
+
+      const parsedAvisos = {};
+      if (dataIdx === -1 || (msgIdx === -1 && imgIdx === -1)) return parsedAvisos;
+
+      for (let r = headerRow + 1; r < rows.length; r++) {
+        const row = rows[r];
+        const dataStr = (row[dataIdx] || '').trim();
+        const msgStr = msgIdx !== -1 ? (row[msgIdx] || '').trim() : '';
+        const imgStr = imgIdx !== -1 ? (row[imgIdx] || '').trim() : '';
+
+        if (dataStr && (msgStr || imgStr)) {
+          let day, month;
+          if (dataStr.includes('/')) {
+            const p = dataStr.split('/');
+            day = parseInt(p[0], 10);
+            month = parseInt(p[1], 10) - 1;
+          } else if (dataStr.includes('-')) {
+            const p = dataStr.split('-');
+            if (p[0].length === 4) { day = parseInt(p[2], 10); month = parseInt(p[1], 10) - 1; } 
+            else { day = parseInt(p[0], 10); month = parseInt(p[1], 10) - 1; }
+          }
+
+          if (!isNaN(day) && !isNaN(month) && month >= 0 && month < 12) {
+            const monthName = MONTH_NAMES[month];
+            if (!parsedAvisos[monthName]) parsedAvisos[monthName] = {};
+            
+            if (parsedAvisos[monthName][day]) {
+               if (msgStr) {
+                 parsedAvisos[monthName][day].text += (parsedAvisos[monthName][day].text ? '\n\n' : '') + msgStr;
+               }
+               if (imgStr && !parsedAvisos[monthName][day].image) {
+                 parsedAvisos[monthName][day].image = imgStr;
+               }
+            } else {
+               parsedAvisos[monthName][day] = { text: msgStr, image: imgStr };
+            }
+          }
+        }
+      }
+      return parsedAvisos;
+    }
+
     function applyMonth() {
       if (!allData) return;
       if (!AVAILABLE_MONTHS.includes(currentMonth)) {
@@ -535,12 +622,25 @@
 
       try {
         const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_TAB)}&t=${Date.now()}`;
-        const response = await fetch(url);
+        const urlAvisos = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=AVISOS&t=${Date.now()}`;
+        
+        const [response, responseAvisos] = await Promise.all([
+          fetch(url),
+          fetch(urlAvisos).catch(() => null)
+        ]);
+
         if (!response.ok) throw new Error('Falha na resposta da planilha');
         
         const text = await response.text();
         const parsed = parseBackupSheet(text);
         allData = parsed;
+
+        if (responseAvisos && responseAvisos.ok) {
+          const textAvisos = await responseAvisos.text();
+          avisosData = parseAvisosSheet(textAvisos);
+        } else {
+          avisosData = {};
+        }
 
         const matched = allData.months.filter(m => ALLOWED_TWO_MONTHS.includes(m) || m === 'DEZEMBRO');
         AVAILABLE_MONTHS = matched.length > 0 ? matched : allData.months;
@@ -638,6 +738,11 @@
       currentCollaboratorId = id;
       renderCollaboratorChips();
       displayScheduleFor(id);
+
+      const collab = collaborators.find(c => c.id === id);
+      if (collab && typeof window.logClickToFirebase === 'function') {
+        window.logClickToFirebase(collab.name);
+      }
     }
 
     function displayScheduleFor(id) {
@@ -652,12 +757,83 @@
         st.textContent = base;
         renderLinks();
 
+        const monthIndex = MONTH_INDEXES[currentMonth] ?? 9;
+        const today = new Date();
+        const targetDay = (today.getMonth() === monthIndex) ? today.getDate() : 1;
+
+        const groups = {
+          'Abertura (A, PA)': [],
+          'Intermediário (I)': [],
+          'Fechamento (F, PF)': [],
+          'Folga (FG, FF)': [],
+          'Férias (FR)': [],
+          'Atestado (AT)': []
+        };
+
+        collaborators.forEach(collab => {
+          const sched = scheduleData[collab.id];
+          if (!sched) return;
+          const shift = sched[targetDay - 1];
+          if (!shift) return;
+          
+          let firstName = collab.name.split(' ')[0];
+
+          if (shift === 'PA') {
+            firstName = `<span class="text-orange-600 font-black" title="Permanência Abertura">${firstName}</span>`;
+            groups['Abertura (A, PA)'].unshift(firstName);
+          } else if (shift === 'PF') {
+            firstName = `<span class="text-indigo-600 font-black" title="Permanência Fechamento">${firstName}</span>`;
+            groups['Fechamento (F, PF)'].unshift(firstName);
+          } else if (['A', 'A1', 'A2'].includes(shift)) {
+            groups['Abertura (A, PA)'].push(firstName);
+          } else if (shift === 'I') {
+            groups['Intermediário (I)'].push(firstName);
+          } else if (shift === 'F') {
+            groups['Fechamento (F, PF)'].push(firstName);
+          } else if (['FG', 'FF'].includes(shift)) {
+            groups['Folga (FG, FF)'].push(firstName);
+          } else if (shift === 'FR') {
+            groups['Férias (FR)'].push(firstName);
+          } else if (shift === 'AT') {
+            groups['Atestado (AT)'].push(firstName);
+          }
+        });
+
+        const renderGroup = (title, names, textClass, hideIfEmpty = false) => {
+          if (hideIfEmpty && names.length === 0) return '';
+          const namesStr = names.length > 0 ? names.join(', ') : '<span class="text-slate-400 italic font-normal">Nenhum</span>';
+          return `
+            <div class="bg-slate-50/70 rounded-xl p-2.5 border border-slate-100">
+              <h4 class="text-[10px] font-extrabold uppercase tracking-wider ${textClass} mb-1">${title}</h4>
+              <p class="text-xs font-semibold text-slate-700 leading-snug">${namesStr}</p>
+            </div>
+          `;
+        };
+
+        let summaryHtml = `
+          <div class="mt-4 bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm animate-fade-in">
+            <div class="flex items-center gap-2 mb-3 border-b border-slate-100 pb-2">
+              <span class="text-base">👥</span>
+              <h3 class="text-sm font-bold text-slate-800">Equipe no dia ${targetDay} de ${currentMonth.charAt(0) + currentMonth.slice(1).toLowerCase()}</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${renderGroup('Abertura (A, PA)', groups['Abertura (A, PA)'], 'text-amber-600')}
+              ${renderGroup('Intermediário (I)', groups['Intermediário (I)'], 'text-purple-600')}
+              ${renderGroup('Fechamento (F, PF)', groups['Fechamento (F, PF)'], 'text-sky-600')}
+              ${renderGroup('Folga (FG, FF)', groups['Folga (FG, FF)'], 'text-emerald-600')}
+              ${renderGroup('Férias (FR)', groups['Férias (FR)'], 'text-teal-600', true)}
+              ${renderGroup('Atestado (AT)', groups['Atestado (AT)'], 'text-rose-600', true)}
+            </div>
+          </div>
+        `;
+
         document.getElementById('viewList').innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200/80 p-8 text-center shadow-xs">
             <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3 text-xl">👆</div>
             <h3 class="text-sm font-bold text-slate-800">Nenhum colaborador selecionado</h3>
             <p class="text-xs text-slate-500 mt-1">Selecione seu nome na lista acima para visualizar sua escala.</p>
           </div>
+          ${summaryHtml}
         `;
         document.getElementById('calDaysGrid').innerHTML = `
           <div class="col-span-7 py-8 text-center text-xs text-slate-400">
@@ -695,16 +871,18 @@
 
       let workCount = 0;
       let offCount = 0;
-      let vacCount = 0, openCount = 0, closeCount = 0, paCount = 0, pfCount = 0;
+      let vacCount = 0, openCount = 0, closeCount = 0, intCount = 0, paCount = 0, pfCount = 0, vgCount = 0;
 
       schedule.forEach(shift => {
         if (shift === 'FG' || shift === 'FF') offCount++;
         else if (shift === 'FR') vacCount++;
-        else if (shift === 'AT' || shift === 'VG' || shift === '-') { }
+        else if (shift === 'VG') vgCount++;
+        else if (shift === 'AT' || shift === '-') { }
         else {
           workCount++;
           if (shift === 'A' || shift === 'A1' || shift === 'A2') openCount++;
           else if (shift === 'F') closeCount++;
+          else if (shift === 'I') intCount++;
           else if (shift === 'PA') paCount++;
           else if (shift === 'PF') pfCount++;
         }
@@ -715,12 +893,21 @@
       document.getElementById('statVacDays').textContent = vacCount;
       document.getElementById('statOpen').textContent = openCount;
       document.getElementById('statClose').textContent = closeCount;
+      document.getElementById('statInt').textContent = intCount;
       document.getElementById('statPA').textContent = paCount;
       document.getElementById('statPF').textContent = pfCount;
+      document.getElementById('statVG').textContent = vgCount;
 
-      document.getElementById('statVacBox').classList.toggle('hidden', vacCount === 0);
-      document.getElementById('statPABox').classList.toggle('hidden', paCount === 0);
-      document.getElementById('statPFBox').classList.toggle('hidden', pfCount === 0);
+      const vacBox = document.getElementById('statVacBox');
+      if (vacBox) vacBox.classList.toggle('hidden', vacCount === 0);
+      const intBox = document.getElementById('statIntBox');
+      if (intBox) intBox.classList.toggle('hidden', intCount === 0);
+      const paBox = document.getElementById('statPABox');
+      if (paBox) paBox.classList.toggle('hidden', paCount === 0);
+      const pfBox = document.getElementById('statPFBox');
+      if (pfBox) pfBox.classList.toggle('hidden', pfCount === 0);
+      const vgBox = document.getElementById('statVGBox');
+      if (vgBox) vgBox.classList.toggle('hidden', vgCount === 0);
 
       renderListView(schedule);
       renderCalendarView(schedule);
@@ -758,6 +945,7 @@
         const style = (SHIFT_STYLES[shiftCode] || { ...SHIFT_STYLES['-'], label: shiftCode });
         const holiday = holidaysOfMonth[day];
         const isToday = (day === currentRealDay);
+        const avisoObj = avisosData[currentMonth]?.[day];
 
         html += `
           <div class="bg-white rounded-xl border ${isToday ? 'border-blue-500 ring-2 ring-blue-500/20 shadow-sm' : 'border-slate-200/80'} p-3 transition-all">
@@ -768,6 +956,7 @@
                   <span class="text-[9px] uppercase tracking-wider opacity-80 mt-0.5">${WEEKDAYS_SHORT[dayOfWeekIndex]}</span>
                 </div>
                 ${isToday ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">Hoje</span>' : ''}
+                ${avisoObj ? `<button onclick="showAvisoModal('${currentMonth}', ${day})" class="w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center animate-bounce shadow-sm hover:bg-amber-200 transition-colors border border-amber-200 shrink-0" title="Ver Aviso">⚠️</button>` : ''}
               </div>
 
               <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border ${style.border} ${style.bg} ${style.text}">
@@ -870,6 +1059,31 @@
       }
     }
 
+    function showAvisoModal(month, day) {
+      const aviso = avisosData[month]?.[day];
+      if (aviso) {
+        document.getElementById('avisoModalContent').textContent = aviso.text || '';
+        
+        const imgEl = document.getElementById('avisoModalImage');
+        if (aviso.image) {
+          imgEl.src = aviso.image;
+          imgEl.classList.remove('hidden');
+        } else {
+          imgEl.src = '';
+          imgEl.classList.add('hidden');
+        }
+        
+        document.getElementById('avisoModal').classList.remove('hidden');
+      }
+    }
+
+    function closeAvisoModal() {
+      document.getElementById('avisoModal').classList.add('hidden');
+      setTimeout(() => {
+        document.getElementById('avisoModalImage').src = '';
+      }, 300);
+    }
+
     function changeCurrentMonth(month) {
       currentMonth = month;
       applyMonth();
@@ -877,6 +1091,8 @@
 
     const DEFAULT_LINKS = [
       { title: 'Cálculo de horas trabalhadas', url: 'https://whatyson2.github.io/Gestao-de-Ponto-e-Interjornada/' },
+      { title: 'Decanet', url: 'https://sites.google.com/decathlon.com/decanet/home?pli=1&authuser=0' },
+      { title: 'Links úteis', url: 'https://docs.google.com/spreadsheets/d/1bTOMrvGp9gTFyvWWz6YBMOwkB38sum1_7sZkHKuDywc/edit?usp=drivesdk' },
       { title: 'VTEX (Venda PLUS 📱)', url: 'https://decathlonstore.myvtex.com/assisted-sales/sales-app/sale' },
       { title: 'Chapeira Digital', url: 'https://chapeira.decathlon.com.br/go-bretas' },
       { title: 'NOVO l PLANNING 2026', url: 'https://docs.google.com/spreadsheets/d/1PhwTN8y8sCCy7uhzPbr7ihKgUi6TeN5YSWkqk9K6lgQ/edit?usp=sharing' }
@@ -892,6 +1108,17 @@
       p.classList.toggle('hidden');
       if (!p.classList.contains('hidden')) renderLinks();
     }
+
+    // Fecha o menu ao clicar fora dele
+    document.addEventListener('click', (event) => {
+      const menuPanel = document.getElementById('menuPanel');
+      const btnMenu = document.getElementById('btnMenu');
+      if (menuPanel && !menuPanel.classList.contains('hidden')) {
+        if (!menuPanel.contains(event.target) && !btnMenu.contains(event.target)) {
+          menuPanel.classList.add('hidden');
+        }
+      }
+    });
 
     function renderLinks() {
       const box = document.getElementById('menuLinks');
@@ -925,6 +1152,69 @@
       fetchLiveScheduleData();
       setInterval(fetchLiveScheduleData, REFRESH_MS);
     });
+  </script>
+
+  <!-- Módulo do Firebase para registrar logs e contagem de sessões -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, updateDoc, increment, arrayUnion, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCyMUs5rD_nmf-nPR6hzMg_KcrZKZIU4A0",
+      authDomain: "escala-decathlon.firebaseapp.com",
+      projectId: "escala-decathlon",
+      storageBucket: "escala-decathlon.firebasestorage.app",
+      messagingSenderId: "567267164809",
+      appId: "1:567267164809:web:3ba68c7262509b067cfc58",
+      measurementId: "G-5F2WR15WZ1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const db = getFirestore(app);
+
+    let deviceId = localStorage.getItem('escala_device_id');
+    if (!deviceId) {
+      deviceId = 'device_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+      localStorage.setItem('escala_device_id', deviceId);
+    }
+
+    // Incrementa o contador de sessões do site na collection separada "acessos_site"
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const counterRef = doc(db, "acessos_site", "contador_geral");
+        const docSnap = await getDoc(counterRef);
+        
+        if (!docSnap.exists()) {
+          await setDoc(counterRef, { sessoes: 1 });
+        } else {
+          await updateDoc(counterRef, {
+            sessoes: increment(1)
+          });
+        }
+      } catch (e) {
+        // Falha silenciosa caso offline ou sem permissão
+      }
+    });
+
+    // Registra cliques em colaboradores na collection "logs_acesso"
+    window.logClickToFirebase = async function(collaboratorName) {
+      try {
+        const primeiroNome = collaboratorName.split(' ')[0];
+        const dataHora = new Date().toLocaleString('pt-BR');
+        const registroClique = `${primeiroNome} - ${dataHora}`;
+
+        const logRef = doc(db, "logs_acesso", deviceId);
+        await setDoc(logRef, {
+          cliques: arrayUnion(registroClique),
+          ultimoAcessoLocal: new Date().toLocaleString('pt-BR'),
+          timestampServidor: serverTimestamp()
+        }, { merge: true });
+      } catch (e) {
+        // Falha silenciosa sem exibir mensagens na aplicação
+      }
+    };
   </script>
 </body>
 </html>
