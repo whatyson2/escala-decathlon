@@ -198,6 +198,7 @@ function montarProduto_(p, estoque) {
     disponivel: tamanhos.length > 0,
     semEstoque: tamanhos.length === 0,
     exclusivoSiteApp: exclusivoSiteApp_(p),
+    marketplace: marketplace_(p),
     cor: corDoProduto_(p),
     cores: [],
     imagem: imagens[0] || '',
@@ -215,6 +216,15 @@ function exclusivoSiteApp_(p) {
     Object.keys(obj || {}).forEach(function (k) { textos.push(String(obj[k] || '')); });
   });
   return textos.some(function (t) { return /exclusivo\s+site/i.test(t); });
+}
+
+// Marketplace: vendedor diferente da loja principal (sellerId "1").
+function marketplace_(p) {
+  return (p.items || []).some(function (item) {
+    return (item.sellers || []).some(function (seller) {
+      return String(seller.sellerId || '1') !== '1';
+    });
+  });
 }
 
 function corDoProduto_(p) {

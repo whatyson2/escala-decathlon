@@ -72,6 +72,7 @@ button:disabled{opacity:.5}
 .tag-prod{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:.02em}
 .tag-exclusivo{background:#6d28d9;color:#fff}
 .tag-semestoque{background:#dc2626;color:#fff}
+.tag-marketplace{background:#ea580c;color:#fff}
 .cores-titulo{margin:14px 0 8px;font-weight:800;font-size:15px}
 .cores-grade{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
 .cor-card{flex:0 0 104px;border:1px solid var(--bd);border-radius:14px;padding:8px;background:var(--card,#fff);cursor:pointer;text-align:center}
@@ -460,6 +461,7 @@ async function buscarViaPonte(code){
       sizes:p.tamanhos||[],
       semEstoque:!!p.semEstoque||p.disponivel===false||!(p.tamanhos||[]).length,
       exclusivoSiteApp:!!p.exclusivoSiteApp,
+      marketplace:!!p.marketplace,
       cor:p.cor||"",
       cores:Array.isArray(p.cores)?p.cores:[],
       estoqueCep:("entrega" in p),
@@ -538,6 +540,7 @@ function montarProduto(p,code){
     sizes:sizes,
     semEstoque:!sizes.length,
     exclusivoSiteApp:exclusivoSiteAppDireto(p),
+    marketplace:(p.items||[]).some(i=>(i.sellers||[]).some(s=>String(s.sellerId||'1')!=='1')),
     cor:((item.Cor||[])[0]||""),
     cores:[],
     code:String(p.productReference||code),
@@ -593,6 +596,7 @@ async function buscarCoresDireto(produto){
 function tagsHtml(p){
   const tags=[];
   if(p.exclusivoSiteApp)tags.push('<span class="tag-prod tag-exclusivo">EXCLUSIVO SITE/APP</span>');
+  if(p.marketplace)tags.push('<span class="tag-prod tag-marketplace">MARKETPLACE</span>');
   if(p.semEstoque)tags.push('<span class="tag-prod tag-semestoque">SEM ESTOQUE</span>');
   return tags.length?'<div class="tags-linha">'+tags.join("")+'</div>':"";
 }
