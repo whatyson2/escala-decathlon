@@ -248,7 +248,7 @@ let items=[];localStorage.removeItem("produtosDecathlon"); /* produtos salvos s�
 let secaoAberta=null;
 let filtroEsporteSecao="";
 const SECOES=["Montanha","Água","Coletivos","Rodas","Raquetes","Fitness","Corrida","Saúde"];
-const ICONES={"Montanha":"⛰️","Água":"🌊","Coletivos":"⚽","Rodas":"🚲","Raquetes":"🎾","Fitness":"🏋️","Corrida":"🏃","Saúde":"🥤"};
+const ICONES={"Montanha":"⛰️","Água":"🌊","Coletivos":"⚽","Rodas":"🚲","Raquetes":"🎾","Fitness":"🏋️","Corrida":"🏃","Saúde":"🍫"};
 function gradeHtml(contagem){
   const extras=Object.keys(contagem).filter(x=>SECOES.indexOf(x)===-1).sort();
   return '<h2>Seções</h2><div class="grade">'+SECOES.concat(extras).map(sec=>
