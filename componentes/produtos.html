@@ -198,7 +198,7 @@ a{color:var(--ac)}
 <div id="secaoModal" role="dialog" aria-modal="true" aria-label="Produtos da seção"><div class="secao-box"><div class="secao-cab"><div><div class="secao-titulo" id="secaoModalTitulo"></div><div class="secao-qtd" id="secaoModalQtd"></div></div><button type="button" class="secao-fechar" id="secaoModalFechar" aria-label="Fechar">✕</button></div><div class="secao-filtro"><label for="secaoModalFiltroEsporte">Esporte</label><select id="secaoModalFiltroEsporte"><option value="">Todos os esportes</option></select></div><div class="secao-itens" id="secaoModalItens"></div></div></div>
 <div id="qrModal" role="dialog" aria-modal="true" aria-label="QR Code do produto"><div class="qr-box"><button type="button" class="qr-fechar" id="qrModalFechar" aria-label="Fechar">✕</button><div class="t" id="qrModalTitulo">QR Code</div><div id="qrModalImg"></div><div class="mut" style="margin-top:8px">Aponte a câmera pro QR Code pra abrir no Cube.</div><div><button type="button" id="qrModalCopiar">Copiar QR Code</button></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="buscaPop" role="alertdialog" aria-live="polite" aria-label="Buscando produto"><div class="busca-box"><div class="spinner" aria-hidden="true"></div><div class="t">Buscando produto…</div><div class="mut" style="margin-top:4px">Conferindo preço e estoque na Decathlon.</div></div></div>
+<div id="buscaPop" role="alertdialog" aria-live="polite" aria-label="Buscando produto"><div class="busca-box"><button type="button" id="buscaPopFechar" aria-label="Fechar" style="float:right;background:transparent;border:0;font-size:20px;cursor:pointer;color:inherit">✕</button><div class="spinner" aria-hidden="true"></div><div class="t">Buscando produto…</div><div class="mut" id="buscaPopTxt" style="margin-top:4px">Conferindo preço e estoque na Decathlon.</div></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -261,10 +261,10 @@ function toast(t,local){
   el.textContent=t;el.className="show"+(local?" local":"");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.className=""},3400);
 }
-let buscandoProduto=false;
+let buscandoProduto=false;let buscaToken=0;let buscaTimer=null;
 function avisarPaiBuscaPop(open){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"PRODUTOS_BUSCA_POPUP",open:open},"*")}catch(e){}}
-function mostrarBuscaPop(){const el=$("buscaPop");if(el)el.classList.add("show");avisarPaiBuscaPop(true)}
-function esconderBuscaPop(){const el=$("buscaPop");if(el)el.classList.remove("show");avisarPaiBuscaPop(false)}
+function mostrarBuscaPop(){const el=$("buscaPop");if(el)el.classList.add("show");avisarPaiBuscaPop(true);const t=$("buscaPopTxt");if(t)t.textContent="Conferindo preço e estoque na Decathlon.";clearTimeout(buscaTimer);buscaTimer=setTimeout(()=>{const t2=$("buscaPopTxt");if(t2)t2.textContent="Está demorando… pode ser produto de marketplace ou sem estoque pra pedido. Você pode fechar no ✕ e tentar outro código."},12000)}
+function esconderBuscaPop(){clearTimeout(buscaTimer);const el=$("buscaPop");if(el)el.classList.remove("show");avisarPaiBuscaPop(false)}
 function mostrarLimpar(){const el=$("clear");if(el)el.style.display="inline-flex"}
 function esconderLimpar(){const el=$("clear");if(el)el.style.display="none"}
 function limparProduto(){
@@ -819,6 +819,7 @@ function renderResult(p){
     '<p class="desc">'+esc(p.description)+'</p>'+coresHtml(p)+
     '<div class="codigo-linha"><span class="mut codigo-txt">Código '+esc(p.code)+'</span><div class="codigo-acoes"><button id="qrBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg><span>Gerar QR Code</span></button><button id="copyBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar código</span></button><a class="ver-deca" href="'+esc(p.url)+'" target="_blank" rel="noopener"><img class="deca-ico" src="https://www.google.com/s2/favicons?domain=decathlon.com.br&sz=64" alt=""><span>Ver na Decathlon</span></a></div></div>'+
     '<div id="qrBox" style="display:none;text-align:center;margin-top:12px"><div id="qrImg" style="display:inline-block;background:#fff;padding:12px;border-radius:12px"></div><div class="mut" style="margin-top:6px">Aponte a câmera pro QR Code pra abrir no Cube.</div></div>'+
+    (function(){const salvos=(Array.isArray(salvosPlanilha)?salvosPlanilha:[]).filter(x=>String(x.codigo||"")===String(p.code));const ex=salvos.filter(x=>podeExcluir(x.secao||""));return ex.length?'<div style="margin-top:10px">'+ex.map(x=>'<a href="#" class="del-link" data-del-planilha="'+esc(p.code)+'" data-sec="'+esc(x.secao||"")+'" data-quem="'+esc(x.quemSalvou||"")+'" data-nome="'+esc(p.name||"")+'"><span class="del-txt">Excluir da lista de '+esc(x.secao||"")+'</span></a>').join(" ")+'</div>':""})()+
     '<div class="salvar-linha"><select id="sec">'+[...new Set(['Montanha','Água','Coletivos','Rodas','Raquetes','Fitness','Corrida','Saúde',...items.map(x=>x.section).filter(Boolean)])].map(x=>'<option value="'+esc(x)+'"'+(x===(secaoDoProduto(p)||localStorage.getItem('produtosDecathlonSecao')||'Montanha')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><button id="save">Salvar na seção</button></div></div></div>'+caracteristicasHtml(p)+'</div>';
   ligarCarrossel(p);
   document.querySelectorAll("[data-cor-codigo]").forEach(el=>{
@@ -1021,7 +1022,7 @@ async function cliqueLista(e){
     renderList();
     return;
   }
-  const ds=e.target.dataset||{};
+  const delEl=e.target.closest?e.target.closest("[data-del-planilha],[data-del]"):null;const ds=(delEl?delEl.dataset:e.target.dataset)||{};
   if(ds.delPlanilha){
     e.preventDefault();
     if(!podeExcluir(ds.sec||"")){msg(mensagemSemPermissaoExcluir(ds.sec||""));return}
@@ -1106,7 +1107,7 @@ function abrirQrProduto(link,codigo){
 $("qrModalCopiar").addEventListener("click",e=>copiarQrProduto(qrAtual.link,qrAtual.codigo,e.currentTarget));
 $("qrModalFechar").addEventListener("click",()=>$("qrModal").classList.remove("show"));
 $("qrModal").addEventListener("click",e=>{if(e.target===$("qrModal"))$("qrModal").classList.remove("show")});
-$("list").addEventListener("click",cliqueLista);
+$("list").addEventListener("click",cliqueLista);$("result").addEventListener("click",cliqueLista);
 $("secaoModalItens").addEventListener("click",cliqueLista);
 $("secaoModalFechar").addEventListener("click",fecharSecaoModal);
 $("secaoModalFiltroEsporte").addEventListener("change",e=>{filtroEsporteSecao=e.target.value;renderSecaoModal()});
@@ -1133,11 +1134,12 @@ function extrairCodigo(txt){
 }
 $("go").onclick=async()=>{
   const code=extrairCodigo($("code").value);if(!code||buscandoProduto)return;
-  buscandoProduto=true;
+  buscandoProduto=true;const meuToken=++buscaToken;
   $("go").disabled=true;msg("Buscando na Decathlon…");$("result").innerHTML="";cur=null;esconderLimpar();
   mostrarBuscaPop();
   try{
     const produto=await buscarProduto(code);
+    if(meuToken!==buscaToken)return;
     if(produto&&produto.erroEstoque){msg("A Decathlon não respondeu a conferência de estoque pro CEP agora. Tenta de novo em instantes.");return}
     if(produto&&produto.semEstoqueCep){msg("Esse produto não tem tamanho com estoque pra entrega ou retirada.");return}
     if(!produto){msg("Não encontrei esse código, ou a busca foi bloqueada. Confira o código e tente de novo.");return}
@@ -1146,9 +1148,7 @@ $("go").onclick=async()=>{
   }catch(e){
     msg("Não encontrei esse código, ou a busca foi bloqueada. Confira o código e tente de novo.");
   }finally{
-    buscandoProduto=false;
-    $("go").disabled=false;
-    esconderBuscaPop();
+    if(meuToken===buscaToken){buscandoProduto=false;$("go").disabled=false;esconderBuscaPop()}
   }
 };
 document.addEventListener("click",async e=>{
@@ -1211,6 +1211,7 @@ $("scan").onclick=async()=>{
 };
 function pararCam(){const v=$("cam");if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}v.style.display="none"}
 $("clear").onclick=()=>{if(!buscandoProduto)limparProduto()};
+const bpf=$("buscaPopFechar");if(bpf)bpf.onclick=()=>{buscaToken++;buscandoProduto=false;$("go").disabled=false;esconderBuscaPop();msg("Busca fechada. Se demorou, pode ser produto de marketplace ou sem estoque pra pedido.")};
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
 $("ponteUrl").value=ponteUrl();
 if(PONTE_EMBUTIDA)$("ponteBox").style.display="none";
