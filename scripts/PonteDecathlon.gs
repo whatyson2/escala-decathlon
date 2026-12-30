@@ -249,7 +249,8 @@ function buscarCores_(p, cep) {
   var url = 'https://secure.decathlon.com.br/api/catalog_system/pub/products/search?ft=' +
     encodeURIComponent(base) + '&_from=0&_to=29';
   var resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
-  if (resp.getResponseCode() !== 200) return [];
+  var codigoHttp = resp.getResponseCode();
+  if (codigoHttp !== 200 && codigoHttp !== 206) return []; // VTEX responde 206 na busca
   var data = JSON.parse(resp.getContentText()) || [];
   var baseNorm = normalizarTexto_(base);
   var vistos = {};
