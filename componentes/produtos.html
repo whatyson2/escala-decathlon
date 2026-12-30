@@ -809,7 +809,8 @@ function produtoJaSalvo(codigo,sec){
 function atualizarBotaoSalvar(){
   const b=$("save");if(!b||!cur)return;
   const sec=$("sec")?$("sec").value.trim():"";
-  if(produtoJaSalvo(cur.code,sec)){b.textContent="Salvo ✓";b.disabled=true;b.style.background="#1a9e54";b.style.color="#fff";b.style.borderColor="#1a9e54"}
+  if(cur.marketplace){b.textContent="Marketplace — não salva";b.disabled=true;b.style.background="#ea580c";b.style.color="#fff";b.style.borderColor="#ea580c"}
+  else if(produtoJaSalvo(cur.code,sec)){b.textContent="Salvo ✓";b.disabled=true;b.style.background="#1a9e54";b.style.color="#fff";b.style.borderColor="#1a9e54"}
   else if(!nomeLogado){b.textContent="Sugerir esse produto";b.disabled=false;b.style.background="#f5a623";b.style.color="#fff";b.style.borderColor="#f5a623"}
   else{b.textContent="Salvar na seção";b.disabled=false;b.style.background="";b.style.color="";b.style.borderColor=""}
 }
@@ -862,6 +863,7 @@ function renderResult(p){
     else msg("Não consegui copiar. Código: "+codigo);
   };
   $("save").onclick=async()=>{
+    if(cur&&cur.marketplace){msg("Produto de marketplace não entra na lista. Dá pra ver a página dele em Ver na Decathlon.");return}
     const sec=$("sec").value.trim()||"Sem seção";
     if(ehConvidado){
       if(window.parent&&window.parent!==window){
