@@ -247,8 +247,8 @@ let salvosReq=0;
 let items=[];localStorage.removeItem("produtosDecathlon"); /* produtos salvos só na planilha, nunca no aparelho */
 let secaoAberta=null;
 let filtroEsporteSecao="";
-const SECOES=["Montanha","Água","Coletivos","Rodas","Raquetes","Fitness","Corrida"];
-const ICONES={"Montanha":"⛰️","Água":"🌊","Coletivos":"⚽","Rodas":"🚲","Raquetes":"🎾","Fitness":"🏋️","Corrida":"🏃"};
+const SECOES=["Montanha","Água","Coletivos","Rodas","Raquetes","Fitness","Corrida","Saúde"];
+const ICONES={"Montanha":"⛰️","Água":"🌊","Coletivos":"⚽","Rodas":"🚲","Raquetes":"🎾","Fitness":"🏋️","Corrida":"🏃","Saúde":"🩺"};
 function gradeHtml(contagem){
   const extras=Object.keys(contagem).filter(x=>SECOES.indexOf(x)===-1).sort();
   return '<h2>Seções</h2><div class="grade">'+SECOES.concat(extras).map(sec=>
@@ -818,7 +818,7 @@ function renderResult(p){
     '<p class="desc">'+esc(p.description)+'</p>'+coresHtml(p)+
     '<div class="codigo-linha"><span class="mut codigo-txt">Código '+esc(p.code)+'</span><div class="codigo-acoes"><button id="qrBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg><span>Gerar QR Code</span></button><button id="copyBtn" type="button" style="background:transparent;color:var(--ac);border:1px solid var(--bd)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar código</span></button><a class="ver-deca" href="'+esc(p.url)+'" target="_blank" rel="noopener"><img class="deca-ico" src="https://www.google.com/s2/favicons?domain=decathlon.com.br&sz=64" alt=""><span>Ver na Decathlon</span></a></div></div>'+
     '<div id="qrBox" style="display:none;text-align:center;margin-top:12px"><div id="qrImg" style="display:inline-block;background:#fff;padding:12px;border-radius:12px"></div><div class="mut" style="margin-top:6px">Aponte a câmera pro QR Code pra abrir no Cube.</div></div>'+
-    '<div class="salvar-linha"><select id="sec">'+[...new Set(['Montanha','Água','Coletivos','Rodas','Raquetes','Fitness','Corrida',...items.map(x=>x.section).filter(Boolean)])].map(x=>'<option value="'+esc(x)+'"'+(x===(secaoDoProduto(p)||localStorage.getItem('produtosDecathlonSecao')||'Montanha')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><button id="save">Salvar na seção</button></div></div></div>'+caracteristicasHtml(p)+'</div>';
+    '<div class="salvar-linha"><select id="sec">'+[...new Set(['Montanha','Água','Coletivos','Rodas','Raquetes','Fitness','Corrida','Saúde',...items.map(x=>x.section).filter(Boolean)])].map(x=>'<option value="'+esc(x)+'"'+(x===(secaoDoProduto(p)||localStorage.getItem('produtosDecathlonSecao')||'Montanha')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select><button id="save">Salvar na seção</button></div></div></div>'+caracteristicasHtml(p)+'</div>';
   ligarCarrossel(p);
   document.querySelectorAll("[data-cor-codigo]").forEach(el=>{
     el.onclick=()=>{const c=el.getAttribute("data-cor-codigo");if(c){$("code").value=c;$("go").click();window.scrollTo({top:0,behavior:"smooth"})}};
