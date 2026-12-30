@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teste de aberturas — Escala Decathlon</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f1f5f9;color:#0f172a}
+header{background:linear-gradient(90deg,#1d4ed8,#3730a3);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+header img{width:49px;height:49px;border-radius:12px;object-fit:cover}
+main{padding:20px 16px;display:grid;gap:12px;max-width:520px;margin:auto}
+button{padding:16px;border:0;border-radius:14px;background:#2563eb;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+button small{display:block;font-weight:400;opacity:.85;margin-top:4px}
+#splash{position:fixed;inset:0;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(135deg,#1d4ed8,#2563eb 55%,#3730a3)}
+#splash img{width:120px;height:120px;border-radius:28px;object-fit:cover;box-shadow:0 18px 44px rgba(0,0,0,.35)}
+#splash .nome{color:#fff;font-weight:800;font-size:24px}
+#circulo{position:fixed;left:50%;top:42%;width:140px;height:140px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#3730a3);transform:translate(-50%,-50%) scale(0);z-index:98;display:none}
+</style>
+</head>
+<body>
+<header><img id="logoCab" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0_ib0U_txAi6Oxbm9RiriJBhjEt9u9HLMzDNHamm7Dur4wT-YvQSgO-Kg&s=10" alt=""><strong>Escala Decathlon</strong></header>
+<main>
+<p>Toque num estilo pra ver a abertura. Depois ela some e volta pra cá.</p>
+<button onclick="circular()">1. Circular reveal<small>A cor expande em círculo e abre o app</small></button>
+<button onclick="scaleFade()">2. Scale + fade<small>O logo cresce e some suavemente</small></button>
+<button onclick="curtain()">3. Curtain<small>O nome digita e a tela sobe como cortina</small></button>
+<button onclick="shared()">4. Shared element<small>O logo voa pro cabeçalho (o atual do t3)</small></button>
+</main>
+<div id="circulo"></div>
+<div id="splash"><img id="splashLogo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0_ib0U_txAi6Oxbm9RiriJBhjEt9u9HLMzDNHamm7Dur4wT-YvQSgO-Kg&s=10" alt=""><div class="nome" id="splashNome">Escala Decathlon</div></div>
+<script>
+const splash=document.getElementById('splash'),logo=document.getElementById('splashLogo'),nome=document.getElementById('splashNome'),circulo=document.getElementById('circulo');
+function reset(){splash.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(135deg,#1d4ed8,#2563eb 55%,#3730a3);transition:none;opacity:1;transform:none';logo.style.cssText='width:120px;height:120px;border-radius:28px;object-fit:cover;box-shadow:0 18px 44px rgba(0,0,0,.35);transition:none;opacity:1;transform:none';nome.textContent='Escala Decathlon';nome.style.opacity='1'}
+function fim(ms){setTimeout(()=>{splash.style.display='none';circulo.style.display='none'},ms)}
+function circular(){reset();splash.style.background='transparent';circulo.style.display='block';circulo.style.transition='none';circulo.style.transform='translate(-50%,-50%) scale(0)';requestAnimationFrame(()=>{circulo.style.transition='transform .8s cubic-bezier(.22,1,.36,1)';circulo.style.transform='translate(-50%,-50%) scale(14)'});setTimeout(()=>{splash.style.transition='opacity .45s';splash.style.opacity='0'},1150);fim(1650)}
+function scaleFade(){reset();logo.style.transform='scale(.6)';logo.style.opacity='0';nome.style.opacity='0';requestAnimationFrame(()=>{logo.style.transition='all .7s cubic-bezier(.22,1,.36,1)';logo.style.transform='scale(1.08)';logo.style.opacity='1';nome.style.transition='opacity .5s .25s';nome.style.opacity='1'});setTimeout(()=>{splash.style.transition='opacity .5s';splash.style.opacity='0'},1300);fim(1850)}
+function curtain(){reset();nome.textContent='';const txt='Escala Decathlon';let i=0;const t=setInterval(()=>{nome.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(t)},55);setTimeout(()=>{splash.style.transition='transform .7s cubic-bezier(.22,1,.36,1)';splash.style.transform='translateY(-100%)'},1400);fim(2150)}
+function shared(){reset();setTimeout(()=>{const r=document.getElementById('logoCab').getBoundingClientRect(),a=logo.getBoundingClientRect();nome.style.transition='opacity .3s';nome.style.opacity='0';logo.style.position='fixed';logo.style.left=a.left+'px';logo.style.top=a.top+'px';logo.style.margin='0';requestAnimationFrame(()=>{logo.style.transition='all .65s cubic-bezier(.22,1,.36,1)';logo.style.left=r.left+'px';logo.style.top=r.top+'px';logo.style.width=r.width+'px';logo.style.height=r.height+'px';logo.style.borderRadius='12px';splash.style.transition='background .65s';splash.style.background='transparent'});setTimeout(()=>{splash.style.transition='opacity .45s';splash.style.opacity='0'},720)},950);fim(2150)}
+</script>
+</body>
+</html>
