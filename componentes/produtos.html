@@ -211,7 +211,35 @@ let ehWhatyson=false;
 let ehGerente=false;
 let ehConvidado=false;
 let ehJivanildo=false;
-let salvosPlanilha=null; // null = ainda não carregou / ponte antiga; array = lista da planilha
+let salvosPlanilha=null;
+// Estoque dos salvos: codigo -> true quando sem estoque pra pedido.
+// Produto sem estoque some da lista (continua na planilha) e volta
+// sozinho quando o estoque voltar, na conferencia ao abrir a pagina.
+let estoqueSalvos={};
+try{estoqueSalvos=JSON.parse(localStorage.getItem("produtosDecathlonSemEstoque")||"{}")||{}}catch(e){estoqueSalvos={}}
+let conferindoEstoqueSalvos=false;
+function produtoSalvoSemEstoque(p){
+  const cod=String((p&&(p.codigo||p.code))||"");
+  return !!(cod&&estoqueSalvos[cod]);
+}
+async function conferirEstoqueSalvos(){
+  if(conferindoEstoqueSalvos||!Array.isArray(salvosPlanilha))return;
+  conferindoEstoqueSalvos=true;
+  try{
+    const codigos=[...new Set(salvosPlanilha.map(p=>String(p.codigo||"")).filter(Boolean))];
+    let mudou=false;
+    for(const cod of codigos){
+      const r=await buscarViaPonte(cod);
+      if(!r||r.erroEstoque||r.semEstoqueCep)continue; // falha de conferencia nao esconde
+      const sem=!!r.semEstoque;
+      if(!!estoqueSalvos[cod]!==sem){estoqueSalvos[cod]=sem;mudou=true}
+    }
+    if(mudou){
+      try{localStorage.setItem("produtosDecathlonSemEstoque",JSON.stringify(estoqueSalvos))}catch(e){}
+      renderList();
+    }
+  }finally{conferindoEstoqueSalvos=false}
+} // null = ainda não carregou / ponte antiga; array = lista da planilha
 let carregandoSalvos=false;
 let textoCarregandoSalvos="Carregando produtos salvos…";
 let erroCarregarSalvos=false;
@@ -648,7 +676,7 @@ async function carregarSalvosPlanilha(){
   try{
     const d=await chamarPonte({acao:"listar"},20000);
     if(req!==salvosReq)return false;
-    if(d&&d.ok&&Array.isArray(d.salvos)){salvosPlanilha=d.salvos;return true}
+    if(d&&d.ok&&Array.isArray(d.salvos)){salvosPlanilha=d.salvos;conferirEstoqueSalvos();return true}
     salvosPlanilha=null;erroCarregarSalvos=true;return false;
   }finally{
     if(req===salvosReq){carregandoSalvos=false;renderList();if(typeof atualizarBotaoSalvar==="function")atualizarBotaoSalvar()}
@@ -861,8 +889,8 @@ function esporteDoItemSalvo(p){
   return inf.esporte||"";
 }
 function listaBrutaSecao(sec){
-  if(Array.isArray(salvosPlanilha))return salvosPlanilha.filter(p=>(p.secao||"Sem seção")===sec);
-  return items.filter(p=>p.section===sec);
+  if(Array.isArray(salvosPlanilha))return salvosPlanilha.filter(p=>(p.secao||"Sem seção")===sec&&!produtoSalvoSemEstoque(p));
+  return items.filter(p=>p.section===sec&&!produtoSalvoSemEstoque(p));
 }
 function esportesDaSecao(sec){
   const cont={};
@@ -908,8 +936,8 @@ function itensSecaoHtml(sec){
 }
 function contagemSecoes(){
   const cont={};
-  if(Array.isArray(salvosPlanilha))salvosPlanilha.forEach(p=>{const sec=p.secao||"Sem seção";cont[sec]=(cont[sec]||0)+1});
-  else items.forEach(p=>{cont[p.section]=(cont[p.section]||0)+1});
+  if(Array.isArray(salvosPlanilha))salvosPlanilha.forEach(p=>{if(produtoSalvoSemEstoque(p))return;const sec=p.secao||"Sem seção";cont[sec]=(cont[sec]||0)+1});
+  else items.forEach(p=>{if(produtoSalvoSemEstoque(p))return;cont[p.section]=(cont[p.section]||0)+1});
   return cont;
 }
 function renderSecaoModal(){
