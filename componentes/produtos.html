@@ -931,6 +931,7 @@ function itensSecaoHtml(sec){
       (valor?'<div class="prod-valor">'+esc(valor)+'</div>':"")+
       '<button type="button" class="prod-seta" data-toggle-prod aria-label="Mais informações">⌄</button></div>'+
       '<div class="prod-extra" data-open="'+esc(p.codigo)+'"><div class="prod-nome-completo">'+esc(p.produto)+'</div>'+seloEsporteHtml({esporte:esp||sec,grupoEsporte:p.grupoEsporte||sec},true)+
+      '<div data-cores-lista="'+esc(p.codigo)+'"></div>'+
       '<div class="mut" style="margin-top:6px">Salvo por '+esc(p.quemSalvou||"")+'</div>'+
       (p.dataHora?'<div class="mut">'+esc(p.dataHora)+'</div>':"")+
       '<div class="prod-acoes"><button type="button" class="qr-link" data-qr="'+esc(p.link||"")+'" data-codigo="'+esc(p.codigo)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>QR Code</button>'+
@@ -982,6 +983,23 @@ function renderList(){
   $("list").innerHTML=estado+gradeHtml(cont)+atualizar;
   renderSecaoModal();
 }
+const coresListaCache={};
+async function carregarCoresLista(codigo,el){
+  if(!codigo||!el||el.dataset.carregado)return;
+  el.dataset.carregado="1";
+  if(coresListaCache[codigo]){el.innerHTML=coresHtml(coresListaCache[codigo]);ligarCoresLista(el);return}
+  el.innerHTML='<div class="mut" style="margin-top:8px">Buscando outras cores…</div>';
+  const r=await buscarViaPonte(codigo);
+  if(!r||r.erroEstoque||!(r.cores||[]).length){el.innerHTML="";return}
+  coresListaCache[codigo]=r;
+  el.innerHTML=coresHtml(r);
+  ligarCoresLista(el);
+}
+function ligarCoresLista(el){
+  el.querySelectorAll("[data-cor-codigo]").forEach(card=>{
+    card.onclick=ev=>{ev.stopPropagation();const c=card.getAttribute("data-cor-codigo");if(c){secaoAberta=null;renderList();$("code").value=c;$("go").click();window.scrollTo({top:0,behavior:"smooth"})}};
+  });
+}
 async function cliqueLista(e){
   const secCard=e.target.closest?e.target.closest("[data-sec-card]"):null;
   if(secCard){
@@ -1013,7 +1031,7 @@ async function cliqueLista(e){
   const qrBtn=e.target.closest?e.target.closest("[data-qr]"):null;
   if(qrBtn){e.preventDefault();abrirQrProduto(qrBtn.dataset.qr,qrBtn.dataset.codigo);return}
   const toggle=e.target.closest?e.target.closest("[data-toggle-prod]"):null;
-  if(toggle){const linha=toggle.closest(".prod-linha");if(linha){const vaiAbrir=!linha.classList.contains("aberta");const lista=linha.closest(".prod-lista");if(lista)lista.querySelectorAll(".prod-linha.aberta").forEach(x=>x.classList.remove("aberta"));if(vaiAbrir)linha.classList.add("aberta")}return}
+  if(toggle){const linha=toggle.closest(".prod-linha");if(linha){const vaiAbrir=!linha.classList.contains("aberta");const lista=linha.closest(".prod-lista");if(lista)lista.querySelectorAll(".prod-linha.aberta").forEach(x=>x.classList.remove("aberta"));if(vaiAbrir){linha.classList.add("aberta");const cx=linha.querySelector("[data-cores-lista]");if(cx)carregarCoresLista(cx.getAttribute("data-cores-lista"),cx)}}return}
   const card=e.target.closest?e.target.closest("[data-open]"):null;
   if(card){
     const code=card.dataset.open;
