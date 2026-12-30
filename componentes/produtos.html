@@ -280,7 +280,7 @@ function limparProduto(){
 const normTxt=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 function secaoPorNome(nome){
   const first=normTxt(nome).split(/\s+/)[0]||"";
-  if(["sabrinna","sabrina","cassio","leticia"].includes(first))return "Atendimento";
+  if(["sabrinna","sabrina","cassio","leticia"].includes(first))return "Saúde";
   if(["flavio","silvia","gabriel"].includes(first))return "Fitness";
   if(first==="viviane")return "Corrida";
   if(first==="jivanildo")return "Rodas";
@@ -293,6 +293,7 @@ function secaoPorNome(nome){
 }
 function secaoIndividual(raw,nome){
   const n=normTxt(raw);
+  if(n.indexOf("atendimento")>-1)return "Saúde";
   if(n&&n.indexOf("/")<0){
     for(const sec of SECOES.concat(["Atendimento","Gerente"])){if(normTxt(sec)===n)return sec}
     for(const sec of SECOES.concat(["Atendimento","Gerente"])){if(n.indexOf(normTxt(sec))>-1)return sec}
