@@ -243,6 +243,18 @@ function nomeBaseModelo_(p) {
 
 // Outras cores: busca pelo nome base e fica so com irmaos do mesmo modelo
 // (mesma marca, nome comecando pelo nome base), com estoque conferido.
+// Cor pelo fim do nome ("... Quechua Verde Caqui" -> "Verde Caqui"),
+// porque o campo Cor do item as vezes vem estranho ("VERDE-VERDE").
+function corDoNome_(p) {
+  var nome = String(p.productName || '').trim();
+  var base = nomeBaseModelo_(p);
+  var resto = nome;
+  if (normalizarTexto_(nome).indexOf(normalizarTexto_(base)) === 0) resto = nome.slice(base.length).trim();
+  var marca = String(p.brand || '').trim();
+  if (marca && normalizarTexto_(resto).indexOf(normalizarTexto_(marca)) === 0) resto = resto.slice(marca.length).trim();
+  return resto;
+}
+
 function buscarCores_(p, cep) {
   var base = nomeBaseModelo_(p);
   if (!base || base.split(/\s+/).length < 3) return [];
@@ -267,7 +279,7 @@ function buscarCores_(p, cep) {
   return irmaos.map(function (x) {
     var m = montarProduto_(x, estoque);
     return {
-      codigo: m.codigo, nome: m.nome, cor: m.cor, imagem: m.imagem,
+      codigo: m.codigo, nome: m.nome, cor: corDoNome_(x) || m.cor, imagem: m.imagem,
       valor: m.valor, valorPix: m.valorPix, url: m.url,
       semEstoque: m.semEstoque, exclusivoSiteApp: m.exclusivoSiteApp
     };
