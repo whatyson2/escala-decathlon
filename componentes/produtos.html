@@ -646,7 +646,7 @@ function numeroDoPreco(txt){
 }
 function atualizarQuem(){
   const secaoTxt=ehJivanildo?" · Seções: Rodas e Raquetes":(secaoLogado?" · Seção: "+secaoLogado:"");
-  $("quem").textContent=nomeLogado?("Salvando como: "+nomeLogado+secaoTxt):"Abra dentro da Escala Decathlon pra salvar com o seu nome na planilha. A busca funciona normalmente.";
+  $("quem").textContent=nomeLogado?("Salvando como: "+nomeLogado+secaoTxt):"Sem login: a busca funciona normalmente e produto não salvo pode ser sugerido ao Whatyson.";
 }
 function definirUsuarioLogado(user){
   if(!user)return;
@@ -805,6 +805,7 @@ function atualizarBotaoSalvar(){
   const b=$("save");if(!b||!cur)return;
   const sec=$("sec")?$("sec").value.trim():"";
   if(produtoJaSalvo(cur.code,sec)){b.textContent="Salvo ✓";b.disabled=true;b.style.background="#1a9e54";b.style.color="#fff";b.style.borderColor="#1a9e54"}
+  else if(!nomeLogado){b.textContent="Sugerir esse produto";b.disabled=false;b.style.background="#f5a623";b.style.color="#fff";b.style.borderColor="#f5a623"}
   else{b.textContent="Salvar na seção";b.disabled=false;b.style.background="";b.style.color="";b.style.borderColor=""}
 }
 function renderResult(p){
@@ -864,12 +865,23 @@ function renderResult(p){
       }else msg("Abra dentro da Escala Decathlon pra pedir permissão.");
       return;
     }
-    if(!podeCadastrar(sec)){msg("Você não pode cadastrar produtos na seção "+sec+".");return}
-    localStorage.setItem("produtosDecathlonSecao",sec);secaoAberta=sec;
     if(!nomeLogado){
-      msg("Abra dentro da Escala Decathlon, logado, pra salvar na planilha com o seu nome.");
+      $("save").disabled=true;msg("Enviando sugestão ao Whatyson…");
+      const campo=(v)=>({stringValue:String(v==null?"":v)});
+      try{
+        const r=await fetch("https://firestore.googleapis.com/v1/projects/escala-decathlon/databases/(default)/documents/pedidos_produto?key=AIzaSyCyMUs5rD_nmf-nPR6hzMg_KcrZKZIU4A0",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{secao:campo(sec),codigo:campo(cur.code),nome:campo(cur.name),valor:campo(cur.valorNum!=null?cur.valorNum:(numeroDoPreco(cur.price)||"")),valorPix:campo(cur.valorPixNum!=null?cur.valorPixNum:(numeroDoPreco(cur.pricePix)||"")),imagem:campo(cur.image||""),link:campo(cur.url||""),esporte:campo(cur.esporte||""),grupoEsporte:campo(cur.grupoEsporte||""),requestedBy:campo("Visitante (sem login)"),requestedAt:campo(new Date().toISOString())}})});
+        if(!r.ok)throw new Error("firestore");
+        toast("📩 Sugestão enviada ao Whatyson");
+        msg("Sugestão enviada ao Whatyson com o nome e a foto do produto. Ele adiciona se aprovar.");
+        $("save").textContent="Sugestão enviada ✓";
+      }catch(e){
+        $("save").disabled=false;
+        msg("Não consegui enviar a sugestão agora. Tente de novo em instantes.");
+      }
       return;
     }
+    if(!podeCadastrar(sec)){msg("Você não pode cadastrar produtos na seção "+sec+".");return}
+    localStorage.setItem("produtosDecathlonSecao",sec);secaoAberta=sec;
     $("save").disabled=true;msg("Salvando na planilha…");
     const d=await chamarPonte({
       acao:"salvar",quemSalvou:nomeLogado,secao:sec,codigo:cur.code,produto:cur.name,
