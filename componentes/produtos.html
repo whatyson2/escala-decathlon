@@ -595,6 +595,20 @@ function tagsHtml(p){
   if(p.semEstoque)tags.push('<span class="tag-prod tag-semestoque">SEM ESTOQUE</span>');
   return tags.length?'<div class="tags-linha">'+tags.join("")+'</div>':"";
 }
+function rotuloCor(c){
+  // Nome da cor pelo fim do nome do produto; o campo cor as vezes vem
+  // estranho da Decathlon ("VERDE-VERDE", "marrom" numa laranja).
+  const nome=String(c.nome||"").trim();
+  if(nome){
+    const base=nomeBaseModelo(nome,"");
+    let resto=nome;
+    if(normTxt(nome).indexOf(normTxt(base))===0)resto=nome.slice(base.length).trim();
+    const partes=resto.split(/\s+/).filter(Boolean);
+    if(partes.length>1)partes.shift(); // tira a marca
+    if(partes.length)return partes.join(" ");
+  }
+  return c.cor||nome;
+}
 function coresHtml(p){
   const cores=Array.isArray(p.cores)?p.cores:[];
   if(!cores.length)return "";
@@ -604,7 +618,7 @@ function coresHtml(p){
     const preco=c.valor!=null&&Number(c.valor)>0?brl(c.valor):"";
     return '<div class="cor-card'+(c.atual?' atual':'')+'" '+(c.atual?'':'data-cor-codigo="'+esc(c.codigo)+'"')+' title="'+esc(c.nome||c.cor||"")+'">'+
       (c.imagem?'<img src="'+esc(c.imagem)+'" alt="" loading="lazy">':'')+
-      '<div class="cor-nome">'+esc(c.cor||c.nome||"")+'</div>'+
+      '<div class="cor-nome">'+esc(rotuloCor(c))+'</div>'+
       (preco?'<div class="cor-preco">'+esc(preco)+'</div>':'')+
       (c.semEstoque?'<div class="cor-sem">SEM ESTOQUE</div>':'')+
       (c.atual?'<div class="mut" style="font-size:11.5px;margin-top:2px">esta cor</div>':'')+
