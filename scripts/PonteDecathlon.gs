@@ -57,9 +57,11 @@ function doGet(e) {
   }
 
   out.ok = true;
-  out.produtos = catalogo
-    .map(function (p) { return montarProduto_(p, estoque); })
-    .filter(function (p) { return p.tamanhos.length; });
+  out.produtos = catalogo.map(function (p) { return montarProduto_(p, estoque); });
+  // Outras cores do mesmo modelo (produtos irmaos no catalogo).
+  if (catalogo.length) {
+    try { out.produtos[0].cores = buscarCores_(catalogo[0], cep); } catch (err) {}
+  }
   return json_(out);
 }
 
@@ -124,7 +126,18 @@ function montarProduto_(p, estoque) {
 
   (p.items || []).forEach(function (item) {
     var sim = estoque[String(item.itemId)];
-    if (!sim || !sim.disponivel) return;
+    var disponivelItem = !!(sim && sim.disponivel);
+    if (!disponivelItem) {
+      // Sem estoque pra pedido: ainda assim guarda o preco pra pagina mostrar.
+      (item.sellers || []).forEach(function (seller) {
+        var oferta = seller.commertialOffer || {};
+        var preco = Number(oferta.Price || 0);
+        if (preco > 0 && (!melhor || preco < melhor.preco)) {
+          melhor = { item: item, preco: preco, pix: 0 };
+        }
+      });
+      return;
+    }
 
     var nomeItem = String(item.name || '');
     var tamanho = (item.Tamanho && item.Tamanho[0]) ||
@@ -183,12 +196,82 @@ function montarProduto_(p, estoque) {
     valor: melhor ? melhor.preco : null,
     valorPix: (melhor && melhor.pix && melhor.pix !== melhor.preco) ? melhor.pix : null,
     disponivel: tamanhos.length > 0,
+    semEstoque: tamanhos.length === 0,
+    exclusivoSiteApp: exclusivoSiteApp_(p),
+    cor: corDoProduto_(p),
+    cores: [],
     imagem: imagens[0] || '',
     imagens: imagens,
     url: 'https://www.decathlon.com.br/' + (p.linkText || '') + '/p'
   };
 }
 
+
+// TAG "Exclusivo Site/App": vem nos clusters do VTEX
+// (ex.: "Exclusivo Site/App & Lojas Especialistas").
+function exclusivoSiteApp_(p) {
+  var textos = [];
+  [p.productClusters, p.searchableClusters, p.clusterHighlights].forEach(function (obj) {
+    Object.keys(obj || {}).forEach(function (k) { textos.push(String(obj[k] || '')); });
+  });
+  return textos.some(function (t) { return /exclusivo\s+site/i.test(t); });
+}
+
+function corDoProduto_(p) {
+  var item = (p.items || [])[0] || {};
+  if (item.Cor && item.Cor[0]) return String(item.Cor[0]);
+  return '';
+}
+
+var CORES_NOME_ = ['preta','preto','branca','branco','vermelha','vermelho','laranja','azul','verde','amarela','amarelo','rosa','roxa','roxo','violeta','bordo','bordô','bege','cinza','marrom','caqui','turquesa','dourada','dourado','prata','coral','lilas','lilás','menta','oliva','grafite','areia','creme','vinho','salmao','salmão','mostarda','petroleo','petróleo','marinho','clara','claro','escura','escuro'];
+
+// Nome base do modelo, sem a cor do fim e sem a marca:
+// "Mochila de Trilha 10L NH100 Quechua Preta" -> "Mochila de Trilha 10L NH100"
+function nomeBaseModelo_(p) {
+  var nome = String(p.productName || '').trim();
+  var marca = String(p.brand || '').trim();
+  var partes = nome.split(/\s+/);
+  var mudou = true;
+  while (mudou && partes.length > 2) {
+    mudou = false;
+    var ultima = normalizarTexto_(partes[partes.length - 1]);
+    if (CORES_NOME_.indexOf(ultima) > -1) { partes.pop(); mudou = true; continue; }
+    if (marca && normalizarTexto_(partes[partes.length - 1]) === normalizarTexto_(marca)) { partes.pop(); mudou = true; }
+  }
+  return partes.join(' ');
+}
+
+// Outras cores: busca pelo nome base e fica so com irmaos do mesmo modelo
+// (mesma marca, nome comecando pelo nome base), com estoque conferido.
+function buscarCores_(p, cep) {
+  var base = nomeBaseModelo_(p);
+  if (!base || base.split(/\s+/).length < 3) return [];
+  var url = 'https://secure.decathlon.com.br/api/catalog_system/pub/products/search?ft=' +
+    encodeURIComponent(base) + '&_from=0&_to=29';
+  var resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+  if (resp.getResponseCode() !== 200) return [];
+  var data = JSON.parse(resp.getContentText()) || [];
+  var baseNorm = normalizarTexto_(base);
+  var vistos = {};
+  var irmaos = data.filter(function (x) {
+    var cod = String(x.productReference || '');
+    if (!cod || cod === String(p.productReference || '') || vistos[cod]) return false;
+    if (normalizarTexto_(x.brand || '') !== normalizarTexto_(p.brand || '')) return false;
+    if (normalizarTexto_(nomeBaseModelo_(x)) !== baseNorm) return false;
+    vistos[cod] = true;
+    return true;
+  }).slice(0, 12);
+  if (!irmaos.length) return [];
+  var estoque = simularEstoque_(irmaos, cep) || {};
+  return irmaos.map(function (x) {
+    var m = montarProduto_(x, estoque);
+    return {
+      codigo: m.codigo, nome: m.nome, cor: m.cor, imagem: m.imagem,
+      valor: m.valor, valorPix: m.valorPix, url: m.url,
+      semEstoque: m.semEstoque, exclusivoSiteApp: m.exclusivoSiteApp
+    };
+  });
+}
 
 // Esporte do item: o VTEX guarda em especificações como "Esporte" e
 // "Grupo de Esporte" (ex.: Trilha e Trekking / Montanha). As categorias
