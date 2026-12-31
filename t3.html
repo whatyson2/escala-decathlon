@@ -16067,7 +16067,7 @@
 
       if (hasUrl) {
         emptyEl.classList.add('hidden');
-        frameWrapper.classList.remove('hidden');
+        frameWrapper.classList.remove('hidden'); requestAnimationFrame(() => { try { window.__ajustarAlturaIframe && window.__ajustarAlturaIframe(); } catch (_) {} });
         const targetUrl = !isWorkloadSlot ? appendAuthHashToUrl(activeUrl, authPayload) : activeUrl;
         const urlKey = `url:${window.activeCustomHtmlSlot || 'primary'}:${loggedName}:${targetUrl}`;
         let targetPath = '';
@@ -16098,7 +16098,7 @@
         }
       } else if (hasCode) {
         emptyEl.classList.add('hidden');
-        frameWrapper.classList.remove('hidden');
+        frameWrapper.classList.remove('hidden'); requestAnimationFrame(() => { try { window.__ajustarAlturaIframe && window.__ajustarAlturaIframe(); } catch (_) {} });
         const guardKey = `${window.activeCustomHtmlSlot || 'primary'}:${canManageManagers ? '1' : '0'}:${canBatchOrDelete ? '1' : '0'}:${loggedName}:${activeCode}`;
         iframe.dataset.expectedPath = '';
         if (iframe.dataset.lastLoadedCode !== guardKey) {
