@@ -1004,11 +1004,27 @@ function renderSecaoModal(){
 }
 function fecharSecaoModal(){secaoAberta=null;document.documentElement.style.overflow="";document.body.style.overflow="";if(location.hash.indexOf("#secao/")===0)history.pushState(null,"",location.pathname+location.search);renderList()}
 window.addEventListener("popstate",()=>{if(location.hash.indexOf("#secao/")!==0&&secaoAberta){secaoAberta=null;document.documentElement.style.overflow="";document.body.style.overflow="";renderList()}});
+
+// Seção "Sem estoque" só pro Whatyson logado (31/12/2026): produtos salvos
+// que sumiram da lista por falta de estoque aparecem aqui, fora das seções.
+function semEstoqueHtml(){
+  if(!ehWhatyson||!Array.isArray(salvosPlanilha))return "";
+  const fora=salvosPlanilha.filter(p=>produtoSalvoSemEstoque(p));
+  if(!fora.length)return "";
+  return '<h2>Sem estoque</h2><div class="mut" style="margin:-6px 0 10px">Só você vê esta seção. Estes produtos sumiram da lista e voltam sozinhos quando o estoque voltar.</div>'+
+    fora.map(p=>'<div class="card item" data-open="'+esc(p.codigo||"")+'" style="cursor:pointer">'+(p.imagem?'<img src="'+esc(p.imagem)+'" alt="">':"")+
+    '<div style="flex:1;min-width:0"><div class="t">'+esc(p.nome||"Produto")+'</div>'+
+    '<span class="tag-prod tag-semestoque">SEM ESTOQUE</span>'+
+    '<div class="mut">Código '+esc(p.codigo||"")+' · seção '+(esc(p.secao||"Sem seção"))+'</div>'+
+    (p.quemSalvou?'<div class="mut">Salvo por '+esc(p.quemSalvou)+'</div>':"")+
+    '<div class="mut"><a href="#" class="del-link" data-del-planilha="'+esc(p.codigo||"")+'" data-sec="'+esc(p.secao||"")+'" data-nome="'+esc(p.nome||"")+'" data-quem="'+esc(p.quemSalvou||"")+'">excluir</a></div>'+
+    '</div></div>').join("");
+}
 function renderList(){
   const estado=estadoListaHtml();
   const cont=contagemSecoes();
   const atualizar=!Array.isArray(salvosPlanilha)&&items.length?'<div class="row" style="margin-top:10px"><button id="refresh" '+(carregandoSalvos?'disabled ':'')+'style="background:transparent;color:var(--ac);border:1px solid var(--bd)">Atualizar valores dos salvos</button></div>':"";
-  $("list").innerHTML=estado+gradeHtml(cont)+atualizar;
+  $("list").innerHTML=estado+gradeHtml(cont)+semEstoqueHtml()+atualizar;
   renderSecaoModal();
 }
 const coresListaCache={};
