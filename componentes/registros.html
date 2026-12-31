@@ -8363,11 +8363,18 @@ function handleThemePostRequest_(e) {
       saleValueInput.value = numeric > 0 ? formatCurrencyBRL(numeric) : "";
     });
 
-    // Clube no celular: identificador só colando ou escaneando, sem digitar
+    // Clube no celular: identificador só colando ou escaneando, sem digitar.
+    // Exceção do Whatyson (31/12/2026): Elizângela logada pode digitar.
     const identificadorSomenteColarOuEscanear = () =>
       window.matchMedia("(max-width: 767px)").matches;
+    function ehElizangelaLogada() {
+      const u = loggedInUser || detectSharedLoggedUser();
+      if (!u) return false;
+      const primeiro = getFirstNameNormalized(u.username || u.name || "");
+      return primeiro === "elizangela" || String(u.matricula || "") === "52332" || String(u.id || "") === "52332";
+    }
     function aplicarTravaIdentificadorMobile() {
-      const travar = identificadorSomenteColarOuEscanear() && activeTab === "clube";
+      const travar = identificadorSomenteColarOuEscanear() && activeTab === "clube" && !ehElizangelaLogada();
       identifierInput.readOnly = travar;
       identifierInput.setAttribute("inputmode", travar ? "none" : "text");
       identifierInput.placeholder = travar
@@ -8391,6 +8398,7 @@ function handleThemePostRequest_(e) {
       }
     });
     identifierInput.addEventListener("click", () => {
+      aplicarTravaIdentificadorMobile();
       if (identifierInput.readOnly && !identifierInput.value) {
         showToast("No celular, cole ou escaneie o código de barras.", "info");
       }
