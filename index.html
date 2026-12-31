@@ -251,6 +251,7 @@
        a de dentro do iframe. A página pai fica travada e sem a sobra do pb-16,
        senão o toque alterna entre rolar o pai (uns 40px) e rolar o iframe. */
     body.view-registro { overflow: hidden; padding-bottom: 0; }
+    body.view-registro #customHtmlFrameWrapper { background: #f8fafc; }
     #customHtmlFrameWrapper { overflow: hidden; position: relative; }
     #customHtmlIframe { overscroll-behavior: contain; }
     #customHtmlLoading { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #f8fafc; color: #334155; font-weight: 700; text-align: center; padding: 24px; }
@@ -3639,6 +3640,18 @@
     let campoMinadoUnsub = null;
     const campoMinadoBusy = new Set();
 
+    // Altura do iframe das paginas embutidas: do topo dele ate o fim da
+    // tela, sem barra branca no final (31/12/2026).
+    window.__ajustarAlturaIframe = function () {
+      const iframe = document.getElementById('customHtmlIframe');
+      const wrapper = document.getElementById('customHtmlFrameWrapper');
+      if (!iframe || !wrapper || wrapper.classList.contains('hidden')) return;
+      const topo = wrapper.getBoundingClientRect().top;
+      const altura = Math.max(320, Math.round(window.innerHeight - topo));
+      iframe.style.height = altura + 'px';
+    };
+    window.addEventListener('resize', () => { try { window.__ajustarAlturaIframe(); } catch (_) {} });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { try { window.__ajustarAlturaIframe(); } catch (_) {} });
     function loggedFirstTokenNorm() {
       const raw = String(window.loggedInProfileName || window.currentAdminUser || '')
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -15556,7 +15569,7 @@
           const hoje = new Date();
           parsedUrl.searchParams.set('v', hoje.getFullYear()
             + String(hoje.getMonth() + 1).padStart(2, '0')
-            + String(hoje.getDate()).padStart(2, '0') + 'r49');
+            + String(hoje.getDate()).padStart(2, '0') + 'r50');
         }
         if (!authPayload || !authPayload.loggedIn || !authPayload.user) return parsedUrl.toString();
         const safeData = {
@@ -16325,6 +16338,7 @@
           ? 'w-full max-w-none mx-auto px-0 sm:px-1.5 pt-0 space-y-0'
           : 'max-w-4xl lg:max-w-[1680px] mx-auto px-3 sm:px-4 pt-4 space-y-4';
         document.body.classList.toggle('view-registro', view === 'custom_html');
+        requestAnimationFrame(() => { try { window.__ajustarAlturaIframe && window.__ajustarAlturaIframe(); } catch (_) {} });
       }
 
       if (btnEscala) btnEscala.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 text-white/80 hover:text-white';
