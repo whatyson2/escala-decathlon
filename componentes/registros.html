@@ -6242,7 +6242,7 @@ function handleThemePostRequest_(e) {
 
     // Whatyson e Sabrinna excluem direto; os demais pedem aprovação.
     function canDeleteDirectly() {
-      return isCurrentUserWhatyson() || isCurrentUserSabrinna();
+      return isCurrentUserWhatyson(); // 31/12/2026: direto só o Whatyson; Sabrinna e Leticia aprovam nas notificações
     }
 
     function isCurrentUserGuest() {
@@ -9000,9 +9000,9 @@ function handleThemePostRequest_(e) {
 
     // =========================================================================
     // EXCLUSÃO DE REGISTRO COM APROVAÇÃO DO WHATYSON
-    // Ícone aparece para todos. Whatyson e Sabrinna logados excluem direto;
+    // Ícone aparece para todos. Só o Whatyson exclui direto; Sabrinna e Leticia aceitam/recusam nas notificações;
     // os demais colaboradores logados enviam um pedido (Firestore:
-    // pedidos_exclusao) que o Whatyson aceita ou recusa no menu do app.
+    // pedidos_exclusao) que Whatyson, Sabrinna ou Leticia aceitam ou recusam nas notificações do app.
     // =========================================================================
     function openDeleteModal(id, label) {
       if (isCurrentUserGuest()) {
@@ -9016,7 +9016,7 @@ function handleThemePostRequest_(e) {
       if (pendingDeleteRequests.has(String(id)) && !canDeleteDirectly()) {
         const pedido = pendingDeleteRequests.get(String(id));
         showToast(
-          `Exclusão já pedida${pedido && pedido.requestedBy ? " por " + pedido.requestedBy : ""}, aguardando aprovação do Whatyson.`,
+          `Exclusão já pedida${pedido && pedido.requestedBy ? " por " + pedido.requestedBy : ""}, aguardando aprovação.`,
           "info"
         );
         return;
@@ -9032,7 +9032,7 @@ function handleThemePostRequest_(e) {
         deleteModalTitle.textContent = "Pedir exclusão?";
         deleteModalDescPrefix.textContent = "Enviar pedido para excluir o registro de";
         deleteModalDescSuffix.textContent =
-          "? O registro só é excluído depois que o Whatyson aprovar o pedido.";
+          "? O registro só é excluído depois que o pedido for aprovado nas notificações.";
         confirmDeleteBtn.textContent = "Enviar pedido";
       }
       deleteModal.classList.remove("hidden");
@@ -9058,7 +9058,7 @@ function handleThemePostRequest_(e) {
 
       const targetRecord = allRecords.find((r) => r.id === pendingDeleteId);
 
-      // Whatyson e Sabrinna excluem direto (limpando pedido pendente, se houver)
+      // Só o Whatyson exclui direto (limpando pedido pendente, se houver)
       if (canDeleteDirectly()) {
         const pedido = pendingDeleteRequests.get(String(pendingDeleteId));
         allRecords = allRecords.filter((r) => r.id !== pendingDeleteId);
@@ -9089,7 +9089,7 @@ function handleThemePostRequest_(e) {
         await requestRecordDeletion(targetRecord);
         closeDeleteModal();
         renderDashboard();
-        showToast("Pedido de exclusão enviado para aprovação do Whatyson.", "success");
+        showToast("Pedido de exclusão enviado para aprovação.", "success");
       } catch (err) {
         console.error("Erro ao enviar pedido de exclusão:", err);
         showToast("Não foi possível enviar o pedido de exclusão. Tente novamente.", "error");
@@ -9478,7 +9478,7 @@ function handleThemePostRequest_(e) {
                         data-delete-id="${escapeHTML(rec.id)}"
                         data-delete-label="${escapeHTML(displayCollab + (hasId ? " (" + rec.identifier + ")" : ""))}"
                         class="text-xs font-medium text-slate-400 hover:text-red-600 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-red-50 transition cursor-pointer ml-auto"
-                        title="${canDeleteDirectly() ? "Excluir registro" : pendingDeleteReq ? "Exclusão aguardando aprovação do Whatyson" : "Pedir exclusão ao Whatyson"}"
+                        title="${canDeleteDirectly() ? "Excluir registro" : pendingDeleteReq ? "Exclusão aguardando aprovação" : "Pedir exclusão"}"
                       >
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> ${canDeleteDirectly() ? "Excluir" : pendingDeleteReq ? "Pendente" : "Excluir"}
                       </button>`

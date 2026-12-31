@@ -3676,6 +3676,14 @@
       const first = loggedFirstTokenNorm();
       return first === 'cleia' || first === 'higor';
     }
+    // Aceitar/recusar exclusão nas notificações: Whatyson, Sabrinna e
+    // Leticia (31/12/2026). Excluir direto em Clube/Plus: só o Whatyson.
+    function canApproveDeleteRequests() {
+      if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return false;
+      if (typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn()) return true;
+      const first = loggedFirstTokenNorm();
+      return first === 'sabrinna' || first === 'sabrina' || first === 'leticia';
+    }
     function canSeeCampoMinado() {
       if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return false;
       return isMgtLoggedIn() ||
@@ -3698,11 +3706,11 @@
       if (!btn || !badge) return;
       const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
       const veCampo = canSeeCampoMinado();
-      btn.classList.toggle('hidden', (!isWhatyson && !veCampo) || (typeof isMaintenanceMode !== 'undefined' && isMaintenanceMode));
+      btn.classList.toggle('hidden', (!isWhatyson && !veCampo && !canApproveDeleteRequests()) || (typeof isMaintenanceMode !== 'undefined' && isMaintenanceMode));
       const btnRefresh = document.getElementById('btnRefresh');
       if (btnRefresh) btnRefresh.style.display = isWhatyson ? 'none' : '';
       if (false && isWhatyson && window.__limparMensalLegado) window.__limparMensalLegado();
-      const nExclusao = isWhatyson ? deleteRequestsList.length : 0;
+      const nExclusao = canApproveDeleteRequests() ? deleteRequestsList.length : 0;
       const nCampo = veCampo ? campoMinadoPendentes() : 0;
       const nProduto = isWhatyson ? pedidosProdutoList.length : 0;
       const n = nExclusao + nCampo + nProduto;
@@ -3711,7 +3719,7 @@
       btn.title = n === 0
         ? 'Avisos: nenhum pendente'
         : `Avisos: ${nCampo} tentativa(s) do campo minado para marcar` +
-          (isWhatyson ? ` • ${nExclusao} pedido(s) de exclusão` : '');
+          (canApproveDeleteRequests() ? ` • ${nExclusao} pedido(s) de exclusão` : '');
       btn.setAttribute('aria-label', btn.title);
     }
 
@@ -3919,7 +3927,7 @@
     });
 
     function syncDeleteRequestsListener() {
-      const isWhatyson = !(window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) && typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      const isWhatyson = canApproveDeleteRequests();
       if (isWhatyson && !deleteRequestsUnsub) {
         try {
           deleteRequestsUnsub = onSnapshot(
@@ -4249,7 +4257,7 @@
     function renderDeleteRequestsList() {
       const listEl = document.getElementById('deleteRequestsList');
       if (!listEl) return;
-      const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
+      const isWhatyson = canApproveDeleteRequests();
       listEl.classList.toggle('hidden', !isWhatyson);
       if (!isWhatyson) return;
       if (!deleteRequestsList.length) {
@@ -4296,12 +4304,12 @@
     window.openDeleteRequestsModal = function () {
       if (window.__firebaseDesativadoManutencao && window.__firebaseDesativadoManutencao()) return;
       const isWhatyson = typeof window.isWhatysonLoggedIn === 'function' && window.isWhatysonLoggedIn();
-      if (!isWhatyson && !canSeeCampoMinado()) return;
+      if (!isWhatyson && !canSeeCampoMinado() && !canApproveDeleteRequests()) return;
       syncDeleteRequestsListener();
       const titleEl = document.getElementById('deleteRequestsModalTitle');
       const subtitleEl = document.getElementById('deleteRequestsModalSubtitle');
-      if (titleEl) titleEl.textContent = isWhatyson ? 'Avisos' : '💣 Campo minado';
-      if (subtitleEl) subtitleEl.textContent = isWhatyson
+      if (titleEl) titleEl.textContent = (isWhatyson || canApproveDeleteRequests()) ? 'Avisos' : '💣 Campo minado';
+      if (subtitleEl) subtitleEl.textContent = (isWhatyson || canApproveDeleteRequests())
         ? 'Campo minado e pedidos de exclusão de Clube e Plus'
         : 'Marque se a tentativa já foi feita';
       renderCampoMinadoList();
@@ -15548,7 +15556,7 @@
           const hoje = new Date();
           parsedUrl.searchParams.set('v', hoje.getFullYear()
             + String(hoje.getMonth() + 1).padStart(2, '0')
-            + String(hoje.getDate()).padStart(2, '0') + 'r48');
+            + String(hoje.getDate()).padStart(2, '0') + 'r49');
         }
         if (!authPayload || !authPayload.loggedIn || !authPayload.user) return parsedUrl.toString();
         const safeData = {
