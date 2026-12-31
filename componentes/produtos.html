@@ -183,6 +183,9 @@ a{color:var(--ac)}
   .lista-grade{grid-template-columns:repeat(4,1fr)}
   .produto-media .thumb{max-height:660px}
 }
+.buscando-cores{display:flex;align-items:center;gap:9px;margin-top:10px;font-weight:700}
+.spinner-cores{width:18px;height:18px;flex:none;border-radius:50%;border:3px solid var(--bd);border-top-color:var(--ac);animation:girarCores .8s linear infinite}
+@keyframes girarCores{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -236,16 +239,19 @@ async function conferirEstoqueSalvos(){
   conferindoEstoqueSalvos=true;
   try{
     const codigos=[...new Set(salvosPlanilha.map(p=>String(p.codigo||"")).filter(Boolean))];
-    let mudou=false;
-    for(const cod of codigos){
-      const r=await buscarViaPonte(cod);
-      if(!r||r.erroEstoque||r.semEstoqueCep)continue; // falha de conferencia nao esconde
-      const sem=!!r.semEstoque;
-      if(!!estoqueSalvos[cod]!==sem){estoqueSalvos[cod]=sem;mudou=true}
-    }
-    if(mudou){
-      try{localStorage.setItem("produtosDecathlonSemEstoque",JSON.stringify(estoqueSalvos))}catch(e){}
-      renderList();
+    // Em lotes paralelos: sequencial demorava e o sem estoque aparecia na lista.
+    for(let i=0;i<codigos.length;i+=6){
+      let mudou=false;
+      await Promise.all(codigos.slice(i,i+6).map(async cod=>{
+        const r=await buscarViaPonte(cod);
+        if(!r||r.erroEstoque||r.semEstoqueCep)return; // falha de conferencia nao esconde
+        const sem=!!r.semEstoque;
+        if(!!estoqueSalvos[cod]!==sem){estoqueSalvos[cod]=sem;mudou=true}
+      }));
+      if(mudou){
+        try{localStorage.setItem("produtosDecathlonSemEstoque",JSON.stringify(estoqueSalvos))}catch(e){}
+        renderList();
+      }
     }
   }finally{conferindoEstoqueSalvos=false}
 } // null = ainda não carregou / ponte antiga; array = lista da planilha
@@ -1013,11 +1019,11 @@ function semEstoqueHtml(){
   if(!fora.length)return "";
   return '<h2>Sem estoque</h2><div class="mut" style="margin:-6px 0 10px">Só você vê esta seção. Estes produtos sumiram da lista e voltam sozinhos quando o estoque voltar.</div>'+
     fora.map(p=>'<div class="card item" data-open="'+esc(p.codigo||"")+'" style="cursor:pointer">'+(p.imagem?'<img src="'+esc(p.imagem)+'" alt="">':"")+
-    '<div style="flex:1;min-width:0"><div class="t">'+esc(p.nome||"Produto")+'</div>'+
+    '<div style="flex:1;min-width:0"><div class="t">'+esc(p.produto||p.nome||"Produto")+'</div>'+
     '<span class="tag-prod tag-semestoque">SEM ESTOQUE</span>'+
     '<div class="mut">Código '+esc(p.codigo||"")+' · seção '+(esc(p.secao||"Sem seção"))+'</div>'+
     (p.quemSalvou?'<div class="mut">Salvo por '+esc(p.quemSalvou)+'</div>':"")+
-    '<div class="mut"><a href="#" class="del-link" data-del-planilha="'+esc(p.codigo||"")+'" data-sec="'+esc(p.secao||"")+'" data-nome="'+esc(p.nome||"")+'" data-quem="'+esc(p.quemSalvou||"")+'">excluir</a></div>'+
+    '<div class="mut"><a href="#" class="del-link" data-del-planilha="'+esc(p.codigo||"")+'" data-sec="'+esc(p.secao||"")+'" data-nome="'+esc(p.produto||p.nome||"")+'" data-quem="'+esc(p.quemSalvou||"")+'">excluir</a></div>'+
     '</div></div>').join("");
 }
 function renderList(){
@@ -1032,7 +1038,7 @@ async function carregarCoresLista(codigo,el){
   if(!codigo||!el||el.dataset.carregado)return;
   el.dataset.carregado="1";
   if(coresListaCache[codigo]){el.innerHTML=coresHtml(coresListaCache[codigo]);ligarCoresLista(el);return}
-  el.innerHTML='<div class="mut" style="margin-top:8px">Buscando outras cores…</div>';
+  el.innerHTML='<div class="buscando-cores"><span class="spinner-cores" aria-hidden="true"></span><strong>Buscando outras cores…</strong></div>';
   const r=await buscarViaPonte(codigo);
   if(!r||r.erroEstoque||!(r.cores||[]).length){el.innerHTML="";return}
   coresListaCache[codigo]=r;
