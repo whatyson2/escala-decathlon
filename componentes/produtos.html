@@ -659,10 +659,20 @@ function prazoHtml(p){
   if(p.retirada&&p.retirada.length)partes.push("Retirada: "+p.retirada.join(", "));
   return partes.length?'<div class="mut" style="margin-top:6px">'+esc(partes.join(" · "))+'</div>':"";
 }
+function ordemTamanho(t){
+  // Menor pro maior (31/12/2026): numero manda; letras PP<P<M<G<GG<XG...
+  const txt=String(t||"").toUpperCase().trim();
+  const num=txt.match(/\d+(?:[.,]\d+)?/);
+  if(num)return parseFloat(num[0].replace(",","."));
+  const letras={"PP":1,"P":2,"M":3,"G":4,"GG":5,"XG":6,"XGG":7,"XXG":8,"EG":9,"EGG":10};
+  const chave=txt.replace(/[^A-Z]/g,"");
+  return letras[chave]!=null?letras[chave]:999;
+}
 function tamanhosHtml(p){
   if(!p.sizes||!p.sizes.length)return '<div class="mut" style="margin-top:6px">Sem estoque para pedido no momento.</div>';
   const rotulo=p.estoqueCep?"Tamanhos com estoque:":"Tamanhos com estoque:";
-  return '<div style="margin-top:8px"><span class="mut">'+rotulo+'</span><div class="row" style="margin-top:6px">'+p.sizes.map(s=>'<span style="border:1px solid var(--bd);border-radius:999px;padding:4px 10px;font-size:14px">'+esc(s.tamanho)+'</span>').join("")+'</div>'+prazoHtml(p)+'</div>';
+  const ordenados=[...p.sizes].sort((a,b)=>ordemTamanho(a.tamanho)-ordemTamanho(b.tamanho));
+  return '<div style="margin-top:8px"><span class="mut">'+rotulo+'</span><div class="row" style="margin-top:6px">'+ordenados.map(s=>'<span style="border:1px solid var(--bd);border-radius:999px;padding:4px 10px;font-size:14px">'+esc(s.tamanho)+'</span>').join("")+'</div>'+prazoHtml(p)+'</div>';
 }
 function precoHtml(p){
   return p.pricePix?esc(p.pricePix)+' <span class="mut" style="font-size:14px;font-weight:400">no Pix · '+esc(p.price)+'</span>':esc(p.price);
