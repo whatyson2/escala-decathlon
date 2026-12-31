@@ -1030,11 +1030,10 @@ function semEstoqueHtml(){
   const copyIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
   return '<h2>Sem estoque</h2><div class="sem-estoque-grade">'+fora.map(p=>
     '<div class="sem-estoque-item" title="'+esc(p.produto||p.nome||"")+'">'+
-    (p.imagem?'<img src="'+esc(p.imagem)+'" alt="">':'<div class="prod-sem-foto">📦</div>')+
+    (p.imagem?'<img src="'+esc(p.imagem)+'" alt="" data-open="'+esc(p.codigo||"")+'" style="cursor:pointer">':'<div class="prod-sem-foto" data-open="'+esc(p.codigo||"")+'" style="cursor:pointer">📦</div>')+
     '<div class="sem-estoque-acoes">'+
     '<button type="button" data-qr="'+esc(p.link||"")+'" data-codigo="'+esc(p.codigo||"")+'" aria-label="QR Code" title="QR Code">'+qrIco+'</button>'+
-    '<button type="button" data-copiar-codigo="'+esc(p.codigo||"")+'" aria-label="Copiar código" title="Copiar código">'+copyIco+'</button>'+
-    '<button type="button" class="sem-estoque-excluir" data-del-planilha="'+esc(p.codigo||"")+'" data-sec="'+esc(p.secao||"")+'" data-nome="'+esc(p.produto||p.nome||"")+'" data-quem="'+esc(p.quemSalvou||"")+'" aria-label="Excluir" title="Excluir">🗑️</button>'+
+    '<button type="button" class="sem-estoque-excluir" data-del-planilha="'+esc(p.codigo||"")+'" data-sec="'+esc(p.secao||"")+'" data-nome="'+esc(p.produto||p.nome||"")+'" data-quem="'+esc(p.quemSalvou||"")+'" aria-label="Excluir" title="Excluir"><svg viewBox="0 0 24 24" fill="none" stroke="#c5221f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>'+
     '</div></div>').join("")+'</div>';
 }
 function renderList(){
