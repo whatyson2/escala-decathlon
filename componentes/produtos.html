@@ -100,7 +100,15 @@ a{color:var(--ac)}
 #go,#scan,#clear,#paste{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;flex:none}
 #go svg,#scan svg,#clear svg,#paste svg{width:20px;height:20px;flex:none}
 #clear{background:transparent;color:#c5221f;border:1px solid var(--bd)}
-@media (max-width:767px){.btn-nome{display:none}#go,#scan,#clear,#paste{min-width:48px;padding-left:13px;padding-right:13px}}
+@media (max-width:767px){
+  /* Telas pequenas: campo em cima ocupando a largura, botões embaixo
+     dividindo a linha com nome visível (pedido do Whatyson, 31/12/2026). */
+  .row{flex-wrap:wrap}
+  .row #code{flex:1 1 100%;min-width:0}
+  #go,#scan,#paste{flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px}
+  #clear{flex:1 1 100%}
+  .btn-nome{display:inline}
+}
 #secaoModal{position:fixed;inset:0;background:var(--bg);display:none;z-index:998}
 #secaoModal.show{display:flex}
 .secao-box{background:var(--bg);color:var(--tx);width:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
