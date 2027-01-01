@@ -3426,6 +3426,53 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    // Foto de perfil reserva no Firebase: miniatura em fotos_perfil/<id>.
+    // Se a foto do Supabase falhar (limite de cota), troca pela do Firebase.
+    window.__fotoReservaCache = {};
+    window.__buscarFotoReserva = async function (id) {
+        id = String(id || '');
+        if (!id) return '';
+        if (window.__fotoReservaCache[id]) return window.__fotoReservaCache[id];
+        try {
+            const salvo = localStorage.getItem('fotoReserva:' + id);
+            if (salvo) { window.__fotoReservaCache[id] = salvo; return salvo; }
+        } catch (e) {}
+        try {
+            const snap = await getDoc(doc(db, 'fotos_perfil', id));
+            const foto = snap.exists() ? String(snap.data().foto || '') : '';
+            if (foto) {
+                window.__fotoReservaCache[id] = foto;
+                try { localStorage.setItem('fotoReserva:' + id, foto); } catch (e) {}
+            }
+            return foto;
+        } catch (e) { return ''; }
+    };
+    document.addEventListener('error', function (ev) {
+        const el = ev.target;
+        if (!el || el.tagName !== 'IMG' || el.dataset.fotoReservaTentada) return;
+        const src = el.getAttribute('src') || '';
+        if (!/supabase\.co\/storage\/v1\/object\/public\/Escala\/Perfis\//.test(src)) return;
+        const dono = (window.cachedColaboradores || []).find(d => String(d.fotoPerfil || '') === src);
+        if (!dono || !dono.id) return;
+        el.dataset.fotoReservaTentada = '1';
+        window.__buscarFotoReserva(dono.id).then(foto => { if (foto) el.src = foto; });
+    }, true);
+    // Salva miniatura reserva ao trocar a foto de perfil.
+    window.__salvarFotoReserva = async function (id, blobOuUrl) {
+        try {
+            let blob = blobOuUrl;
+            if (typeof blobOuUrl === 'string') blob = await (await fetch(blobOuUrl)).blob();
+            const bmp = await createImageBitmap(blob);
+            const lado = 256, escala = Math.min(1, lado / Math.max(bmp.width, bmp.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(bmp.width * escala); c.height = Math.round(bmp.height * escala);
+            c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+            const foto = c.toDataURL('image/jpeg', 0.82);
+            await setDoc(doc(db, 'fotos_perfil', String(id)), { foto, atualizadoEm: new Date().toISOString() });
+            window.__fotoReservaCache[String(id)] = foto;
+            try { localStorage.setItem('fotoReserva:' + id, foto); } catch (e) {}
+        } catch (e) { console.warn('foto reserva', e); }
+    };
 
     // Log de acesso: UM documento por login em logs_acesso. Os cliques da
     // sessão (perfil clicado, página aberta e link clicado) entram no array
@@ -8109,6 +8156,7 @@
                foto aparece também no push de pedido de exclusão. Se o
                upload falhar, mantém o base64 de antes. Vídeo/GIF não sobem. */
             if (/^data:image\/(jpeg|png|webp);base64,/i.test(photoToSave)) {
+                if (window.__salvarFotoReserva) window.__salvarFotoReserva(activeSettingsDocId, photoToSave);
                 const hostedUrl = await window.uploadProfilePhotoHosted(activeSettingsDocId, photoToSave);
                 if (hostedUrl) photoToSave = hostedUrl;
             }
